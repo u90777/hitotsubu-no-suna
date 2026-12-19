@@ -28,6 +28,8 @@ var pending_save_slot: int = 1
 var pending_equip_slot: int = 0
 var pending_rebind_action: String = ""
 var _book_reader: Node = null
+var _saved_field_bgm: String = ""
+var _jukebox_used: bool = false
 
 var tab_bar: HBoxContainer
 var header_info: Label
@@ -43,6 +45,7 @@ var _sel_style: StyleBoxFlat
 func _ready() -> void:
 	layer = 28
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_saved_field_bgm = AudioManager.current_bgm_id if AudioManager.current_bgm_id != "" else AudioManager.get_bgm_for_map(Game.map_id)
 	_sel_style = StyleBoxFlat.new()
 	_sel_style.bg_color = Color(0.48, 0.16, 0.22, 1.0)
 	_sel_style.border_width_left = 2
@@ -56,6 +59,19 @@ func _ready() -> void:
 	_sel_style.content_margin_bottom = 2.0
 	_build_ui()
 	_refresh()
+
+
+func _exit_tree() -> void:
+	_restore_field_bgm()
+
+
+func _restore_field_bgm() -> void:
+	if not _jukebox_used:
+		return
+	_jukebox_used = false
+	var target_bgm: String = _saved_field_bgm if _saved_field_bgm != "" else AudioManager.get_bgm_for_map(Game.map_id)
+	if target_bgm != "" and AudioManager.current_bgm_id != target_bgm:
+		AudioManager.play_bgm(target_bgm)
 
 
 func _build_ui() -> void:
@@ -168,10 +184,13 @@ func _build_ui() -> void:
 	b_close.pressed.connect(func():
 		if sub_mode != "":
 			AudioManager.play_se("se_cancel")
+			if sub_mode == "jukebox":
+				_restore_field_bgm()
 			sub_mode = ""
 			cursor = 0
 			_refresh()
 		else:
+			_restore_field_bgm()
 			AudioManager.play_se("se_menu_close")
 			SaveManager.save_settings()
 			closed.emit()
@@ -200,6 +219,8 @@ func _refresh() -> void:
 			b.modulate = Color(0.75, 0.75, 0.82)
 		var ci = i
 		b.pressed.connect(func():
+			if sub_mode == "jukebox":
+				_restore_field_bgm()
 			tab_idx = ci
 			cursor = 0
 			sub_mode = ""
@@ -783,6 +804,7 @@ func _render_omen_tab() -> void:
 			var ci = i
 			_add_row("%s%s" % [tr[1], playing_mark], i == cursor, func():
 				cursor = ci
+				_jukebox_used = true
 				AudioManager.play_bgm(str(tr[0]))
 				var src_tag: String = "MP3" if AudioManager.current_bgm_source.to_lower().ends_with(".mp3") else "OGG"
 				status_msg.text = "♪ 再生中：%s（%s / %s）" % [tr[1], tr[0], src_tag]
@@ -1198,10 +1220,13 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("cancel"):
 		if sub_mode != "":
 			AudioManager.play_se("se_cancel")
+			if sub_mode == "jukebox":
+				_restore_field_bgm()
 			sub_mode = ""
 			cursor = 0
 			_refresh()
 		else:
+			_restore_field_bgm()
 			AudioManager.play_se("se_menu_close")
 			SaveManager.save_settings()
 			closed.emit()
