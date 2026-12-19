@@ -1,0 +1,61 @@
+{
+  "menu": {
+    "kanjou_group_by": "family",
+    "uta_group_by": "genre",
+    "families": [
+      "よろこび",
+      "いかり",
+      "かなしみ",
+      "おそれ",
+      "おどろき",
+      "いやけ",
+      "じぶん",
+      "ひと",
+      "ねがい",
+      "しずけさ"
+    ],
+    "note": "技が多いので、コマンド→系統（または歌の種類）→技の2段メニュー。最後に使った技にカーソルを置く。Androidでは縦スクロールのリスト"
+  },
+  "extra_keys": {
+    "status/chance": "状態異常を確率で与える",
+    "hits": "連続攻撃の回数（1回ごとに威力そのまま）",
+    "priority": "必ず先に動く",
+    "atk_up/def_up/spr_up/spd_up": "対象の能力を割合で上げる（turnsターン）",
+    "self_*_up/self_*_down": "使い手自身の能力変化",
+    "atk_down/def_down/spd_down": "敵の能力を下げる",
+    "heal_ratio": "最大いのちに対する回復割合",
+    "heal_self_ratio": "攻撃後に自分を回復",
+    "self_hp_cost_ratio": "使い手が最大いのちの割合を失う",
+    "solo_mult": "立っている味方が自分だけのとき威力倍率",
+    "vs_buffed_mult": "強化中の敵への倍率",
+    "vs_higher_lv_mult": "自分よりLvが高い敵への倍率",
+    "vs_tag_*_mult": "タグ（doubt, soul）を持つ敵への倍率",
+    "power_up_if_hp_below/mult": "自分のいのちが割合以下なら倍率",
+    "rage_min/rage_cost": "いかり条件と消費（allは全部）",
+    "power_per_rage": "消費いかり1につき威力+",
+    "taunt": "敵の単体攻撃を引き受ける",
+    "scan": "敵の弱点属性といのちを表示",
+    "self_evade_up": "回避率アップ",
+    "dispel_buffs": "敵の強化を消す",
+    "stack_per_use/stack_max": "連続使用で威力が積み上がる",
+    "regen_ratio": "毎ターン回復",
+    "repeat_next_turn": "次のターン同じ攻撃が自動で出る（行動は消費しない）",
+    "revive_hp_ratio": "倒れた味方を割合で復活",
+    "cure": "治す状態異常（allは全部）",
+    "cure_party": "味方全員の状態異常を治す",
+    "gain_joy": "喜びの糸を追加",
+    "steal_farthing": "びろびろを盗む",
+    "extra_action_chance": "もう一度行動する確率",
+    "requires_weave": "おりあがり状態が必要",
+    "pierce_absorb": "吸収・無効を貫く",
+    "blues_atk_mult": "ブルースのうた：こころではなくくちばしで計算し、さらにこの倍率をかける"
+  },
+  "learn": "learn_lv（かんじょう）とlearn（うた）に従って習得。加入時はそのLvまでの技をすべて覚えている。サブイベント習得はフラグ sub_*_done で付与。learn が「加入時」のうたは加入したときに覚える",
+  "rage_rule": "kanjou の rage は使い手自身のいかりゲージを増減する（ベニの技はベニ、プロレの技はプロレ）。なめくじ・神はいかりを持たないので rage は0",
+  "stat_key": "uta.json の stat が \"atk\" のうたは、うたの式の SPR を使い手のくちばしに置きかえる（守りは相手のこころ÷2のまま）",
+  "counts": {
+    "kanjou": 39,
+    "uta": 52,
+    "total": 91
+  }
+}

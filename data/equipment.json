@@ -1,0 +1,574 @@
+{
+  "rules": {
+    "slots_per_member": 2,
+    "slot_name": "概念",
+    "same_concept_twice": false,
+    "note": "装備は「概念」。仲間ひとりにつき2つまで。店では売らない（やおやの2つはおまけ）。どれも任意"
+  },
+  "set_bonus": [
+    {
+      "id": "mittsu_no_yoku",
+      "members": [
+        "eq_yoku",
+        "eq_yoku2",
+        "eq_yokubou"
+      ],
+      "scope": "party",
+      "effect": {
+        "exp_mult": 1.2
+      },
+      "victory_text": "よく、よく、よく。"
+    }
+  ],
+  "equipment": [
+    {
+      "id": "eq_uso",
+      "name": "うそ",
+      "line": "目を通さずに見るとき、われらは嘘を信じる",
+      "effect": {
+        "spd": 0.15,
+        "evade_add": 10,
+        "crit_add": -10
+      },
+      "desc": "つばさ+15%、回避+10。そのかわり会心率-10",
+      "where": "サブイベント「測量士の決着」",
+      "flag": "eq_uso",
+      "from_poem": true
+    },
+    {
+      "id": "eq_gimon",
+      "name": "ぎもん",
+      "line": "疑いのことばに答える者",
+      "effect": {
+        "spr": 0.15,
+        "resist": [
+          "doubt"
+        ]
+      },
+      "desc": "こころ+15%。「うたがい」にかからない",
+      "where": "疑う者を倒す",
+      "flag": "eq_gimon",
+      "from_poem": true
+    },
+    {
+      "id": "eq_chishiki",
+      "name": "ちしき",
+      "line": "知識の光",
+      "effect": {
+        "spr": 0.2,
+        "gaze_reveal_next": true
+      },
+      "desc": "こころ+20%。「みつめる」で敵の次の2手まで見える",
+      "where": "m31_corridor 宝箱",
+      "flag": "eq_chishiki",
+      "from_poem": true
+    },
+    {
+      "id": "eq_shinjitsu",
+      "name": "しんじつ",
+      "line": "悪い意図で語られた真実は、どんな嘘よりもたちが悪い",
+      "effect": {
+        "atk": 0.15,
+        "crit_add": 5
+      },
+      "desc": "くちばし+15%、会心率+5",
+      "where": "鞭を持つ監督官を倒す",
+      "flag": "eq_shinjitsu",
+      "from_poem": true
+    },
+    {
+      "id": "eq_yorokobi",
+      "name": "よろこび",
+      "line": "喜びと哀しみは織り合わされ",
+      "effect": {
+        "start_joy": 1
+      },
+      "desc": "戦闘のはじめに喜びの糸+1",
+      "where": "m10_meadow 花の中の顔たちからもらう",
+      "flag": "eq_yorokobi",
+      "from_poem": true
+    },
+    {
+      "id": "eq_kanashimi",
+      "name": "かなしみ",
+      "line": "喜びと哀しみは織り合わされ",
+      "effect": {
+        "start_woe": 1
+      },
+      "desc": "戦闘のはじめに哀しみの糸+1",
+      "where": "サブイベント「子羊とナイフ」",
+      "flag": "eq_kanashimi",
+      "from_poem": true
+    },
+    {
+      "id": "eq_jounetsu",
+      "name": "じょうねつ",
+      "line": "情熱を持つのはよい",
+      "effect": {
+        "rage_rate_mult": 1.5,
+        "applies_to": [
+          "beni",
+          "rou"
+        ],
+        "others": {
+          "atk": 0.05
+        }
+      },
+      "desc": "いかりのたまる速さ×1.5（ベニとプロレ。ほかの仲間はくちばし+5%）",
+      "where": "サブイベント「プロレの給金」",
+      "flag": "eq_jounetsu",
+      "from_poem": true
+    },
+    {
+      "id": "eq_yurushi",
+      "name": "ゆるし",
+      "line": "子羊は肉屋のナイフを許す",
+      "effect": {
+        "regen_ratio": 0.03
+      },
+      "desc": "ラウンドの終わりに最大いのちの3%回復",
+      "where": "m11_web ミソサザイを助けた礼",
+      "flag": "eq_yurushi",
+      "from_poem": true
+    },
+    {
+      "id": "eq_eien",
+      "name": "えいえん",
+      "line": "一時間のうちに永遠を",
+      "effect": {
+        "status_turns_add": -1
+      },
+      "desc": "自分がかかる状態異常の持続ターン-1",
+      "where": "サブイベント「野ウサギの追っ手」",
+      "flag": "eq_eien",
+      "from_poem": true
+    },
+    {
+      "id": "eq_mugen",
+      "name": "むげん",
+      "line": "てのひらに無限を",
+      "effect": {
+        "hp": 0.15
+      },
+      "desc": "最大いのち+15%",
+      "where": "m20_dovecote 宝箱",
+      "flag": "eq_mugen",
+      "from_poem": true
+    },
+    {
+      "id": "eq_shinjiru",
+      "name": "しんじるこころ",
+      "line": "疑えば、太陽も月も消える",
+      "effect": {
+        "resist": [
+          "fear"
+        ],
+        "def": 0.05
+      },
+      "desc": "「おびえ」にかからない。はね+5%",
+      "where": "m31_corridor 話すふくろうからもらう",
+      "flag": "eq_shinjiru",
+      "from_poem": true
+    },
+    {
+      "id": "eq_senbou",
+      "name": "せんぼう",
+      "line": "羨望の汗、最強の毒",
+      "effect": {
+        "poison_on_hit": 0.2,
+        "resist": [
+          "poison"
+        ]
+      },
+      "desc": "かんじょうが当たると20%で敵を「どく」。自分は「どく」にかからない",
+      "where": "月桂冠の皇帝を倒す",
+      "flag": "eq_senbou",
+      "from_poem": true
+    },
+    {
+      "id": "eq_nazo",
+      "name": "なぞ",
+      "line": "謎や、コオロギの鳴き声は",
+      "effect": {
+        "resist": [
+          "confuse"
+        ],
+        "uta_mult_add": 0.1
+      },
+      "desc": "「こんらん」にかからない。うたの威力+10%",
+      "where": "サブイベント「なめくじの羽」",
+      "flag": "eq_nazo",
+      "from_poem": true
+    },
+    {
+      "id": "eq_hikari",
+      "name": "ひかり",
+      "line": "夜に住む貧しき魂には、神は光となって",
+      "effect": {
+        "element_boost": {
+          "heaven": 0.15
+        }
+      },
+      "desc": "天属性のわざの威力+15%",
+      "where": "サブイベント「迷子のなまえ」",
+      "flag": "eq_hikari",
+      "from_poem": true
+    },
+    {
+      "id": "eq_yoru",
+      "name": "よる",
+      "line": "夜に生まれる者もいる",
+      "effect": {
+        "element_boost": {
+          "night": 0.15
+        }
+      },
+      "desc": "夜属性のわざの威力+15%",
+      "where": "m31_corridor 夜の側の宝箱",
+      "flag": "eq_yoru",
+      "from_poem": true
+    },
+    {
+      "id": "eq_namida",
+      "name": "なみだ",
+      "line": "すべての涙は、永遠の中で赤子になる",
+      "effect": {
+        "endure_once": true
+      },
+      "desc": "戦闘ごとに1回だけ、倒れるはずの攻撃をいのち1で耐える",
+      "where": "みどりごを6体集める",
+      "flag": "eq_namida",
+      "from_poem": true
+    },
+    {
+      "id": "eq_mazushisa",
+      "name": "まずしさ",
+      "line": "貧しい男の古い銅貨は",
+      "effect": {
+        "crit_add": 10,
+        "farthing_mult": 0.5
+      },
+      "desc": "会心率+10。そのかわり戦闘で手に入るびろびろ半分",
+      "where": "未亡人の猫に餌をやった礼",
+      "flag": "eq_mazushisa",
+      "from_poem": true
+    },
+    {
+      "id": "eq_osanago",
+      "name": "おさなごの信",
+      "desc": "戦闘のはじめに喜びの糸+2。そのかわり「うたがい」に2倍かかりやすい",
+      "line": "赤子の信仰をあざける者は、老いと死にあざけられる",
+      "where": "サブイベント（sub_azakeru_done）",
+      "effect": {
+        "thread_start_joy": 2,
+        "status_weak": {
+          "doubt": 2.0
+        }
+      },
+      "flag": "eq_osanago",
+      "from_poem": true
+    },
+    {
+      "id": "eq_asobi",
+      "name": "あそび",
+      "desc": "戦闘で逃げるのが必ず成功し、エンカウントまでの歩数+25%",
+      "line": "子どものおもちゃと老人のりくつは、ふたつの季節の実",
+      "where": "サブイベント（sub_warashibe_done）",
+      "effect": {
+        "flee_always": true,
+        "encounter_steps_mult": 1.25
+      },
+      "flag": "eq_asobi",
+      "from_poem": true
+    },
+    {
+      "id": "eq_rikutsu",
+      "name": "りくつ",
+      "desc": "「みつめる」で敵の行動の理由（次に何をするか）が文で出る。こころ+10%",
+      "line": "子どものおもちゃと老人のりくつは、ふたつの季節の実",
+      "where": "サブイベント（sub_warashibe_done）",
+      "effect": {
+        "spr": 0.1,
+        "gaze_reason": true
+      },
+      "flag": "eq_rikutsu",
+      "from_poem": true
+    },
+    {
+      "id": "eq_yoku",
+      "name": "よく",
+      "desc": "手に入るびろびろ2倍。そのかわり最大いのち-15%",
+      "line": "王の衣も乞食のぼろも、守銭奴の袋の上の毒きのこ",
+      "where": "サブイベント（sub_shusendo_done）",
+      "effect": {
+        "birobiro_mult": 2.0,
+        "hp": -0.15
+      },
+      "flag": "eq_yoku",
+      "from_poem": true
+    },
+    {
+      "id": "eq_xihongshi",
+      "name": "西紅柿炒鶏蛋",
+      "desc": "たべものの「トマト」の効果が1.5倍。あらがいのはじめに喜びの糸+1と哀しみの糸+1（まぜて いためるから）。そのかわり、あらがいのあと たまに「……あまい？ しょっぱい？」と つぶやいて 1ひとまばたき 遅れる（10%）",
+      "line": "詩にはない。本「西红柿炒鸡蛋」（m30）から生まれた概念",
+      "where": "m30 の本「西红柿炒鸡蛋」を読んだあと、m30 のやおやでトマトを買うと、ガラガラヘビが「あまいか しょっぱいかで、くにが ふたつに わかれた そうですよ」と言って くれる",
+      "effect": {
+        "item_mult": {
+          "i_tomato": 1.5
+        },
+        "thread_start_joy": 1,
+        "thread_start_woe": 1,
+        "after_battle_stall_chance": 0.1
+      },
+      "flag": "eq_xihongshi",
+      "from_poem": false
+    },
+    {
+      "id": "eq_gainen",
+      "name": "概念",
+      "desc": "もうひとつの枠に つけた概念の効果を、もう一度かける（2倍になる。「そのかわり」も2倍）。ひとつだけで つけると なにも おこらない。説明文は「概念。」とだけ出る",
+      "line": "詩にはない。概念という概念",
+      "where": "終章で砂時計から m00 はこにわへ戻ると、すなのつぼがひとつ増えている。あけると「なにも はいっていない。……という 概念を 手に入れた。」",
+      "effect": {
+        "double_other_slot": true
+      },
+      "flag": "eq_gainen",
+      "from_poem": false
+    },
+    {
+      "id": "eq_seidou",
+      "name": "青銅の剣",
+      "desc": "くちばし+20%。そのかわり うたの威力-10%。剣そのものではなく「剣」という概念なので、だれも手に持たない（見た目は変わらない）",
+      "line": "詩にはない。だれかが いちばん はじめに 作った 武器の 概念",
+      "where": "m40 浜。波が引いたときだけ、砂から 緑青の つかが 出ている。しらべると「けんは ない。けん という かんがえ だけが のこっていた。」",
+      "effect": {
+        "atk": 0.2,
+        "uta_power": -0.1
+      },
+      "flag": "eq_seidou",
+      "from_poem": false
+    },
+    {
+      "id": "eq_yoku2",
+      "name": "欲",
+      "desc": "たべものの効果×1.5。そのかわり、たべものを1つ使うと もう1つ へる（たりないときは効果×1のまま）",
+      "line": "詩にはない。「よく」から ひらがなが ぬけおちた もの",
+      "where": "やおやで野菜を合計10こ買うと、ガラガラヘビが「おきゃくさん、かいかたに 欲が でてきましたね」と言ってくれる（どのマップのやおやでもよい）",
+      "effect": {
+        "item_mult_all": 1.5,
+        "item_extra_cost": 1
+      },
+      "flag": "eq_yoku2",
+      "from_poem": false
+    },
+    {
+      "id": "eq_yokubou",
+      "name": "欲望",
+      "desc": "いかりのたまる速さ×1.3（ベニとプロレ。ほかの仲間は会心+5）。そのかわり、あらがいのはじめに いのちが さいだいの5%へる",
+      "line": "詩にはない。「欲」に のぞみが くっついた もの",
+      "where": "m31 回廊の夜の側の姿見 (50, 19) を3回しらべる。3回目に、うつった《なまえ》が先に手をのばしてくる",
+      "effect": {
+        "rage_rate_mult": 1.3,
+        "crit_add_if_no_rage": 5,
+        "battle_start_hp_cost_ratio": 0.05,
+        "applies_to": [
+          "beni",
+          "rou"
+        ]
+      },
+      "flag": "eq_yokubou",
+      "from_poem": false
+    },
+    {
+      "id": "eq_byoutekizettai",
+      "name": "病的な絶対",
+      "desc": "この仲間のわざは必ず当たり、威力のゆれがなくなる（いつもただしい値のまんなか）。そのかわり、よちょう（会心）が出ず、敵のやまいのわざに必ずかかる",
+      "line": "詩にはない。まちがいのなさすぎるものは、やまいになる",
+      "where": "m31 回廊の昼と夜のさかい目 (35, 19)。まっすぐすぎる線をしらべる",
+      "effect": {
+        "always_hit": true,
+        "no_variance": true,
+        "no_crit": true,
+        "status_always_hit_self": true
+      },
+      "flag": "eq_byoutekizettai",
+      "from_poem": false
+    },
+    {
+      "id": "eq_sunadokei_heart",
+      "name": "砂時計の心臓",
+      "desc": "こころ+8・はやさ+10。戦闘開始時、喜びの糸+1",
+      "line": "落ちた砂がまた上へ戻るとき、世界は一拍だけ息をつく",
+      "where": "外伝・砂粒のなかの世界 西の書庫のすなのつぼ",
+      "effect": {
+        "spr": 8,
+        "spd": 10,
+        "start_joy": 1
+      },
+      "flag": "eq_sunadokei_heart",
+      "from_poem": false
+    },
+    {
+      "id": "eq_kago_key",
+      "name": "ひらかれた鍵",
+      "desc": "くちばし+12・会心+10。「かご」状態にならない",
+      "line": "鍵は最初から、内側のポケットに入っていた",
+      "where": "外伝・砂粒のなかの世界 東の鏡回廊のすなのつぼ",
+      "effect": {
+        "atk": 12,
+        "crit_add": 10,
+        "resist": [
+          "cage"
+        ]
+      },
+      "flag": "eq_kago_key",
+      "from_poem": false
+    },
+    {
+      "id": "eq_tenbin_weight",
+      "name": "かたむく天秤",
+      "desc": "まもり+10・こころ+10。戦闘開始時、喜びと悲しみの糸+1",
+      "line": "釣り合わないからこそ、世界は前へ転がる",
+      "where": "外伝・砂粒のなかの世界「記憶を量る天秤」を倒す",
+      "effect": {
+        "def": 10,
+        "spr": 10,
+        "start_joy": 1,
+        "start_woe": 1
+      },
+      "flag": "eq_tenbin_weight",
+      "from_poem": false
+    },
+    {
+      "id": "eq_eien_suna",
+      "name": "永遠のひと粒",
+      "desc": "いのち+40・くちばし+14・まもり+10・こころ+14・はやさ+8・会心+10",
+      "line": "一粒の砂に世界があり、一輪の野の花に天がある",
+      "where": "外伝・砂粒のなかの世界「名もなき製作者の影」を倒す",
+      "effect": {
+        "hp": 40,
+        "atk": 14,
+        "def": 10,
+        "spr": 14,
+        "spd": 8,
+        "crit_add": 10
+      },
+      "flag": "eq_eien_suna",
+      "from_poem": false
+    },
+    {
+      "id": "eq_chinmoku",
+      "name": "語りえぬもの",
+      "desc": "こころ+12・はね+8。「うたがい」状態にならない",
+      "line": "語りえぬものについては、沈黙しなければならない。",
+      "where": "特別会場・紅白歌合戦会場で紅白歌合戦を見届ける",
+      "effect": {
+        "spr": 12,
+        "def": 8,
+        "resist": [
+          "doubt"
+        ]
+      },
+      "flag": "eq_chinmoku",
+      "from_poem": false
+    },
+    {
+      "id": "eq_fuusha",
+      "name": "まわる羽根",
+      "desc": "つばさ+6・会心+5",
+      "line": "風が吹くから回るのではなく、回るから風が吹くように見える",
+      "where": "第1章・風車の丘のすなのつぼ",
+      "effect": {
+        "spd": 6,
+        "crit_add": 5
+      },
+      "flag": "eq_fuusha",
+      "from_poem": false
+    },
+    {
+      "id": "eq_onshitsu",
+      "name": "ガラスの露",
+      "desc": "いのち+18・こころ+5",
+      "line": "造花にも、朝になれば水滴だけは宿る",
+      "where": "第1章・ガラスの温室のすなのつぼ",
+      "effect": {
+        "hp": 18,
+        "spr": 5
+      },
+      "flag": "eq_onshitsu",
+      "from_poem": false
+    },
+    {
+      "id": "eq_kane_hibiki",
+      "name": "鳴らぬ鐘",
+      "desc": "はね+8・こころ+6。「おびえ」にならない",
+      "line": "鳴らない鐘ほど、耳の奥で長く響く",
+      "where": "第2章・さびた鐘楼のすなのつぼ",
+      "effect": {
+        "def": 8,
+        "spr": 6,
+        "resist": [
+          "fear"
+        ]
+      },
+      "flag": "eq_kane_hibiki",
+      "from_poem": false
+    },
+    {
+      "id": "eq_bouenkyou",
+      "name": "さかさの望遠鏡",
+      "desc": "こころ+10・会心+8",
+      "line": "遠くを小さく見れば、星もてのひらに乗る",
+      "where": "第3章・まばたきの天文台のすなのつぼ",
+      "effect": {
+        "spr": 10,
+        "crit_add": 8
+      },
+      "flag": "eq_bouenkyou",
+      "from_poem": false
+    },
+    {
+      "id": "eq_toudai",
+      "name": "ともしび",
+      "desc": "いのち+25・くちばし+8・戦闘開始時、喜びの糸+1",
+      "line": "海の果てでも、小さな火は消えずに待っている",
+      "where": "終章・果ての灯台のすなのつぼ",
+      "effect": {
+        "hp": 25,
+        "atk": 8,
+        "start_joy": 1
+      },
+      "flag": "eq_toudai",
+      "from_poem": false
+    },
+    {
+      "id": "eq_seika",
+      "name": "しずんだ和音",
+      "desc": "こころ+12・はね+6・戦闘開始時、悲しみの糸+1",
+      "line": "波の底に沈んだ歌は、塩の味になって残る",
+      "where": "終章・沈んだ聖歌隊の島のすなのつぼ",
+      "effect": {
+        "spr": 12,
+        "def": 6,
+        "start_woe": 1
+      },
+      "flag": "eq_seika",
+      "from_poem": false
+    },
+    {
+      "id": "eq_kago_fuchi",
+      "name": "鉄格子の風",
+      "desc": "くちばし+10・つばさ+10・会心+8",
+      "line": "格子のすき間を抜ける風だけは、どの籠よりも自由だ",
+      "where": "終章・鳥籠のふちのすなのつぼ",
+      "effect": {
+        "atk": 10,
+        "spd": 10,
+        "crit_add": 8
+      },
+      "flag": "eq_kago_fuchi",
+      "from_poem": false
+    }
+  ]
+}

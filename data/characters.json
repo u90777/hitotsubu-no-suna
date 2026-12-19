@@ -1,0 +1,124 @@
+[
+  {
+    "id": "beni",
+    "name": "ベニ",
+    "species": "コマドリ",
+    "role": "主人公・攻撃と天のうた。いかりゲージを持つ",
+    "favored_element": "heaven",
+    "join": "序章",
+    "base": {
+      "hp": 40,
+      "atk": 12,
+      "def": 9,
+      "spr": 10,
+      "spd": 11,
+      "luk": 8
+    },
+    "growth": {
+      "hp": 9.0,
+      "atk": 2.6,
+      "def": 1.8,
+      "spr": 2.2,
+      "spd": 1.8,
+      "luk": 1.0
+    },
+    "trait": "いかりゲージ（0〜100）。100で「天怒」状態。いかりは戦闘が終わっても半分残る",
+    "has_rage": true,
+    "can_tendo": true,
+    "kanjou_mult": 1.0,
+    "uta_mult": 1.0,
+    "can_kanjou": true
+  },
+  {
+    "id": "rou",
+    "name": "プロレ",
+    "species": "労働者",
+    "role": "打たれ強い力役。得意技はブルース（うた）。いかりゲージを持つ",
+    "favored_element": "sand",
+    "join": "第1章",
+    "base": {
+      "hp": 50,
+      "atk": 13,
+      "def": 12,
+      "spr": 6,
+      "spd": 7,
+      "luk": 6
+    },
+    "growth": {
+      "hp": 10.0,
+      "atk": 2.8,
+      "def": 2.2,
+      "spr": 1.0,
+      "spd": 1.1,
+      "luk": 0.8
+    },
+    "trait": "ブルース：かんじょうの威力×1.2、うたの威力×0.7（ブルースのうただけは、こころではなくくちばしで計算し×1.2）。いかりゲージ（0〜100）：ベニと同じようにたまり、たまるほど強くなる。天怒にはならず、弱くなる効果はない。手から生まれた道具：いのちが半分以下のとき、くちばし+25%",
+    "kanjou_mult": 1.2,
+    "uta_mult": 0.7,
+    "has_rage": true,
+    "can_tendo": false,
+    "can_kanjou": true,
+    "blues_uses_atk": true,
+    "blues_mult": 1.2
+  },
+  {
+    "id": "koorogi",
+    "name": "なめくじ",
+    "species": "コオロギ",
+    "role": "疑いへの答え。得意技は羽音（うた）",
+    "favored_element": "night",
+    "join": "第2章",
+    "base": {
+      "hp": 28,
+      "atk": 8,
+      "def": 6,
+      "spr": 14,
+      "spd": 15,
+      "luk": 14
+    },
+    "growth": {
+      "hp": 5.5,
+      "atk": 1.6,
+      "def": 1.2,
+      "spr": 2.8,
+      "spd": 2.4,
+      "luk": 1.6
+    },
+    "trait": "羽音：うたの威力×1.2、かんじょうの威力×0.7。謎で答える：「うたがい」にかからない",
+    "kanjou_mult": 0.7,
+    "uta_mult": 1.2,
+    "has_rage": false,
+    "can_tendo": false,
+    "can_kanjou": true
+  },
+  {
+    "id": "kami",
+    "name": "神",
+    "species": "神",
+    "role": "讃美歌だけで戦う。回復と天。ふたつの姿を持つ",
+    "favored_element": "heaven",
+    "join": "第3章",
+    "base": {
+      "hp": 60,
+      "atk": 10,
+      "def": 10,
+      "spr": 18,
+      "spd": 10,
+      "luk": 10
+    },
+    "growth": {
+      "hp": 11.0,
+      "atk": 2.0,
+      "def": 2.0,
+      "spr": 3.2,
+      "spd": 1.6,
+      "luk": 1.2
+    },
+    "trait": "讃美歌だけ：かんじょうを使えない（コマンドに出ない）。ふたつの姿：毎ラウンド「光の姿」（回復の讃美歌+30%）と「人の姿」（攻撃の讃美歌+30%）が入れ替わる。夜のマップでは光の姿から始まる",
+    "can_kanjou": false,
+    "has_rage": false,
+    "can_tendo": false,
+    "kanjou_mult": 1.0,
+    "uta_mult": 1.0
+  }
+]

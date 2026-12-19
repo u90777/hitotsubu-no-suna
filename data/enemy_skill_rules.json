@@ -1,0 +1,8 @@
+{
+  "normal_attack_power": 100,
+  "single_skill_power": 120,
+  "all_skill_power": 80,
+  "big_skill_power": 150,
+  "status_skill_power": 60,
+  "note": "敵のわざは名前の後ろのカッコで種類を判定：(全体)=all, (全体・大)=big all, 状態異常名+%=status_skill。その他はsingle_skill"
+}

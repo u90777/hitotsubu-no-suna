@@ -1,0 +1,356 @@
+{
+  "stat_formula": "floor(base + growth*(lv-1))",
+  "exp_formula": "floor(6 * lv^1.6)",
+  "samples": {
+    "beni": {
+      "Lv1": {
+        "hp": 40,
+        "atk": 12,
+        "def": 9,
+        "spr": 10,
+        "spd": 11,
+        "luk": 8
+      },
+      "Lv5": {
+        "hp": 76,
+        "atk": 22,
+        "def": 16,
+        "spr": 18,
+        "spd": 18,
+        "luk": 12
+      },
+      "Lv10": {
+        "hp": 121,
+        "atk": 35,
+        "def": 25,
+        "spr": 29,
+        "spd": 27,
+        "luk": 17
+      },
+      "Lv15": {
+        "hp": 166,
+        "atk": 48,
+        "def": 34,
+        "spr": 40,
+        "spd": 36,
+        "luk": 22
+      },
+      "Lv20": {
+        "hp": 211,
+        "atk": 61,
+        "def": 43,
+        "spr": 51,
+        "spd": 45,
+        "luk": 27
+      },
+      "Lv25": {
+        "hp": 256,
+        "atk": 74,
+        "def": 52,
+        "spr": 62,
+        "spd": 54,
+        "luk": 32
+      },
+      "Lv30": {
+        "hp": 301,
+        "atk": 87,
+        "def": 61,
+        "spr": 73,
+        "spd": 63,
+        "luk": 37
+      }
+    },
+    "rou": {
+      "Lv1": {
+        "hp": 50,
+        "atk": 13,
+        "def": 12,
+        "spr": 6,
+        "spd": 7,
+        "luk": 6
+      },
+      "Lv5": {
+        "hp": 90,
+        "atk": 24,
+        "def": 20,
+        "spr": 10,
+        "spd": 11,
+        "luk": 9
+      },
+      "Lv10": {
+        "hp": 140,
+        "atk": 38,
+        "def": 31,
+        "spr": 15,
+        "spd": 16,
+        "luk": 13
+      },
+      "Lv15": {
+        "hp": 190,
+        "atk": 52,
+        "def": 42,
+        "spr": 20,
+        "spd": 22,
+        "luk": 17
+      },
+      "Lv20": {
+        "hp": 240,
+        "atk": 66,
+        "def": 53,
+        "spr": 25,
+        "spd": 27,
+        "luk": 21
+      },
+      "Lv25": {
+        "hp": 290,
+        "atk": 80,
+        "def": 64,
+        "spr": 30,
+        "spd": 33,
+        "luk": 25
+      },
+      "Lv30": {
+        "hp": 340,
+        "atk": 94,
+        "def": 75,
+        "spr": 35,
+        "spd": 38,
+        "luk": 29
+      }
+    },
+    "koorogi": {
+      "Lv1": {
+        "hp": 28,
+        "atk": 8,
+        "def": 6,
+        "spr": 14,
+        "spd": 15,
+        "luk": 14
+      },
+      "Lv5": {
+        "hp": 50,
+        "atk": 14,
+        "def": 10,
+        "spr": 25,
+        "spd": 24,
+        "luk": 20
+      },
+      "Lv10": {
+        "hp": 77,
+        "atk": 22,
+        "def": 16,
+        "spr": 39,
+        "spd": 36,
+        "luk": 28
+      },
+      "Lv15": {
+        "hp": 105,
+        "atk": 30,
+        "def": 22,
+        "spr": 53,
+        "spd": 48,
+        "luk": 36
+      },
+      "Lv20": {
+        "hp": 132,
+        "atk": 38,
+        "def": 28,
+        "spr": 67,
+        "spd": 60,
+        "luk": 44
+      },
+      "Lv25": {
+        "hp": 160,
+        "atk": 46,
+        "def": 34,
+        "spr": 81,
+        "spd": 72,
+        "luk": 52
+      },
+      "Lv30": {
+        "hp": 187,
+        "atk": 54,
+        "def": 40,
+        "spr": 95,
+        "spd": 84,
+        "luk": 60
+      }
+    },
+    "kami": {
+      "Lv1": {
+        "hp": 60,
+        "atk": 10,
+        "def": 10,
+        "spr": 18,
+        "spd": 10,
+        "luk": 10
+      },
+      "Lv5": {
+        "hp": 104,
+        "atk": 18,
+        "def": 18,
+        "spr": 30,
+        "spd": 16,
+        "luk": 14
+      },
+      "Lv10": {
+        "hp": 159,
+        "atk": 28,
+        "def": 28,
+        "spr": 46,
+        "spd": 24,
+        "luk": 20
+      },
+      "Lv15": {
+        "hp": 214,
+        "atk": 38,
+        "def": 38,
+        "spr": 62,
+        "spd": 32,
+        "luk": 26
+      },
+      "Lv20": {
+        "hp": 269,
+        "atk": 48,
+        "def": 48,
+        "spr": 78,
+        "spd": 40,
+        "luk": 32
+      },
+      "Lv25": {
+        "hp": 324,
+        "atk": 58,
+        "def": 58,
+        "spr": 94,
+        "spd": 48,
+        "luk": 38
+      },
+      "Lv30": {
+        "hp": 379,
+        "atk": 68,
+        "def": 68,
+        "spr": 110,
+        "spd": 56,
+        "luk": 44
+      }
+    }
+  },
+  "exp_table": [
+    {
+      "lv": 1,
+      "exp_to_next": 6
+    },
+    {
+      "lv": 2,
+      "exp_to_next": 18
+    },
+    {
+      "lv": 3,
+      "exp_to_next": 34
+    },
+    {
+      "lv": 4,
+      "exp_to_next": 55
+    },
+    {
+      "lv": 5,
+      "exp_to_next": 78
+    },
+    {
+      "lv": 6,
+      "exp_to_next": 105
+    },
+    {
+      "lv": 7,
+      "exp_to_next": 134
+    },
+    {
+      "lv": 8,
+      "exp_to_next": 167
+    },
+    {
+      "lv": 9,
+      "exp_to_next": 201
+    },
+    {
+      "lv": 10,
+      "exp_to_next": 238
+    },
+    {
+      "lv": 11,
+      "exp_to_next": 278
+    },
+    {
+      "lv": 12,
+      "exp_to_next": 319
+    },
+    {
+      "lv": 13,
+      "exp_to_next": 363
+    },
+    {
+      "lv": 14,
+      "exp_to_next": 409
+    },
+    {
+      "lv": 15,
+      "exp_to_next": 456
+    },
+    {
+      "lv": 16,
+      "exp_to_next": 506
+    },
+    {
+      "lv": 17,
+      "exp_to_next": 558
+    },
+    {
+      "lv": 18,
+      "exp_to_next": 611
+    },
+    {
+      "lv": 19,
+      "exp_to_next": 667
+    },
+    {
+      "lv": 20,
+      "exp_to_next": 724
+    },
+    {
+      "lv": 21,
+      "exp_to_next": 782
+    },
+    {
+      "lv": 22,
+      "exp_to_next": 843
+    },
+    {
+      "lv": 23,
+      "exp_to_next": 905
+    },
+    {
+      "lv": 24,
+      "exp_to_next": 969
+    },
+    {
+      "lv": 25,
+      "exp_to_next": 1034
+    },
+    {
+      "lv": 26,
+      "exp_to_next": 1101
+    },
+    {
+      "lv": 27,
+      "exp_to_next": 1170
+    },
+    {
+      "lv": 28,
+      "exp_to_next": 1240
+    },
+    {
+      "lv": 29,
+      "exp_to_next": 1312
+    }
+  ]
+}

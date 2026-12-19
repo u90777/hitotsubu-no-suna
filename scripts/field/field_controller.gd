@@ -1,0 +1,1632 @@
+extends Node2D
+class_name FieldController
+
+## Main exploration controller for all 12 maps (plus m50_hakoniwa_end).
+## Manages 8-way movement, followers, chapter gimmicks, object sprites,
+## encounters, interactions, battle overlay, menu overlay, and HUD.
+
+const TILE = 16
+const WALK_SPEED = 80.0
+const DASH_MULT = 1.6
+
+var map_renderer: MapRenderer
+var objects_layer: Node2D
+var actors_layer: Node2D
+var fx_layer: Node2D
+var camera: Camera2D
+
+var player_pos: Vector2 = Vector2.ZERO
+var player_sprite: Sprite2D
+var player_dir: int = 0 # 0=down, 1=left, 2=right, 3=up
+var anim_timer: float = 0.0
+var trail: Array = [] # [{pos: Vector2, dir: int}]
+var follower_sprites: Array[Sprite2D] = []
+
+var jumping: bool = false
+var jump_from: Vector2 = Vector2.ZERO
+var jump_to: Vector2 = Vector2.ZERO
+var jump_t: float = 0.0
+
+# Map runtime state
+var map_objects: Array = [] # runtime object dicts with sprite ref
+var push_boxes: Dictionary = {} # Vector2i -> Sprite2D (m20)
+var deer_tile: Vector2i = Vector2i(-1, -1)
+var deer_sprite: Sprite2D = null
+var last_tile: Vector2i = Vector2i(-1, -1)
+var half_step_accum: float = 0.0
+
+# Chapter gimmicks
+var tremor_timer: float = 0.0
+var shake_timer: float = 0.0
+var tide_timer: float = 0.0
+var tide_is_low: bool = true
+var gaze_active: bool = false
+var s18_feathers_spawned: Array = []
+
+# Overlays
+var dialogue_box: DialogueBox
+var event_manager: Node
+var hud_layer: CanvasLayer
+var map_name_label: Label
+var hint_label: Label
+var gimmick_label: Label
+var party_hud_box: VBoxContainer
+var interact_prompt_panel: PanelContainer
+var interact_prompt_label: Label
+var minimap_overlay: MinimapOverlay
+var rage_bar_bg: Control
+var darkness_overlay: ColorRect
+var gaze_overlay: ColorRect
+var three_eyes_sprite: TextureRect
+var toast_panel: PanelContainer
+var toast_label: Label
+var toast_timer: float = 0.0
+var touch_controls: CanvasLayer
+
+var _tex_cache: Dictionary = {}
+var _active_battle: Node = null
+var _active_menu: Node = null
+var _active_shop: Node = null
+var _active_book: Node = null
+var _feather_particles: Array = []
+var _portal_cooldown: float = 0.0
+var _ambient_overlay: Control
+var _ambient_particles: Array = []
+var _ambient_time: float = 0.0
+
+
+func _ready() -> void:
+	Game.active_field = self
+	Game.in_battle = false
+	Game.in_menu = false
+	Game.in_event = false
+
+	_build_scene_tree()
+	Game.three_eyes_requested.connect(_on_three_eyes)
+	Game.achievement_unlocked.connect(_on_achievement)
+	Game.input_device_changed.connect(func(_d): _update_hint_text())
+	Game.state_changed.connect(_on_game_state_changed)
+
+	load_map(Game.map_id, Game.player_tile)
+	call_deferred("_run_post_load_events")
+
+
+func _exit_tree() -> void:
+	if Game.active_field == self:
+		Game.active_field = null
+
+
+func _build_scene_tree() -> void:
+	map_renderer = MapRenderer.new()
+	map_renderer.name = "MapRenderer"
+	add_child(map_renderer)
+
+	objects_layer = Node2D.new()
+	objects_layer.name = "ObjectsLayer"
+	add_child(objects_layer)
+
+	actors_layer = Node2D.new()
+	actors_layer.name = "ActorsLayer"
+	actors_layer.y_sort_enabled = true
+	add_child(actors_layer)
+
+	fx_layer = Node2D.new()
+	fx_layer.name = "FXLayer"
+	add_child(fx_layer)
+
+	player_sprite = Sprite2D.new()
+	player_sprite.name = "PlayerSprite"
+	player_sprite.centered = true
+	player_sprite.region_enabled = true
+	actors_layer.add_child(player_sprite)
+
+	camera = Camera2D.new()
+	camera.name = "Camera2D"
+	camera.enabled = true
+	add_child(camera)
+
+	# DialogueBox
+	var dlg_scene: PackedScene = load("res://scenes/ui/dialogue_box.tscn")
+	dialogue_box = dlg_scene.instantiate()
+	add_child(dialogue_box)
+
+	# EventManager
+	var ev_script: Script = load("res://scripts/events/event_manager.gd")
+	event_manager = Node.new()
+	event_manager.name = "EventManager"
+	event_manager.set_script(ev_script)
+	add_child(event_manager)
+	event_manager.setup(self, dialogue_box)
+
+	# HUD
+	_build_hud()
+
+	# Touch Controls (Android)
+	if ResourceLoader.exists("res://scripts/ui/touch_controls.gd"):
+		var tc_script: Script = load("res://scripts/ui/touch_controls.gd")
+		touch_controls = CanvasLayer.new()
+		touch_controls.name = "TouchControls"
+		touch_controls.set_script(tc_script)
+		add_child(touch_controls)
+
+
+func _build_hud() -> void:
+	hud_layer = CanvasLayer.new()
+	hud_layer.layer = 10
+	add_child(hud_layer)
+
+	darkness_overlay = ColorRect.new()
+	darkness_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	darkness_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	darkness_overlay.color = Color(0.02, 0.02, 0.05, 0.0)
+	darkness_overlay.visible = false
+	hud_layer.add_child(darkness_overlay)
+
+	gaze_overlay = ColorRect.new()
+	gaze_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gaze_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gaze_overlay.color = Color(0.95, 0.84, 0.42, 0.14)
+	gaze_overlay.visible = false
+	hud_layer.add_child(gaze_overlay)
+
+	# Top-left: Party HP & Rage compact visual HUD
+	var party_panel = PanelContainer.new()
+	party_panel.position = Vector2(8, 6)
+	party_panel.custom_minimum_size = Vector2(158, 28)
+	hud_layer.add_child(party_panel)
+
+	party_hud_box = VBoxContainer.new()
+	party_hud_box.add_theme_constant_override("separation", 2)
+	party_panel.add_child(party_hud_box)
+
+	# Top-right: Map name, birobiro, and chapter gimmick status
+	var top_panel = PanelContainer.new()
+	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_panel.offset_left = -288
+	top_panel.offset_right = -8
+	top_panel.offset_top = 6
+	top_panel.offset_bottom = 44
+	hud_layer.add_child(top_panel)
+
+	var top_vbox = VBoxContainer.new()
+	top_vbox.add_theme_constant_override("separation", 1)
+	top_panel.add_child(top_vbox)
+
+	map_name_label = Label.new()
+	map_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	map_name_label.add_theme_font_size_override("font_size", 10)
+	top_vbox.add_child(map_name_label)
+
+	gimmick_label = Label.new()
+	gimmick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	gimmick_label.add_theme_font_size_override("font_size", 9)
+	gimmick_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.52))
+	gimmick_label.visible = false
+	top_vbox.add_child(gimmick_label)
+
+	# Context interaction prompt badge (bottom-center above hint bar)
+	interact_prompt_panel = PanelContainer.new()
+	interact_prompt_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	interact_prompt_panel.offset_left = 190
+	interact_prompt_panel.offset_right = -190
+	interact_prompt_panel.offset_top = -54
+	interact_prompt_panel.offset_bottom = -30
+	interact_prompt_panel.visible = false
+	hud_layer.add_child(interact_prompt_panel)
+
+	interact_prompt_label = Label.new()
+	interact_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	interact_prompt_label.add_theme_font_size_override("font_size", 10)
+	interact_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
+	interact_prompt_panel.add_child(interact_prompt_label)
+
+	var hint_panel = PanelContainer.new()
+	hint_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hint_panel.offset_left = 8
+	hint_panel.offset_top = -24
+	hint_panel.offset_right = 540
+	hint_panel.offset_bottom = -4
+	hud_layer.add_child(hint_panel)
+
+	hint_label = Label.new()
+	hint_label.add_theme_font_size_override("font_size", 9)
+	hint_label.add_theme_color_override("font_color", Color(0.84, 0.8, 0.74))
+	hint_panel.add_child(hint_label)
+
+	# Minimap overlay (すなのめ)
+	minimap_overlay = MinimapOverlay.new()
+	hud_layer.add_child(minimap_overlay)
+
+	# Three Eyes silent overlay
+	three_eyes_sprite = TextureRect.new()
+	three_eyes_sprite.custom_minimum_size = Vector2(96, 32)
+	three_eyes_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	three_eyes_sprite.visible = false
+	hud_layer.add_child(three_eyes_sprite)
+
+	# Achievement toast
+	toast_panel = PanelContainer.new()
+	toast_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	toast_panel.offset_left = -250
+	toast_panel.offset_right = -8
+	toast_panel.offset_top = 48
+	toast_panel.offset_bottom = 80
+	toast_panel.visible = false
+	hud_layer.add_child(toast_panel)
+
+	toast_label = Label.new()
+	toast_label.add_theme_font_size_override("font_size", 11)
+	toast_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+	toast_panel.add_child(toast_label)
+
+	# Atmospheric vignette & per-map drifting environmental particles (behind HUD panels)
+	_ambient_overlay = Control.new()
+	_ambient_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ambient_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ambient_overlay.draw.connect(_on_ambient_draw)
+	hud_layer.add_child(_ambient_overlay)
+	hud_layer.move_child(_ambient_overlay, 0)
+	_init_ambient_particles()
+
+
+func _load_tex(path: String) -> Texture2D:
+	if _tex_cache.has(path):
+		return _tex_cache[path]
+	if ResourceLoader.exists(path):
+		var t: Texture2D = load(path)
+		_tex_cache[path] = t
+		return t
+	return null
+
+
+func load_map(mid: String, spawn_tile: Vector2i) -> void:
+	Game.map_id = mid
+	map_renderer.setup(mid)
+	player_pos = Vector2(spawn_tile.x * TILE + 8, spawn_tile.y * TILE + 8)
+	last_tile = spawn_tile
+	Game.player_tile = spawn_tile
+	_portal_cooldown = 0.35
+	tremor_timer = 0.0
+	tide_timer = 0.0
+	tide_is_low = true
+	gaze_active = false
+	s18_feathers_spawned.clear()
+
+	# Audio
+	AudioManager.play_bgm(AudioManager.get_bgm_for_map(mid))
+
+	# Camera zoom & limits (crisp ~2x RPG framing so sprites and maps fill the HD screen)
+	if mid == "m00_hakoniwa" or mid == "m50_hakoniwa_end":
+		camera.zoom = Vector2(1.75, 1.75)
+		camera.limit_left = -10000
+		camera.limit_right = 10000
+		camera.limit_top = -10000
+		camera.limit_bottom = 10000
+		camera.position = Vector2(map_renderer.map_w * TILE * 0.5, map_renderer.map_h * TILE * 0.5)
+	elif mid == "m21_hell_under" or mid == "m21_hell_cockpit":
+		camera.zoom = Vector2(2.0, 2.0)
+		camera.limit_left = -10000
+		camera.limit_right = 10000
+		camera.limit_top = -10000
+		camera.limit_bottom = 10000
+		camera.position = Vector2(map_renderer.map_w * TILE * 0.5, map_renderer.map_h * TILE * 0.5)
+	else:
+		camera.zoom = Vector2(2.0, 2.0)
+		camera.limit_left = 0
+		camera.limit_top = 0
+		camera.limit_right = maxi(320, map_renderer.map_w * TILE)
+		camera.limit_bottom = maxi(180, map_renderer.map_h * TILE)
+
+	_rebuild_map_objects()
+	_rebuild_followers()
+	_update_player_visual()
+	_update_hud()
+	_update_hint_text()
+
+
+func _rebuild_map_objects() -> void:
+	for c in objects_layer.get_children():
+		c.queue_free()
+	map_objects.clear()
+	push_boxes.clear()
+	deer_tile = Vector2i(-1, -1)
+	deer_sprite = null
+
+	var md = Data.get_map_data(Game.map_id)
+	var deer_spots: Array = []
+
+	for raw_obj in md.get("objects", []):
+		var obj: Dictionary = raw_obj.duplicate(true)
+		var ch: String = str(obj.get("ch", ""))
+		var x: int = int(obj.get("x", 0))
+		var y: int = int(obj.get("y", 0))
+		var nm: String = str(obj.get("name", ""))
+
+		# Mohemohe subtle position shift on hourglass return
+		if Game.map_id == "m21_hell" and nm.contains("モヘモヘ") and Game.mohemohe_shift > 0:
+			x = clampi(x + (Game.mohemohe_shift % 3) - 1, 2, 37)
+			obj["x"] = x
+
+		if ch == "d":
+			deer_spots.append(Vector2i(x, y))
+			continue
+
+		if ch == "X":
+			var bsp = Sprite2D.new()
+			bsp.texture = _load_tex("res://art/npcs/obj_box.png")
+			bsp.position = Vector2(x * TILE + 8, y * TILE + 8)
+			objects_layer.add_child(bsp)
+			push_boxes[Vector2i(x, y)] = bsp
+			continue
+
+		var sp = Sprite2D.new()
+		sp.position = Vector2(x * TILE + 8, y * TILE + 8)
+		sp.texture = _pick_object_texture(ch, nm, x, y)
+		if ch == "n":
+			sp.scale = Vector2(0.24, 0.24)
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		elif ch == "B" and sp.texture != null and sp.texture.get_width() >= 100:
+			sp.scale = Vector2(0.14, 0.14)
+			sp.position.y -= 5.0
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		elif ch == "@" and sp.texture != null and sp.texture.get_height() >= 28:
+			var sc_f = 0.58 if (nm.contains("プロレ") or nm.contains("迷子")) else 0.54
+			sp.scale = Vector2(sc_f, sc_f)
+			sp.position.y -= (sp.texture.get_height() * sc_f - 16.0) * 0.45
+		objects_layer.add_child(sp)
+		obj["sprite"] = sp
+		map_objects.append(obj)
+
+	# 50% chance to spawn Wild Deer (さまよう野鹿) on one 'd' marker
+	if deer_spots.size() > 0 and randf() < 0.5:
+		deer_tile = deer_spots[randi() % deer_spots.size()]
+		deer_sprite = Sprite2D.new()
+		deer_sprite.texture = _load_tex("res://art/npcs/npc_deer.png")
+		deer_sprite.position = Vector2(deer_tile.x * TILE + 8, deer_tile.y * TILE + 8)
+		objects_layer.add_child(deer_sprite)
+
+	# S18 lark feathers on m40 shore during low tide
+	if Game.map_id == "m40_shore" and Game.get_flag("s18_started") and not Game.get_flag("sub_hibari_done"):
+		for idx in range(3):
+			if Game.get_flag("s18_feather_%d" % idx):
+				continue
+			var fpos = Vector2i(14 + idx * 10, 27)
+			var fsp = Sprite2D.new()
+			fsp.texture = _load_tex("res://art/npcs/obj_crumb.png")
+			fsp.position = Vector2(fpos.x * TILE + 8, fpos.y * TILE + 8)
+			objects_layer.add_child(fsp)
+			map_objects.append({"ch": "i", "x": fpos.x, "y": fpos.y, "name": "ひばりの羽%d" % (idx + 1), "feather_idx": idx, "sprite": fsp})
+
+	refresh_object_visibility()
+
+
+func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
+	match ch:
+		"S": return _load_tex("res://art/npcs/obj_torinosu.png")
+		"y": return _load_tex("res://art/npcs/npc_snake_shop.png")
+		"b": return _load_tex("res://art/npcs/obj_book.png")
+		"c": return _load_tex("res://art/npcs/obj_pot.png")
+		"k": return _load_tex("res://art/npcs/obj_sign.png")
+		"n":
+			var o = Data.get_oddity_at(Game.map_id, x, y)
+			if o.is_empty():
+				for cand in Data.oddities_list:
+					if cand["map"] == Game.map_id and nm.contains(cand["name"]):
+						o = cand
+						break
+			if not o.is_empty():
+				var opath = "res://art/oddities/%s.png" % str(o["id"])
+				if ResourceLoader.exists(opath):
+					return _load_tex(opath)
+			var custom_odd_map = {
+				"ひだりまきの つむじかぜ": "odd_x01",
+				"空のネジ山": "odd_x02",
+				"羽根のない風見鶏": "odd_x03",
+				"水滴だけの鉢植え": "odd_x04",
+				"曇った体温計": "odd_x05",
+				"造花の種袋（中身はボタン）": "odd_x06",
+				"舌のない巨大な鐘": "odd_x07",
+				"ふるえる振子": "odd_x08",
+				"鳩の羽でできた時計の針": "odd_x09",
+				"まばたきする天球儀": "odd_x10",
+				"欠けた十三番目の星": "odd_x11",
+				"裏返った望遠鏡の筒": "odd_x12",
+				"濡れないマッチ箱": "odd_x13",
+				"声の詰まったガラス瓶": "odd_x14",
+				"塩で固まった羅針盤": "odd_x15",
+				"水没したパイプオルガン": "odd_x16",
+				"泡を吐くメトロノーム": "odd_x17",
+				"休符だけの楽譜台": "odd_x18",
+				"外側の風が鳴る空き瓶": "odd_x19",
+				"曲がった鉄格子の切れ端": "odd_x20",
+				"紙じゃない草の押し花": "odd_x21",
+			}
+			if custom_odd_map.has(nm):
+				return _load_tex("res://art/oddities/%s.png" % str(custom_odd_map[nm]))
+			return _load_tex("res://art/npcs/obj_oddity.png")
+		"r": return _load_tex("res://art/npcs/obj_treadmill.png")
+		"F": return _load_tex("res://art/npcs/obj_flower_big.png")
+		"p": return _load_tex("res://art/npcs/obj_poem.png")
+		"s": return _load_tex("res://art/npcs/obj_sand.png")
+		"m": return _load_tex("res://art/npcs/npc_babe.png")
+		"T": return _load_tex("res://art/npcs/obj_tools.png")
+		"G": return _load_tex("res://art/npcs/obj_gate.png")
+		"H", "h", "D", "E", "^", "v":
+			return _load_tex("res://art/npcs/obj_portal.png")
+		"i":
+			if nm.contains("灯"): return _load_tex("res://art/npcs/obj_lamp.png")
+			return _load_tex("res://art/npcs/obj_crumb.png")
+		"B":
+			if nm.contains("監督官"): return _load_tex("res://art/enemies/ene_b_kantokukan.png")
+			if nm.contains("皇帝"): return _load_tex("res://art/enemies/ene_b_koutei.png")
+			if nm.contains("疑う者"): return _load_tex("res://art/enemies/ene_b_utagau.png")
+			if nm.contains("守銭奴"): return _load_tex("res://art/enemies/ene_b_shusendo.png")
+			if nm.contains("天秤"): return _load_tex("res://art/enemies/ene_b_tenbin.png")
+			if nm.contains("製作者"): return _load_tex("res://art/enemies/ene_b_archetype.png")
+			if nm.contains("巨車輪"): return _load_tex("res://art/enemies/ene_b_windfarm.png")
+			if nm.contains("温室の女王"): return _load_tex("res://art/enemies/ene_b_greenhouse.png")
+			if nm.contains("大鐘の守人"): return _load_tex("res://art/enemies/ene_b_belltower.png")
+			if nm.contains("星読み師"): return _load_tex("res://art/enemies/ene_b_observatory.png")
+			if nm.contains("黒灯守"): return _load_tex("res://art/enemies/ene_b_lighthouse.png")
+			if nm.contains("聖歌隊の長"): return _load_tex("res://art/enemies/ene_b_sunken_choir.png")
+			return _load_tex("res://art/npcs/npc_generic.png")
+		"@":
+			# Special Party Character Pre-Join Sprites!
+			if nm.contains("プロレ"): return _load_tex("res://art/npcs/npc_party_rou.png")
+			if nm.contains("迷子"): return _load_tex("res://art/npcs/npc_party_kami_child.png")
+			# New Philosophers, Kouhaku & Postgame Characters!
+			if nm.contains("ディオニュソス") or nm.contains("ソフィスト"): return _load_tex("res://art/npcs/npc_dionysus.png")
+			if nm.contains("ヘーゲル"): return _load_tex("res://art/npcs/npc_hegel.png")
+			if nm.contains("ウィトゲンシュタイン"): return _load_tex("res://art/npcs/npc_wittgenstein.png")
+			if nm.contains("カント"): return _load_tex("res://art/npcs/npc_kant.png")
+			if nm.contains("赤い外套"): return _load_tex("res://art/npcs/npc_red_guest.png")
+			if nm.contains("袋に詰める"): return _load_tex("res://art/npcs/npc_wind_bagger.png")
+			if nm.contains("ガラスを拭く"): return _load_tex("res://art/npcs/npc_glass_boy.png")
+			if nm.contains("音を拾い集める"): return _load_tex("res://art/npcs/npc_sound_granny.png")
+			if nm.contains("虫飼い"): return _load_tex("res://art/npcs/npc_star_bugkeeper.png")
+			if nm.contains("波の数"): return _load_tex("res://art/npcs/npc_wave_counter.png")
+			if nm.contains("ソプラノ"): return _load_tex("res://art/npcs/npc_silent_soprano.png")
+			if nm.contains("見張り"): return _load_tex("res://art/npcs/npc_sky_watcher.png")
+			if nm.contains("書記官") or nm.contains("天文学者"): return _load_tex("res://art/npcs/npc_archivist.png")
+			if nm.contains("鏡") or nm.contains("楽譜") or nm.contains("紙飛行機"): return _load_tex("res://art/npcs/npc_mirror_child.png")
+			if nm.contains("詩人") or nm.contains("指揮者") or nm.contains("灯台守"): return _load_tex("res://art/npcs/npc_broken_poet.png")
+			if nm.contains("まんじゅう"): return _load_tex("res://art/npcs/npc_manju_vendor.png")
+			if nm.contains("梯子"): return _load_tex("res://art/npcs/obj_sign.png")
+			# Diverse Human Residents!
+			if nm.contains("紡ぎ手A") or nm.contains("糸くず") or nm.contains("レンズ"): return _load_tex("res://art/npcs/npc_spinner_a.png")
+			if nm.contains("紡ぎ手B") or nm.contains("霧吹き"): return _load_tex("res://art/npcs/npc_spinner_b.png")
+			if nm.contains("紡ぎ手C") or nm.contains("手紙売り"): return _load_tex("res://art/npcs/npc_spinner_c.png")
+			if nm.contains("紡ぎ手D") or nm.contains("紡ぎ手") or nm.contains("収集家"): return _load_tex("res://art/npcs/npc_spinner_d.png")
+			if nm.contains("あざける者"): return _load_tex("res://art/npcs/npc_mocker.png")
+			if nm.contains("屋根職人") or nm.contains("歯車職人") or nm.contains("修理屋"): return _load_tex("res://art/npcs/npc_roofer.png")
+			if nm.contains("王冠屋") or nm.contains("オルガン"): return _load_tex("res://art/npcs/npc_crownmaker.png")
+			if nm.contains("パン屋") or nm.contains("庭師"): return _load_tex("res://art/npcs/npc_baker.png")
+			if nm.contains("乞食"): return _load_tex("res://art/npcs/npc_beggar.png")
+			if nm.contains("兵士"): return _load_tex("res://art/npcs/npc_soldier.png")
+			if nm.contains("子どもと老人") or nm.contains("風車番"): return _load_tex("res://art/npcs/npc_child_elder.png")
+			if nm.contains("床下の男"): return _load_tex("res://art/npcs/npc_underfloor.png")
+			if nm.contains("給金まどぐち"): return _load_tex("res://art/npcs/npc_window.png")
+			if nm.contains("魂") or nm.contains("たましい") or nm.contains("星座"):
+				var s_idx = (absi(x + y / 2) % 4) + 1
+				return _load_tex("res://art/npcs/npc_soul_%d.png" % s_idx)
+			# Distinct World Creatures & Objects!
+			if nm.contains("太陽"): return _load_tex("res://art/npcs/npc_moon.png" if Game.is_night else "res://art/npcs/npc_sun.png")
+			if nm.contains("羊") or nm.contains("子羊"): return _load_tex("res://art/npcs/npc_lamb.png")
+			if nm.contains("かかし"): return _load_tex("res://art/npcs/npc_scarecrow.png")
+			if nm.contains("花の中") or nm.contains("造花"): return _load_tex("res://art/npcs/npc_flowers_face.png")
+			if nm.contains("小鳥") or nm.contains("鐘撞き鳥") or nm.contains("数える鳥") or nm.contains("カモメ"): return _load_tex("res://art/npcs/npc_bird.png")
+			if nm.contains("毛虫"): return _load_tex("res://art/npcs/npc_caterpillar.png")
+			if nm.contains("蟻"): return _load_tex("res://art/npcs/npc_ant_surveyor.png")
+			if nm.contains("鷲"): return _load_tex("res://art/npcs/npc_eagle_surveyor.png")
+			if nm.contains("蝶"): return _load_tex("res://art/npcs/npc_butterfly.png")
+			if nm.contains("たんぽぽ"): return _load_tex("res://art/npcs/npc_dandelion.png")
+			if nm.contains("カエル"): return _load_tex("res://art/npcs/npc_frog_phone.png")
+			if nm.contains("馬"): return _load_tex("res://art/npcs/npc_horse.png")
+			if nm.contains("ミソサザイ"): return _load_tex("res://art/npcs/npc_wren.png")
+			if nm.contains("鳩"): return _load_tex("res://art/npcs/npc_dove.png")
+			if nm.contains("犬"): return _load_tex("res://art/npcs/npc_dog.png")
+			if nm.contains("猫"): return _load_tex("res://art/npcs/npc_cat.png")
+			if nm.contains("座長"): return _load_tex("res://art/npcs/npc_owl_ringmaster.png")
+			if nm.contains("雄鶏"): return _load_tex("res://art/npcs/npc_rooster_crowd.png")
+			if nm.contains("ふくろう"): return _load_tex("res://art/npcs/npc_owl.png")
+			if nm.contains("脳"): return _load_tex("res://art/npcs/npc_brain.png")
+			if nm.contains("ウサギ"): return _load_tex("res://art/npcs/npc_hare.png")
+			if nm.contains("ひばり"): return _load_tex("res://art/npcs/npc_lark.png")
+			if nm.contains("砂時計"): return _load_tex("res://art/npcs/npc_hourglass.png")
+			return _load_tex("res://art/npcs/npc_generic.png")
+		_:
+			return null
+
+
+func refresh_object_visibility() -> void:
+	for obj in map_objects:
+		var sp: Sprite2D = obj.get("sprite")
+		if sp == null:
+			continue
+		var ch: String = str(obj.get("ch", ""))
+		var x: int = int(obj.get("x", 0))
+		var y: int = int(obj.get("y", 0))
+		var nm: String = str(obj.get("name", ""))
+		var vis = true
+		var solid = ch in ["@", "B", "S", "y", "b", "c", "k", "n", "r", "F", "T", "G"]
+
+		if ch in ["*", "l"]:
+			vis = false
+			solid = false
+
+		# Map-specific visibility & state updates
+		if Game.map_id == "m00_hakoniwa":
+			if ch == "@" and nm.contains("太陽"):
+				sp.texture = _load_tex("res://art/npcs/npc_moon.png" if Game.is_night else "res://art/npcs/npc_sun.png")
+			if ch == "k" and x == 9 and y == 2:
+				vis = Game.chapter >= 4 and Game.get_sign_count() >= 38
+				solid = vis
+			if ch == "c" and x == 6 and y == 3:
+				vis = Game.chapter >= 4
+				solid = vis
+		elif Game.map_id == "m10_meadow":
+			if ch == "T" and Game.get_flag("ch1_rou_joined"):
+				vis = false
+				solid = false
+			if ch == "@" and nm.contains("プロレ") and Game.get_flag("ch1_rou_joined"):
+				vis = false
+				solid = false
+			if ch == "H" and not Game.get_flag("ch1_boss_done"):
+				vis = false
+			if (x == 54 and y == 20) or (x == 46 and y == 28):
+				vis = Game.is_night and not Game.get_flag("sub_nojika_done")
+				solid = vis and ch == "@"
+		elif Game.map_id == "m11_web":
+			if ch == "@" and nm.contains("ミソサザイ") and Game.get_flag("ch1_wren_freed"):
+				vis = false
+				solid = false
+			if ch == "B" and Game.get_flag("ch1_boss_done"):
+				vis = false
+				solid = false
+			if ch == "b" and x == 20 and y == 2:
+				vis = Game.get_flag("ch1_boss_done")
+				solid = vis
+			if ch == "D" and x == 27 and y == 3:
+				var unlocked = bool(Game.get_flag("ch1_boss_done"))
+				sp.texture = _load_tex("res://art/npcs/obj_gate.png")
+				vis = not unlocked
+				solid = not unlocked
+		elif Game.map_id == "m20_dovecote_2f":
+			if ch == "E" and x == 25 and y == 2:
+				vis = Game.get_flag("ch2_boss_done")
+		elif Game.map_id == "m21_hell":
+			if ch == "B" and Game.get_flag("ch2_boss_done"):
+				vis = false
+				solid = false
+			if ch == "D" and x == 12 and y == 26:
+				vis = Game.is_carrying_soul_lamp
+		elif Game.map_id == "m30_gate":
+			if ch == "G" and x == 15 and y == 12:
+				vis = not Game.get_flag("ch3_dog_fed")
+				solid = vis
+			if ch == "@" and nm.contains("迷子"):
+				vis = Game.get_flag("ch3_dog_fed") and not Game.get_flag("ch3_kami_joined")
+				solid = vis
+			if ch == "i" and nm.contains("パンくず"):
+				var cflag = "crumb_%d_%d" % [x, y]
+				vis = not Game.get_flag(cflag)
+		elif Game.map_id == "m32_throne":
+			if ch == "b" and x == 13 and y == 11:
+				vis = Game.get_flag("ch3_boss_done")
+				solid = vis
+			if ch == "E" and x == 12 and y == 2:
+				vis = Game.get_flag("ch3_boss_done")
+		elif Game.map_id == "m40_shore":
+			if ch == "B" and nm.contains("守銭奴") and Game.get_flag("sub_shusendo_done"):
+				vis = false
+				solid = false
+			if (x == 30 and y == 27) or (x == 33 and y == 28) or (x == 36 and y == 28) or nm.contains("ひばりの羽"):
+				vis = tide_is_low
+			if x == 33 and y == 28 and Game.get_flag("eq_seidou"):
+				vis = false
+			if obj.has("feather_idx") and Game.get_flag("s18_feather_%d" % int(obj["feather_idx"])):
+				vis = false
+		elif Game.map_id == "m60_sunanosoko":
+			if ch == "B" and nm.contains("天秤") and Game.get_flag("post_tenbin_done"):
+				vis = false
+				solid = false
+			if ch == "G" and x == 20 and y == 9:
+				vis = not Game.get_flag("post_tenbin_done")
+				solid = vis
+			if ch == "B" and nm.contains("製作者") and Game.get_flag("post_archetype_done"):
+				vis = false
+				solid = false
+			if ch == "@" and nm.contains("番人"):
+				vis = Game.get_flag("post_archetype_done")
+				solid = vis
+		elif Game.map_id == "m12_windfarm" and ch == "B" and Game.get_flag("sub_opt_windfarm_done"):
+			vis = false
+			solid = false
+		elif Game.map_id == "m13_greenhouse" and ch == "B" and Game.get_flag("sub_opt_greenhouse_done"):
+			vis = false
+			solid = false
+		elif Game.map_id == "m22_belltower" and ch == "B" and Game.get_flag("sub_opt_belltower_done"):
+			vis = false
+			solid = false
+		elif Game.map_id == "m33_observatory" and ch == "B" and Game.get_flag("sub_opt_observatory_done"):
+			vis = false
+			solid = false
+		elif Game.map_id == "m41_lighthouse" and ch == "B" and Game.get_flag("sub_opt_lighthouse_done"):
+			vis = false
+			solid = false
+		elif Game.map_id == "m42_sunken_choir" and ch == "B" and Game.get_flag("sub_opt_sunken_choir_done"):
+			vis = false
+			solid = false
+
+		# Collected sand grains, babes, chests
+		if ch == "s":
+			if Game.get_flag("sand_%s_%d_%d" % [Game.map_id, x, y]):
+				vis = false
+		if ch == "m":
+			var bflag = _babe_flag_for(Game.map_id, nm, x, y)
+			if Game.get_flag(bflag):
+				vis = false
+		if ch == "c":
+			if Game.get_flag("chest_%s_%d_%d" % [Game.map_id, x, y]):
+				sp.texture = _load_tex("res://art/npcs/obj_pot_open.png")
+
+		sp.visible = vis
+		obj["visible"] = vis
+		obj["solid"] = solid
+
+
+func _babe_flag_for(mid: String, nm: String, x: int, y: int) -> String:
+	var idx = nm.find("babe_")
+	if idx >= 0:
+		var rest = nm.substr(idx)
+		var end_i = rest.find("（")
+		if end_i > 0:
+			rest = rest.substr(0, end_i)
+		return rest.strip_edges()
+	return "babe_%s_%d_%d" % [mid, x, y]
+
+
+func _rebuild_followers() -> void:
+	for fs in follower_sprites:
+		fs.queue_free()
+	follower_sprites.clear()
+	trail.clear()
+	for i in range(60):
+		trail.append({"pos": player_pos, "dir": player_dir})
+	for i in range(1, Game.party.size()):
+		var fs = Sprite2D.new()
+		fs.centered = true
+		fs.region_enabled = true
+		actors_layer.add_child(fs)
+		follower_sprites.append(fs)
+	_update_follower_sprites()
+
+
+func _update_player_visual() -> void:
+	var path = "res://art/characters/chr_beni_field_rage.png" if Game.rage >= 50 else "res://art/characters/chr_beni_field.png"
+	player_sprite.texture = _load_tex(path)
+	var frame = int(anim_timer * 6.0) % 3
+	player_sprite.region_rect = Rect2(frame * 32, player_dir * 32, 32, 32)
+	player_sprite.scale = Vector2(0.58, 0.58)
+	player_sprite.position = player_pos
+
+
+func _update_follower_sprites() -> void:
+	for i in range(follower_sprites.size()):
+		var p_idx = i + 1
+		if p_idx >= Game.party.size():
+			break
+		var cid: String = str(Game.party[p_idx]["id"])
+		var fs = follower_sprites[i]
+		var trail_idx = clampi((i + 1) * 14, 0, trail.size() - 1)
+		var sample: Dictionary = trail[trail_idx]
+		var fdir: int = int(sample["dir"])
+		var frame = int(anim_timer * 6.0) % 3
+		var tex_path = ""
+		var fh = 32
+		var sc = 0.56
+		match cid:
+			"rou":
+				tex_path = "res://art/characters/chr_rou_field.png"
+				fh = 48
+				sc = 0.58
+			"koorogi":
+				tex_path = "res://art/characters/chr_koorogi_field.png"
+				fh = 32
+				sc = 0.55
+			"kami":
+				var in_night_side = Game.is_night or (Game.map_id == "m31_corridor" and player_pos.x >= 35 * TILE)
+				if in_night_side:
+					tex_path = "res://art/characters/chr_kami_field_light.png"
+					fh = 32
+					sc = 0.58
+				else:
+					tex_path = "res://art/characters/chr_kami_field_human.png"
+					fh = 56
+					sc = 0.58
+		fs.texture = _load_tex(tex_path)
+		fs.region_rect = Rect2(frame * 32, fdir * fh, 32, fh)
+		fs.scale = Vector2(sc, sc)
+		fs.position = sample["pos"] + Vector2(0, -(float(fh) * sc - 16.0) * 0.45)
+
+
+func _run_post_load_events() -> void:
+	var auto_ev: String = str(Game.pending_transition.get("auto_event", ""))
+	Game.pending_transition.clear()
+	if auto_ev != "":
+		await event_manager.run_auto_event(auto_ev)
+	elif Game.map_id == "m00_hakoniwa" and not Game.get_flag("prologue_intro_seen"):
+		await event_manager.run_auto_event("0-1")
+	elif Game.map_id == "m10_meadow" and not Game.get_flag("ch1_intro_seen"):
+		await event_manager.run_auto_event("1-1")
+	elif Game.map_id == "m20_dovecote_1f" and not Game.get_flag("ch2_intro_seen"):
+		await event_manager.run_auto_event("2-1")
+	elif Game.map_id == "m21_hell" and not Game.get_flag("ch2_hell_intro_seen"):
+		await event_manager.run_auto_event("2-5")
+	elif Game.map_id == "m30_gate" and not Game.get_flag("ch3_intro_seen"):
+		await event_manager.run_auto_event("3-1")
+	elif Game.map_id == "m31_corridor" and not Game.get_flag("ch3_corridor_intro_seen"):
+		await event_manager.run_auto_event("3-4")
+	elif Game.map_id == "m40_shore" and not Game.get_flag("ch4_intro_seen"):
+		await event_manager.run_auto_event("4-1")
+	elif Game.map_id == "m60_sunanosoko" and not Game.get_flag("ch5_intro_seen"):
+		await event_manager.run_auto_event("5-1")
+	elif Game.map_id == "m50_hakoniwa_end":
+		await event_manager.run_ending_sequence()
+
+
+func _process(delta: float) -> void:
+	if _portal_cooldown > 0.0:
+		_portal_cooldown -= delta
+	if toast_timer > 0.0:
+		toast_timer -= delta
+		if toast_timer <= 0.0:
+			toast_panel.visible = false
+
+	_update_feathers(delta)
+	_update_gimmicks(delta)
+	_update_ambient_fx(delta)
+
+	if Game.in_battle or Game.in_event or Game.in_menu or Game.map_id == "m50_hakoniwa_end":
+		interact_prompt_panel.visible = false
+		return
+
+	if jumping:
+		_process_jump(delta)
+		return
+
+	# Toggle Minimap (すなのめ) with Tab
+	if Input.is_action_just_pressed("battle_info"):
+		minimap_overlay.visible = not minimap_overlay.visible
+		if minimap_overlay.visible:
+			minimap_overlay.update_state(Game.map_id, Game.player_tile)
+			AudioManager.play_se("se_map_open")
+		else:
+			AudioManager.play_se("se_menu_close")
+		return
+
+	if minimap_overlay.visible:
+		interact_prompt_panel.visible = false
+		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("ok"):
+			minimap_overlay.visible = false
+			AudioManager.play_se("se_menu_close")
+		return
+
+	# Open Menu (X / Esc)
+	if Input.is_action_just_pressed("cancel"):
+		open_main_menu()
+		return
+
+	# Gaze (V) - hold to reveal hidden paths '?' in m31
+	var want_gaze = Game.can_gaze() and Input.is_action_pressed("gaze")
+	if want_gaze != gaze_active:
+		gaze_active = want_gaze
+		if gaze_active:
+			AudioManager.play_se("se_gaze_on")
+		gaze_overlay.visible = gaze_active
+		map_renderer.gaze_active = gaze_active
+		map_renderer.queue_redraw()
+		_update_hud()
+
+	# Jump (C) across 1-tile thread gap 'g'
+	if Game.can_jump() and Input.is_action_just_pressed("jump"):
+		if _try_jump():
+			return
+
+	# Interact (Z / Enter)
+	if Input.is_action_just_pressed("ok"):
+		_try_interact()
+		return
+
+	# 8-way Movement
+	var dir_vec = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir_vec.length() > 0.15:
+		dir_vec = dir_vec.normalized()
+		if abs(dir_vec.x) > abs(dir_vec.y):
+			player_dir = 2 if dir_vec.x > 0 else 1
+			Game.player_facing = Vector2i(1 if dir_vec.x > 0 else -1, 0)
+		else:
+			player_dir = 0 if dir_vec.y > 0 else 3
+			Game.player_facing = Vector2i(0, 1 if dir_vec.y > 0 else -1)
+		var is_dash = Input.is_action_pressed("dash")
+		var spd = WALK_SPEED * (DASH_MULT if is_dash else 1.0)
+		var prev_pos = player_pos
+		var step = dir_vec * spd * delta
+		_move_with_collision(step)
+		anim_timer += delta * (1.4 if is_dash else 1.0)
+		if player_pos.distance_to(prev_pos) > 0.05:
+			_step_se_timer -= delta
+			if _step_se_timer <= 0.0:
+				var is_outdoor = Game.map_id in ["m00_hakoniwa", "m10_meadow", "m40_shore"]
+				AudioManager.play_se_varied("se_step_grass" if is_outdoor else "se_step_stone", 0.09, 0.45)
+				_step_se_timer = 0.21 if is_dash else 0.31
+		if trail.is_empty() or trail[0]["pos"].distance_to(player_pos) >= 1.5:
+			trail.push_front({"pos": player_pos, "dir": player_dir})
+			if trail.size() > 80:
+				trail.pop_back()
+	else:
+		anim_timer = 0.0
+		_step_se_timer = 0.05
+
+	_update_player_visual()
+	_update_follower_sprites()
+	_update_interact_prompt()
+
+	# Camera follow (except fixed diorama m00/m50)
+	if Game.map_id != "m00_hakoniwa" and Game.map_id != "m50_hakoniwa_end":
+		var cam_offset = Vector2(randf_range(-2, 2), randf_range(-2, 2)) if shake_timer > 0.0 else Vector2.ZERO
+		camera.position = player_pos + cam_offset
+	elif shake_timer > 0.0:
+		camera.offset = Vector2(randf_range(-2, 2), randf_range(-2, 2))
+	else:
+		camera.offset = Vector2.ZERO
+
+
+var _step_se_timer: float = 0.0
+
+
+func _move_with_collision(step: Vector2) -> void:
+	var nx = Vector2(player_pos.x + step.x, player_pos.y)
+	if _can_stand_at(nx):
+		player_pos.x = nx.x
+	else:
+		_on_bump(Vector2i(int(floor(nx.x / TILE)), int(floor(nx.y / TILE))), Vector2i(signi(int(sign(step.x))), 0))
+	var ny = Vector2(player_pos.x, player_pos.y + step.y)
+	if _can_stand_at(ny):
+		player_pos.y = ny.y
+	else:
+		_on_bump(Vector2i(int(floor(ny.x / TILE)), int(floor(ny.y / TILE))), Vector2i(0, signi(int(sign(step.y)))))
+
+	var cur_tile = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+	if cur_tile != last_tile:
+		last_tile = cur_tile
+		Game.player_tile = cur_tile
+		_on_entered_tile(cur_tile)
+
+
+func _can_stand_at(pos: Vector2) -> bool:
+	# Check 4 corners of small 8x8 foot hitbox
+	var r = 4.0
+	for off in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var tx = int(floor((pos.x + off.x) / TILE))
+		var ty = int(floor((pos.y + off.y) / TILE))
+		if not _is_tile_passable(tx, ty):
+			return false
+	return true
+
+
+func _is_tile_passable(tx: int, ty: int) -> bool:
+	if tx < 0 or ty < 0 or tx >= map_renderer.map_w or ty >= map_renderer.map_h:
+		return false
+	var ch = map_renderer.get_char_at(tx, ty)
+	if ch in ["#", "~", " ", "g"]:
+		return false
+	if ch == "w" and not tide_is_low:
+		return false
+	if ch == "+" and Game.party_has_status("doubt"):
+		return false
+	if ch == "?" and not gaze_active:
+		return false
+	if push_boxes.has(Vector2i(tx, ty)):
+		return false
+	# Block north of y=10 in m30 until Kami joins
+	if Game.map_id == "m30_gate" and ty < 10 and not Game.get_flag("ch3_kami_joined"):
+		return false
+	# Check solid objects
+	for obj in map_objects:
+		if obj.get("solid", false) and int(obj["x"]) == tx and int(obj["y"]) == ty:
+			return false
+	return true
+
+
+func _on_bump(tile: Vector2i, push_dir: Vector2i) -> void:
+	# Invisible wall in m00 -> feather scatter + glass tap SE + first-time 0-2 dialogue
+	if Game.map_id == "m00_hakoniwa" and map_renderer.get_char_at(tile.x, tile.y) == "~":
+		_spawn_feather(player_pos)
+		AudioManager.play_se_varied("se_wall_bump", 0.08, 0.75)
+		if not Game.get_flag("m00_bumped_wall"):
+			Game.set_flag("m00_bumped_wall", true)
+			event_manager.run_m00_wall_bump()
+	# Helpful hint if bumping m30_gate north barrier before talking to Kami (迷子)
+	if Game.map_id == "m30_gate" and tile.y < 10 and not Game.get_flag("ch3_kami_joined"):
+		show_toast("門の すぐ右にいる「迷子」に はなしかけよう")
+	# Push wooden crate in m20
+	if push_boxes.has(tile) and push_dir != Vector2i.ZERO:
+		var dest = tile + push_dir
+		if _is_tile_passable(dest.x, dest.y):
+			var sp: Sprite2D = push_boxes[tile]
+			push_boxes.erase(tile)
+			push_boxes[dest] = sp
+			sp.position = Vector2(dest.x * TILE + 8, dest.y * TILE + 8)
+			AudioManager.play_se_varied("se_box_push", 0.08, 0.9)
+
+
+func _try_jump() -> bool:
+	var cur = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+	var mid_t = cur + Game.player_facing
+	var land_t = cur + Game.player_facing * 2
+	if map_renderer.get_char_at(mid_t.x, mid_t.y) == "g" and _is_tile_passable(land_t.x, land_t.y):
+		jumping = true
+		jump_from = player_pos
+		jump_to = Vector2(land_t.x * TILE + 8, land_t.y * TILE + 8)
+		jump_t = 0.0
+		AudioManager.play_se("se_jump")
+		return true
+	return false
+
+
+func _process_jump(delta: float) -> void:
+	jump_t += delta * 3.8
+	if jump_t >= 1.0:
+		jumping = false
+		player_pos = jump_to
+		last_tile = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+		Game.player_tile = last_tile
+		player_sprite.position = player_pos
+		AudioManager.play_se("se_land")
+		_on_entered_tile(last_tile)
+		return
+	var p = jump_from.lerp(jump_to, jump_t)
+	var arc = sin(jump_t * PI) * 12.0
+	player_pos = p
+	player_sprite.position = p - Vector2(0, arc)
+
+
+func _on_entered_tile(tile: Vector2i) -> void:
+	# 1. Invisible step-on triggers ('l') — must run even though their sprite is hidden!
+	for obj in map_objects:
+		var ch: String = str(obj["ch"])
+		var ox: int = int(obj["x"])
+		var oy: int = int(obj["y"])
+		if ch == "l" and event_manager.can_trigger_tile_event(obj):
+			var hit = false
+			if Game.map_id == "m20_dovecote_2f" and ox == 25 and oy == 25:
+				hit = (tile.x >= 18 and tile.x <= 33 and tile.y >= 21 and tile.y <= 29)
+			elif Game.map_id == "m21_hell_cockpit" and ox == 7 and oy == 5:
+				hit = (tile.x == ox and tile.y == oy)
+			elif Game.map_id == "m30_gate" and ox == 15 and oy == 8:
+				hit = (abs(tile.x - ox) <= 3 and abs(tile.y - oy) <= 1)
+			else:
+				hit = (abs(tile.x - ox) <= 2 and abs(tile.y - oy) <= 2)
+			if hit:
+				event_manager.trigger_tile_event(obj)
+				return
+
+	# 2. Auto-collect sand grains 's', tear babes 'm', and portals
+	for obj in map_objects:
+		if not obj.get("visible", true):
+			continue
+		if int(obj["x"]) == tile.x and int(obj["y"]) == tile.y:
+			var ch: String = str(obj["ch"])
+			if ch == "s":
+				event_manager.collect_sand_grain(obj)
+				return
+			elif ch == "m":
+				event_manager.collect_babe_object(obj)
+				return
+			elif ch in ["E", "D", "^", "v", "H", "h"] and _portal_cooldown <= 0.0:
+				event_manager.trigger_portal(obj)
+				return
+
+	# m00: return to center (9,6) after night (0-2b) triggers 0-3 whisper!
+	if Game.map_id == "m00_hakoniwa" and Game.is_night and not Game.get_flag("prologue_done"):
+		if abs(tile.x - 9) <= 1 and abs(tile.y - 6) <= 1:
+			event_manager.run_auto_event("0-3")
+			return
+
+	# 2. Random encounter step count
+	if Game.can_encounter_on(Game.map_id, tile):
+		var ch = map_renderer.get_char_at(tile.x, tile.y)
+		var step_val = 0.5 if (Game.map_id == "m10_meadow" and ch == "=") else 1.0
+		half_step_accum += step_val
+		if half_step_accum >= 1.0:
+			half_step_accum -= 1.0
+			Game.step_count += 1
+			Game.steps_until_encounter -= 1
+			if Game.steps_until_encounter <= 0:
+				Game.roll_next_encounter_steps()
+				_trigger_random_encounter()
+
+
+func _try_interact() -> void:
+	var cur = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+	var front = cur + Game.player_facing
+
+	# Check standing tile first for orbs/sand/poems/items/portals
+	for obj in map_objects:
+		if not obj.get("visible", true):
+			continue
+		if int(obj["x"]) == cur.x and int(obj["y"]) == cur.y:
+			var ch: String = str(obj["ch"])
+			if ch == "m":
+				event_manager.collect_babe_object(obj)
+				return
+			elif ch == "s":
+				event_manager.collect_sand_grain(obj)
+				return
+			elif ch in ["p", "i", "E", "D", "^", "v", "H", "h"]:
+				event_manager.interact_object(obj)
+				return
+
+	# Check Wild Deer in front
+	if deer_tile == front and deer_sprite != null and deer_sprite.visible:
+		event_manager.interact_wild_deer()
+		return
+
+	# Check front tile objects (including m/s collectibles!)
+	for obj in map_objects:
+		if not obj.get("visible", true):
+			continue
+		if int(obj["x"]) == front.x and int(obj["y"]) == front.y:
+			var ch: String = str(obj["ch"])
+			if ch == "m":
+				event_manager.collect_babe_object(obj)
+				return
+			elif ch == "s":
+				event_manager.collect_sand_grain(obj)
+				return
+			event_manager.interact_object(obj)
+			return
+
+	# Also check 1 tile further if standing next to m00 tin sun across '~'
+	if Game.map_id == "m00_hakoniwa" and cur == Vector2i(10, 2) and Game.player_facing == Vector2i(0, -1):
+		for obj in map_objects:
+			if int(obj["x"]) == 10 and int(obj["y"]) == 1:
+				event_manager.interact_object(obj)
+				return
+
+
+func _update_gimmicks(delta: float) -> void:
+	if shake_timer > 0.0:
+		shake_timer -= delta
+
+	# Chapter 2: Dovecote 10-second tremor & crate shift
+	if Game.map_id == "m20_dovecote_1f" or Game.map_id == "m20_dovecote_2f":
+		tremor_timer += delta
+		if tremor_timer >= 10.0:
+			tremor_timer = 0.0
+			shake_timer = 0.45
+			_shift_dovecote_boxes()
+
+	# Chapter 2: Hell Soul Lamp darkness
+	if Game.map_id == "m21_hell":
+		darkness_overlay.visible = true
+		darkness_overlay.color = Color(0.02, 0.02, 0.05, 0.30 if Game.is_carrying_soul_lamp else 0.72)
+	elif Game.map_id == "m10_meadow" and Game.is_night:
+		darkness_overlay.visible = true
+		darkness_overlay.color = Color(0.04, 0.05, 0.16, 0.46)
+	elif Game.map_id == "m00_hakoniwa" and Game.is_night:
+		darkness_overlay.visible = true
+		darkness_overlay.color = Color(0.04, 0.05, 0.16, 0.36)
+	else:
+		darkness_overlay.visible = false
+
+	# Chapter 3: Corridor doubt bridge refresh
+	if Game.map_id == "m31_corridor":
+		var d_now = Game.party_has_status("doubt")
+		if d_now != map_renderer.doubt_active:
+			map_renderer.doubt_active = d_now
+			map_renderer.queue_redraw()
+
+	# Chapter 4: Shore tide timer (20s low tide / 15s high tide)
+	if Game.map_id == "m40_shore":
+		tide_timer += delta
+		var limit = 20.0 if tide_is_low else 15.0
+		if tide_timer >= limit:
+			tide_timer = 0.0
+			tide_is_low = not tide_is_low
+			map_renderer.tide_is_low = tide_is_low
+			map_renderer.queue_redraw()
+			refresh_object_visibility()
+			# Gently move player off 'w' if tide comes in
+			var ct = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+			if not tide_is_low and map_renderer.get_char_at(ct.x, ct.y) == "w":
+				player_pos.y = 25 * TILE + 8
+		_update_gimmick_label()
+
+
+func _shift_dovecote_boxes() -> void:
+	var dirs = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var keys = push_boxes.keys()
+	for pos in keys:
+		if not push_boxes.has(pos):
+			continue
+		var d: Vector2i = dirs[randi() % dirs.size()]
+		var nxt: Vector2i = pos + d
+		var p_tile = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+		var ch_nxt = map_renderer.get_char_at(nxt.x, nxt.y)
+		if ch_nxt in ["^", "v", "E", "D", "H", "h"]:
+			continue
+		if Game.map_id == "m20_dovecote_1f" and nxt.y >= 10:
+			continue
+		if nxt != p_tile and _is_tile_passable(nxt.x, nxt.y):
+			var sp: Sprite2D = push_boxes[pos]
+			push_boxes.erase(pos)
+			push_boxes[nxt] = sp
+			sp.position = Vector2(nxt.x * TILE + 8, nxt.y * TILE + 8)
+
+
+func _spawn_feather(pos: Vector2) -> void:
+	var f = ColorRect.new()
+	f.size = Vector2(4, 2)
+	f.color = Color(0.92, 0.25, 0.25, 0.95)
+	f.position = pos
+	fx_layer.add_child(f)
+	_feather_particles.append({"node": f, "vel": Vector2(randf_range(-20, 20), randf_range(-25, -10)), "life": 0.9})
+
+
+func _update_feathers(delta: float) -> void:
+	for i in range(_feather_particles.size() - 1, -1, -1):
+		var fp: Dictionary = _feather_particles[i]
+		fp["life"] = float(fp["life"]) - delta
+		var nd: ColorRect = fp["node"]
+		nd.position += fp["vel"] * delta
+		fp["vel"].y += 35.0 * delta
+		nd.modulate.a = clampf(float(fp["life"]), 0.0, 1.0)
+		if float(fp["life"]) <= 0.0:
+			nd.queue_free()
+			_feather_particles.remove_at(i)
+
+
+func _trigger_random_encounter() -> void:
+	var table = Data.get_encounter_table(Game.map_id)
+	if table.is_empty():
+		return
+	var total_w = 0
+	for entry in table:
+		total_w += int(entry.get("weight", 1))
+	var r = randi_range(1, maxi(1, total_w))
+	var acc = 0
+	var chosen: Array = table[0]["enemies"]
+	for entry in table:
+		acc += int(entry.get("weight", 1))
+		if r <= acc:
+			chosen = entry["enemies"]
+			break
+	start_battle(chosen, false, "")
+
+
+func start_battle(enemy_ids: Array, is_boss: bool = false, special_mode: String = "") -> Dictionary:
+	Game.in_battle = true
+	AudioManager.play_se("se_encounter")
+	var bscene: PackedScene = load("res://scenes/battle/battle_scene.tscn")
+	_active_battle = bscene.instantiate()
+	add_child(_active_battle)
+	_active_battle.start_battle(enemy_ids, is_boss, special_mode)
+	var outcome: Dictionary = await _active_battle.battle_finished
+	_active_battle.queue_free()
+	_active_battle = null
+	Game.in_battle = false
+	if outcome.get("result", "") == "defeat" and special_mode != "trial_boss":
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/ui/gameover.tscn")
+		return outcome
+	if outcome.get("result", "") == "final_victory":
+		Game.set_flag("final_done", true)
+		Game.change_to_field("m50_hakoniwa_end", Vector2i(9, 6), "ending")
+		return outcome
+	AudioManager.play_bgm(AudioManager.get_bgm_for_map(Game.map_id))
+	_update_player_visual()
+	_update_hud()
+	return outcome
+
+
+func open_main_menu() -> void:
+	if Game.in_menu or Game.in_battle or Game.in_event:
+		return
+	Game.in_menu = true
+	AudioManager.play_se("se_menu_open")
+	var mscene: PackedScene = load("res://scenes/ui/main_menu.tscn")
+	_active_menu = mscene.instantiate()
+	add_child(_active_menu)
+	await _active_menu.closed
+	_active_menu.queue_free()
+	_active_menu = null
+	Game.in_menu = false
+	_rebuild_followers()
+	_update_hud()
+
+
+func open_shop() -> void:
+	Game.in_menu = true
+	var sscene: PackedScene = load("res://scenes/ui/shop_ui.tscn")
+	_active_shop = sscene.instantiate()
+	add_child(_active_shop)
+	_active_shop.open_shop(dialogue_box)
+	await _active_shop.closed
+	_active_shop.queue_free()
+	_active_shop = null
+	Game.in_menu = false
+	_update_hud()
+
+
+func open_book(book_id: String) -> void:
+	Game.in_menu = true
+	var bscene: PackedScene = load("res://scenes/ui/book_reader.tscn")
+	_active_book = bscene.instantiate()
+	add_child(_active_book)
+	_active_book.open_book(book_id)
+	await _active_book.closed
+	_active_book.queue_free()
+	_active_book = null
+	Game.in_menu = false
+	# Companion reaction after reading book
+	var b: Dictionary = Data.books.get(book_id, {})
+	var reacts: Array = b.get("reactions", [])
+	if reacts.size() > 0:
+		var lines: Array = []
+		for r in reacts:
+			if r is Dictionary:
+				var spk: String = str(r.get("speaker", ""))
+				if spk == "プロレ" and not Game.has_party_member("rou"): continue
+				if spk == "なめくじ" and not Game.has_party_member("koorogi"): continue
+				if spk == "神" and not Game.has_party_member("kami"): continue
+				lines.append({"type": "say", "speaker": spk, "text": str(r.get("text", ""))})
+			elif r is String:
+				var raw_s: String = str(r).strip_edges()
+				if raw_s == "":
+					continue
+				# Split consecutive parenthetical entries like （プロレ：…）（なめくじ：…）
+				var parts = raw_s.replace("）（", "\n").split("\n")
+				for part in parts:
+					var seg: String = str(part).strip_edges()
+					if seg.begins_with("（"):
+						seg = seg.substr(1)
+					if seg.ends_with("）"):
+						seg = seg.substr(0, seg.length() - 1)
+					seg = seg.strip_edges()
+					if seg == "":
+						continue
+					# Handle slash-separated companion quotes (e.g., book_02)
+					if seg.contains("プロレ：") and seg.contains("／"):
+						for sub in seg.split("／"):
+							_append_book_reaction_line(lines, str(sub).strip_edges())
+					else:
+						_append_book_reaction_line(lines, seg)
+		if lines.size() > 0:
+			await dialogue_box.play_lines(lines)
+
+
+func _append_book_reaction_line(lines: Array, seg: String) -> void:
+	var colon_i = seg.find("：")
+	if colon_i > 0 and colon_i < 18:
+		var spk: String = seg.substr(0, colon_i).strip_edges()
+		var txt: String = seg.substr(colon_i + 1).strip_edges()
+		# Strip leading narrative notes before speaker name (e.g. "仲間はまだいない。読んだあと、針金のかかし")
+		var comma_i = spk.rfind("、")
+		if comma_i >= 0:
+			spk = spk.substr(comma_i + 1).strip_edges()
+		var dot_i = spk.rfind("。")
+		if dot_i >= 0:
+			spk = spk.substr(dot_i + 1).strip_edges()
+		if spk == "プロレ" and not Game.has_party_member("rou"): return
+		if spk == "なめくじ" and not Game.has_party_member("koorogi"): return
+		if spk == "神" and not Game.has_party_member("kami"): return
+		lines.append({"type": "say", "speaker": spk, "text": txt})
+	else:
+		lines.append({"type": "stage", "text": seg})
+
+
+func _on_three_eyes(pos_norm: Vector2, duration: float) -> void:
+	var tex1 = _load_tex("res://art/events/ev_mittsunome.png")
+	var tex2 = _load_tex("res://art/events/ev_mittsunome_blink.png")
+	if tex1 == null:
+		return
+	three_eyes_sprite.texture = tex1
+	three_eyes_sprite.position = Vector2(pos_norm.x * 540.0, pos_norm.y * 280.0)
+	three_eyes_sprite.visible = true
+	await get_tree().create_timer(duration * 0.55).timeout
+	if is_instance_valid(three_eyes_sprite):
+		three_eyes_sprite.texture = tex2 if tex2 != null else tex1
+	await get_tree().create_timer(0.12).timeout
+	if is_instance_valid(three_eyes_sprite):
+		three_eyes_sprite.texture = tex1
+	await get_tree().create_timer(duration * 0.35).timeout
+	if is_instance_valid(three_eyes_sprite):
+		three_eyes_sprite.visible = false
+
+
+func _on_achievement(title: String) -> void:
+	toast_label.text = "★ しるし：%s" % title
+	toast_panel.visible = true
+	toast_timer = 3.5
+	AudioManager.play_se("se_babe")
+
+
+func _on_game_state_changed() -> void:
+	refresh_object_visibility()
+	_update_hud()
+
+
+func _make_hud_bar(val: int, max_v: int, col: Color, w: int = 72) -> ProgressBar:
+	var pb = ProgressBar.new()
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(w, 5)
+	pb.max_value = maxi(1, max_v)
+	pb.value = clampi(val, 0, maxi(1, max_v))
+	var bg = StyleBoxFlat.new()
+	bg.bg_color = Color(0.12, 0.11, 0.16, 0.95)
+	var fg = StyleBoxFlat.new()
+	fg.bg_color = col
+	pb.add_theme_stylebox_override("background", bg)
+	pb.add_theme_stylebox_override("fill", fg)
+	return pb
+
+
+func _update_hud() -> void:
+	# Rebuild compact Party HP + Rage visual bars
+	if party_hud_box != null:
+		for c in party_hud_box.get_children():
+			c.queue_free()
+		for m in Game.party:
+			var cid: String = str(m["id"])
+			var st = Game.get_member_stats(m)
+			var cur_hp = int(m["hp"])
+			var max_hp = int(st["max_hp"])
+			var row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 4)
+			party_hud_box.add_child(row)
+			var nm_l = Label.new()
+			nm_l.custom_minimum_size = Vector2(50, 12)
+			nm_l.add_theme_font_size_override("font_size", 9)
+			nm_l.text = Game.get_member_display_name(cid)
+			row.add_child(nm_l)
+			var ratio = float(cur_hp) / float(maxi(1, max_hp))
+			var col = Color(0.32, 0.78, 0.44) if ratio > 0.5 else (Color(0.92, 0.74, 0.26) if ratio > 0.25 else Color(0.88, 0.24, 0.26))
+			row.add_child(_make_hud_bar(cur_hp, max_hp, col, 58))
+			var num_l = Label.new()
+			num_l.add_theme_font_size_override("font_size", 9)
+			num_l.text = "%d/%d" % [cur_hp, max_hp]
+			row.add_child(num_l)
+			if cid == "beni" and (Game.rage > 0 or Game.get_flag("prologue_done")):
+				var rrow = HBoxContainer.new()
+				rrow.add_theme_constant_override("separation", 4)
+				party_hud_box.add_child(rrow)
+				var rl = Label.new()
+				rl.custom_minimum_size = Vector2(50, 10)
+				rl.add_theme_font_size_override("font_size", 8)
+				rl.add_theme_color_override("font_color", Color(1.0, 0.48, 0.48))
+				rl.text = "いかり"
+				rrow.add_child(rl)
+				rrow.add_child(_make_hud_bar(Game.rage, 100, Color(0.90, 0.20, 0.24), 58))
+				var rnum = Label.new()
+				rnum.add_theme_font_size_override("font_size", 8)
+				rnum.text = "%d" % Game.rage
+				rrow.add_child(rnum)
+			elif cid == "rou":
+				var rrow2 = HBoxContainer.new()
+				rrow2.add_theme_constant_override("separation", 4)
+				party_hud_box.add_child(rrow2)
+				var rl2 = Label.new()
+				rl2.custom_minimum_size = Vector2(50, 10)
+				rl2.add_theme_font_size_override("font_size", 8)
+				rl2.add_theme_color_override("font_color", Color(0.86, 0.62, 0.42))
+				rl2.text = "いかり(鉄)"
+				rrow2.add_child(rl2)
+				rrow2.add_child(_make_hud_bar(Game.rou_rage, 100, Color("#8A4B2A"), 58))
+				var rnum2 = Label.new()
+				rnum2.add_theme_font_size_override("font_size", 8)
+				rnum2.text = "%d" % Game.rou_rage
+				rrow2.add_child(rnum2)
+
+	var nm = SaveManager.get_map_display_name(Game.map_id)
+	if Game.is_night and (Game.map_id == "m00_hakoniwa" or Game.map_id == "m10_meadow"):
+		nm += "（よる）"
+	map_name_label.text = "%s  |  %dびろびろ" % [nm, Game.birobiro]
+
+	_update_gimmick_label()
+
+	if minimap_overlay != null and minimap_overlay.visible:
+		minimap_overlay.update_state(Game.map_id, Game.player_tile)
+
+
+func show_toast(msg: String) -> void:
+	if toast_label == null or toast_panel == null:
+		return
+	toast_label.text = msg
+	toast_panel.visible = true
+	toast_timer = 2.6
+
+
+func _update_gimmick_label() -> void:
+	if gimmick_label == null:
+		return
+	var g_parts: Array = []
+	if Game.map_id == "m21_hell" and Game.is_carrying_soul_lamp:
+		g_parts.append("魂の灯：点灯")
+	if Game.map_id == "m31_corridor" and gaze_active:
+		g_parts.append("まなざし中")
+	if Game.map_id == "m40_shore":
+		var rem = int(ceil((20.0 if tide_is_low else 15.0) - tide_timer))
+		g_parts.append("ひきしお（のこり%dびょう）" % rem if tide_is_low else "みちしお（のこり%dびょう）" % rem)
+	var obj_short: String = Game.get_short_objective()
+	if obj_short != "":
+		g_parts.append("もくてき：" + obj_short)
+	gimmick_label.text = " / ".join(g_parts)
+	gimmick_label.visible = g_parts.size() > 0
+
+
+func _update_interact_prompt() -> void:
+	if interact_prompt_panel == null:
+		return
+	var cur = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+	var front = cur + Game.player_facing
+	var prompt_txt = ""
+
+	# Check jumpable thread gap 'g'
+	if Game.can_jump():
+		var land_t = cur + Game.player_facing * 2
+		if map_renderer.get_char_at(front.x, front.y) == "g" and _is_tile_passable(land_t.x, land_t.y):
+			prompt_txt = "[C] とぶ（糸のきれめを こえる）"
+
+	# Check standing-on orbs/sand/poems/items
+	if prompt_txt == "":
+		for obj in map_objects:
+			if not obj.get("visible", true): continue
+			if int(obj["x"]) == cur.x and int(obj["y"]) == cur.y and obj["ch"] in ["m", "s", "p", "i"]:
+				prompt_txt = _label_for_interact_obj(obj)
+				break
+
+	# Check wild deer in front
+	if prompt_txt == "" and deer_tile == front and deer_sprite != null and deer_sprite.visible:
+		prompt_txt = "[Z] はなす：さまよう野鹿（ぜんかいふく）"
+
+	# Check front tile objects
+	if prompt_txt == "":
+		for obj in map_objects:
+			if not obj.get("visible", true): continue
+			if int(obj["x"]) == front.x and int(obj["y"]) == front.y:
+				prompt_txt = _label_for_interact_obj(obj)
+				break
+
+	# m00 tin sun across invisible border
+	if prompt_txt == "" and Game.map_id == "m00_hakoniwa" and cur == Vector2i(10, 2) and Game.player_facing == Vector2i(0, -1):
+		prompt_txt = "[Z] はなす：%s" % ("ブリキの月" if Game.is_night else "ブリキの太陽")
+
+	interact_prompt_panel.visible = prompt_txt != ""
+	if prompt_txt != "":
+		interact_prompt_label.text = prompt_txt
+
+
+func _label_for_interact_obj(obj: Dictionary) -> String:
+	var ch: String = str(obj.get("ch", ""))
+	var nm: String = str(obj.get("name", "")).split("（")[0]
+	match ch:
+		"@": return "[Z] はなす：%s" % nm
+		"B": return "[Z] いどむ：%s" % nm
+		"S": return "[Z] やすむ／移動／試練：とりのす"
+		"y": return "[Z] かいもの：ガラガラヘビの八百屋"
+		"b": return "[Z] よむ：%s" % nm
+		"c": return "[Z] あける：すなのつぼ"
+		"k": return "[Z] よむ：かんばん"
+		"p": return "[Z] よむ：詩句"
+		"m": return "[Z] ひろう：なみだのみどりご"
+		"s": return "[Z] ひろう：すなつぶ"
+		"n": return "[Z] しらべる：%s" % nm
+		"r": return "[Z] はしる：ランニングマシン"
+		"F": return "[Z] のぞく：大きな花"
+		"i": return "[Z] ひろう／しらべる：%s" % nm
+		"G": return "[Z] しらべる：%s" % nm
+		"T": return "[Z] しらべる：道具の山"
+		_: return ""
+
+
+func _update_hint_text() -> void:
+	hint_label.text = Game.get_control_hint("field") + "　Tab：すなのめ"
+
+
+func _init_ambient_particles() -> void:
+	_ambient_particles.clear()
+	for i in range(28):
+		_ambient_particles.append({
+			"x": randf_range(0.0, 640.0),
+			"y": randf_range(0.0, 360.0),
+			"vx": randf_range(-10.0, 12.0),
+			"vy": randf_range(-14.0, 10.0),
+			"r": randf_range(1.1, 2.6),
+			"phase": randf_range(0.0, TAU),
+			"kind": i % 2,
+		})
+
+
+func _update_ambient_fx(delta: float) -> void:
+	_ambient_time += delta
+	# Subtle living bob/breathe on poems, sand grains, oddities, and bosses
+	for obj in map_objects:
+		if not bool(obj.get("visible", true)):
+			continue
+		var ch: String = str(obj.get("ch", ""))
+		if ch in ["p", "s", "n", "B"]:
+			var sp: Sprite2D = obj.get("sprite", null)
+			if sp != null and is_instance_valid(sp):
+				if not obj.has("_base_y"):
+					obj["_base_y"] = sp.position.y
+				var amp = 1.6 if ch in ["p", "s"] else (1.2 if ch == "n" else 1.0)
+				var ph = float(int(obj.get("x", 0)) * 3 + int(obj.get("y", 0)) * 7) * 0.4
+				sp.position.y = float(obj["_base_y"]) + sin(_ambient_time * 2.6 + ph) * amp
+
+	if _ambient_overlay == null:
+		return
+	var mid = Game.map_id
+	for pt in _ambient_particles:
+		var vx: float = float(pt["vx"])
+		var vy: float = float(pt["vy"])
+		if mid.begins_with("m21") or mid == "m60_sunanosoko":
+			vy = -absf(vy) - 7.0
+		elif mid.begins_with("m12") or mid.begins_with("m43"):
+			vx = absf(vx) + 18.0
+			vy = sin(_ambient_time * 2.0 + float(pt["phase"])) * 6.0
+		elif mid == "m70_kouhaku":
+			vy = absf(vy) + 5.0
+			vx = sin(_ambient_time * 1.8 + float(pt["phase"])) * 10.0
+		else:
+			vx = sin(_ambient_time * 0.9 + float(pt["phase"])) * 8.0
+			vy = cos(_ambient_time * 0.7 + float(pt["phase"])) * 6.0
+		pt["x"] = fposmod(float(pt["x"]) + vx * delta, 640.0)
+		pt["y"] = fposmod(float(pt["y"]) + vy * delta, 360.0)
+	_ambient_overlay.queue_redraw()
+
+
+func _on_ambient_draw() -> void:
+	if _ambient_overlay == null:
+		return
+	var sz = _ambient_overlay.size
+	var mid = Game.map_id
+	# Subtle cinematic storybook edge vignette
+	var v_col = Color(0.02, 0.01, 0.04, 0.14)
+	_ambient_overlay.draw_rect(Rect2(0, 0, sz.x, 14), v_col)
+	_ambient_overlay.draw_rect(Rect2(0, sz.y - 14, sz.x, 14), v_col)
+	_ambient_overlay.draw_rect(Rect2(0, 14, 14, sz.y - 28), v_col)
+	_ambient_overlay.draw_rect(Rect2(sz.x - 14, 14, 14, sz.y - 28), v_col)
+
+	# Per-map ambient particle palette
+	var col_a = Color(0.98, 0.92, 0.65, 0.42)
+	var col_b = Color(0.92, 0.96, 0.85, 0.34)
+	if mid.begins_with("m21"):
+		col_a = Color(1.0, 0.48, 0.22, 0.55)
+		col_b = Color(1.0, 0.78, 0.34, 0.42)
+	elif mid.begins_with("m20") or mid.begins_with("m22"):
+		col_a = Color(0.96, 0.96, 1.0, 0.40)
+		col_b = Color(0.84, 0.86, 0.94, 0.30)
+	elif mid.begins_with("m3"):
+		col_a = Color(0.82, 0.88, 1.0, 0.52)
+		col_b = Color(1.0, 0.94, 0.68, 0.44)
+	elif mid.begins_with("m4"):
+		col_a = Color(0.96, 0.72, 0.76, 0.42)
+		col_b = Color(0.76, 0.90, 1.0, 0.36)
+	elif mid == "m60_sunanosoko":
+		col_a = Color(1.0, 0.88, 0.52, 0.62)
+		col_b = Color(0.74, 0.86, 1.0, 0.48)
+	elif mid == "m70_kouhaku":
+		col_a = Color(0.98, 0.28, 0.34, 0.55)
+		col_b = Color(0.98, 0.97, 0.94, 0.55)
+
+	var sx = sz.x / 640.0
+	var sy = sz.y / 360.0
+	for pt in _ambient_particles:
+		var pulse = 0.55 + 0.45 * sin(_ambient_time * 3.0 + float(pt["phase"]))
+		var base_c: Color = col_a if int(pt["kind"]) == 0 else col_b
+		var c = Color(base_c.r, base_c.g, base_c.b, base_c.a * pulse)
+		var px = float(pt["x"]) * sx
+		var py = float(pt["y"]) * sy
+		var r = float(pt["r"]) * maxf(1.0, minf(sx, sy) * 0.75)
+		_ambient_overlay.draw_circle(Vector2(px, py), r, c)

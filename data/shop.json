@@ -1,0 +1,124 @@
+{
+  "size_rules": {
+    "note": "野菜は大きさで効果が決まる。小・中・大の3種類。表の value と price は「中」の値。店では大きさを選んで買い、落とし物の大きさは 小60%・中30%・大10%",
+    "sizes": {
+      "small": {
+        "label": "小",
+        "price_mult": 0.5
+      },
+      "medium": {
+        "label": "中",
+        "price_mult": 1.0
+      },
+      "large": {
+        "label": "大",
+        "price_mult": 2.0
+      }
+    },
+    "drop_weights": {
+      "small": 60,
+      "medium": 30,
+      "large": 10
+    }
+  },
+  "keeper": "ガラガラヘビ",
+  "currency": "birobiro",
+  "inventory_by_chapter": {
+    "1": [
+      "i_kyuuri",
+      "i_tomato",
+      "i_nasu",
+      "i_tamanegi",
+      "i_daikon"
+    ],
+    "2": [
+      "i_kyuuri",
+      "i_jagaimo",
+      "i_tomato",
+      "i_nasu",
+      "i_tamanegi",
+      "i_daikon",
+      "i_soramame",
+      "i_gobou"
+    ],
+    "3": [
+      "i_kyuuri",
+      "i_kabocha",
+      "i_jagaimo",
+      "i_tomato",
+      "i_nasu",
+      "i_tamanegi",
+      "i_daikon",
+      "i_soramame",
+      "i_gobou"
+    ],
+    "4": [
+      "i_kyuuri",
+      "i_kabocha",
+      "i_jagaimo",
+      "i_tomato",
+      "i_nasu",
+      "i_tamanegi",
+      "i_daikon",
+      "i_soramame",
+      "i_gobou"
+    ]
+  },
+  "locations": [
+    "m10_meadow",
+    "m20_dovecote",
+    "m30_gate",
+    "m40_shore"
+  ],
+  "currency_name": "びろびろ",
+  "foreign_by_chapter": {
+    "1": [
+      "i_ahiru"
+    ],
+    "2": [
+      "i_ahiru",
+      "i_taunagi",
+      "i_sumatora",
+      "i_yangrou"
+    ],
+    "3": [
+      "i_ahiru",
+      "i_taunagi",
+      "i_sumatora",
+      "i_yangrou",
+      "i_blueberry",
+      "i_shisha",
+      "i_lanzhou"
+    ],
+    "4": [
+      "i_ahiru",
+      "i_taunagi",
+      "i_sumatora",
+      "i_yangrou",
+      "i_blueberry",
+      "i_shisha",
+      "i_lanzhou"
+    ]
+  },
+  "foreign_rules": {
+    "max_stack": 3,
+    "no_size": true,
+    "first_buy_line": "これは やさいじゃ ない。とおくの すなつぶから ながれて きた しなだよ。……だれも おいださない たべものなら、うっても いい。"
+  },
+  "gifts": [
+    {
+      "equip": "eq_xihongshi",
+      "when": "book_11_read が立ったあと m30_gate のやおやでトマトを買う",
+      "line": "あまいか しょっぱいかで、くにが ふたつに わかれた そうですよ"
+    },
+    {
+      "equip": "eq_yoku2",
+      "when": "どのやおやでも、野菜を合計10こ買う（とおくの たべものは数えない）",
+      "line": "おきゃくさん、かいかたに 欲が でてきましたね"
+    }
+  ],
+  "hebinameji_line": {
+    "when": "蛇舐めをはじめて見たあと、どこかのやおやで一度だけ",
+    "line": "……いとこが、おせわに なって います"
+  }
+}

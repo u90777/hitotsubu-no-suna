@@ -1,0 +1,96 @@
+{
+  "party_max": 4,
+  "level_cap": 30,
+  "thread_max": 9,
+  "thread_start": {
+    "joy": 1,
+    "woe": 1
+  },
+  "weave_condition": "joy == woe and joy >= 3",
+  "weave_bonus": {
+    "crit_add": 15,
+    "song_power_mult": 1.1
+  },
+  "rage": {
+    "max": 100,
+    "on_beni_hit": 5,
+    "on_ally_down": 25,
+    "keep_after_battle_ratio": 0.5,
+    "tendo_turns": 3,
+    "tendo_atk_mult": 1.5,
+    "tendo_crit_add": 25,
+    "atk_bonus_per_point": 0.005,
+    "crit_bonus_per_10": 1,
+    "note": "いかりはたまるほど強い：ベニのくちばし×(1＋いかり×0.005)、会心率＋floor(いかり÷10)。会話や選択肢には影響しない",
+    "applies_to": "beni"
+  },
+  "crit_cap": 75,
+  "crit_mult": 1.75,
+  "crit_def_ignore": 0.5,
+  "evade_cap": 30,
+  "guard_damage_mult": 0.5,
+  "flee_base": 0.7,
+  "difficulty": "easy",
+  "enemy_damage_mult": 0.8,
+  "exp_mult": 1.0,
+  "encounter": {
+    "mode": "random",
+    "steps_min": 24,
+    "steps_max": 40,
+    "safe_zones": [
+      "town",
+      "indoor",
+      "event"
+    ],
+    "first_free_until": "ch1_rou_joined（m10_meadow）",
+    "no_encounter_maps": [
+      "m00_hakoniwa",
+      "m32_throne",
+      "m40_shore",
+      "m50_hakoniwa_end",
+      "m21_hell_under",
+      "m21_hell_cockpit"
+    ],
+    "torinosu_safe_radius": 3
+  },
+  "save": {
+    "slots": 3,
+    "anywhere": true,
+    "game_over": "load_last_save"
+  },
+  "rand_min": 0.9,
+  "rand_max": 1.1,
+  "rou_rage": {
+    "max": 100,
+    "on_hit": 5,
+    "on_ally_down": 25,
+    "keep_after_battle_ratio": 0.5,
+    "atk_bonus_per_point": 0.006,
+    "def_bonus_per_point": 0.002,
+    "crit_bonus_per_10": 1,
+    "tendo": false,
+    "not_reduced_by_torinosu": true,
+    "gauge_color": "#8A4B2A",
+    "note": "プロレのいかり。怒るほど強く、弱くなる効果はない。天怒にならず、100で止まる"
+  },
+  "treadmill": {
+    "hp_per_run": 3,
+    "runs_per_machine": 5,
+    "machines": [
+      "m11_web",
+      "m20_dovecote_2f",
+      "m31_corridor"
+    ],
+    "flags": [
+      "run_m11",
+      "run_m20",
+      "run_m31"
+    ],
+    "applies_to_future_members": true
+  },
+  "currency": {
+    "id": "birobiro",
+    "name": "びろびろ",
+    "counter": "まい"
+  }
+}

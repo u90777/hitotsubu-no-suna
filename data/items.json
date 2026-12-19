@@ -1,0 +1,453 @@
+[
+  {
+    "id": "i_kyuuri",
+    "name": "きゅうり",
+    "kind": "consumable",
+    "effect": "heal_hp",
+    "value": 75,
+    "price": 8,
+    "desc": "いのちを60回復",
+    "sizes": {
+      "small": {
+        "value": 30,
+        "price": 4
+      },
+      "medium": {
+        "value": 75,
+        "price": 8
+      },
+      "large": {
+        "value": 180,
+        "price": 16
+      }
+    },
+    "after_line": "とおくで だれかが およいでいる おとが する。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_kabocha",
+    "name": "かぼちゃ",
+    "kind": "consumable",
+    "effect": "heal_hp_all",
+    "value": 110,
+    "price": 60,
+    "desc": "味方全体のいのちを100回復",
+    "sizes": {
+      "small": {
+        "value": 50,
+        "price": 30
+      },
+      "medium": {
+        "value": 110,
+        "price": 60
+      },
+      "large": {
+        "value": 260,
+        "price": 120
+      }
+    },
+    "after_line": "みんなの かげが すこしだけ まるくなった。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_jagaimo",
+    "name": "じゃがいも",
+    "kind": "consumable",
+    "effect": "revive",
+    "value": 0.55,
+    "price": 40,
+    "desc": "倒れた仲間をいのち50%で起こす",
+    "sizes": {
+      "small": {
+        "value": 0.25,
+        "price": 20
+      },
+      "medium": {
+        "value": 0.55,
+        "price": 40
+      },
+      "large": {
+        "value": 1.0,
+        "price": 80
+      }
+    },
+    "after_line": "つちの なかは あたたかかった。……あそこに もどりたい。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_tomato",
+    "name": "トマト",
+    "kind": "consumable",
+    "effect": "buff_atk",
+    "value": 0.3,
+    "turns": 3,
+    "price": 20,
+    "desc": "戦闘中のみ。1人のくちばし+30%、3ターン",
+    "sizes": {
+      "small": {
+        "value": 0.15,
+        "price": 10
+      },
+      "medium": {
+        "value": 0.3,
+        "price": 20
+      },
+      "large": {
+        "value": 0.55,
+        "price": 40
+      }
+    },
+    "after_line": "くちの なかが あかい。だれの あかだろう。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_nasu",
+    "name": "ナス",
+    "kind": "consumable",
+    "effect": "buff_uta",
+    "value": 0.3,
+    "turns": 3,
+    "price": 20,
+    "desc": "戦闘中のみ。1人のうたの威力+30%、3ターン",
+    "sizes": {
+      "small": {
+        "value": 0.15,
+        "price": 10
+      },
+      "medium": {
+        "value": 0.3,
+        "price": 20
+      },
+      "large": {
+        "value": 0.55,
+        "price": 40
+      }
+    },
+    "after_line": "よるの あじが した。うたが すこし ひくくなる。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_tamanegi",
+    "name": "たまねぎ",
+    "kind": "consumable",
+    "effect": "cure",
+    "value": [
+      "poison",
+      "doubt",
+      "fear",
+      "confuse",
+      "cage",
+      "sleep"
+    ],
+    "price": 10,
+    "desc": "病気の治療。状態異常（どく・うたがい・おびえ・こんらん・かご・ねむり）を治す。天怒は治らない",
+    "sizes": {
+      "small": {
+        "value": "状態異常を1つ治す（1人）",
+        "price": 5
+      },
+      "medium": {
+        "value": "状態異常をすべて治す（1人）",
+        "price": 10
+      },
+      "large": {
+        "value": "状態異常をすべて治す（味方全体）",
+        "price": 20
+      }
+    },
+    "after_line": "なみだが でた。なみだは すぐに みどりごに なって とんでいった。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_daikon",
+    "name": "だいこん",
+    "kind": "consumable",
+    "effect": "rage_down",
+    "value": 50,
+    "price": 20,
+    "desc": "ベニかプロレのいかりを50下げる（食べた人のいかり）",
+    "sizes": {
+      "small": {
+        "value": 25,
+        "price": 10
+      },
+      "medium": {
+        "value": 50,
+        "price": 20
+      },
+      "large": {
+        "value": 100,
+        "price": 40
+      }
+    },
+    "after_line": "からだが しろく なった きがする。いかりは ねむっただけ。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_soramame",
+    "name": "そらまめ",
+    "kind": "consumable",
+    "effect": "thread_joy",
+    "value": 2,
+    "price": 25,
+    "desc": "喜びの糸+2",
+    "sizes": {
+      "small": {
+        "value": 1,
+        "price": 12
+      },
+      "medium": {
+        "value": 2,
+        "price": 25
+      },
+      "large": {
+        "value": 4,
+        "price": 50
+      }
+    },
+    "after_line": "そらの においが した。まめの なかにも 天国が ある。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_gobou",
+    "name": "ごぼう",
+    "kind": "consumable",
+    "effect": "thread_woe",
+    "value": 2,
+    "price": 25,
+    "desc": "哀しみの糸+2",
+    "sizes": {
+      "small": {
+        "value": 1,
+        "price": 12
+      },
+      "medium": {
+        "value": 2,
+        "price": 25
+      },
+      "large": {
+        "value": 4,
+        "price": 50
+      }
+    },
+    "after_line": "ねっこの ゆめを みた。ふかく、ふかく。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_ahiru",
+    "name": "アヒルの塩ゆで",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "1人のいのちを全部回復。戦闘中なら、さらにはね+20%、3ひとまばたき",
+    "price": 60,
+    "max_stack": 3,
+    "sold_from_chapter": 1,
+    "dropped_by": null,
+    "after_line": "しおの あじが する。……うみの あじは、この すなつぶには ない はずなのに。",
+    "effect": "heal_full_one",
+    "battle_bonus": {
+      "def_up": 0.2,
+      "turns": 3
+    },
+    "field": true
+  },
+  {
+    "id": "i_taunagi",
+    "name": "田ウナギのスープ",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "味方全体のいのちを最大の50%回復し、「どく」も治す",
+    "price": 50,
+    "max_stack": 3,
+    "sold_from_chapter": 2,
+    "dropped_by": {
+      "enemy": "e_hebiimori",
+      "rate": 0.03
+    },
+    "after_line": "どろの なかに もどりたく なった。あたたかい どろに。",
+    "effect": "heal_ratio_all",
+    "value": 0.5,
+    "cure": [
+      "poison"
+    ],
+    "field": true
+  },
+  {
+    "id": "i_sumatora",
+    "name": "スマトラカレー",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "戦闘中のみ。1人のくちばしとこころを+30%、4ひとまばたき。そのかわり、そのあいだつばさ-20%（からくて動けない）",
+    "price": 40,
+    "max_stack": 3,
+    "sold_from_chapter": 2,
+    "dropped_by": {
+      "enemy": "e_kakeruhi",
+      "rate": 0.03
+    },
+    "after_line": "くちの なかで ゆうやけが はじまった。おわらない。",
+    "effect": "buff_one",
+    "atk_up": 0.3,
+    "spr_up": 0.3,
+    "spd_down": 0.2,
+    "turns": 4,
+    "field": false
+  },
+  {
+    "id": "i_yangrou",
+    "name": "羊肉串",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "戦闘中のみ。1人が、次のひとまばたきに2回つづけて行動できる",
+    "price": 45,
+    "max_stack": 3,
+    "sold_from_chapter": 2,
+    "dropped_by": null,
+    "after_line": "くしに ささって いたのは ひつじ。……紙の ひつじでは なかった。よかった。",
+    "effect": "double_action_next_turn",
+    "field": false
+  },
+  {
+    "id": "i_blueberry",
+    "name": "見るブルーベリー",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "戦闘中のみ。食べずに「見る」。敵全員に「みつめる」を使ったのと同じになり（弱点・いのち・次の行動が見える）、むれ全員の次の一手の会心率+20。使ってもなくならないが、1回の戦闘で1回だけ",
+    "price": 30,
+    "max_stack": 3,
+    "sold_from_chapter": 3,
+    "dropped_by": null,
+    "after_line": "めで たべた。あまかった きが する。めが。",
+    "effect": "gaze_all_enemies",
+    "crit_add_party_next": 20,
+    "not_consumed": true,
+    "once_per_battle": true,
+    "command_label": "みる",
+    "field": false
+  },
+  {
+    "id": "i_shisha",
+    "name": "シーシャ",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "むれ全員の「おびえ」「こんらん」「うたがい」を治し、2ひとまばたきのあいだその3つにかからない。ベニのいかり-20",
+    "price": 35,
+    "max_stack": 3,
+    "sold_from_chapter": 3,
+    "dropped_by": {
+      "enemy": "e_fukurou",
+      "rate": 0.03
+    },
+    "after_line": "けむりが わに なって うかんだ。わの なかにも わが あった。",
+    "effect": "cure_party",
+    "cure": [
+      "fear",
+      "confuse",
+      "doubt"
+    ],
+    "immune_turns": 2,
+    "beni_rage": -20,
+    "field": false
+  },
+  {
+    "id": "i_lanzhou",
+    "name": "蘭州牛肉面",
+    "kind": "consumable",
+    "category": "foreign",
+    "desc": "ねむった仲間を全員、いのち50%で起こす。起きている仲間はいのちを30%回復",
+    "price": 120,
+    "max_stack": 3,
+    "sold_from_chapter": 3,
+    "dropped_by": null,
+    "after_line": "めんが ながい。たべても たべても、どこかで つながっている。",
+    "effect": "revive_all_and_heal",
+    "revive_ratio": 0.5,
+    "heal_ratio_alive": 0.3,
+    "field": true
+  },
+  {
+    "id": "i_pankuzu",
+    "name": "パンくず",
+    "kind": "key",
+    "effect": "feed",
+    "value": null,
+    "price": 0,
+    "desc": "犬や猫にあげる。マップで拾う（非売品）",
+    "category": "key"
+  },
+  {
+    "id": "i_hebiiri_birobiro",
+    "name": "へびいりの びろびろ",
+    "kind": "key",
+    "category": "key",
+    "desc": "蛇舐めの蛇が入っていった、びろびろ。使えない。ときどき すこし うごく",
+    "flag": "hebinameji_got",
+    "usable": false
+  },
+  {
+    "id": "eq_shinjitsu",
+    "name": "しんじつのかけら",
+    "category": "concept_drop",
+    "kind": "consumable",
+    "effect": "heal_ratio_all",
+    "value": 0.45,
+    "price": 0,
+    "desc": "監督官が落とした概念のかけら。味方全体のいのち45%回復＆状態異常を治す",
+    "after_line": "にせの糸が ほどけ、むれの いのちが かろやかに もどった。"
+  },
+  {
+    "id": "eq_senbou",
+    "name": "せんぼうのかけら",
+    "category": "concept_drop",
+    "kind": "consumable",
+    "effect": "concept_senbou",
+    "value": 80,
+    "price": 0,
+    "desc": "月桂冠の皇帝が落とした概念のかけら。味方全体いのち80回復＋戦闘中はくちばし+30%・喜びの糸+2",
+    "after_line": "うらやましさの 炎が、むれの くちばしを 鋭く した！"
+  },
+  {
+    "id": "eq_gimon",
+    "name": "ぎもんのかけら",
+    "category": "concept_drop",
+    "kind": "consumable",
+    "effect": "concept_gimon",
+    "value": 70,
+    "price": 0,
+    "desc": "疑う者が落とした概念のかけら。味方全体いのち70回復＋戦闘中は敵全体の強化を解除・悲しみの糸+2",
+    "after_line": "するどい 問いが、敵の 鎧の すき間を こじあけた！"
+  },
+  {
+    "id": "eq_yoku",
+    "name": "よくのかけら",
+    "category": "concept_drop",
+    "kind": "consumable",
+    "effect": "concept_yoku",
+    "value": 80,
+    "price": 0,
+    "desc": "守銭奴のふくろが落とした概念のかけら。味方全体いのち80回復＋びろびろ150まい獲得＋戦闘中は喜びの糸+2",
+    "after_line": "こぼれた きんかが、びろびろに 姿をかえて ふくらんだ！"
+  },
+  {
+    "id": "eq_tenbin_weight",
+    "name": "かたむく天秤のかけら",
+    "category": "concept_drop",
+    "kind": "consumable",
+    "effect": "concept_tenbin",
+    "value": 120,
+    "price": 0,
+    "desc": "記憶を量る天秤が落とした概念のかけら。味方全体いのち120回復＋戦闘中は喜びと悲しみの糸を各+3",
+    "after_line": "かたむいた 皿から、よろこびと かなしみの 糸が あふれだした！"
+  },
+  {
+    "id": "eq_eien_suna",
+    "name": "永遠のひと粒のかけら",
+    "category": "concept_drop",
+    "kind": "consumable",
+    "effect": "revive_all_and_heal",
+    "value": 0.6,
+    "price": 0,
+    "desc": "名もなき製作者の影が落とした究極のかけら。味方全員をめざめさせ、いのちを大きく回復する",
+    "after_line": "ひと粒の 砂の ひかりが、むれ ぜんいんを つつみこんだ！"
+  }
+]

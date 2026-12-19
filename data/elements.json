@@ -1,0 +1,96 @@
+{
+  "elements": [
+    {
+      "id": "none",
+      "name": "無",
+      "reading": "む",
+      "color": "#B8B0A0",
+      "motif": "ただの声"
+    },
+    {
+      "id": "heaven",
+      "name": "天",
+      "reading": "てん",
+      "color": "#E8C15A",
+      "motif": "光・智天使・天の怒り"
+    },
+    {
+      "id": "night",
+      "name": "夜",
+      "reading": "よる",
+      "color": "#3B3A6B",
+      "motif": "地獄・終わりなき夜・哀しみ"
+    },
+    {
+      "id": "flower",
+      "name": "花",
+      "reading": "はな",
+      "color": "#D98BA6",
+      "motif": "野の花・いのち・ゆるし"
+    },
+    {
+      "id": "sand",
+      "name": "砂",
+      "reading": "すな",
+      "color": "#C9A27A",
+      "motif": "一粒の砂・大地・小さきもの"
+    },
+    {
+      "id": "time",
+      "name": "刻",
+      "reading": "とき",
+      "color": "#6FA8B5",
+      "motif": "一時間の永遠・砂時計"
+    }
+  ],
+  "affinity": {
+    "none": {
+      "none": 1.0,
+      "heaven": 1.0,
+      "night": 1.0,
+      "flower": 1.0,
+      "sand": 1.0,
+      "time": 1.0
+    },
+    "heaven": {
+      "none": 1.0,
+      "heaven": 0.5,
+      "night": 1.5,
+      "flower": 1.0,
+      "sand": 1.0,
+      "time": 1.0
+    },
+    "night": {
+      "none": 1.0,
+      "heaven": 1.5,
+      "night": 0.5,
+      "flower": 1.0,
+      "sand": 1.0,
+      "time": 1.0
+    },
+    "flower": {
+      "none": 1.0,
+      "heaven": 1.0,
+      "night": 1.0,
+      "flower": 0.5,
+      "sand": 1.5,
+      "time": 0.75
+    },
+    "sand": {
+      "none": 1.0,
+      "heaven": 1.0,
+      "night": 1.0,
+      "flower": 0.75,
+      "sand": 0.5,
+      "time": 1.5
+    },
+    "time": {
+      "none": 1.0,
+      "heaven": 1.0,
+      "night": 1.0,
+      "flower": 1.5,
+      "sand": 0.75,
+      "time": 0.5
+    }
+  }
+}

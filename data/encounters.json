@@ -1,0 +1,500 @@
+{
+  "note": "マップID → 組み合わせ。weight の比率で抽選。m20_dovecote は1階・2階どちらも同じ表",
+  "tables": {
+    "m10_meadow": [
+      {
+        "enemies": [
+          "e_hanakogane",
+          "e_hanakogane"
+        ],
+        "weight": 30
+      },
+      {
+        "enemies": [
+          "e_buyo",
+          "e_buyo"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hanakogane",
+          "e_buyo"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_sunadokei"
+        ],
+        "weight": 15
+      },
+      {
+        "enemies": [
+          "e_mitsubachi",
+          "e_buyo"
+        ],
+        "weight": 10
+      }
+    ],
+    "m11_web": [
+      {
+        "enemies": [
+          "e_wanpaku"
+        ],
+        "weight": 30
+      },
+      {
+        "enemies": [
+          "e_mitsubachi",
+          "e_mitsubachi"
+        ],
+        "weight": 30
+      },
+      {
+        "enemies": [
+          "e_wanpaku",
+          "e_hanakogane"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_sunadokei",
+          "e_mitsubachi"
+        ],
+        "weight": 20
+      }
+    ],
+    "m20_dovecote": [
+      {
+        "enemies": [
+          "e_hishimeki",
+          "e_hishimeki"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_yominotama",
+          "e_yominotama"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hishimeki",
+          "e_yominotama"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hebiimori"
+        ],
+        "weight": 15
+      }
+    ],
+    "m21_hell": [
+      {
+        "enemies": [
+          "e_hebiimori",
+          "e_yominotama"
+        ],
+        "weight": 30
+      },
+      {
+        "enemies": [
+          "e_nikuya"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_nikuya",
+          "e_hishimeki"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hebiimori",
+          "e_hebiimori"
+        ],
+        "weight": 20
+      }
+    ],
+    "m30_gate": [
+      {
+        "enemies": [
+          "e_borobata",
+          "e_borobata"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_gekkeikan"
+        ],
+        "weight": 30
+      },
+      {
+        "enemies": [
+          "e_borobata",
+          "e_gekkeikan"
+        ],
+        "weight": 30
+      }
+    ],
+    "m31_corridor": [
+      {
+        "enemies": [
+          "e_koumori",
+          "e_koumori"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_fukurou"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_utagauhoshi",
+          "e_koumori"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_kakeruhi"
+        ],
+        "weight": 15
+      },
+      {
+        "enemies": [
+          "e_fukurou",
+          "e_utagauhoshi"
+        ],
+        "weight": 20
+      }
+    ],
+    "m60_sunanosoko": [
+      {
+        "enemies": [
+          "e_sunabito",
+          "e_sunabito"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_sunabito",
+          "e_garasutori"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_garasutori",
+          "e_monogatarikui"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_monogatarikui",
+          "e_yumeutsutsu"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_sunabito",
+          "e_garasutori",
+          "e_yumeutsutsu"
+        ],
+        "weight": 10
+      }
+    ],
+    "m70_kouhaku": [
+      {
+        "enemies": [
+          "e_kyousan_yuurei"
+        ],
+        "weight": 65
+      },
+      {
+        "enemies": [
+          "e_kyousan_yuurei",
+          "e_kyousan_yuurei"
+        ],
+        "weight": 35
+      }
+    ],
+    "m12_windfarm": [
+      {
+        "enemies": [
+          "e_wind_vane"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_wind_vane",
+          "e_buyo"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hanakogane",
+          "e_buyo"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_mitsubachi",
+          "e_sunadokei"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_wanpaku",
+          "e_buyo"
+        ],
+        "weight": 30
+      }
+    ],
+    "m13_greenhouse": [
+      {
+        "enemies": [
+          "e_glass_petal"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_glass_petal",
+          "e_mitsubachi"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hanakogane",
+          "e_mitsubachi"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_mitsubachi",
+          "e_mitsubachi"
+        ],
+        "weight": 30
+      },
+      {
+        "enemies": [
+          "e_sunadokei",
+          "e_wanpaku"
+        ],
+        "weight": 30
+      }
+    ],
+    "m22_belltower": [
+      {
+        "enemies": [
+          "e_bell_moth"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_bell_moth",
+          "e_hishimeki"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_hishimeki",
+          "e_yominotama"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_hebiimori",
+          "e_hishimeki"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_nikuya",
+          "e_yominotama"
+        ],
+        "weight": 30
+      }
+    ],
+    "m33_observatory": [
+      {
+        "enemies": [
+          "e_star_lens"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_star_lens",
+          "e_koumori"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_koumori",
+          "e_utagauhoshi"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_fukurou",
+          "e_utagauhoshi"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_kakeruhi",
+          "e_koumori"
+        ],
+        "weight": 30
+      }
+    ],
+    "m41_lighthouse": [
+      {
+        "enemies": [
+          "e_tide_lantern"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_tide_lantern",
+          "e_borobata"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_borobata",
+          "e_fukurou"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_utagauhoshi",
+          "e_kakeruhi"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_sunabito",
+          "e_kakeruhi"
+        ],
+        "weight": 30
+      }
+    ],
+    "m42_sunken_choir": [
+      {
+        "enemies": [
+          "e_choir_shell"
+        ],
+        "weight": 40
+      },
+      {
+        "enemies": [
+          "e_choir_shell",
+          "e_yominotama"
+        ],
+        "weight": 25
+      },
+      {
+        "enemies": [
+          "e_yominotama",
+          "e_garasutori"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_borobata",
+          "e_sunabito"
+        ],
+        "weight": 35
+      },
+      {
+        "enemies": [
+          "e_garasutori",
+          "e_utagauhoshi"
+        ],
+        "weight": 30
+      }
+    ],
+    "m43_cage_rim": [
+      {
+        "enemies": [
+          "e_rim_bar",
+          "e_rim_scrap"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_rim_wind",
+          "e_rim_eye"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_rim_feather",
+          "e_rim_key"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_rim_chorus",
+          "e_rim_bar"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_rim_scrap",
+          "e_rim_wind",
+          "e_rim_feather"
+        ],
+        "weight": 15
+      },
+      {
+        "enemies": [
+          "e_rim_eye",
+          "e_rim_key",
+          "e_rim_chorus"
+        ],
+        "weight": 15
+      }
+    ]
+  }
+}

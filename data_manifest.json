@@ -1,0 +1,278 @@
+{
+  "version": "20261219-104108",
+  "updated_at": "2026-12-19T10:41:08Z",
+  "files": {
+    "data/battle_constants.json": {
+      "sha256": "fa428ecb786ea0b9032c7c988076c12263d5327c518fd35e346fd1a90aef7f0d",
+      "size": 2212
+    },
+    "data/books.json": {
+      "sha256": "053a11c89b4e91f9f612c321a802a12b557300c0084be9eed8e4d84516e7f513",
+      "size": 124827
+    },
+    "data/characters.json": {
+      "sha256": "a50c4c1bb4c4b7168d81025bc9ea92463d87a8071aaa9426a903cb967c488e37",
+      "size": 3335
+    },
+    "data/dialogue.json": {
+      "sha256": "14341cfbd9ecbadfa19b75987f59eda94765311adfc6dda385b440b379499f7c",
+      "size": 189551
+    },
+    "data/elements.json": {
+      "sha256": "882d448f524eed7799d0ff689193033cc6be61d7899c40f6042e4f6a87255789",
+      "size": 1819
+    },
+    "data/encounters.json": {
+      "sha256": "76a2986db679a36420b9a9c3fa10fbb398c5b2802313455272adcc938be7669f",
+      "size": 8364
+    },
+    "data/enemies.json": {
+      "sha256": "56c0c88ada9534753b35d145e82f8d796aaddb88b685d76bab9ccfb3cb79bee5",
+      "size": 40118
+    },
+    "data/enemy_skill_rules.json": {
+      "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",
+      "size": 312
+    },
+    "data/equipment.json": {
+      "sha256": "87686354791d0c26c377ecc66488defd13ca42e8f5d2022a07ea92d36001b0b1",
+      "size": 18831
+    },
+    "data/growth.json": {
+      "sha256": "76f9933dbe6349f8c5ec8f2d691c9863c5d4cca69f9cd06e1474d08bab718003",
+      "size": 5609
+    },
+    "data/items.json": {
+      "sha256": "441eedcb08168e39fcd331dd8c2fc0f3a3592472cf1e2910d8842d9bb105306d",
+      "size": 12685
+    },
+    "data/kanjou.json": {
+      "sha256": "75ea4c950f8f1f2445f9b10f3f7c3b35a12c900c0261d68643a6112fea4a5b1e",
+      "size": 22551
+    },
+    "data/maps.json": {
+      "sha256": "cbfaa906d376a3e454f8db36a1ef7848a99a998798db4dd1e1dabef29100f001",
+      "size": 150416
+    },
+    "data/nonsense_signs.json": {
+      "sha256": "cc45dd936feceb7d0a5454c54118c171fbf74c47a14bab017ff5909c83f4dfd3",
+      "size": 10020
+    },
+    "data/oddities.json": {
+      "sha256": "00264215c579316e96bae1639f5fcd64544e8c7259e44fa857670870f1299b9e",
+      "size": 128381
+    },
+    "data/poem_lines.json": {
+      "sha256": "c4aeacd5ded407612546de4ce0735f60e6f421451ee3ebd593e32102933620f3",
+      "size": 40449
+    },
+    "data/shop.json": {
+      "sha256": "5f5e0de54ac797bef8fd171a010fa7a42ead965bfc73fd61e7053bb380df4e17",
+      "size": 2843
+    },
+    "data/skill_rules.json": {
+      "sha256": "b54ad1396626dbaed461c669714dca9a51b669d977a75c17db30368d1deef7b3",
+      "size": 3284
+    },
+    "data/statuses.json": {
+      "sha256": "d7e96c1e76de141066581bd587f585f27b44de53beafcfa326ed892814a71f2f",
+      "size": 1721
+    },
+    "data/subevents.json": {
+      "sha256": "4391f7263df43e22dbde5b4e7a9d1053a624f1c0749d0ac8b6f0ca11636204a2",
+      "size": 9846
+    },
+    "data/treadmills.json": {
+      "sha256": "4d6834d889fabd36a6c689856f996837f42ccb63ef9c8f65171862ed6730884f",
+      "size": 785
+    },
+    "data/uta.json": {
+      "sha256": "ab6eda5ffe1abc9aafb02f66a90549522f75f07018f4306432d4e61f9efb8667",
+      "size": 32336
+    },
+    "audio/bgm/bgm_archetype.ogg": {
+      "sha256": "4ce4d1c11dd1973de156ad9e8047b869ff0d4208321d9b8b3432288d45bd83c2",
+      "size": 92791
+    },
+    "audio/bgm/bgm_battle.ogg": {
+      "sha256": "a07d83b90b26316d7f99506a3b995f78375fb928b8c946ac11ae52720a5d67be",
+      "size": 76692
+    },
+    "audio/bgm/bgm_battle_ch2.ogg": {
+      "sha256": "b4e81d51403dc46913697ef1c503c48a5c7950a5aa0af0fc52fbbafdab47cc36",
+      "size": 144831
+    },
+    "audio/bgm/bgm_battle_ch3.ogg": {
+      "sha256": "8956178965ee2a36c67c7ffaaab20aaca8395155c5f697a2cbec703ff51495a4",
+      "size": 144926
+    },
+    "audio/bgm/bgm_battle_rim.ogg": {
+      "sha256": "120d2aae917302694bdc8f6d629db0854a69efd8c424fd06edd8fde530bb6572",
+      "size": 137418
+    },
+    "audio/bgm/bgm_battle_sand.ogg": {
+      "sha256": "cbfdec601e4cf397e87c4c01df20a981caf027c3ad3592ce1ef88b12c2b3555b",
+      "size": 159958
+    },
+    "audio/bgm/bgm_battle_spectre.ogg": {
+      "sha256": "e8aed32670635900a6656cc982b656a1047e0cd139934fad45a3db62b0015e46",
+      "size": 141997
+    },
+    "audio/bgm/bgm_boss.ogg": {
+      "sha256": "f96472b28714e59005e641023344d1a7cbea4e7c72b60403b6abefc6f86d42f0",
+      "size": 76291
+    },
+    "audio/bgm/bgm_boss_belltower.ogg": {
+      "sha256": "56a0a58179d8912eec7f549ca1d9b739783d0d347a28c9f0b88d129318bc65e9",
+      "size": 102215
+    },
+    "audio/bgm/bgm_boss_greenhouse.ogg": {
+      "sha256": "0d3f6531c01c5712a845e1ced362100fb59f32ebc45fda3b8e1b729d91cfb57d",
+      "size": 92632
+    },
+    "audio/bgm/bgm_boss_kantokukan.ogg": {
+      "sha256": "04cfccb3a8a684f8727b9c46d74db582067ff5f245fcfb8ba8e8de4e412a04d2",
+      "size": 84054
+    },
+    "audio/bgm/bgm_boss_kinnokezume.ogg": {
+      "sha256": "2f085ae58d0471c34c294fe70361182c9c1703d5676d5f3af08991f5b27a6886",
+      "size": 85446
+    },
+    "audio/bgm/bgm_boss_koutei.ogg": {
+      "sha256": "6de947faf5ef281196b90124d2d840b7f2f59bbae8e59e8bf159ed93ef519411",
+      "size": 85182
+    },
+    "audio/bgm/bgm_boss_lighthouse.ogg": {
+      "sha256": "4fbfc75b874a26ad1050285d75b9d5670aaa6774948fed91e917e48f3dcaa708",
+      "size": 94842
+    },
+    "audio/bgm/bgm_boss_observatory.ogg": {
+      "sha256": "d52f6b1ee2e0d28882aa6fc526f4c83033c1f7ee78d03aaa775c2813a6c1226c",
+      "size": 98953
+    },
+    "audio/bgm/bgm_boss_shusendo.ogg": {
+      "sha256": "f921d72a4b955ad7cb279902fee295974fc00d15bdbd8390e302786e92f6f104",
+      "size": 79825
+    },
+    "audio/bgm/bgm_boss_sunken_choir.ogg": {
+      "sha256": "3410258fb94d4ab9b690f2ad55d958a428f1018b94f42c122e31e15cad0f5bcc",
+      "size": 99514
+    },
+    "audio/bgm/bgm_boss_tenbin.ogg": {
+      "sha256": "11a221539bf5f1b122bf6f52f8c377ea13eec8a9fe211871d123176cba2e07f5",
+      "size": 80928
+    },
+    "audio/bgm/bgm_boss_windfarm.ogg": {
+      "sha256": "d1bd91b5066eeb720762651ec883df02c5f4d0c1a35fe5302c165caa3c915686",
+      "size": 87882
+    },
+    "audio/bgm/bgm_ch1.ogg": {
+      "sha256": "86fdcbe5b76a311e80a9b72d0d13c666f4e67ea3028abd159167e3653e506653",
+      "size": 64168
+    },
+    "audio/bgm/bgm_ch1_web.ogg": {
+      "sha256": "dbdafb7221086a90e20e3754f15015d0f159aefee07eca50a42dc016d51a9de2",
+      "size": 69794
+    },
+    "audio/bgm/bgm_ch2.ogg": {
+      "sha256": "441044b931026c6baf110a3880a0f884340a01d8163251bc95ee58fb506a82c9",
+      "size": 64080
+    },
+    "audio/bgm/bgm_ch2_hell.ogg": {
+      "sha256": "c77699979343016b9cd485131444fc97dbe038f1e0f0bbd71ef24790aaf45217",
+      "size": 65739
+    },
+    "audio/bgm/bgm_ch3.ogg": {
+      "sha256": "a540851d4f3fcbcc3ab0b8fff5465ce44f38510d2b559b49a4ac4d74c2f85e10",
+      "size": 71904
+    },
+    "audio/bgm/bgm_ch3_corridor.ogg": {
+      "sha256": "c4c9ce306f16b97a7b8538f757cd33257ce8ff83531b29ba8bb322f09dfed2c5",
+      "size": 73601
+    },
+    "audio/bgm/bgm_ch4_rim.ogg": {
+      "sha256": "165718c225258a2f310d2e0cd580b40e512f9cd1a4fb73440ab3d502efe9efdd",
+      "size": 86547
+    },
+    "audio/bgm/bgm_ch4_shore.ogg": {
+      "sha256": "7ef0a21002a269e8824276373caf7689a8b2b5ff2bc56be0c9f54d368a996686",
+      "size": 69943
+    },
+    "audio/bgm/bgm_ch5_sand.ogg": {
+      "sha256": "2ccb6d3a23c3e2dbbf3154659337639d4261770b90ca7bfcbf0c3ae55302b59f",
+      "size": 85167
+    },
+    "audio/bgm/bgm_gameover.ogg": {
+      "sha256": "5629cd92915cb1ef7fd5f4ca59c2709b9544ab97515f4ea302e047d4cafbabb9",
+      "size": 27040
+    },
+    "audio/bgm/bgm_hakoniwa.ogg": {
+      "sha256": "19a05755dbbc29a5088924001518125760b1047f0f4ba55b4ce03feefb8f4a5e",
+      "size": 63310
+    },
+    "audio/bgm/bgm_kouhaku_wittgenstein.ogg": {
+      "sha256": "9db2ff547d431d1715b9c523cec05e29504808a84a91046ac99724c66b8835f6",
+      "size": 79310
+    },
+    "audio/bgm/bgm_m12_windfarm.ogg": {
+      "sha256": "9185cb8093331590e2ea001e926dbeb93530d74c1268faa282de08fbb0e820ca",
+      "size": 107454
+    },
+    "audio/bgm/bgm_m13_greenhouse.ogg": {
+      "sha256": "975e50e00eb0f7bec81f921d09bddfb229b6517e81ee4951d965fe12d3e2ad86",
+      "size": 119770
+    },
+    "audio/bgm/bgm_m20_dovecote_2f.ogg": {
+      "sha256": "82e92af01613b97f5db236d28c9a80dcaebaaa373a7510bac1358ceae13ea883",
+      "size": 107015
+    },
+    "audio/bgm/bgm_m21_hell_cockpit.ogg": {
+      "sha256": "b1db2fc90efa9377e99ef2bf318b608493fccaa0ad529251e6ba0841753c5b99",
+      "size": 173527
+    },
+    "audio/bgm/bgm_m21_hell_under.ogg": {
+      "sha256": "ee085a4e1c2219a664f73f5014b145fc6094a35d8d299527acc45784f8b9733a",
+      "size": 130927
+    },
+    "audio/bgm/bgm_m22_belltower.ogg": {
+      "sha256": "9dbbc7f9ddc7b580fa501a3d9ccb0e918693fb0184058915519a29715f2c07c3",
+      "size": 120620
+    },
+    "audio/bgm/bgm_m32_throne.ogg": {
+      "sha256": "2a40cff01cdf0952e9e50f9a5c5487baeb00142ed63d5fc4adaf1d4651e4b73d",
+      "size": 167082
+    },
+    "audio/bgm/bgm_m33_observatory.ogg": {
+      "sha256": "2f8454a37eb9e3642612f0dd9b757061e5a4b9afdb70f1ad2d449d7ab8448112",
+      "size": 122196
+    },
+    "audio/bgm/bgm_m41_lighthouse.ogg": {
+      "sha256": "9d958e5ca377560c6399b15ae5ae1b71b374ce4b4e503be24c3fc3693c619bb4",
+      "size": 119067
+    },
+    "audio/bgm/bgm_m42_sunken_choir.ogg": {
+      "sha256": "68a9b0b79aea3f2d662fc2d315f40212dc5dcb647eb2316b99b239d28406597f",
+      "size": 140824
+    },
+    "audio/bgm/bgm_m50_hakoniwa_end.ogg": {
+      "sha256": "7f9e3a462e3ecd66522322d3acd7149176e2ffa37d7a664655d00fd7022e7259",
+      "size": 148262
+    },
+    "audio/bgm/bgm_title.ogg": {
+      "sha256": "7e2f15ab150ccaefa280d16b883077a37914e840ccdbf4d5f4eb7beaa748752b",
+      "size": 72246
+    },
+    "audio/bgm/bgm_utagau.ogg": {
+      "sha256": "210fb4ddf34e927a3962108a367bd0b9496ca8974e05fc5f6d905e76753ee477",
+      "size": 78065
+    },
+    "audio/bgm/bgm_yaldabaoth.ogg": {
+      "sha256": "1b529aafc6c6cbde0fd67b3c0bf64c84f7f12f7bdd5ed480c73363ab37cc531c",
+      "size": 91631
+    },
+    "audio/bgm/ev_cage_reveal.ogg": {
+      "sha256": "0c1483463136d77e90e560d4bf9a37812604bd832c18d1e9769cfb6551069a11",
+      "size": 41181
+    }
+  }
+}

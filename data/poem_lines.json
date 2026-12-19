@@ -1,0 +1,1301 @@
+{
+  "note": "原文の順番と置き場所は無関係。map・pos はタイル図の詩句 p の位置で決定ずみ（slot はそのマップの「詩句N」）。example_place は書きかたの例（看板・落書き・墓標・花びら など）。ja はユーザー（みや）提供の和訳",
+  "lines": [
+    {
+      "id": "omen_01",
+      "en": "To see a World in a grain of sand, / And a Heaven in a wild flower,",
+      "ja": "一粒の砂には世界があり／野に咲く花には天国があり",
+      "map": "m21_hell",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        34,
+        17
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_02",
+      "en": "Hold Infinity in the palm of your hand, / And Eternity in an hour.",
+      "ja": "きみの手は無限をつかみ／永遠のひとときを得る",
+      "map": "m40_shore",
+      "example_place": "ロード中の画面",
+      "pos": [
+        11,
+        10
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_03",
+      "en": "A robin redbreast in a cage / Puts all Heaven in a rage.",
+      "ja": "籠の中の１羽のコマドリは／天上の怒りを",
+      "map": "m10_meadow",
+      "example_place": "セーブ画面",
+      "pos": [
+        31,
+        2
+      ],
+      "slot": "詩句6"
+    },
+    {
+      "id": "omen_04",
+      "en": "A dove-house fill'd with doves and pigeons / Shudders Hell thro' all its regions.",
+      "ja": "せまい鳩舎に押込められた鳩たちは／地獄の震えを",
+      "map": "m31_corridor",
+      "example_place": "ロード中の画面",
+      "pos": [
+        60,
+        12
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_05",
+      "en": "A dog starv'd at his master's gate / Predicts the ruin of the State.",
+      "ja": "一匹の犬が天国の門の前で飢えるなら／それはひとつの地域が滅びる前兆",
+      "map": "m11_web",
+      "example_place": "壁の落書き",
+      "pos": [
+        16,
+        33
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_06",
+      "en": "A horse misus'd upon the road / Calls to Heaven for human blood.",
+      "ja": "一頭の馬が路上で酷使されているなら／人の血も流させよと天から命令がくだる",
+      "map": "m32_throne",
+      "example_place": "看板",
+      "pos": [
+        15,
+        19
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_07",
+      "en": "Each outcry of the hunted hare / A fibre from the brain does tear.",
+      "ja": "撃たれたウサギが一匹ずつ抗議の声をあげれば／脳髄の神経の１本１本が引き裂かれ",
+      "map": "m11_web",
+      "example_place": "看板",
+      "pos": [
+        25,
+        29
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_08",
+      "en": "A skylark wounded in the wing, / A cherubim does cease to sing.",
+      "ja": "１羽のひばりが翼を傷つけられたなら／１人の智天使が歌うのをやめる",
+      "map": "m10_meadow",
+      "example_place": "道具の説明文",
+      "pos": [
+        10,
+        10
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_09",
+      "en": "The game-cock clipt and arm'd for fight / Does the rising sun affright.",
+      "ja": "闘鶏が戦いに備えて武装すれば／昇る太陽さえも脅かし",
+      "map": "m11_web",
+      "example_place": "道具の説明文",
+      "pos": [
+        33,
+        3
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_10",
+      "en": "Every wolf's and lion's howl / Raises from Hell a Human soul.",
+      "ja": "狼やライオンが吠えるたび／地獄にいる人々の魂は呼び覚まされる",
+      "map": "m30_gate",
+      "example_place": "セーブ画面",
+      "pos": [
+        9,
+        20
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_11",
+      "en": "The wild deer, wandering here and there, / Keeps the Human soul from care.",
+      "ja": "野鹿はあちこち彷徨いながら／人の心を癒し",
+      "map": "m00_hakoniwa",
+      "example_place": "瓶の中の紙切れ",
+      "pos": [
+        8,
+        5
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_12",
+      "en": "The lamb misus'd breeds public strife, / And yet forgives the butcher's knife.",
+      "ja": "子羊は不法な競りにかけられても／肉屋のナイフを許す",
+      "map": "m21_hell",
+      "example_place": "看板",
+      "pos": [
+        10,
+        7
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_13",
+      "en": "The bat that flits at close of eve / Has left the brain that won't believe.",
+      "ja": "前夜に飛び回ったコウモリは／不信心な考えをもたらし",
+      "map": "m10_meadow",
+      "example_place": "郵便受けの手紙",
+      "pos": [
+        12,
+        37
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_14",
+      "en": "The owl that calls upon the night / Speaks the unbeliever's fright.",
+      "ja": "夜に訪れたフクロウは／無神論者の恐怖を語る",
+      "map": "m21_hell",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        1,
+        24
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_15",
+      "en": "He who shall hurt the little wren / Shall never be belov'd by men.",
+      "ja": "小さな鳥（ミソサザイ）を傷つける者は／決して男たちに愛されず",
+      "map": "m32_throne",
+      "example_place": "セーブ画面",
+      "pos": [
+        3,
+        10
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_16",
+      "en": "He who the ox to wrath has mov'd / Shall never be by woman lov'd.",
+      "ja": "怒る雄牛を連れて行く者は／決して女に愛されない",
+      "map": "m21_hell",
+      "example_place": "床のタイルの刻印",
+      "pos": [
+        30,
+        8
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_17",
+      "en": "The wanton boy that kills the fly / Shall feel the spider's enmity.",
+      "ja": "理由なきハエ殺しの少年は／蜘蛛の敵意を感じ",
+      "map": "m10_meadow",
+      "example_place": "壁の落書き",
+      "pos": [
+        32,
+        13
+      ],
+      "slot": "詩句7"
+    },
+    {
+      "id": "omen_18",
+      "en": "He who torments the chafer's sprite / Weaves a bower in endless night.",
+      "ja": "黄金虫の妖精をいじめる者は／独居で終わりなき夜を過ごす",
+      "map": "m40_shore",
+      "example_place": "床のタイルの刻印",
+      "pos": [
+        3,
+        5
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_19",
+      "en": "The caterpillar on the leaf / Repeats to thee thy mother's grief.",
+      "ja": "葉の上の毛虫は／汝の母の哀しみを繰り返し",
+      "map": "m20_dovecote_1f",
+      "example_place": "墓標",
+      "pos": [
+        3,
+        48
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_20",
+      "en": "Kill not the moth nor butterfly, / For the Last Judgement draweth nigh.",
+      "ja": "最後の審判が近づいているから／蛾も蝶も殺すなという",
+      "map": "m40_shore",
+      "example_place": "壁の落書き",
+      "pos": [
+        5,
+        19
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_21",
+      "en": "He who shall train the horse to war / Shall never pass the polar bar.",
+      "ja": "戦争のために馬を訓練する者は／最終法廷（最後の審判）を通過することができず",
+      "map": "m10_meadow",
+      "example_place": "瓶の中の紙切れ",
+      "pos": [
+        48,
+        7
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_22",
+      "en": "The beggar's dog and widow's cat, / Feed them, and thou wilt grow fat.",
+      "ja": "落ちぶれた犬や未亡人の猫も／餌を与えれば太ることができる",
+      "map": "m10_meadow",
+      "example_place": "セーブ画面",
+      "pos": [
+        34,
+        32
+      ],
+      "slot": "詩句8"
+    },
+    {
+      "id": "omen_23",
+      "en": "The gnat that sings his summer's song / Poison gets from Slander's tongue.",
+      "ja": "夏の歌をうたうブヨは／毒から中傷を吸い取り",
+      "map": "m10_meadow",
+      "example_place": "セーブ画面",
+      "pos": [
+        54,
+        12
+      ],
+      "slot": "詩句9"
+    },
+    {
+      "id": "omen_24",
+      "en": "The poison of the snake and newt / Is the sweat of Envy's foot.",
+      "ja": "蛇やイモリの毒は／羨望からにじむ足の汗",
+      "map": "m21_hell",
+      "example_place": "やりなおす画面",
+      "pos": [
+        8,
+        27
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_25",
+      "en": "The poison of the honey-bee / Is the artist's jealousy.",
+      "ja": "ミツバチの毒は／芸術家の嫉妬で",
+      "map": "m10_meadow",
+      "example_place": "墓標",
+      "pos": [
+        43,
+        29
+      ],
+      "slot": "詩句10"
+    },
+    {
+      "id": "omen_26",
+      "en": "The prince's robes and beggar's rags / Are toadstools on the miser's bags.",
+      "ja": "王子のマントも乞食のぼろ着も／守銭奴のバッグに生えた毒キノコ",
+      "map": "m31_corridor",
+      "example_place": "壁の落書き",
+      "pos": [
+        49,
+        28
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_27",
+      "en": "A truth that's told with bad intent / Beats all the lies you can invent.",
+      "ja": "真実も悪意をもって語られれば／でっちあげよりも嘘になる",
+      "map": "m11_web",
+      "example_place": "ロード中の画面",
+      "pos": [
+        26,
+        34
+      ],
+      "slot": "詩句7"
+    },
+    {
+      "id": "omen_28",
+      "en": "It is right it should be so; / Man was made for joy and woe;",
+      "ja": "人がつくり出す喜びも苦しみも／正しくそれとおなじこと",
+      "map": "m40_shore",
+      "example_place": "やりなおす画面",
+      "pos": [
+        5,
+        25
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_29",
+      "en": "And when this we rightly know, / Thro' the world we safely go.",
+      "ja": "そして、このことを正しく知れば／わたしたちの世界は、安らかに進んでいき",
+      "map": "m00_hakoniwa",
+      "example_place": "墓標",
+      "pos": [
+        3,
+        4
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_30",
+      "en": "Joy and woe are woven fine, / A clothing for the soul divine;",
+      "ja": "喜びと苦しみは織物のように編まれ／神聖な魂の着物となる",
+      "map": "m21_hell",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        6,
+        18
+      ],
+      "slot": "詩句6"
+    },
+    {
+      "id": "omen_31",
+      "en": "Under every grief and pine / Runs a joy with silken twine.",
+      "ja": "深い苦しみと狂おしい思いの中には／喜びが柔絹のように編み込まれ",
+      "map": "m11_web",
+      "example_place": "看板",
+      "pos": [
+        5,
+        37
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_32",
+      "en": "The babe is more than swaddling bands; / Throughout all these human lands;",
+      "ja": "人が住む世界はどこまでもずっと／赤子が生まれたときにきつく巻かれた布以上のもの",
+      "map": "m11_web",
+      "example_place": "床のタイルの刻印",
+      "pos": [
+        2,
+        6
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_33",
+      "en": "Tools were made and born were hands, / Every farmer understands.",
+      "ja": "人の手からは、道具が生まれることを／すべての農夫が知っている",
+      "map": "m21_hell",
+      "example_place": "道具の説明文",
+      "pos": [
+        8,
+        2
+      ],
+      "slot": "詩句7"
+    },
+    {
+      "id": "omen_34",
+      "en": "Every tear from every eye / Becomes a babe in eternity;",
+      "ja": "すべての涙がその眼で作られていることも／赤子のときから変わらない",
+      "map": "m20_dovecote_1f",
+      "example_place": "鳥籠の札",
+      "pos": [
+        11,
+        43
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_35",
+      "en": "This is caught by females bright, / And return'd to its own delight.",
+      "ja": "それは聡明な女性たちに受け止められて／彼女たちもまたそれを繰り返す",
+      "map": "m31_corridor",
+      "example_place": "NPCのひとりごと",
+      "pos": [
+        46,
+        22
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_36",
+      "en": "The bleat, the bark, bellow, and roar, / Are waves that beat on heaven's shore.",
+      "ja": "泣き、怒鳴り、呻き、そして、わめく／天国の岸に打ち寄せる波のように",
+      "map": "m20_dovecote_1f",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        4,
+        40
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_37",
+      "en": "The babe that weeps the rod beneath / Writes revenge in realms of death.",
+      "ja": "鞭を怖れて泣く赤子は／死に際に復讐を心に刻み",
+      "map": "m00_hakoniwa",
+      "example_place": "セーブ画面",
+      "pos": [
+        7,
+        2
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_38",
+      "en": "The beggar's rags, fluttering in air, / Does to rags the heavens tear.",
+      "ja": "乞食が纏うボロ布は風の中ではためいて／天の涙をぬぐう",
+      "map": "m10_meadow",
+      "example_place": "ロード中の画面",
+      "pos": [
+        7,
+        5
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_39",
+      "en": "The soldier, arm'd with sword and gun, / Palsied strikes the summer's sun.",
+      "ja": "兵士は剣と銃で武装し／夏の太陽は小刻みなビートを刻む",
+      "map": "m00_hakoniwa",
+      "example_place": "道具の説明文",
+      "pos": [
+        7,
+        6
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_40",
+      "en": "The poor man's farthing is worth more / Than all the gold on Afric's shore.",
+      "ja": "貧乏な男の古い銅貨は、／アフリカの海岸から運ばれた金よりも価値がある",
+      "map": "m21_hell",
+      "example_place": "道具の説明文",
+      "pos": [
+        36,
+        22
+      ],
+      "slot": "詩句8"
+    },
+    {
+      "id": "omen_41",
+      "en": "One mite wrung from the lab'rer's hands / Shall buy and sell the miser's lands;",
+      "ja": "労働者の手から絞りだしたような僅かな金なら／安い土地を売買することができ",
+      "map": "m20_dovecote_2f",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        4,
+        26
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_42",
+      "en": "Or, if protected from on high, / Does that whole nation sell and buy.",
+      "ja": "上流社会から保護されていれば／国家全体をも売り買いできる",
+      "map": "m30_gate",
+      "example_place": "やりなおす画面",
+      "pos": [
+        15,
+        1
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_43",
+      "en": "He who mocks the infant's faith / Shall be mock'd in age and death.",
+      "ja": "幼児の信仰を侮る者は／加齢にも死にも玩ばれ",
+      "map": "m20_dovecote_2f",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        12,
+        28
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_44",
+      "en": "He who shall teach the child to doubt / The rotting grave shall ne'er get out.",
+      "ja": "こどもに疑うことを教える者は／朽ち果てた墓から出ることは出来ない",
+      "map": "m20_dovecote_2f",
+      "example_place": "看板",
+      "pos": [
+        22,
+        5
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_45",
+      "en": "He who respects the infant's faith / Triumphs over hell and death.",
+      "ja": "幼児の信仰を尊ぶ者は、／地獄にも死にも勝利し",
+      "map": "m30_gate",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        2,
+        16
+      ],
+      "slot": "詩句6"
+    },
+    {
+      "id": "omen_46",
+      "en": "The child's toys and the old man's reasons / Are the fruits of the two seasons.",
+      "ja": "子供のおもちゃと老人にとっての動機は、／２つの季節に実る果実である",
+      "map": "m30_gate",
+      "example_place": "看板",
+      "pos": [
+        13,
+        3
+      ],
+      "slot": "詩句7"
+    },
+    {
+      "id": "omen_47",
+      "en": "The questioner, who sits so sly, / Shall never know how to reply.",
+      "ja": "座ったままで質問ばかりする者は／どんな答えも知ることはなく",
+      "map": "m30_gate",
+      "example_place": "ロード中の画面",
+      "pos": [
+        11,
+        9
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_48",
+      "en": "He who replies to words of doubt / Doth put the light of knowledge out.",
+      "ja": "疑問に答える者は／知識に光を射すことが出来る",
+      "map": "m31_corridor",
+      "example_place": "道具の説明文",
+      "pos": [
+        40,
+        16
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_49",
+      "en": "The strongest poison ever known / Came from Caesar's laurel crown.",
+      "ja": "これまでに知られている最強の毒とは、／シーザーの月桂冠によるもの",
+      "map": "m30_gate",
+      "example_place": "道具の説明文",
+      "pos": [
+        21,
+        17
+      ],
+      "slot": "詩句8"
+    },
+    {
+      "id": "omen_50",
+      "en": "Nought can deform the human race / Like to the armour's iron brace.",
+      "ja": "人類が無から創られたのなら／鉄の鎧のような骨組みになるだろう",
+      "map": "m40_shore",
+      "example_place": "敵の鳴き声（戦闘開始時）",
+      "pos": [
+        11,
+        24
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_51",
+      "en": "When gold and gems adorn the plow, / Peaceful arts shall envy bow.",
+      "ja": "金や宝石が鋤を飾るとき／平和の印はリボンを羨ましく思い",
+      "map": "m11_web",
+      "example_place": "鳥籠の札",
+      "pos": [
+        17,
+        6
+      ],
+      "slot": "詩句6"
+    },
+    {
+      "id": "omen_52",
+      "en": "A riddle, or the cricket's cry, / Is to doubt a fit reply.",
+      "ja": "謎や、コオロギの鳴き声は／適当な答えを疑う",
+      "map": "m31_corridor",
+      "example_place": "墓標",
+      "pos": [
+        50,
+        14
+      ],
+      "slot": "詩句6"
+    },
+    {
+      "id": "omen_53",
+      "en": "The emmet's inch and eagle's mile / Make lame philosophy to smile.",
+      "ja": "アリのインチや、鷲のマイルという単位は／微笑むためには不十分な思想で",
+      "map": "m31_corridor",
+      "example_place": "墓標",
+      "pos": [
+        10,
+        17
+      ],
+      "slot": "詩句7"
+    },
+    {
+      "id": "omen_54",
+      "en": "He who doubts from what he sees / Will ne'er believe, do what you please.",
+      "ja": "自分が見たものを疑う人間は／神を信じることも、人を喜ばすこともない",
+      "map": "m31_corridor",
+      "example_place": "ロード中の画面",
+      "pos": [
+        17,
+        17
+      ],
+      "slot": "詩句8"
+    },
+    {
+      "id": "omen_55",
+      "en": "If the sun and moon should doubt, / They'd immediately go out.",
+      "ja": "もしも太陽や月を疑うなら、／それらはただちに消え去り",
+      "map": "m20_dovecote_1f",
+      "example_place": "壁の落書き",
+      "pos": [
+        27,
+        10
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_56",
+      "en": "To be in a passion you good may do, / But no good if a passion is in you.",
+      "ja": "あなたが人にしてあげることに情熱があるなら、何をやっても良いが／自分にだけ情熱があるのなら、何をやっても良くないだろう",
+      "map": "m10_meadow",
+      "example_place": "瓶の中の紙切れ",
+      "pos": [
+        26,
+        11
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_57",
+      "en": "The winner's shout, the loser's curse, / Dance before dead England's hearse.",
+      "ja": "勝者は叫び、敗者は罵り／死せる英国の葬儀車の前で踊る",
+      "map": "m31_corridor",
+      "example_place": "花の中の小さな顔のささやき",
+      "pos": [
+        24,
+        17
+      ],
+      "slot": "詩句9"
+    },
+    {
+      "id": "omen_58",
+      "en": "Every night and every morn / Some to misery are born,",
+      "ja": "ありとあらゆる朝と夜に／不幸は生まれ",
+      "map": "m31_corridor",
+      "example_place": "NPCのひとりごと",
+      "pos": [
+        54,
+        18
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_59",
+      "en": "Every morn and every night / Some are born to sweet delight.",
+      "ja": "ありとあらゆる朝と夜に、／甘く美しい喜びが生まれ",
+      "map": "m40_shore",
+      "example_place": "壁の落書き",
+      "pos": [
+        2,
+        23
+      ],
+      "slot": "詩句6"
+    },
+    {
+      "id": "omen_60",
+      "en": "Some are born to sweet delight, / Some are born to endless night.",
+      "ja": "甘く美しい喜びは／終わりなき夜に生まれる",
+      "map": "m40_shore",
+      "example_place": "ロード中の画面",
+      "pos": [
+        27,
+        10
+      ],
+      "slot": "詩句7"
+    },
+    {
+      "id": "omen_61",
+      "en": "We are led to believe a lie / When we see not thro' the eye,",
+      "ja": "我々が自分の目を通して見なければ／我々は嘘を信じるように導かれる",
+      "map": "m30_gate",
+      "example_place": "ロード中の画面",
+      "pos": [
+        19,
+        21
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_62",
+      "en": "Which was born in a night to perish in a night, / When the soul slept in beams of light.",
+      "ja": "魂が光の中にありながら眠っているなら／嘘は夜に生まれて、夜に滅びる",
+      "map": "m30_gate",
+      "example_place": "瓶の中の紙切れ",
+      "pos": [
+        19,
+        9
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_63",
+      "en": "God appears, and God is light, / To those poor souls who dwell in night;",
+      "ja": "夜に住む貧しき魂には／神は光となって現れる",
+      "map": "m40_shore",
+      "example_place": "看板",
+      "pos": [
+        37,
+        24
+      ],
+      "slot": "詩句8"
+    },
+    {
+      "id": "omen_64",
+      "en": "But does a human form display / To those who dwell in realms of day.",
+      "ja": "だが、その日１日を生きる者にとっては／それは人の姿そのものなのだ",
+      "map": "m20_dovecote_2f",
+      "example_place": "壁の落書き",
+      "pos": [
+        16,
+        5
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_65",
+      "en": "A paper windmill turned by sighs / Unstitches seams across the skies.",
+      "ja": "ため息でまわる紙の風車は／空の縫い目をほどいてゆく",
+      "map": "m12_windfarm",
+      "example_place": "第1章：風車の丘",
+      "pos": [
+        3,
+        11
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_66",
+      "en": "He who traps the morning breeze / Will reap a sack of hollow pleas.",
+      "ja": "朝の風を袋に縛る者は／空っぽの嘆きばかりを刈り取る",
+      "map": "m12_windfarm",
+      "example_place": "第1章：風車の丘",
+      "pos": [
+        14,
+        18
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_67",
+      "en": "A single screw dropped from the blue / Proves heaven too was glued askew.",
+      "ja": "青空から落ちた一本のねじは／天もまた歪んで貼られた証",
+      "map": "m12_windfarm",
+      "example_place": "第1章：風車の丘",
+      "pos": [
+        23,
+        35
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_68",
+      "en": "The weathercock without a wing / Still points to where the caged birds sing.",
+      "ja": "羽根を失った風見鶏でさえ／籠の鳥が歌う方角を指す",
+      "map": "m12_windfarm",
+      "example_place": "第1章：風車の丘",
+      "pos": [
+        38,
+        45
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_69",
+      "en": "Four blades that spin and never fly / Teach every sparrow how to cry.",
+      "ja": "回り続けて飛べぬ四枚の羽根は／すべての雀に泣きかたを教える",
+      "map": "m12_windfarm",
+      "example_place": "第1章：風車の丘",
+      "pos": [
+        51,
+        9
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_70",
+      "en": "A painted rose beneath the glass / Still envies every blade of grass.",
+      "ja": "ガラスの下の造花の薔薇は／名もない一本の雑草を妬む",
+      "map": "m13_greenhouse",
+      "example_place": "第1章：ガラスの温室",
+      "pos": [
+        3,
+        23
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_71",
+      "en": "Who mists the pane to hide the storm / Keeps winter safe and falsehood warm.",
+      "ja": "嵐を隠そうとガラスを曇らせる手は／冬と偽りを温めつづける",
+      "map": "m13_greenhouse",
+      "example_place": "第1章：ガラスの温室",
+      "pos": [
+        19,
+        33
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_72",
+      "en": "A button planted in the clay / Will bloom as coats on Judgment Day.",
+      "ja": "土に埋められた七つのボタンは／裁きの日に上着となって咲き乱れる",
+      "map": "m13_greenhouse",
+      "example_place": "第1章：ガラスの温室",
+      "pos": [
+        26,
+        37
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_73",
+      "en": "One drop of dew that stands upright / Outweighs a garden built of night.",
+      "ja": "鉢にまっすぐ立つひとしずくの露は／夜で築かれた庭園より重い",
+      "map": "m13_greenhouse",
+      "example_place": "第1章：ガラスの温室",
+      "pos": [
+        33,
+        18
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_74",
+      "en": "The gardener who prunes the root / Wonders why iron is his fruit.",
+      "ja": "根ばかりを剪定する庭師は／鉄の実がなっても理由を知らない",
+      "map": "m13_greenhouse",
+      "example_place": "第1章：ガラスの温室",
+      "pos": [
+        41,
+        12
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_75",
+      "en": "A bell whose iron tongue is torn / Still rings inside the newly born.",
+      "ja": "舌を奪われた鉄の鐘は／生まれたばかりの胸の奥で鳴る",
+      "map": "m22_belltower",
+      "example_place": "第2章：さびた鐘楼",
+      "pos": [
+        8,
+        13
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_76",
+      "en": "The pendulum that shakes in dread / Counts every heartbeat of the dead.",
+      "ja": "おびえて震えるだけの振子は／死者たちの鼓動をひとつずつ数える",
+      "map": "m22_belltower",
+      "example_place": "第2章：さびた鐘楼",
+      "pos": [
+        16,
+        23
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_77",
+      "en": "Two dove-plume hands upon a clock / Measure the narrowest of locks.",
+      "ja": "鳩の羽でできた二本の時計の針は／もっとも狭い錠前ばかりを刻む",
+      "map": "m22_belltower",
+      "example_place": "第2章：さびた鐘楼",
+      "pos": [
+        22,
+        11
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_78",
+      "en": "Who greases gears to mute the groan / Turns living feathers into stone.",
+      "ja": "軋みを消そうと歯車に油を差す者は／生きた羽毛を石に変える",
+      "map": "m22_belltower",
+      "example_place": "第2章：さびた鐘楼",
+      "pos": [
+        32,
+        14
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_79",
+      "en": "A crooked tower built of fear / Leans closer to the heavens' ear.",
+      "ja": "恐れで積まれた歪んだ鐘楼ほど／天の耳もとへと傾いてゆく",
+      "map": "m22_belltower",
+      "example_place": "第2章：さびた鐘楼",
+      "pos": [
+        44,
+        19
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_80",
+      "en": "Each time a doubtful eyelid falls / A silver star drops from the walls.",
+      "ja": "疑いのまぶたが一度閉じるたび／銀の星がひとつ壁から落ちる",
+      "map": "m33_observatory",
+      "example_place": "第3章：まばたきの天文台",
+      "pos": [
+        3,
+        17
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_81",
+      "en": "Look backward through the gilded glass / And see your future walk the past.",
+      "ja": "金色の望遠鏡を逆さにのぞけば／未来が過去を歩く姿が見える",
+      "map": "m33_observatory",
+      "example_place": "第3章：まばたきの天文台",
+      "pos": [
+        16,
+        23
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_82",
+      "en": "The thirteenth star without a name / Keeps all the twelve from turning tame.",
+      "ja": "名を持たぬ十三番目の星だけが／十二の星座を飼いならさせずにいる",
+      "map": "m33_observatory",
+      "example_place": "第3章：まばたきの天文台",
+      "pos": [
+        30,
+        32
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_83",
+      "en": "A moth that eats the starry chart / Leaves darkness shining in its heart.",
+      "ja": "星図の線ばかりを食べる虫は／心のなかに暗い星々を宿す",
+      "map": "m33_observatory",
+      "example_place": "第3章：まばたきの天文台",
+      "pos": [
+        35,
+        40
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_84",
+      "en": "Who polishes the lens too bright / Will blind himself with borrowed light.",
+      "ja": "レンズを磨きすぎた天文学者は／借りものの光で自分の目を灼く",
+      "map": "m33_observatory",
+      "example_place": "第3章：まばたきの天文台",
+      "pos": [
+        41,
+        37
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_85",
+      "en": "A match kept dry beneath the wave / Lights every promise none could save.",
+      "ja": "波の下でも乾いたままのマッチは／誰も守れなかった約束に火を点す",
+      "map": "m41_lighthouse",
+      "example_place": "終章：果ての灯台",
+      "pos": [
+        5,
+        27
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_86",
+      "en": "The lighthouse beam that sweeps the foam / Calls vanished voices back to home.",
+      "ja": "泡を撫でる灯台のひとすじの光は／消えた鳴き声たちを岸辺へ呼び戻す",
+      "map": "m41_lighthouse",
+      "example_place": "終章：果ての灯台",
+      "pos": [
+        19,
+        32
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_87",
+      "en": "A compass frozen white with salt / Points straight to heaven's hidden fault.",
+      "ja": "塩で白く固まった羅針盤の針は／天に隠れたひび割れをまっすぐ指す",
+      "map": "m41_lighthouse",
+      "example_place": "終章：果ての灯台",
+      "pos": [
+        27,
+        41
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_88",
+      "en": "Who counts the waves and skips the twin / Will find the ocean starts within.",
+      "ja": "同じ波を二度は数えぬ男は／海が自分の胸から始まることを知る",
+      "map": "m41_lighthouse",
+      "example_place": "終章：果ての灯台",
+      "pos": [
+        34,
+        14
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_89",
+      "en": "A corked-up bottle full of cries / Breaks open when a robin flies.",
+      "ja": "叫びを詰めて栓をしたガラス瓶は／一羽のコマドリが飛ぶときに割れる",
+      "map": "m41_lighthouse",
+      "example_place": "終章：果ての灯台",
+      "pos": [
+        41,
+        9
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_90",
+      "en": "An organ pipe beneath the tide / Sings deeper than the kings who died.",
+      "ja": "潮に沈んだパイプオルガンの低音は／滅びたどの王よりも深く響く",
+      "map": "m42_sunken_choir",
+      "example_place": "終章：沈んだ聖歌隊の島",
+      "pos": [
+        4,
+        22
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_91",
+      "en": "A score composed of rests alone / Holds every hymn the sea has known.",
+      "ja": "休符だけが並んだ濡れた楽譜には／海が記憶するすべての讃美歌が眠る",
+      "map": "m42_sunken_choir",
+      "example_place": "終章：沈んだ聖歌隊の島",
+      "pos": [
+        20,
+        23
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_92",
+      "en": "The metronome that breathes in foam / Keeps time for souls that cannot roam.",
+      "ja": "泡を吐きつづけるメトロノームは／歩けぬ魂のために拍子を刻む",
+      "map": "m42_sunken_choir",
+      "example_place": "終章：沈んだ聖歌隊の島",
+      "pos": [
+        31,
+        37
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_93",
+      "en": "A voiceless singer in the spray / Warms colder stones than words of day.",
+      "ja": "しぶきのなかで声なく歌う者は／昼の言葉よりも冷たい石を温める",
+      "map": "m42_sunken_choir",
+      "example_place": "終章：沈んだ聖歌隊の島",
+      "pos": [
+        36,
+        22
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_94",
+      "en": "Five sunken stones across the bay / Remember what the dry lands say.",
+      "ja": "入江に沈んだ五つの小島は／乾いた陸が忘れた歌を覚えている",
+      "map": "m42_sunken_choir",
+      "example_place": "終章：沈んだ聖歌隊の島",
+      "pos": [
+        40,
+        46
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_95",
+      "en": "An iron bar bent by a hair / Lets all the outer tempest tear.",
+      "ja": "髪の毛ほどでも曲がった鉄格子から／外の世界の嵐がすべて流れ込む",
+      "map": "m43_cage_rim",
+      "example_place": "終章：鳥籠のふち",
+      "pos": [
+        4,
+        19
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_96",
+      "en": "A blade of real grass pressed in ink / Makes paper meadows pale and shrink.",
+      "ja": "本物の草を一枚はさんだだけで／紙の草原は色あせて縮みあがる",
+      "map": "m43_cage_rim",
+      "example_place": "終章：鳥籠のふち",
+      "pos": [
+        17,
+        15
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_97",
+      "en": "Who counts the bars from dusk till dawn / Forgets the door was never drawn.",
+      "ja": "宵から朝まで格子を数える鳥は／扉が最初から描かれていないことを忘れる",
+      "map": "m43_cage_rim",
+      "example_place": "終章：鳥籠のふち",
+      "pos": [
+        25,
+        16
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_98",
+      "en": "The wind that whistles in a jar / Brings tidings from a nameless star.",
+      "ja": "空き瓶の口で鳴る外側の風は／名もなき星からの便りを運ぶ",
+      "map": "m43_cage_rim",
+      "example_place": "終章：鳥籠のふち",
+      "pos": [
+        37,
+        11
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_99",
+      "en": "A crimson feather warm with spite / Outlives the cage that hid the light.",
+      "ja": "怒りで温かい一枚の赤い羽は／光を隠した鳥籠よりも長く生きる",
+      "map": "m43_cage_rim",
+      "example_place": "終章：鳥籠のふち",
+      "pos": [
+        48,
+        35
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_100",
+      "en": "A world erased upon the page / Still trembles in a grain of age.",
+      "ja": "紙の上から消された下書きの世界も／一粒の砂のなかで震えつづける",
+      "map": "m60_sunanosoko",
+      "example_place": "外伝：砂粒のなかの世界",
+      "pos": [
+        1,
+        8
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_101",
+      "en": "The scales that weigh both joy and woe / Tip toward the bird that dares to crow.",
+      "ja": "喜びと悲しみを量る真鍮の天秤は／あえて鳴く鳥の方へ傾く",
+      "map": "m60_sunanosoko",
+      "example_place": "外伝：砂粒のなかの世界",
+      "pos": [
+        7,
+        13
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_102",
+      "en": "A glass-blown bird with ink of red / Sings truer than the living dead.",
+      "ja": "胸に赤いインクを凍らせたガラスの鳥は／死んだように生きる者より真実に歌う",
+      "map": "m60_sunanosoko",
+      "example_place": "外伝：砂粒のなかの世界",
+      "pos": [
+        13,
+        21
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_103",
+      "en": "Who draws a cage around the sun / Finds his own fingers caught and spun.",
+      "ja": "太陽のまわりに籠を描いた作り手は／自分の指こそが糸に絡め取られる",
+      "map": "m60_sunanosoko",
+      "example_place": "外伝：砂粒のなかの世界",
+      "pos": [
+        23,
+        11
+      ],
+      "slot": "詩句4"
+    },
+    {
+      "id": "omen_104",
+      "en": "Beyond the margin of the draft / The robin breaks the maker's craft.",
+      "ja": "下書きの余白を越えて飛ぶコマドリは／製作者の技を軽やかに打ち破る",
+      "map": "m60_sunanosoko",
+      "example_place": "外伝：砂粒のなかの世界",
+      "pos": [
+        28,
+        18
+      ],
+      "slot": "詩句5"
+    },
+    {
+      "id": "omen_105",
+      "en": "An empty chair dressed all in red / Sings louder than the speeches said.",
+      "ja": "真っ赤な空席のゼロ人の歌は／どんな雄弁な演説よりも大きく響く",
+      "map": "m70_kouhaku",
+      "example_place": "特別会場：紅白歌合戦会場",
+      "pos": [
+        1,
+        2
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_106",
+      "en": "He who climbs the ladder high / Must cast it down to touch the sky.",
+      "ja": "論理の梯子を登りきった者は／空に触れるためにそれを投げ捨てねばならない",
+      "map": "m70_kouhaku",
+      "example_place": "特別会場：紅白歌合戦会場",
+      "pos": [
+        5,
+        18
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_107",
+      "en": "A spectre wandering the hall / Unlocks the chains of one and all.",
+      "ja": "会場を徘徊するひとつの幽霊は／客席のすべての鎖を静かに外す",
+      "map": "m70_kouhaku",
+      "example_place": "特別会場：紅白歌合戦会場",
+      "pos": [
+        12,
+        12
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_108",
+      "en": "Whereof the gilded throat must cease / There blooms the silent white-team peace.",
+      "ja": "語りえぬものの前で喉が閉じるとき／白組の静かな沈黙に花が咲く",
+      "map": "m70_kouhaku",
+      "example_place": "特別会場：紅白歌合戦会場",
+      "pos": [
+        21,
+        15
+      ],
+      "slot": "詩句4"
+    }
+  ]
+}
