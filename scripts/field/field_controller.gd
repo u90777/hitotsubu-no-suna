@@ -707,11 +707,16 @@ func _rebuild_followers() -> void:
 
 func _update_player_visual() -> void:
 	var path = "res://art/characters/chr_beni_field_rage.png" if Game.rage >= 50 else "res://art/characters/chr_beni_field.png"
-	player_sprite.texture = _load_tex(path)
+	var tex: Texture2D = _load_tex(path)
+	player_sprite.texture = tex
+	player_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var frame = int(anim_timer * 6.0) % 3
-	player_sprite.region_rect = Rect2(frame * 32, player_dir * 32, 32, 32)
-	player_sprite.scale = Vector2(0.58, 0.58)
-	player_sprite.position = player_pos
+	var fw: float = float(tex.get_width()) / 3.0 if tex != null else 32.0
+	var fh: float = float(tex.get_height()) / 4.0 if tex != null else 32.0
+	player_sprite.region_rect = Rect2(frame * fw, player_dir * fh, fw, fh)
+	var target_px: float = 22.0
+	player_sprite.scale = Vector2(target_px / maxf(1.0, fw), target_px / maxf(1.0, fh))
+	player_sprite.position = player_pos + Vector2(0, -2.0)
 
 
 func _update_follower_sprites() -> void:
