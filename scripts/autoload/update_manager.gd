@@ -22,6 +22,7 @@ var is_updating: bool = false
 var has_checked_once: bool = false
 var last_status: String = ""
 var code_patch_updated_this_session: bool = false
+var code_patch_mounted: bool = false
 
 var _http: HTTPRequest
 var _phase: String = ""
@@ -38,14 +39,32 @@ var _updated_audio: bool = false
 var _updated_code: bool = false
 
 
+func _mount_code_patch() -> bool:
+	if not FileAccess.file_exists(CODE_PATCH_DEST):
+		return false
+	var abs_p: String = ProjectSettings.globalize_path(CODE_PATCH_DEST)
+	var ok: bool = ProjectSettings.load_resource_pack(abs_p, true)
+	if not ok:
+		ok = ProjectSettings.load_resource_pack(CODE_PATCH_DEST, true)
+	code_patch_mounted = ok
+	return ok
+
+
+func _apply_patched_theme() -> void:
+	var th: Resource = ResourceLoader.load("res://scenes/ui/game_theme.tres", "Theme", ResourceLoader.CACHE_MODE_REPLACE)
+	if th is Theme and get_tree() != null and get_tree().root != null:
+		get_tree().root.theme = th
+
+
 func _enter_tree() -> void:
 	# Mount any previously downloaded code_patch.pck BEFORE scenes load
-	if FileAccess.file_exists(CODE_PATCH_DEST):
-		ProjectSettings.load_resource_pack(CODE_PATCH_DEST, true)
+	_mount_code_patch()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if code_patch_mounted:
+		call_deferred("_apply_patched_theme")
 	_http = HTTPRequest.new()
 	_http.name = "OTAHttp"
 	_http.timeout = 15.0
@@ -192,7 +211,9 @@ func _finish_update() -> void:
 	_phase = ""
 	_save_cache_manifest()
 	if _updated_code and FileAccess.file_exists(CODE_PATCH_DEST):
-		ProjectSettings.load_resource_pack(CODE_PATCH_DEST, true)
+		_mount_code_patch()
+		if code_patch_mounted:
+			_apply_patched_theme()
 		code_patch_updated_this_session = true
 	if _updated_data or _updated_art:
 		Data.reload_all()
@@ -200,18 +221,19 @@ func _finish_update() -> void:
 		AudioManager.rescan_bgm()
 	is_updating = false
 	var ver: String = str(_remote_manifest.get("version", ""))
+	var pck_tag: String = " [PCK:OK]" if code_patch_mounted else ""
 	var msg: String = ""
 	if _done_count > 0 and _fail_count == 0:
 		if _updated_code:
-			msg = "★ %d件を最新に更新！（コード更新あり：アプリ再起動で完全反映）" % _done_count
+			msg = "★ %d件を最新に更新！（コード更新あり：アプリ再起動で完全反映）%s" % [_done_count, pck_tag]
 		else:
-			msg = "★ %d件のデータ・画像・BGMを最新に更新しました！（%s）" % [_done_count, ver]
+			msg = "★ %d件のデータ・画像・BGMを最新に更新しました！（%s）%s" % [_done_count, ver, pck_tag]
 	elif _done_count > 0 and _fail_count > 0:
 		msg = "△ %d件更新（%d件失敗）" % [_done_count, _fail_count]
 	elif _fail_count > 0:
 		msg = "更新に失敗しました（オフライン動作）"
 	else:
-		msg = "すべて最新です（%s）" % (ver if ver != "" else "OK")
+		msg = "すべて最新です（%s）%s" % [ver if ver != "" else "OK", pck_tag]
 	_set_status(msg)
 	update_finished.emit(_done_count, _fail_count == 0, msg)
 
