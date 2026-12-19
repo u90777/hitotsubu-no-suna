@@ -75,6 +75,11 @@ var _warp_input_lock: float = 0.0
 var _ambient_overlay: Control
 var _ambient_particles: Array = []
 var _ambient_time: float = 0.0
+var _lucky_spots: Array = []
+var _dash_dust_timer: float = 0.0
+var _glint_timer: float = 0.0
+var _near_uncollected: bool = false
+var _banter_timer: float = 38.0
 
 
 func _ready() -> void:
@@ -325,6 +330,7 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 		camera.limit_bottom = maxi(180, map_renderer.map_h * TILE)
 
 	_rebuild_map_objects()
+	_spawn_lucky_spots(mid, spawn_tile)
 	_rebuild_followers()
 	_update_player_visual()
 	_update_hud()
@@ -856,6 +862,8 @@ func _process(delta: float) -> void:
 		return
 
 	# 8-way Movement
+	var is_moving_now: bool = false
+	var is_dash_now: bool = false
 	var dir_vec = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir_vec.length() > 0.15:
 		dir_vec = dir_vec.normalized()
@@ -866,12 +874,14 @@ func _process(delta: float) -> void:
 			player_dir = 0 if dir_vec.y > 0 else 3
 			Game.player_facing = Vector2i(0, 1 if dir_vec.y > 0 else -1)
 		var is_dash = Input.is_action_pressed("dash") != bool(Game.settings.get("auto_dash", false))
+		is_dash_now = is_dash
 		var spd = WALK_SPEED * (DASH_MULT if is_dash else 1.0)
 		var prev_pos = player_pos
 		var step = dir_vec * spd * delta
 		_move_with_collision(step)
 		anim_timer += delta * (1.4 if is_dash else 1.0)
 		if player_pos.distance_to(prev_pos) > 0.05:
+			is_moving_now = true
 			_step_se_timer -= delta
 			if _step_se_timer <= 0.0:
 				var is_outdoor = Game.map_id in ["m00_hakoniwa", "m10_meadow", "m40_shore"]
@@ -885,6 +895,7 @@ func _process(delta: float) -> void:
 		anim_timer = 0.0
 		_step_se_timer = 0.05
 
+	_update_exploration_fx(delta, is_dash_now, is_moving_now)
 	_update_player_visual()
 	_update_follower_sprites()
 	_update_interact_prompt()
@@ -1514,6 +1525,8 @@ func _update_gimmick_label() -> void:
 	if gimmick_label == null:
 		return
 	var g_parts: Array = []
+	if _near_uncollected:
+		g_parts.append("✦ ちかくに ひかりの気配")
 	if Game.win_streak >= 2:
 		g_parts.append("★ %d連勝" % Game.win_streak)
 	if Game.map_id == "m21_hell" and Game.is_carrying_soul_lamp:
@@ -1695,3 +1708,198 @@ func _on_ambient_draw() -> void:
 		var py = float(pt["y"]) * sy
 		var r = float(pt["r"]) * maxf(1.0, minf(sx, sy) * 0.75)
 		_ambient_overlay.draw_circle(Vector2(px, py), r, c)
+
+
+# =========================================================
+# EXPLORATION FUN: Lucky Sand Spots, Proximity Glint, Dash Dust & Companion Banter
+# =========================================================
+func _spawn_lucky_spots(mid: String, spawn_tile: Vector2i) -> void:
+	for sp in _lucky_spots:
+		var nd: Node = sp.get("node", null)
+		if nd != null and is_instance_valid(nd):
+			nd.queue_free()
+	_lucky_spots.clear()
+	_near_uncollected = false
+	if mid in ["m00_hakoniwa", "m50_hakoniwa_end", "m21_hell_under", "m21_hell_cockpit"]:
+		return
+	var md = Data.get_map_data(mid)
+	var mw: int = int(md.get("w", 20))
+	var mh: int = int(md.get("h", 12))
+	if mw < 22:
+		return
+	var occupied: Dictionary = {}
+	for obj in md.get("objects", []):
+		occupied["%d_%d" % [int(obj.get("x", 0)), int(obj.get("y", 0))]] = true
+	var candidates: Array = []
+	for y in range(2, mh - 2):
+		for x in range(2, mw - 2):
+			if Vector2i(x, y).distance_to(spawn_tile) < 5.0:
+				continue
+			if occupied.has("%d_%d" % [x, y]):
+				continue
+			var ch = map_renderer.get_char_at(x, y)
+			if ch in [".", ",", ":", "%"]:
+				candidates.append(Vector2i(x, y))
+	if candidates.is_empty():
+		return
+	var count = clampi(int(floor(float(mw) / 18.0)), 2, 3)
+	for _i in range(count):
+		if candidates.is_empty():
+			break
+		var idx = randi() % candidates.size()
+		var tpos: Vector2i = candidates[idx]
+		candidates.remove_at(idx)
+		var glow = ColorRect.new()
+		glow.size = Vector2(6, 6)
+		glow.color = Color(1.0, 0.90, 0.42, 0.85)
+		glow.position = Vector2(tpos.x * TILE + 5, tpos.y * TILE + 5)
+		fx_layer.add_child(glow)
+		_lucky_spots.append({"tile": tpos, "node": glow, "phase": randf() * TAU})
+
+
+func _update_exploration_fx(delta: float, is_dash_now: bool, is_moving_now: bool) -> void:
+	# 1. Pulse shimmering lucky sand spots & check pickup
+	var cur_t = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+	for i in range(_lucky_spots.size() - 1, -1, -1):
+		var sp: Dictionary = _lucky_spots[i]
+		sp["phase"] = float(sp["phase"]) + delta * 5.0
+		var nd: ColorRect = sp["node"]
+		if nd != null and is_instance_valid(nd):
+			var p = 0.45 + 0.55 * absf(sin(float(sp["phase"])))
+			nd.modulate.a = p
+			nd.scale = Vector2(0.85 + 0.35 * p, 0.85 + 0.35 * p)
+		var st: Vector2i = sp["tile"]
+		if st == cur_t:
+			_collect_lucky_spot(sp)
+			_lucky_spots.remove_at(i)
+
+	# 2. Dash dust puffs behind Beni
+	if is_dash_now and is_moving_now:
+		_dash_dust_timer -= delta
+		if _dash_dust_timer <= 0.0:
+			_dash_dust_timer = 0.14
+			_spawn_dash_dust(player_pos + Vector2(0, 4))
+	else:
+		_dash_dust_timer = 0.05
+
+	# 3. Treasure proximity glint sensor (within 4 tiles of uncollected secrets)
+	_glint_timer -= delta
+	if _glint_timer <= 0.0:
+		_glint_timer = 0.85
+		var found_near = false
+		var best_dist = 999.0
+		var best_pos = Vector2.ZERO
+		for obj in map_objects:
+			var ch: String = str(obj.get("ch", ""))
+			var ox: int = int(obj.get("x", 0))
+			var oy: int = int(obj.get("y", 0))
+			var is_uncol = false
+			if ch == "c" and not Game.get_flag("chest_%s_%d_%d" % [Game.map_id, ox, oy]):
+				is_uncol = true
+			elif ch == "s" and not Game.get_flag("sand_%s_%d_%d" % [Game.map_id, ox, oy]):
+				is_uncol = true
+			elif ch == "p":
+				var pm = Data.get_poem_at(Game.map_id, ox, oy)
+				if not pm.is_empty() and not Game.get_flag(str(pm.get("id", ""))):
+					is_uncol = true
+			elif ch == "b":
+				var bk = Data.get_book_at(Game.map_id, ox, oy)
+				if not bk.is_empty() and not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+					is_uncol = true
+			elif ch == "n":
+				var od = Data.get_oddity_at(Game.map_id, ox, oy)
+				if not od.is_empty() and not Game.is_oddity_found(str(od.get("id", ""))):
+					is_uncol = true
+			if is_uncol:
+				var d = Vector2(cur_t).distance_to(Vector2(ox, oy))
+				if d <= 4.2 and d < best_dist:
+					best_dist = d
+					found_near = true
+					best_pos = Vector2(ox * TILE + 8, oy * TILE + 4)
+		if found_near:
+			_spawn_glint_spark(best_pos)
+		if found_near != _near_uncollected:
+			_near_uncollected = found_near
+			_update_gimmick_label()
+
+	# 4. Occasional companion travel banter while exploring
+	if is_moving_now and Game.party.size() >= 2 and not Game.in_event and not Game.in_battle and not Game.in_menu:
+		_banter_timer -= delta
+		if _banter_timer <= 0.0:
+			_banter_timer = randf_range(52.0, 78.0)
+			_try_companion_banter()
+
+
+func _collect_lucky_spot(sp: Dictionary) -> void:
+	var nd: Node = sp.get("node", null)
+	var pos = Vector2(int(sp["tile"].x) * TILE + 8, int(sp["tile"].y) * TILE + 8)
+	if nd != null and is_instance_valid(nd):
+		nd.queue_free()
+	AudioManager.play_se("se_pickup")
+	for _k in range(6):
+		_spawn_glint_spark(pos + Vector2(randf_range(-6, 6), randf_range(-6, 6)))
+	var roll = randi_range(1, 100)
+	if roll <= 10:
+		Game.unspent_sand_grains += 1
+		show_toast("✦ ひかりのすなだまり！ なんと『すなつぶ』を 1つぶ みつけた！")
+	elif roll <= 42:
+		var bonus_b = randi_range(20, 45) + Game.chapter * 12
+		Game.birobiro += bonus_b
+		show_toast("✦ ひかりのすなだまり！ %d びろびろを ひろった！" % bonus_b)
+	elif roll <= 66:
+		var vegs = ["i_kyuuri", "i_tomato", "i_nasu", "i_ninjin", "i_daikon"]
+		var vid: String = vegs[randi() % vegs.size()]
+		var sz_r = randi_range(1, 100)
+		var sz = "small" if sz_r <= 45 else ("medium" if sz_r <= 82 else "large")
+		Game.add_item(vid, 1, sz)
+		show_toast("✦ ひかりのすなだまり！ %s を みつけた！" % Game.get_item_display_name(Game.item_key(vid, sz)))
+	elif roll <= 84:
+		Game.next_battle_bonus_joy += 2
+		show_toast("✦ ひかりのすなだまり！ つぎの戦闘で よろこびの糸+2 の祝福！")
+	else:
+		for m in Game.party:
+			var st = Game.get_member_stats(m)
+			var heal = maxi(1, int(round(float(st["max_hp"]) * 0.20)))
+			m["hp"] = mini(int(st["max_hp"]), int(m["hp"]) + heal)
+		show_toast("✦ あたたかい砂の風！ みんなのHPが 20% かいふくした！")
+	Game.state_changed.emit()
+
+
+func _spawn_dash_dust(pos: Vector2) -> void:
+	var d = ColorRect.new()
+	d.size = Vector2(3, 2)
+	d.color = Color(0.90, 0.84, 0.72, 0.68)
+	d.position = pos + Vector2(randf_range(-3, 3), randf_range(-1, 2))
+	fx_layer.add_child(d)
+	_feather_particles.append({"node": d, "vel": Vector2(randf_range(-10, 10), randf_range(-12, -4)), "life": 0.36})
+
+
+func _spawn_glint_spark(pos: Vector2) -> void:
+	var g = ColorRect.new()
+	g.size = Vector2(3, 3)
+	g.color = Color(1.0, 0.94, 0.54, 0.95)
+	g.position = pos + Vector2(randf_range(-4, 4), randf_range(-4, 4))
+	fx_layer.add_child(g)
+	_feather_particles.append({"node": g, "vel": Vector2(randf_range(-8, 8), randf_range(-24, -12)), "life": 0.55})
+
+
+func _try_companion_banter() -> void:
+	var pool: Array = []
+	for m in Game.party:
+		var cid: String = str(m["id"])
+		if cid == "rou":
+			pool.append("プロレ「このあたりの風、作業所の糸車より ずっと静かだな……」")
+			pool.append("プロレ「無理はするなよ、ベニ。とりのすが見えたら休もう。」")
+			pool.append("プロレ「足元の砂が光っていたら、拾っておいて損はないぞ。」")
+		elif cid == "koorogi":
+			pool.append("なめくじ「ちり、ちり。すなのめ（マップ）を覗くと、取り忘れが分かるよ。」")
+			pool.append("なめくじ「なんだか、この場所の匂い……古い本のページみたいだね。」")
+			pool.append("なめくじ「連勝が続くと、敵のめずらしい落とし物が出やすい気がするな。」")
+		elif cid == "kami":
+			pool.append("神「迷子同士、こうして並んで歩くのも 悪くないものだね。」")
+			pool.append("神「空が赤いのは、きみが怒りを手放さずにいる証でもあるんだよ。」")
+			pool.append("神「遠くで誰かが祈っている声がする……いや、風の音かな。」")
+	if pool.is_empty():
+		return
+	show_toast(str(pool[randi() % pool.size()]))
+

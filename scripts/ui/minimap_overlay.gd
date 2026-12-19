@@ -42,7 +42,7 @@ func _ready() -> void:
 	_legend_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_legend_lbl.add_theme_font_size_override("font_size", 9)
 	_legend_lbl.add_theme_color_override("font_color", Color(0.84, 0.82, 0.78))
-	_legend_lbl.text = "●赤:自分 ●金:巣 ●水:出入口 ●橙:ボス ●黄:つぼ/砂 ●紫:詩句 ●桃:ふしぎ"
+	_legend_lbl.text = "●赤:自分 ●金:巣 ●水:出入口 ●橙:ボス ●黄:つぼ/砂 ●紫:詩句 ●緑:本 ●桃:ふしぎ"
 	foot_h.add_child(_legend_lbl)
 
 	var b_close = Button.new()
@@ -58,11 +58,45 @@ func _ready() -> void:
 	foot_h.add_child(b_close)
 
 
+func _count_uncollected(mid: String) -> Dictionary:
+	var md = Data.get_map_data(mid)
+	var rem = {"chest": 0, "sand": 0, "poem": 0, "book": 0, "odd": 0}
+	for obj in md.get("objects", []):
+		var ch: String = str(obj.get("ch", ""))
+		var x: int = int(obj.get("x", 0))
+		var y: int = int(obj.get("y", 0))
+		if ch == "c" and not Game.get_flag("chest_%s_%d_%d" % [mid, x, y]):
+			rem["chest"] = int(rem["chest"]) + 1
+		elif ch == "s" and not Game.get_flag("sand_%s_%d_%d" % [mid, x, y]):
+			rem["sand"] = int(rem["sand"]) + 1
+		elif ch == "p":
+			var pm = Data.get_poem_at(mid, x, y)
+			if not pm.is_empty() and not Game.get_flag(str(pm.get("id", ""))):
+				rem["poem"] = int(rem["poem"]) + 1
+		elif ch == "b":
+			var bk = Data.get_book_at(mid, x, y)
+			if not bk.is_empty() and not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+				rem["book"] = int(rem["book"]) + 1
+		elif ch == "n":
+			var od = Data.get_oddity_at(mid, x, y)
+			if not od.is_empty() and not Game.is_oddity_found(str(od.get("id", ""))):
+				rem["odd"] = int(rem["odd"]) + 1
+	return rem
+
+
 func update_state(mid: String, ptile: Vector2i) -> void:
 	map_id = mid
 	player_tile = ptile
 	var obj_s: String = Game.get_short_objective()
-	_title_lbl.text = "すなのめ ―― %s\nもくてき：%s" % [SaveManager.get_map_display_name(mid), obj_s]
+	var rem = _count_uncollected(mid)
+	var parts: Array = []
+	if int(rem["chest"]) > 0: parts.append("つぼ:%d" % int(rem["chest"]))
+	if int(rem["sand"]) > 0: parts.append("すな:%d" % int(rem["sand"]))
+	if int(rem["poem"]) > 0: parts.append("詩句:%d" % int(rem["poem"]))
+	if int(rem["book"]) > 0: parts.append("本:%d" % int(rem["book"]))
+	if int(rem["odd"]) > 0: parts.append("ふしぎ:%d" % int(rem["odd"]))
+	var rem_txt: String = "未回収：%s" % " / ".join(parts) if parts.size() > 0 else "★ このマップの収集物 コンプリート！"
+	_title_lbl.text = "すなのめ ―― %s\nもくてき：%s\n%s" % [SaveManager.get_map_display_name(mid), obj_s, rem_txt]
 	if visible and _draw_ctrl != null:
 		_draw_ctrl.queue_redraw()
 
@@ -125,18 +159,25 @@ func _on_canvas_draw() -> void:
 			dot_c = Color(0.42, 0.88, 0.48)
 		elif ch == "c" and not Game.get_flag("chest_%s_%d_%d" % [map_id, x, y]):
 			dot_c = Color(0.95, 0.96, 0.48)
-			r_scale = 0.48
+			r_scale = 0.50
 		elif ch == "s" and not Game.get_flag("sand_%s_%d_%d" % [map_id, x, y]):
 			dot_c = Color(1.0, 0.78, 0.30)
-			r_scale = 0.48
+			r_scale = 0.50
 		elif ch == "p":
 			var pm = Data.get_poem_at(map_id, x, y)
 			if pm.is_empty() or not Game.get_flag(str(pm.get("id", ""))):
 				dot_c = Color(0.76, 0.56, 1.0)
-				r_scale = 0.48
+				r_scale = 0.50
+		elif ch == "b":
+			var bk = Data.get_book_at(map_id, x, y)
+			if not bk.is_empty() and not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+				dot_c = Color(0.42, 0.92, 0.58)
+				r_scale = 0.52
 		elif ch == "n":
-			dot_c = Color(0.98, 0.56, 0.76)
-			r_scale = 0.48
+			var od = Data.get_oddity_at(map_id, x, y)
+			if od.is_empty() or not Game.is_oddity_found(str(od.get("id", ""))):
+				dot_c = Color(0.98, 0.56, 0.76)
+				r_scale = 0.50
 		if dot_c.a > 0.0:
 			var r = maxf(1.8, cell * r_scale)
 			_draw_ctrl.draw_circle(Vector2(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell), r, dot_c)
