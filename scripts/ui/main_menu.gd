@@ -1001,7 +1001,7 @@ func _render_zukan_tab() -> void:
 				"総合達成率：%.1f%%" % float(comp["pct"]),
 				"なみだのみどりご：%d／12" % int(comp["babes"]),
 				"よげんのしょ（詩句）：%d／%d" % [int(comp["poems"]), Data.poem_lines_list.size()],
-				"ほんだな（本）：%d／%d" % [int(comp["books"]), int(comp.get("books_max", 31))],
+				"ほんだな（本）：%d／%d" % [int(comp["books"]), int(comp.get("books_max", 32))],
 				"ぞうぶつろく（敵）：%d／%d" % [int(comp["enemies"]), int(comp.get("enemies_max", 28))],
 				"ふしぎ図鑑（奇物）：%d／%d" % [int(comp["oddities"]), int(comp.get("oddities_max", 40))],
 				"概念（装備）：%d／%d" % [int(comp["equips"]), int(comp["equips_max"])],
