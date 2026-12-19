@@ -449,6 +449,16 @@ main {
   font-weight: 500;
 }
 
+.download-guide a {
+  color: var(--brass);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.download-guide a:hover {
+  color: var(--ink-primary);
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid var(--hairline);
