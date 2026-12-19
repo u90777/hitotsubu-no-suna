@@ -1213,7 +1213,7 @@
     "luk": 10,
     "exp": 120,
     "birobiro": 250,
-    "drop": "i_daikon_l",
+    "drop": "i_daikon",
     "drop_rate": 1.0,
     "skills": [
       "逆回転の大嵐(全体)",
@@ -1277,7 +1277,7 @@
     "luk": 12,
     "exp": 240,
     "birobiro": 400,
-    "drop": "i_daikon_l",
+    "drop": "i_daikon",
     "drop_rate": 1.0,
     "skills": [
       "百年遅れの轟鐘(全体・大)",
@@ -1341,7 +1341,7 @@
     "luk": 16,
     "exp": 480,
     "birobiro": 700,
-    "drop": "i_daikon_l",
+    "drop": "i_daikon",
     "drop_rate": 1.0,
     "skills": [
       "深紅の灯台砲(全体・大)",

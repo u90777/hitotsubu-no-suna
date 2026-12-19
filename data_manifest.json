@@ -1,6 +1,6 @@
 {
-  "version": "20261219-104108",
-  "updated_at": "2026-12-19T10:41:08Z",
+  "version": "20261219-113859",
+  "updated_at": "2026-12-19T11:38:59Z",
   "files": {
     "data/battle_constants.json": {
       "sha256": "fa428ecb786ea0b9032c7c988076c12263d5327c518fd35e346fd1a90aef7f0d",
@@ -27,8 +27,8 @@
       "size": 8364
     },
     "data/enemies.json": {
-      "sha256": "56c0c88ada9534753b35d145e82f8d796aaddb88b685d76bab9ccfb3cb79bee5",
-      "size": 40118
+      "sha256": "326c286ff8ae2d600753b738f6d819a92ca9d54034907aadf087110c170758b1",
+      "size": 40113
     },
     "data/enemy_skill_rules.json": {
       "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",
@@ -43,8 +43,8 @@
       "size": 5609
     },
     "data/items.json": {
-      "sha256": "441eedcb08168e39fcd331dd8c2fc0f3a3592472cf1e2910d8842d9bb105306d",
-      "size": 12685
+      "sha256": "cbb11ad65cd795ac42cb91dce5728433806fb772f7b50347e227da8f96f9eac8",
+      "size": 14420
     },
     "data/kanjou.json": {
       "sha256": "75ea4c950f8f1f2445f9b10f3f7c3b35a12c900c0261d68643a6112fea4a5b1e",

@@ -449,5 +449,81 @@
     "price": 0,
     "desc": "名もなき製作者の影が落とした究極のかけら。味方全員をめざめさせ、いのちを大きく回復する",
     "after_line": "ひと粒の 砂の ひかりが、むれ ぜんいんを つつみこんだ！"
+  },
+  {
+    "id": "i_ninjin",
+    "name": "にんじん",
+    "kind": "consumable",
+    "effect": "heal_hp",
+    "value": 90,
+    "price": 24,
+    "desc": "味方1人のいのちを90回復",
+    "sizes": {
+      "small": {
+        "value": 45,
+        "price": 12
+      },
+      "medium": {
+        "value": 90,
+        "price": 24
+      },
+      "large": {
+        "value": 180,
+        "price": 48
+      }
+    },
+    "after_line": "あまい つちの あじが した。とおくの かぜが みみもとで わらった。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_kyabetsu",
+    "name": "きゃべつ",
+    "kind": "consumable",
+    "effect": "heal_hp_all",
+    "value": 70,
+    "price": 32,
+    "desc": "味方全員のいのちを70回復",
+    "sizes": {
+      "small": {
+        "value": 35,
+        "price": 16
+      },
+      "medium": {
+        "value": 70,
+        "price": 32
+      },
+      "large": {
+        "value": 140,
+        "price": 64
+      }
+    },
+    "after_line": "なんまいも めくっても、しんの なかまで しずかな みどり だった。",
+    "category": "vegetable"
+  },
+  {
+    "id": "i_kabu",
+    "name": "かぶ",
+    "kind": "consumable",
+    "effect": "buff_uta",
+    "value": 0.35,
+    "turns": 3,
+    "price": 28,
+    "desc": "味方1人のうたの威力+35%（3ひとまばたき）",
+    "sizes": {
+      "small": {
+        "value": 0.2,
+        "price": 14
+      },
+      "medium": {
+        "value": 0.35,
+        "price": 28
+      },
+      "large": {
+        "value": 0.55,
+        "price": 56
+      }
+    },
+    "after_line": "しろい かぶを かじると、のどの おくから ふるい こもりうたが あふれた。",
+    "category": "vegetable"
   }
 ]

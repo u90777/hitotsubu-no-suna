@@ -639,6 +639,8 @@ func item_key(item_id: String, size: String = "") -> String:
 
 
 func parse_item_key(key: String) -> Dictionary:
+	if key == "i_daikon_l":
+		return {"id": "i_daikon", "size": "large"}
 	if key.contains(":"):
 		var parts = key.split(":")
 		return {"id": parts[0], "size": parts[1]}
@@ -659,6 +661,9 @@ func get_item_display_name(key: String) -> String:
 
 
 func add_item(item_id: String, count: int = 1, size: String = "") -> bool:
+	if item_id == "i_daikon_l":
+		item_id = "i_daikon"
+		size = "large"
 	var key = item_key(item_id, size)
 	var it: Dictionary = Data.items.get(item_id, {})
 	var cur: int = int(items.get(key, 0))

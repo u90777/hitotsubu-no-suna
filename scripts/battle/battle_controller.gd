@@ -2857,11 +2857,14 @@ func _handle_victory() -> void:
 		var drop_id = ed.get("drop", null)
 		if drop_id != null and str(drop_id) != "" and randf() < float(ed.get("drop_rate", 0.25)):
 			var d_str: String = str(drop_id)
-			if d_str.begins_with("eq_") and not Game.get_flag(d_str):
-				Game.grant_equip(d_str)
-			var sz = _roll_veg_drop_size()
-			Game.add_item(d_str, 1, sz)
-			dropped_names.append(Game.get_item_display_name(Game.item_key(d_str, sz)))
+			if d_str.begins_with("eq_"):
+				if Game.grant_equip(d_str):
+					var eq_nm: String = str(Data.equipment.get(d_str, {}).get("name", d_str))
+					dropped_names.append("概念『%s』" % eq_nm)
+			else:
+				var sz = _roll_veg_drop_size()
+				Game.add_item(d_str, 1, sz)
+				dropped_names.append(Game.get_item_display_name(Game.item_key(d_str, sz)))
 		# Rare foreign drops (3% from specific enemies)
 		for fi in Data.items_list:
 			var db = fi.get("dropped_by", null)
