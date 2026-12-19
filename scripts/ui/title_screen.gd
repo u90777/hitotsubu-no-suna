@@ -63,14 +63,28 @@ func _build_ui() -> void:
 	bg = TextureRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.modulate = Color(0.55, 0.52, 0.62, 0.85)
-	if ResourceLoader.exists("res://art/events/ev_hakoniwa_open.png"):
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	bg.modulate = Color(0.94, 0.92, 0.96, 1.0)
+	if ResourceLoader.exists("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
+		bg.texture = load("res://art/backgrounds/bg_title_beni_hourglass.jpg")
+	elif ResourceLoader.exists("res://art/events/ev_hakoniwa_open.png"):
 		bg.texture = load("res://art/events/ev_hakoniwa_open.png")
 	add_child(bg)
 
+	var glass_sb = StyleBoxFlat.new()
+	glass_sb.bg_color = Color(0.06, 0.05, 0.09, 0.72)
+	glass_sb.border_color = Color(0.78, 0.66, 0.42, 0.80)
+	glass_sb.set_border_width_all(1)
+	glass_sb.set_corner_radius_all(6)
+	glass_sb.content_margin_left = 10.0
+	glass_sb.content_margin_top = 8.0
+	glass_sb.content_margin_right = 10.0
+	glass_sb.content_margin_bottom = 8.0
+
 	var title_panel = PanelContainer.new()
-	title_panel.position = Vector2(70, 18)
-	title_panel.size = Vector2(500, 82)
+	title_panel.position = Vector2(20, 14)
+	title_panel.size = Vector2(332, 74)
+	title_panel.add_theme_stylebox_override("panel", glass_sb)
 	add_child(title_panel)
 
 	var tv = VBoxContainer.new()
@@ -80,20 +94,21 @@ func _build_ui() -> void:
 	title_lbl = Label.new()
 	title_lbl.text = "ひとつぶのすな ～こまどりのいかり～"
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 20)
-	title_lbl.add_theme_color_override("font_color", Color(0.98, 0.92, 0.78))
+	title_lbl.add_theme_font_size_override("font_size", 17)
+	title_lbl.add_theme_color_override("font_color", Color(0.99, 0.94, 0.80))
 	tv.add_child(title_lbl)
 
 	sub_lbl = Label.new()
 	sub_lbl.text = "To see a World in a grain of sand"
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", 11)
-	sub_lbl.add_theme_color_override("font_color", Color(0.86, 0.56, 0.54))
+	sub_lbl.add_theme_font_size_override("font_size", 10)
+	sub_lbl.add_theme_color_override("font_color", Color(0.90, 0.62, 0.56))
 	tv.add_child(sub_lbl)
 
 	var mp = PanelContainer.new()
-	mp.position = Vector2(210, 110)
-	mp.size = Vector2(220, 202)
+	mp.position = Vector2(20, 102)
+	mp.size = Vector2(198, 204)
+	mp.add_theme_stylebox_override("panel", glass_sb)
 	add_child(mp)
 
 	menu_box = VBoxContainer.new()
@@ -102,8 +117,8 @@ func _build_ui() -> void:
 	mp.add_child(menu_box)
 
 	sub_panel = PanelContainer.new()
-	sub_panel.position = Vector2(110, 114)
-	sub_panel.size = Vector2(420, 198)
+	sub_panel.position = Vector2(110, 108)
+	sub_panel.size = Vector2(420, 204)
 	sub_panel.visible = false
 	add_child(sub_panel)
 
