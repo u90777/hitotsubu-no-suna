@@ -1,0 +1,496 @@
+/* =========================================================
+   ひとつぶのすな ～こまどりのいかり～ — Official Web Page
+   Editorial Dark-Neoclassical Literary Design System
+   ========================================================= */
+
+:root {
+  --bg-obsidian: #0a090b;
+  --bg-surface: #131115;
+  --bg-elevated: #1b181e;
+  --ink-primary: #ede5d8;
+  --ink-secondary: #b6ab9a;
+  --ink-muted: #7f7568;
+  --brass: #c8a86b;
+  --brass-dim: rgba(200, 168, 107, 0.28);
+  --crimson: #a8333b;
+  --crimson-hover: #c43f48;
+  --hairline: rgba(237, 229, 216, 0.12);
+  --font-serif-jp: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --font-serif-en: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  --max-width: 960px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-family: var(--font-serif-jp);
+  font-size: 16px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(168, 51, 59, 0.08), transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(200, 168, 107, 0.06), transparent 55%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--brass);
+  text-decoration: none;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+a:hover {
+  color: var(--ink-primary);
+}
+
+/* ---------- Navigation ---------- */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: linear-gradient(to bottom, rgba(10, 9, 11, 0.92), rgba(10, 9, 11, 0.0));
+  backdrop-filter: blur(4px);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-primary);
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+}
+
+.nav-brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  list-style: none;
+  font-size: 0.88rem;
+  letter-spacing: 0.12em;
+}
+
+.nav-links a {
+  color: var(--ink-secondary);
+}
+
+.nav-links a:hover {
+  color: var(--brass);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6rem 1.5rem 4.5rem;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/hero.jpg");
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.68) contrast(1.04);
+  transform: scale(1.02);
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(10, 9, 11, 0.35) 0%, rgba(10, 9, 11, 0.82) 78%),
+    linear-gradient(to bottom, rgba(10, 9, 11, 0.45) 0%, transparent 25%, rgba(10, 9, 11, 0.98) 100%);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+  padding: 2.4rem 2rem;
+  background: rgba(10, 9, 11, 0.56);
+  border: 1px solid var(--brass-dim);
+  backdrop-filter: blur(5px);
+}
+
+.hero-epigraph {
+  font-family: var(--font-serif-en);
+  font-style: italic;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+  margin-bottom: 1.2rem;
+}
+
+.hero-title {
+  font-size: clamp(1.85rem, 4.4vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.38;
+  color: var(--ink-primary);
+  margin-bottom: 0.5rem;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  letter-spacing: 0.24em;
+  color: #d4948a;
+  margin-bottom: 1.8rem;
+}
+
+.hero-lead {
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
+  max-width: 520px;
+  margin: 0 auto 2.2rem;
+  line-height: 2.0;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.88rem 2rem;
+  font-family: var(--font-serif-jp);
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease, color 0.25s ease;
+}
+
+.btn-primary {
+  background-color: var(--crimson);
+  border-color: rgba(237, 229, 216, 0.22);
+  color: #fff8f0;
+}
+
+.btn-primary:hover {
+  background-color: var(--crimson-hover);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background-color: rgba(20, 18, 22, 0.72);
+  border-color: var(--brass-dim);
+  color: var(--ink-primary);
+}
+
+.btn-secondary:hover {
+  border-color: var(--brass);
+  color: var(--brass);
+  transform: translateY(-2px);
+}
+
+/* ---------- Sections ---------- */
+main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+
+.section {
+  padding: 5.5rem 0 2.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.section:first-of-type {
+  border-top: none;
+}
+
+.section-kicker {
+  font-family: var(--font-serif-en);
+  font-size: 0.85rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: 0.5rem;
+}
+
+.section-heading {
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--ink-primary);
+  margin-bottom: 2.2rem;
+}
+
+/* ---------- Overview ---------- */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.overview-prose p {
+  color: var(--ink-secondary);
+  margin-bottom: 1.4rem;
+  font-size: 0.98rem;
+  line-height: 2.1;
+}
+
+.spec-list {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  padding: 1.6rem 1.8rem;
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.72rem 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.9rem;
+}
+
+.spec-row:last-child {
+  border-bottom: none;
+}
+
+.spec-label {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.spec-value {
+  color: var(--ink-primary);
+  text-align: right;
+}
+
+/* ---------- Synopsis ---------- */
+.synopsis-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 2.8rem;
+  align-items: start;
+}
+
+.portrait-frame {
+  background: var(--bg-surface);
+  border: 1px solid var(--brass-dim);
+  padding: 0.9rem;
+  text-align: center;
+}
+
+.portrait-frame img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.portrait-caption {
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.synopsis-body {
+  background: var(--bg-surface);
+  border-left: 2px solid var(--brass);
+  padding: 2rem 2.2rem;
+}
+
+.synopsis-body p {
+  color: var(--ink-primary);
+  margin-bottom: 1.45rem;
+  font-size: 0.99rem;
+  line-height: 2.2;
+  text-align: justify;
+}
+
+.synopsis-body p:last-child {
+  margin-bottom: 0;
+}
+
+.synopsis-quote {
+  font-style: italic;
+  color: var(--brass) !important;
+  letter-spacing: 0.08em;
+  padding-top: 0.4rem;
+}
+
+/* ---------- Features ---------- */
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.6rem;
+}
+
+.feature-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  padding: 1.8rem 1.9rem;
+}
+
+.feature-num {
+  font-family: var(--font-serif-en);
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  color: var(--brass);
+  margin-bottom: 0.45rem;
+}
+
+.feature-title {
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-primary);
+  margin-bottom: 0.75rem;
+}
+
+.feature-desc {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  line-height: 1.95;
+}
+
+/* ---------- Download ---------- */
+.download-box {
+  background:
+    linear-gradient(135deg, rgba(168, 51, 59, 0.12), rgba(20, 18, 22, 0.96) 52%),
+    var(--bg-surface);
+  border: 1px solid var(--brass-dim);
+  padding: 3rem 2.6rem;
+  text-align: center;
+}
+
+.download-version {
+  font-family: var(--font-serif-en);
+  font-size: 0.92rem;
+  letter-spacing: 0.22em;
+  color: var(--brass);
+  margin-bottom: 0.6rem;
+}
+
+.download-title {
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  margin-bottom: 1rem;
+}
+
+.download-note {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  max-width: 580px;
+  margin: 0 auto 2rem;
+  line-height: 2.0;
+}
+
+.download-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.download-guide {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: left;
+  border-top: 1px solid var(--hairline);
+  padding-top: 1.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1.9;
+}
+
+.download-guide strong {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--hairline);
+  padding: 2.6rem 1.5rem 3.5rem;
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.site-footer a {
+  color: var(--ink-secondary);
+}
+
+.site-footer a:hover {
+  color: var(--brass);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 780px) {
+  .site-nav {
+    padding: 0.9rem 1.2rem;
+  }
+
+  .nav-links {
+    gap: 1rem;
+    font-size: 0.8rem;
+  }
+
+  .overview-grid,
+  .synopsis-layout,
+  .feature-list {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait-frame {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+
+  .synopsis-body,
+  .download-box {
+    padding: 1.6rem 1.4rem;
+  }
+}
