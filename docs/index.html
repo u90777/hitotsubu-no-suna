@@ -3,191 +3,757 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ひとつぶのすな ～こまどりのいかり～ | 公式配布ページ</title>
-  <meta name="description" content="無垢と不吉が交差するダーク寓話 2D コマンドRPG『ひとつぶのすな ～こまどりのいかり～』の概要・あらすじ・ダウンロードページ。" />
+  <title>ひとつぶのすな ～こまどりのいかり～ | 公式ウェブサイト</title>
+  <meta name="description" content="ガラスの蓋に閉ざされた箱庭から、赤い空の『スナノヨ』へ。無垢と不吉が交差するダーク・ネオクラシック 2D コマンド RPG『ひとつぶのすな ～こまどりのいかり～』公式サイト。物語・登場人物・世界・楽曲試聴・Android APK 無料配布。" />
+  <meta property="og:title" content="ひとつぶのすな ～こまどりのいかり～ | 公式サイト" />
+  <meta property="og:description" content="無垢と不吉が織りなすダーク・ネオクラシック 2D コマンド RPG。Android 版 APK 無料配布中。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://u90777.github.io/hitotsubu-no-suna/" />
+  <meta property="og:image" content="https://u90777.github.io/hitotsubu-no-suna/assets/hero.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0a0d" />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav class="site-nav" aria-label="メインナビゲーション">
+  <!-- Subtle atmospheric grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Fixed Navigation -->
+  <nav class="site-nav" id="site-nav" aria-label="メインナビゲーション">
     <a href="#top" class="nav-brand">
-      <img src="assets/icon.png" alt="ひとつぶのすな アイコン" />
-      <span>ひとつぶのすな</span>
+      <img src="assets/icon.png" alt="ひとつぶのすな アイコン" width="32" height="32" />
+      <span class="nav-brand-text">
+        <span class="nav-brand-ja">ひとつぶのすな</span>
+        <span class="nav-brand-en">A GRAIN OF SAND</span>
+      </span>
     </a>
-    <ul class="nav-links">
-      <li><a href="#overview">概要</a></li>
-      <li><a href="#synopsis">あらすじ</a></li>
-      <li><a href="#features">特徴</a></li>
-      <li><a href="#download">ダウンロード</a></li>
-    </ul>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="nav-toggle"
+      aria-label="メニューを開く"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="nav-menu" id="nav-menu">
+      <ul class="nav-links">
+        <li><a href="#story" data-nav="story">物語</a></li>
+        <li><a href="#characters" data-nav="characters">登場人物</a></li>
+        <li><a href="#world" data-nav="world">世界</a></li>
+        <li><a href="#system" data-nav="system">システム</a></li>
+        <li><a href="#gallery" data-nav="gallery">被造物</a></li>
+        <li><a href="#sound" data-nav="sound">楽曲試聴</a></li>
+        <li><a href="#faq" data-nav="faq">Q&amp;A</a></li>
+      </ul>
+      <a href="#download" class="nav-cta" id="nav-download-cta">APK ダウンロード</a>
+    </div>
   </nav>
 
+  <!-- Hero Section -->
   <header id="top" class="hero">
     <div class="hero-bg" role="img" aria-label="コマドリのベニと金色の砂時計"></div>
+    <canvas id="sand-canvas" class="sand-canvas" aria-hidden="true"></canvas>
     <div class="hero-vignette" aria-hidden="true"></div>
+
     <div class="hero-inner">
-      <p class="hero-epigraph">To see a World in a grain of sand</p>
+      <p class="hero-epigraph">To see a World in a grain of sand, and a Heaven in a wild flower</p>
+      <div class="hero-crest" aria-hidden="true">
+        <span class="crest-line"></span>
+        <span class="crest-diamond">◆</span>
+        <span class="crest-line"></span>
+      </div>
       <h1 class="hero-title">ひとつぶのすな</h1>
       <p class="hero-subtitle">～こまどりのいかり～</p>
       <p class="hero-lead">
         ガラスの蓋に閉ざされた小さな箱庭から、赤い空の広がる『スナノヨ』へ。<br />
         無垢と不吉が織りなす、ダーク・ネオクラシック 2D コマンド RPG。
       </p>
+
       <div class="hero-actions">
-        <a href="#download" class="btn btn-primary" id="hero-download-btn">ダウンロードへ進む</a>
-        <a href="#synopsis" class="btn btn-secondary" id="hero-synopsis-btn">あらすじを読む</a>
+        <a
+          href="https://github.com/u90777/hitotsubu-no-suna/releases/latest/download/hitotsubu_no_suna.apk"
+          download="hitotsubu_no_suna.apk"
+          class="btn btn-primary"
+          id="hero-download-btn"
+        >
+          Android 版 APK をダウンロード
+        </a>
+        <a href="#story" class="btn btn-secondary" id="hero-story-btn">物語の世界へ</a>
+      </div>
+
+      <div class="hero-meta" aria-label="配信情報">
+        <span>Android APK / PC (Godot 4.8)</span>
+        <span class="meta-sep">／</span>
+        <span>無料配布・Ver 1.0.1</span>
+        <span class="meta-sep">／</span>
+        <span>自動データ更新対応</span>
       </div>
     </div>
+
+    <!-- Hero Quick BGM Toggle -->
+    <button
+      type="button"
+      class="hero-bgm-btn"
+      id="hero-bgm-toggle"
+      aria-pressed="false"
+      title="タイトル画面の楽曲を再生 / 停止"
+    >
+      <span class="bgm-bars" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="bgm-label" id="hero-bgm-label">BGM 試聴：OFF</span>
+    </button>
+
+    <a href="#news" class="hero-scroll" aria-label="下にスクロール">
+      <span class="scroll-text">SCROLL</span>
+      <span class="scroll-line"></span>
+    </a>
   </header>
 
   <main>
-    <!-- 概要 -->
-    <section id="overview" class="section" aria-labelledby="overview-heading">
-      <p class="section-kicker">Overview</p>
-      <h2 id="overview-heading" class="section-heading">概要</h2>
-      <div class="overview-grid">
-        <div class="overview-prose">
-          <p>
-            『ひとつぶのすな ～こまどりのいかり～』は、小さなコマドリとなって奇妙で少し不穏な世界『スナノヨ』を旅する、見下ろし型 2D コマンド RPG です。
-          </p>
-          <p>
-            戦闘では「かんじょう」と「うたう」によって喜びと哀しみの糸を紡ぎ、胸に溜まる「いかり」を力へと変えながら、世界の理を歪める存在へと抗っていきます。
-          </p>
-          <p>
-            本編クリア後も探索できる広大な外伝マップや 14 体のボス再戦、32 冊の蔵書・40 種のふしぎ図鑑・68 体の被造物など、隅々まで歩き回れるやりこみ要素を備えています。
-          </p>
+    <!-- News / Release Bulletin -->
+    <section id="news" class="news-strip" aria-labelledby="news-heading">
+      <div class="news-inner">
+        <div class="news-head">
+          <p class="section-kicker">Information</p>
+          <h2 id="news-heading" class="news-title">更新情報</h2>
         </div>
-        <dl class="spec-list">
-          <div class="spec-row">
-            <dt class="spec-label">ジャンル</dt>
-            <dd class="spec-value">ダーク寓話 2D コマンド RPG</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-label">エンジン</dt>
-            <dd class="spec-value">Godot Engine 4.8</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-label">対応環境</dt>
-            <dd class="spec-value">Windows PC ／ Android（タッチ対応）</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-label">収録マップ</dt>
-            <dd class="spec-value">全 21 マップ（本編＋外伝＋特別会場）</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-label">被造物・ボス</dt>
-            <dd class="spec-value">全 68 体（うちボス 14 体・全再戦可）</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-label">収録楽曲</dt>
-            <dd class="spec-value">全 46 曲（1マップ1曲・1ボス1曲）</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="spec-label">レベル上限</dt>
-            <dd class="spec-value">Lv 60（自動戦闘・自動データ更新対応）</dd>
-          </div>
-        </dl>
+        <ul class="news-list">
+          <li class="news-item">
+            <time datetime="2026-12-19">2026.12.19</time>
+            <span class="news-tag tag-release">RELEASE</span>
+            <span class="news-text">Android 版 APK（<strong>Ver 1.0.1</strong>）を正式公開。タイトル画面「データこうしん」による全データ自動更新に対応しました。</span>
+          </li>
+          <li class="news-item">
+            <time datetime="2026-12-19">2026.12.19</time>
+            <span class="news-tag tag-update">UPDATE</span>
+            <span class="news-text">レベル上限を Lv 60 へ拡張。新規エネミー 20 体・限定ドロップ 12 種・ボス部屋の特別装飾・エンドコンテンツを追加しました。</span>
+          </li>
+          <li class="news-item">
+            <time datetime="2026-12-18">2026.12.18</time>
+            <span class="news-tag tag-sound">SOUND</span>
+            <span class="news-text">全 21 マップ・全 14 ボスそれぞれに専用楽曲（全 46 曲）を実装。戦闘 BGM の切替機能および自作 MP3 差し替えにも対応。</span>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <!-- あらすじ -->
-    <section id="synopsis" class="section" aria-labelledby="synopsis-heading">
-      <p class="section-kicker">Synopsis</p>
-      <h2 id="synopsis-heading" class="section-heading">あらすじ</h2>
-      <div class="synopsis-layout">
-        <figure class="portrait-frame">
-          <img src="assets/beni.png" alt="主人公・コマドリのベニ" />
-          <figcaption class="portrait-caption">ベニ ― 赤い胸のコマドリ</figcaption>
-        </figure>
-        <div class="synopsis-body">
-          <p>
-            ガラスの蓋と紙の草でできた小さな「はこにわ」に閉じ込められていた、赤い胸のコマドリ。
-            夜のとりのすで眠りについたあと、蓋の向こう側から聞こえた不思議な声に導かれ、わずかなすき間から外の世界『スナノヨ』へと飛び出します。
+    <!-- Story & Prologue -->
+    <section id="story" class="section reveal" aria-labelledby="story-heading">
+      <div class="section-header">
+        <p class="section-kicker">Prologue &amp; Story</p>
+        <h2 id="story-heading" class="section-heading">物語</h2>
+        <p class="section-lead">――この空が赤いのは、籠に閉じ込められたコマドリ自身の「いかり」が天に映っているからだ。</p>
+      </div>
+
+      <div class="story-layout">
+        <div class="story-visual">
+          <figure class="portrait-frame">
+            <img src="assets/chars/face_beni.png" alt="主人公・コマドリのベニ" loading="lazy" />
+            <figcaption class="portrait-caption">
+              <span class="caption-en">PROTAGONIST</span>
+              <span class="caption-ja">ベニ ― 赤い胸のコマドリ</span>
+            </figcaption>
+          </figure>
+          <div class="story-epigraph-card">
+            <p class="epigraph-en">
+              “A Robin Red breast in a Cage<br />
+              Puts all Heaven in a Rage.”
+            </p>
+            <p class="epigraph-ja">
+              籠の中の赤い胸のコマドリは<br />
+              天のすべてを怒らせる
+            </p>
+            <p class="epigraph-src">―― ウィリアム・ブレイク『無垢の予兆』より</p>
+          </div>
+        </div>
+
+        <div class="story-body">
+          <p class="story-dropcap">
+            ガラスの蓋と紙の草でできた小さな「はこにわ」に閉じ込められていた、赤い胸のコマドリ・ベニ。夜のとりのすで眠りについたあと、蓋の向こう側から聞こえた不思議な声に導かれ、わずかなすき間から外の世界『スナノヨ』へと飛び出します。
           </p>
           <p>
-            外の世界の空は、まるで誰かの怒りを映したかのように赤く染まっていました。
-            糸の作業所で働く者たち、震え続ける鳩舎と地底の皇帝、パンくずを求める天国の門、そして鳥籠のふちの彼方に座す偽りの創造主・ヤルダバオト――。
+            外の世界の空は、まるで誰かの怒りを映したかのように赤く染まっていました。糸を紡ぎ続ける労働者たちの作業所、震え続ける鳩舎と地底に君臨する月桂冠の皇帝、パンくずを求めて並ぶ天国の門、そして鳥籠のふちの彼方に座す偽りの創造主・ヤルダバオト――。
           </p>
           <p>
-            鉄の犬「プロレ」、歌う「なめくじ」、そして迷子になった「神」と出会い、ひとつの群れとなったコマドリは、砂時計の砂が落ちきるその一瞬の永遠を歩き続けます。
+            鉄の心を持つ労働者「プロレ」、疑いに羽音で答える「なめくじ」、そして迷子になった「神」と出会い、ひとつの群れとなったコマドリは、砂時計の砂が落ちきるその一瞬の永遠を歩き続けます。
           </p>
-          <p class="synopsis-quote">
-            ――この空が赤いのは、籠に閉じ込められたコマドリ自身の「いかり」が天に映っているからだ。
-          </p>
+
+          <div class="story-excerpt-box">
+            <div class="excerpt-meta">
+              <span class="excerpt-kicker">GAME ARCHIVE — BOOK 01</span>
+              <h3 class="excerpt-title">ゲーム内蔵書『言創期』より抜粋</h3>
+            </div>
+            <blockquote class="excerpt-quote">
+              はじめに人が現れた。<br />
+              意味もなく無限に続く回転の中、名もなき力のあふれる森の中。<br />
+              人は暗闇にいた、すべてのものは同じものだからである。<br />
+              この創造的な生き物は、光を持った。世界を区別する理性、言葉という創造である。
+            </blockquote>
+            <button type="button" class="btn-text" id="open-lore-modal">
+              『言創期』の続きを読む（試読） →
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 特徴 -->
-    <section id="features" class="section" aria-labelledby="features-heading">
-      <p class="section-kicker">Highlights</p>
-      <h2 id="features-heading" class="section-heading">作品の特徴</h2>
-      <div class="feature-list">
-        <article class="feature-item">
-          <p class="feature-num">01</p>
-          <h3 class="feature-title">感情と歌の糸を紡ぐ戦闘</h3>
-          <p class="feature-desc">
-            「かんじょう」で喜び・哀しみの糸を紡ぎ、「うたう」で解き放つ独自のターン制バトル。怒りが高まるほど強くなるコマドリの特性や、バランスの良い自動戦闘（ON/OFF切替）も搭載しています。
+    <!-- Characters Section -->
+    <section id="characters" class="section section-alt reveal" aria-labelledby="characters-heading">
+      <div class="section-header">
+        <p class="section-kicker">Characters</p>
+        <h2 id="characters-heading" class="section-heading">旅の仲間たち</h2>
+        <p class="section-lead">赤い空の下で出会い、ひとつの群れとなる四つの魂。</p>
+      </div>
+
+      <div class="char-selector" role="tablist" aria-label="キャラクター選択">
+        <button type="button" class="char-tab is-active" role="tab" aria-selected="true" data-char="beni" id="tab-char-beni">
+          <img src="assets/chars/face_beni.png" alt="" width="44" height="44" />
+          <span>
+            <strong>ベニ</strong>
+            <small>コマドリ</small>
+          </span>
+        </button>
+        <button type="button" class="char-tab" role="tab" aria-selected="false" data-char="rou" id="tab-char-rou">
+          <img src="assets/chars/face_rou.png" alt="" width="44" height="44" />
+          <span>
+            <strong>プロレ</strong>
+            <small>労働者</small>
+          </span>
+        </button>
+        <button type="button" class="char-tab" role="tab" aria-selected="false" data-char="koorogi" id="tab-char-koorogi">
+          <img src="assets/chars/face_koorogi.png" alt="" width="44" height="44" />
+          <span>
+            <strong>なめくじ</strong>
+            <small>コオロギ</small>
+          </span>
+        </button>
+        <button type="button" class="char-tab" role="tab" aria-selected="false" data-char="kami" id="tab-char-kami">
+          <img src="assets/chars/face_kami.png" alt="" width="44" height="44" />
+          <span>
+            <strong>神</strong>
+            <small>迷子の神</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="char-stage" id="char-stage" role="tabpanel" aria-live="polite">
+        <div class="char-portrait-col">
+          <div class="char-portrait-frame">
+            <img id="char-img" src="assets/chars/face_beni.png" alt="ベニの肖像" />
+          </div>
+          <p class="char-join" id="char-join">加入：序章</p>
+        </div>
+        <div class="char-info-col">
+          <p class="char-en" id="char-en">BENI — ROBIN REDBREAST</p>
+          <h3 class="char-name" id="char-name">ベニ</h3>
+          <p class="char-quote" id="char-quote">「ガラスの蓋の向こう側へ。怒りの色をした空を、この目で確かめに行く。」</p>
+          <p class="char-desc" id="char-desc">
+            はこにわに閉じ込められていた赤い胸のコマドリ。素早い動きと「天のうた」を操る主人公。傷つくほど、また仲間が傷つけられるほどに胸の「いかりゲージ」が高まり、強大な一撃を解き放つ。
           </p>
+          <dl class="char-attrs">
+            <div class="char-attr">
+              <dt>種族・立場</dt>
+              <dd id="char-species">コマドリ（主人公）</dd>
+            </div>
+            <div class="char-attr">
+              <dt>得意属性</dt>
+              <dd id="char-element">天（Heaven）</dd>
+            </div>
+            <div class="char-attr">
+              <dt>戦闘特性</dt>
+              <dd id="char-role">攻撃と天のうた ／ いかりゲージ所持</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- World & Chapters Section -->
+    <section id="world" class="section reveal" aria-labelledby="world-heading">
+      <div class="section-header">
+        <p class="section-kicker">World of Sunanoyo</p>
+        <h2 id="world-heading" class="section-heading">スナノヨの舞台</h2>
+        <p class="section-lead">全 21 マップに広がる、静謐で奇妙な箱庭と廃墟の群島。</p>
+      </div>
+
+      <div class="world-viewer">
+        <div class="world-stage">
+          <img id="world-img" src="assets/world/bg_battle_ch1.png" alt="第1章・糸の作業所と風車の丘の風景" />
+          <div class="world-stage-overlay">
+            <p class="world-chapter-label" id="world-chapter">CHAPTER I — 全 4 マップ</p>
+            <h3 class="world-area-name" id="world-name">野の草原・糸の作業所・風車の丘・ガラスの温室</h3>
+            <p class="world-area-desc" id="world-desc">
+              はこにわの外に広がる最初の地。止まらぬ糸車と監督官の鞭が響く作業所、回り続ける巨大な風車の丘、そして枯れない植物が閉じ込められたガラスの温室が点在する。
+            </p>
+          </div>
+        </div>
+
+        <div class="world-thumbs" role="tablist" aria-label="章ごとの舞台を選択">
+          <button type="button" class="world-thumb is-active" role="tab" aria-selected="true" data-world="ch1" id="tab-world-ch1">
+            <span class="thumb-num">CH. 01</span>
+            <span class="thumb-name">糸の作業所と風車の丘</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch2" id="tab-world-ch2">
+            <span class="thumb-num">CH. 02</span>
+            <span class="thumb-name">震える鳩舎と地獄の底</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch3" id="tab-world-ch3">
+            <span class="thumb-num">CH. 03</span>
+            <span class="thumb-name">天国の門とまばたきの天文台</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch4" id="tab-world-ch4">
+            <span class="thumb-num">CH. 04</span>
+            <span class="thumb-name">天の岸辺と鳥籠のふち</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch5" id="tab-world-ch5">
+            <span class="thumb-num">EX. 01</span>
+            <span class="thumb-name">砂の底（クリア後外伝）</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="kouhaku" id="tab-world-kouhaku">
+            <span class="thumb-num">EX. 02</span>
+            <span class="thumb-name">紅白歌合戦会場</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game System Section -->
+    <section id="system" class="section section-alt reveal" aria-labelledby="system-heading">
+      <div class="section-header">
+        <p class="section-kicker">Game System</p>
+        <h2 id="system-heading" class="section-heading">システム</h2>
+        <p class="section-lead">感情を紡ぎ、歌を放ち、世界の隅々まで記憶を集める。</p>
+      </div>
+
+      <div class="system-tabs" role="tablist" aria-label="システム紹介タブ">
+        <button type="button" class="sys-tab is-active" role="tab" aria-selected="true" data-sys="battle" id="tab-sys-battle">01. 感情と歌の戦闘</button>
+        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="explore" id="tab-sys-explore">02. 探索とやりこみ</button>
+        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="endgame" id="tab-sys-endgame">03. 14体のボス再戦</button>
+        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="mobile" id="tab-sys-mobile">04. Android・自動更新</button>
+      </div>
+
+      <div class="system-panel" id="system-panel" role="tabpanel" aria-live="polite">
+        <div class="sys-panel-main">
+          <p class="sys-kicker" id="sys-kicker">COMBAT MECHANICS</p>
+          <h3 class="sys-title" id="sys-title">「かんじょう」で糸を紡ぎ、「うたう」で解き放つ</h3>
+          <p class="sys-desc" id="sys-desc">
+            本作のターン制コマンドバトルには MP がありません。代わりに「かんじょう」で喜びや哀しみの糸を場に紡ぎ、溜まった感情を「うたう」ことで強力な旋律を発動します。ベニとプロレはダメージに応じて「いかりゲージ」が上昇し、窮地ほど鋭い反撃が可能になります。
+          </p>
+          <ul class="sys-points" id="sys-points">
+            <li><strong>バランスの良い自動戦闘（ON/OFF）：</strong>うたう・かんじょう・回復を状況に応じて使い分けるオートバトルを搭載。</li>
+            <li><strong>戦闘 BGM モード切替：</strong>「ことわり」設定から、通常戦もフィールド BGM のまま浸る設定やボスのみ切替が可能。</li>
+            <li><strong>敵限定レアドロップ：</strong>全 68 体の被造物の半数以上に固有ドロップを実装。図鑑と装備の両面で収集を楽しめます。</li>
+          </ul>
+        </div>
+        <div class="sys-panel-stats" id="sys-stats">
+          <div class="stat-metric">
+            <span class="metric-num">Lv 60</span>
+            <span class="metric-label">レベル上限</span>
+          </div>
+          <div class="stat-metric">
+            <span class="metric-num">68</span>
+            <span class="metric-label">登場する被造物</span>
+          </div>
+          <div class="stat-metric">
+            <span class="metric-num">14</span>
+            <span class="metric-label">固有ボス（全再戦可）</span>
+          </div>
+          <div class="stat-metric">
+            <span class="metric-num">46</span>
+            <span class="metric-label">専用楽曲数</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Boss & Adversaries Gallery -->
+    <section id="gallery" class="section reveal" aria-labelledby="gallery-heading">
+      <div class="section-header">
+        <p class="section-kicker">Adversaries &amp; Art</p>
+        <h2 id="gallery-heading" class="section-heading">立ちはだかる者たち</h2>
+        <p class="section-lead">各章の奥、装飾された玉座や廃墟で待ち受ける異形のボスたち。クリックで拡大表示できます。</p>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="art-card" data-art="assets/bosses/ene_b_kantokukan.png" data-title="鞭を持つ監督官" data-sub="第1章 ボス ／ 糸の作業所" data-caption="終わらぬ糸車の音を監視し、労働者たちを縛り続ける冷酷な管理者。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_kantokukan.png" alt="鞭を持つ監督官" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">CHAPTER I BOSS</p>
+            <h3 class="art-title">鞭を持つ監督官</h3>
+          </div>
         </article>
-        <article class="feature-item">
-          <p class="feature-num">02</p>
-          <h3 class="feature-title">ネオクラシック × ダーク・アンビエント</h3>
-          <p class="feature-desc">
-            全 21 マップと全 14 ボスすべてに専用楽曲（計 46 曲）を用意。無垢さと不吉さが同居する音世界に加え、自作 MP3 での楽曲差し替えや「戦闘時のBGM」設定にも対応しています。
-          </p>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_koutei.png" data-title="月桂冠の皇帝" data-sub="第2章 ボス ／ 地獄の底" data-caption="震える鳩舎の地下に座し、勝利と服従の冠を戴く古き支配者。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_koutei.png" alt="月桂冠の皇帝" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">CHAPTER II BOSS</p>
+            <h3 class="art-title">月桂冠の皇帝</h3>
+          </div>
         </article>
-        <article class="feature-item">
-          <p class="feature-num">03</p>
-          <h3 class="feature-title">膨大な蔵書とふしぎ図鑑</h3>
-          <p class="feature-desc">
-            世界の来歴を語る『言創期』や異質な怪著を含む全 32 冊の本、40 種のふしぎ図鑑、108 連の詩句、敵限定ドロップアイテムを収録。各項目 90% 達成で残りアイテムの座標ガイドが解放されます。
-          </p>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_kinnokezume.png" data-title="金の蹴爪" data-sub="第2章 任意ボス ／ 闘鶏場" data-caption="黄金の蹴爪を鳴らし、血と砂塵の輪の中で挑み来る誇り高き闘鶏。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_kinnokezume.png" alt="金の蹴爪" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">OPTIONAL BOSS</p>
+            <h3 class="art-title">金の蹴爪</h3>
+          </div>
         </article>
-        <article class="feature-item">
-          <p class="feature-num">04</p>
-          <h3 class="feature-title">Android 対応 ＆ 自動データ更新</h3>
-          <p class="feature-desc">
-            画面どこでも操作できるぷにこん＆矢印ボタン切替に対応。さらに GitHub 連携による自動データ更新機能を備え、最新データや追加楽曲をタイトル画面からそのまま反映できます。
-          </p>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_utagau.png" data-title="疑う者" data-sub="第3章 ボス ／ 玉座" data-caption="あらゆる言葉と信仰を秤にかけ、問い返すことで存在を揺さぶる影。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_utagau.png" alt="疑う者" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">CHAPTER III BOSS</p>
+            <h3 class="art-title">疑う者</h3>
+          </div>
+        </article>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_lighthouse.png" data-title="果ての黒灯守" data-sub="終章 任意ボス ／ 果ての灯台" data-caption="光ではなく闇を海原へ照らし続ける、終わりの灯台の番人。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_lighthouse.png" alt="果ての黒灯守" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">CHAPTER IV OPTIONAL</p>
+            <h3 class="art-title">果ての黒灯守</h3>
+          </div>
+        </article>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_sunken_choir.png" data-title="沈んだ聖歌隊の長" data-sub="終章 任意ボス ／ 沈んだ聖歌隊の島" data-caption="水底から響く不協和音の聖歌を束ねる、濡れた衣の指揮者。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_sunken_choir.png" alt="沈んだ聖歌隊の長" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">CHAPTER IV OPTIONAL</p>
+            <h3 class="art-title">沈んだ聖歌隊の長</h3>
+          </div>
+        </article>
+
+        <article class="art-card is-spoiler" data-art="assets/bosses/ene_b_yaldabaoth.png" data-title="偽りの創造主・ヤルダバオト" data-sub="終章 ボス ／ 鳥籠のふち" data-caption="鳥籠のふちの右奥に座す偽りの創造主。七体の異形を退けた先で対峙する。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_yaldabaoth.png" alt="ヤルダバオト" loading="lazy" />
+            <span class="spoiler-veil">終章ネタバレ注意<br /><small>クリックで表示</small></span>
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">FINAL CHAPTER</p>
+            <h3 class="art-title">ヤルダバオト</h3>
+          </div>
+        </article>
+
+        <article class="art-card is-spoiler" data-art="assets/bosses/ene_b_archetype.png" data-title="名もなき製作者の影" data-sub="外伝 最深部ボス ／ 砂の底" data-caption="すべてを書き記した手の残像。打ち倒した先に、ひとつの数字が残される。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_archetype.png" alt="名もなき製作者の影" loading="lazy" />
+            <span class="spoiler-veil">外伝ネタバレ注意<br /><small>クリックで表示</small></span>
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">POST-GAME BOSS</p>
+            <h3 class="art-title">名もなき製作者の影</h3>
+          </div>
         </article>
       </div>
     </section>
 
-    <!-- ダウンロード -->
-    <section id="download" class="section" aria-labelledby="download-heading">
-      <p class="section-kicker">Download</p>
-      <h2 id="download-heading" class="section-heading">ダウンロード</h2>
+    <!-- Soundtrack Preview Section -->
+    <section id="sound" class="section section-alt reveal" aria-labelledby="sound-heading">
+      <div class="section-header">
+        <p class="section-kicker">Original Soundtrack</p>
+        <h2 id="sound-heading" class="section-heading">楽曲試聴</h2>
+        <p class="section-lead">ネオクラシックとダーク・アンビエントが交錯する全 46 曲より、6 曲を厳選して試聴できます。</p>
+      </div>
+
+      <div class="sound-player" id="sound-player">
+        <div class="player-deck">
+          <div class="player-now">
+            <p class="player-status" id="player-status">READY TO PLAY</p>
+            <h3 class="player-track-title" id="player-track-title">ひとつぶのすな（タイトル）</h3>
+            <p class="player-track-note" id="player-track-note">ネオクラシック ／ 無垢と不吉の序曲</p>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" class="ctrl-btn" id="btn-prev-track" aria-label="前の曲">⏮</button>
+            <button type="button" class="ctrl-btn ctrl-play" id="btn-play-pause" aria-label="再生または一時停止">▶</button>
+            <button type="button" class="ctrl-btn" id="btn-next-track" aria-label="次の曲">⏭</button>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-text" id="time-current">0:00</span>
+            <input type="range" id="seek-bar" class="seek-bar" min="0" max="100" value="0" aria-label="再生位置" />
+            <span class="time-text" id="time-duration">0:00</span>
+          </div>
+
+          <div class="player-volume">
+            <label for="volume-bar" class="vol-label">音量</label>
+            <input type="range" id="volume-bar" class="vol-bar" min="0" max="1" step="0.05" value="0.7" aria-label="音量調整" />
+          </div>
+          <p class="player-error" id="player-error" hidden></p>
+        </div>
+
+        <ol class="track-list" id="track-list">
+          <li>
+            <button type="button" class="track-btn is-active" data-index="0">
+              <span class="track-num">01</span>
+              <span class="track-info">
+                <strong>ひとつぶのすな（タイトル）</strong>
+                <small>Title Theme — 無垢と不吉の序曲</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="1">
+              <span class="track-num">02</span>
+              <span class="track-info">
+                <strong>ガラスの蓋のはこにわ</strong>
+                <small>Field — 静謐な序章の箱庭</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="2">
+              <span class="track-num">03</span>
+              <span class="track-info">
+                <strong>赤い胸のいかり</strong>
+                <small>Battle — 弦楽と鼓動の通常戦闘</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="3">
+              <span class="track-num">04</span>
+              <span class="track-info">
+                <strong>月桂冠の皇帝</strong>
+                <small>Boss — 地底の玉座に響く壮大な狂気</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="4">
+              <span class="track-num">05</span>
+              <span class="track-info">
+                <strong>偽りの創造主・ヤルダバオト</strong>
+                <small>Final Boss — 鳥籠のふちの決戦</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="5">
+              <span class="track-num">06</span>
+              <span class="track-info">
+                <strong>圧縮されたウィトゲンシュタイン</strong>
+                <small>Special — 紅白歌合戦会場テーマ</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Download & Spec Section -->
+    <section id="download" class="section reveal" aria-labelledby="download-heading">
+      <div class="section-header">
+        <p class="section-kicker">Download &amp; Spec</p>
+        <h2 id="download-heading" class="section-heading">ダウンロード</h2>
+        <p class="section-lead">Android スマートフォンですぐに遊べる APK ファイルを無料配布しています。</p>
+      </div>
+
       <div class="download-box">
         <p class="download-version" id="release-version">LATEST RELEASE (v1.0.1) · ANDROID APK (約 218.5 MB)</p>
         <h3 class="download-title">ひとつぶのすな ～こまどりのいかり～</h3>
         <p class="download-note">
-          Android スマートフォンでそのまま遊べる <strong>APK ファイル（<code>hitotsubu_no_suna.apk</code>）</strong> を直接ダウンロードできます。<br />
-          インストール後は、タイトル画面の「データこうしん」から最新アップデートをそのまま反映できます。
+          Android 端末に <strong><code>hitotsubu_no_suna.apk</code></strong> をそのままインストールしてプレイできます。<br />
+          一度インストールすれば、以後のシナリオ・画像・楽曲・システム更新はタイトル画面の<strong>「データこうしん」</strong>から自動反映されます。
         </p>
+
         <div class="download-buttons">
           <a
             id="btn-download-apk"
-            class="btn btn-primary"
+            class="btn btn-primary btn-large"
             href="https://github.com/u90777/hitotsubu-no-suna/releases/latest/download/hitotsubu_no_suna.apk"
             download="hitotsubu_no_suna.apk"
           >
             Android 版 APK をダウンロード（約 218.5 MB）
           </a>
         </div>
+
+        <ol class="install-steps" aria-label="Android インストール手順">
+          <li>
+            <span class="step-num">STEP 01</span>
+            <strong>APK を保存</strong>
+            <p>上のボタンから <code>hitotsubu_no_suna.apk</code> を端末へダウンロードします。</p>
+          </li>
+          <li>
+            <span class="step-num">STEP 02</span>
+            <strong>インストール許可</strong>
+            <p>ダウンロードしたファイルを開き、初回のみ「提供元不明のアプリのインストール」を許可します。</p>
+          </li>
+          <li>
+            <span class="step-num">STEP 03</span>
+            <strong>起動＆データこうしん</strong>
+            <p>アプリを起動後、タイトル画面の「データこうしん」を押すと常に最新状態で遊べます。</p>
+          </li>
+        </ol>
+
         <div class="download-guide">
-          <p><strong>Android でのインストール手順：</strong>上のボタンから <code>hitotsubu_no_suna.apk</code> をダウンロードし、ファイルを開いてインストールしてください（※初回のみ「提供元不明のアプリのインストール」を許可する必要があります）。</p>
-          <p><strong>その他の入手方法：</strong><a href="https://github.com/u90777/hitotsubu-no-suna/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases（v1.0.1）</a> ／ <a href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip">PC・Godot 4.8 用プロジェクト ZIP</a></p>
+          <p>
+            <strong>その他の配布形式：</strong>
+            <a href="https://github.com/u90777/hitotsubu-no-suna/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases（v1.0.1）</a>
+            ／
+            <a href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip">PC・Godot 4.8 用プロジェクト ZIP</a>
+          </p>
         </div>
+      </div>
+
+      <!-- Spec Table -->
+      <div class="spec-block">
+        <h3 class="spec-heading">製品仕様 / SPEC</h3>
+        <dl class="spec-grid">
+          <div class="spec-row">
+            <dt>タイトル</dt>
+            <dd>ひとつぶのすな ～こまどりのいかり～</dd>
+          </div>
+          <div class="spec-row">
+            <dt>ジャンル</dt>
+            <dd>ダーク寓話 2D コマンド RPG</dd>
+          </div>
+          <div class="spec-row">
+            <dt>価格</dt>
+            <dd>無料（フリーゲーム）</dd>
+          </div>
+          <div class="spec-row">
+            <dt>対応環境</dt>
+            <dd>Android（APK）／ Windows・Linux・macOS（Godot 4.8）</dd>
+          </div>
+          <div class="spec-row">
+            <dt>収録規模</dt>
+            <dd>全 21 マップ ／ 被造物 68 体（ボス 14 体） ／ 専用楽曲 46 曲</dd>
+          </div>
+          <div class="spec-row">
+            <dt>収集要素</dt>
+            <dd>蔵書 32 冊 ／ ふしぎ図鑑 40 種 ／ 詩句 108 連 ／ 敵限定ドロップ 12 種</dd>
+          </div>
+          <div class="spec-row">
+            <dt>操作・快適機能</dt>
+            <dd>ぷにこん・矢印切替 ／ 自動戦闘 ／ 戦闘BGM切替 ／ 90%達成ガイド</dd>
+          </div>
+          <div class="spec-row">
+            <dt>アップデート</dt>
+            <dd>タイトル画面「データこうしん」による GitHub 連動自動更新</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section section-alt reveal" aria-labelledby="faq-heading">
+      <div class="section-header">
+        <p class="section-kicker">Questions</p>
+        <h2 id="faq-heading" class="section-heading">よくある質問</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Android でインストール時に警告が出ますが大丈夫ですか？</summary>
+          <p>
+            Google Play ストアを経由せず GitHub から直接配布している APK のため、Android の標準仕様として「提供元不明のアプリ」の確認画面が表示されます。設定からブラウザ（またはファイルアプリ）のインストールを許可すると導入できます。
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>アップデートするたびに APK を入れ直す必要はありますか？</summary>
+          <p>
+            いいえ、通常の更新（物語・マップ・敵・画像・楽曲・システム修正など）はタイトル画面の<strong>「データこうしん」</strong>を押すだけで、セーブデータを残したまま自動で最新版に更新されます。
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>パソコン（Windows 等）で遊ぶにはどうすればよいですか？</summary>
+          <p>
+            ダウンロード欄の「PC・Godot 4.8 用プロジェクト ZIP」を解凍し、無料の <strong>Godot Engine 4.8</strong> から <code>project.godot</code> を読み込んで実行（F5）することでプレイできます。
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>自分の好きな MP3 ファイルで BGM を差し替えることはできますか？</summary>
+          <p>
+            はい、対応しています。<code>audio/bgm/</code> フォルダ内に同名の <code>.mp3</code> ファイルを配置すると、標準の楽曲より優先して再生されます。ゲーム内メニューの「おんがくしつ」から再生中の形式（<code>[MP3]</code> / <code>[OGG]</code>）も確認できます。
+          </p>
+        </details>
       </div>
     </section>
   </main>
 
+  <!-- Footer -->
   <footer class="site-footer">
-    <p>ひとつぶのすな ～こまどりのいかり～ &nbsp;／&nbsp; <a href="https://github.com/u90777/hitotsubu-no-suna" target="_blank" rel="noopener noreferrer">GitHub (u90777/hitotsubu-no-suna)</a></p>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/icon.png" alt="" width="36" height="36" />
+        <div>
+          <p class="footer-title">ひとつぶのすな ～こまどりのいかり～</p>
+          <p class="footer-en">To see a World in a grain of sand</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#top">ページ上部へ</a>
+        <a href="https://github.com/u90777/hitotsubu-no-suna" target="_blank" rel="noopener noreferrer">GitHub リポジトリ</a>
+        <a href="https://github.com/u90777/hitotsubu-no-suna/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+      </div>
+    </div>
+    <p class="footer-copy">© ひとつぶのすな Project. Built with Godot Engine 4.8.</p>
   </footer>
+
+  <!-- Lightbox Modal for Boss Art -->
+  <div class="modal" id="art-modal" role="dialog" aria-modal="true" aria-labelledby="modal-art-title" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog modal-art">
+      <button type="button" class="modal-close" data-close-modal aria-label="閉じる">×</button>
+      <div class="modal-art-img-wrap">
+        <img id="modal-art-img" src="" alt="" />
+      </div>
+      <div class="modal-art-body">
+        <p class="modal-art-sub" id="modal-art-sub"></p>
+        <h3 class="modal-art-title" id="modal-art-title"></h3>
+        <p class="modal-art-caption" id="modal-art-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lore Excerpt Modal (言創期) -->
+  <div class="modal" id="lore-modal" role="dialog" aria-modal="true" aria-labelledby="lore-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog modal-lore">
+      <button type="button" class="modal-close" data-close-modal aria-label="閉じる">×</button>
+      <p class="section-kicker">BOOK 01 — EXCERPT</p>
+      <h3 class="modal-lore-title" id="lore-modal-title">言創期（第1章 抜粋）</h3>
+      <div class="modal-lore-content">
+        <p>はじめに人が現れた。<br />意味もなく無限に続く回転の中、名もなき力のあふれる森の中。<br />人は暗闇にいた、すべてのものは同じものだからである。</p>
+        <p>この創造的な生き物は、光を持った。<br />世界を区別する理性、言葉という創造である。<br />始まりも終わりもない永遠に、人が時間を流し込んだ。<br />時間の流入が空間に意味を持たせた。</p>
+        <p>人は、他者と分かり合いたいと欲した。<br />他者と言葉を交換し、孤立した世界に意味が与えられた。<br />人は、世界を説明したいと欲した。<br />暗闇と恐怖を夜と名付け、明かりと恵みを昼と名付けた。</p>
+        <p>人は、世界を変えたいと欲した。<br />人の理想、充足された世界を、神と名付けた。<br />進むべき時間を進むため、神の名のもとに、世界を変化させた。<br />人が何千年、何万年の時間を費やすことでこの世界を生み出した。</p>
+        <p class="modal-lore-sign">―― 続き（全5章）および全32冊の蔵書は、ゲーム本編にてお読みいただけます。</p>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgm-audio" preload="none"></audio>
+  <script src="app.js"></script>
 </body>
 </html>
