@@ -243,15 +243,43 @@ func _build_ui() -> void:
 	cmd_v.add_theme_constant_override("separation", 2)
 	cmd_panel.add_child(cmd_v)
 
+	var cmd_head = HBoxContainer.new()
+	cmd_head.add_theme_constant_override("separation", 4)
+	cmd_v.add_child(cmd_head)
+
 	cmd_title = Label.new()
+	cmd_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cmd_title.add_theme_font_size_override("font_size", 11)
 	cmd_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.52))
-	cmd_v.add_child(cmd_title)
+	cmd_head.add_child(cmd_title)
+
+	var btn_sc_up = Button.new()
+	btn_sc_up.text = "▲"
+	btn_sc_up.focus_mode = Control.FOCUS_NONE
+	btn_sc_up.custom_minimum_size = Vector2(24, 18)
+	btn_sc_up.add_theme_font_size_override("font_size", 9)
+	btn_sc_up.pressed.connect(func():
+		cmd_scroll.scroll_vertical = maxi(0, cmd_scroll.scroll_vertical - 56)
+		AudioManager.play_se("se_cursor")
+	)
+	cmd_head.add_child(btn_sc_up)
+
+	var btn_sc_dn = Button.new()
+	btn_sc_dn.text = "▼"
+	btn_sc_dn.focus_mode = Control.FOCUS_NONE
+	btn_sc_dn.custom_minimum_size = Vector2(24, 18)
+	btn_sc_dn.add_theme_font_size_override("font_size", 9)
+	btn_sc_dn.pressed.connect(func():
+		cmd_scroll.scroll_vertical = cmd_scroll.scroll_vertical + 56
+		AudioManager.play_se("se_cursor")
+	)
+	cmd_head.add_child(btn_sc_dn)
 
 	cmd_scroll = ScrollContainer.new()
 	cmd_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cmd_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	cmd_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	Game.style_touch_scroll(cmd_scroll)
 	cmd_v.add_child(cmd_scroll)
 
 	cmd_list = VBoxContainer.new()

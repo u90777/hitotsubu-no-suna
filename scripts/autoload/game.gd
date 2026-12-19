@@ -1612,3 +1612,37 @@ func get_remaining_hints(category: String) -> Array:
 					out.append("・%s → とりのすの試練（本編で撃破後に解放）" % str(td[1]))
 	return out
 
+
+func style_touch_scroll(sc: ScrollContainer) -> void:
+	if sc == null:
+		return
+	# Enable generous touch drag deadzone so swiping a list scrolls smoothly instead of mis-tapping a skill/item
+	sc.scroll_deadzone = 14
+	var vbar: VScrollBar = sc.get_v_scroll_bar()
+	if vbar == null:
+		return
+	vbar.custom_minimum_size = Vector2(22, 0)
+	var track = StyleBoxFlat.new()
+	track.bg_color = Color(0.08, 0.07, 0.12, 0.90)
+	track.border_color = Color(0.36, 0.32, 0.42, 0.65)
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(5)
+	track.content_margin_left = 10
+	track.content_margin_right = 10
+	track.content_margin_top = 4
+	track.content_margin_bottom = 4
+	var grab = StyleBoxFlat.new()
+	grab.bg_color = Color(0.78, 0.66, 0.42, 0.92)
+	grab.border_color = Color(1.0, 0.92, 0.66, 0.95)
+	grab.set_border_width_all(1)
+	grab.set_corner_radius_all(5)
+	var grab_hi = grab.duplicate()
+	grab_hi.bg_color = Color(0.92, 0.80, 0.52, 0.98)
+	var grab_pr = grab.duplicate()
+	grab_pr.bg_color = Color(0.98, 0.86, 0.56, 1.0)
+	vbar.add_theme_stylebox_override("scroll", track)
+	vbar.add_theme_stylebox_override("grabber", grab)
+	vbar.add_theme_stylebox_override("grabber_highlight", grab_hi)
+	vbar.add_theme_stylebox_override("grabber_pressed", grab_pr)
+
+

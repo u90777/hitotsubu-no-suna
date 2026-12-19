@@ -68,6 +68,7 @@ func _build_ui() -> void:
 	list_scroll = ScrollContainer.new()
 	list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	Game.style_touch_scroll(list_scroll)
 	vbox.add_child(list_scroll)
 
 	list_vbox = VBoxContainer.new()

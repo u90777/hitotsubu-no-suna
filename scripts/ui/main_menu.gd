@@ -106,6 +106,7 @@ func _build_ui() -> void:
 	left_scroll = ScrollContainer.new()
 	left_scroll.custom_minimum_size = Vector2(240, 220)
 	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	Game.style_touch_scroll(left_scroll)
 	body_h.add_child(left_scroll)
 
 	left_vbox = VBoxContainer.new()
@@ -116,6 +117,7 @@ func _build_ui() -> void:
 	right_scroll = ScrollContainer.new()
 	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	Game.style_touch_scroll(right_scroll)
 	body_h.add_child(right_scroll)
 
 	right_label = Label.new()
