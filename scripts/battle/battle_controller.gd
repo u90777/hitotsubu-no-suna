@@ -51,6 +51,7 @@ var auto_kanjou_total: int = 0
 var auto_uta_total: int = 0
 var battle_speed: int = 1
 var round_harmony_chain: int = 0
+var _touch_preview_idx: int = -1
 
 # UI Nodes
 var bg_rect: TextureRect
@@ -1465,22 +1466,34 @@ func _rebuild_cmd_menu() -> void:
 				sub_cursor = clampi(sub_cursor, 0, pending_group_list.size() - 1)
 				sel_idx = sub_cursor
 				cmd_title.text = "ついばむ ＞ たべもの (%d/%d)" % [sub_cursor + 1, pending_group_list.size()]
+				var is_tm_i = Game.is_android or Game.last_input_device == "touch"
 				for i in range(pending_group_list.size()):
 					var ci = i
 					var k: String = pending_group_list[i]
 					var p = Game.parse_item_key(k)
 					var it: Dictionary = Data.items.get(p["id"], {})
 					var verb = "【みる】" if it.get("command_label", "") == "みる" else ""
-					var b = _add_cmd_button("%s%s ×%d" % [verb, Game.get_item_display_name(k), Game.items[k]], i == sub_cursor, func(): _select_sub(ci))
+					var b = _add_cmd_button("%s%s ×%d" % [verb, Game.get_item_display_name(k), Game.items[k]], i == sub_cursor, func():
+						if is_tm_i and _touch_preview_idx != ci:
+							sub_cursor = ci
+							_touch_preview_idx = ci
+							AudioManager.play_se("se_cursor")
+							_rebuild_cmd_menu()
+						else:
+							_touch_preview_idx = -1
+							_select_sub(ci)
+					)
 					if i == sub_cursor:
 						sel_btn = b
 				var cur_k: String = pending_group_list[sub_cursor]
 				var cur_p = Game.parse_item_key(cur_k)
-				desc_label.text = "【%s】%s" % [Game.get_item_display_name(cur_k), Data.get_item_size_desc(cur_p["id"], cur_p["size"])]
+				var tap_h_i = "\n（※もう一度タップで つかう）" if (is_tm_i and _touch_preview_idx == sub_cursor) else ("\n（※タップで効果確認 → もう一度タップで使用）" if is_tm_i else "")
+				desc_label.text = "【%s】%s%s" % [Game.get_item_display_name(cur_k), Data.get_item_size_desc(cur_p["id"], cur_p["size"]), tap_h_i]
 	elif menu_depth == 2:
 		skill_cursor = clampi(skill_cursor, 0, maxi(0, pending_skill_list.size() - 1))
 		sel_idx = skill_cursor
 		cmd_title.text = "%s ＞ わざ (%d/%d)" % ["かんじょう" if pending_cmd_type == "kanjou" else "うたう", skill_cursor + 1, maxi(1, pending_skill_list.size())]
+		var is_tm = Game.is_android or Game.last_input_device == "touch"
 		for i in range(pending_skill_list.size()):
 			var ci = i
 			var sk: Dictionary = pending_skill_list[i]
@@ -1489,7 +1502,18 @@ func _rebuild_cmd_menu() -> void:
 			if pending_cmd_type == "uta":
 				cost_txt = " [喜%d/哀%d]" % [int(sk.get("cost_joy", 0)), int(sk.get("cost_woe", 0))]
 			var lbl = "%s%s" % [sk["name"], cost_txt]
-			var b = _add_cmd_button(lbl, i == skill_cursor, func(): _select_skill(ci), not usable)
+			var b = _add_cmd_button(lbl, i == skill_cursor, func():
+				if is_tm and _touch_preview_idx != ci:
+					skill_cursor = ci
+					_touch_preview_idx = ci
+					AudioManager.play_se("se_cursor")
+					_rebuild_cmd_menu()
+				else:
+					_touch_preview_idx = -1
+					_select_skill(ci)
+			, (not usable) and (not is_tm))
+			if is_tm and not usable:
+				b.modulate = Color(0.62, 0.60, 0.66, 0.85)
 			if i == skill_cursor:
 				sel_btn = b
 		if skill_cursor < pending_skill_list.size():
@@ -1505,8 +1529,11 @@ func _rebuild_cmd_menu() -> void:
 				if int(csk.get("woe", 0)) > 0: meta_parts.append("哀+%d" % int(csk["woe"]))
 				if int(csk.get("rage", 0)) != 0: meta_parts.append("いかり%+d" % int(csk["rage"]))
 			var lock_txt = "" if _can_use_skill(a, csk) else "（※いまは つかえない）"
-			desc_label.text = "【%s】[%s] %s%s\n%s" % [
-				csk["name"], el_n, " ".join(meta_parts), lock_txt, str(csk.get("desc", ""))
+			var tap_hint = ""
+			if is_tm and _can_use_skill(a, csk):
+				tap_hint = "  ★もう一度タップで発動！" if _touch_preview_idx == skill_cursor else "  （タップで効果確認→再タップで発動）"
+			desc_label.text = "【%s】[%s] %s%s%s\n%s" % [
+				csk["name"], el_n, " ".join(meta_parts), lock_txt, tap_hint, str(csk.get("desc", ""))
 			]
 	elif menu_depth == 3:
 		cmd_title.text = "あいてを えらぶ（←→ / Z）"
@@ -1519,7 +1546,7 @@ func _rebuild_cmd_menu() -> void:
 			var t_e: Dictionary = enemies[target_cursor]
 			_add_cmd_button("%s" % t_e["name"], true, func(): _confirm_target())
 			desc_label.text = "対象：【%s】  ←→ で へんこう ／ Z で けってい" % t_e["name"]
-	if sel_btn != null and cmd_scroll != null:
+	if sel_btn != null and cmd_scroll != null and _touch_preview_idx < 0:
 		var est_stride = 22
 		var view_h = maxi(1, int(cmd_scroll.size.y))
 		cmd_scroll.scroll_vertical = maxi(0, sel_idx * est_stride + int(est_stride * 0.5) - int(view_h * 0.5))
@@ -1684,6 +1711,7 @@ func _move_cursor(delta_i: int) -> void:
 
 
 func _select_root(idx: int) -> void:
+	_touch_preview_idx = -1
 	var a: Dictionary = allies[input_member_idx]
 	var cmds = _get_root_commands(a)
 	var cid: String = cmds[idx]["id"]
