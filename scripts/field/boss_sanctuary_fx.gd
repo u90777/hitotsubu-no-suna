@@ -17,8 +17,6 @@ func setup(map_id: String) -> void:
 			_add("kantokukan", 20, 3)
 		"m21_hell":
 			_add("koutei", 20, 37)
-		"m21_hell_cockpit":
-			_add("kinnokezume", 10, 7)
 		"m32_throne":
 			_add("utagau", 12, 10)
 		"m40_shore":
