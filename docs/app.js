@@ -1,29 +1,50 @@
 /* ==========================================================================
-   ひとつぶのすな ～こまどりのいかり～ — Official Site Interactions
+   ひとつぶのすな ～こまどりのいかり～ — Official Site Interactions (V2)
    ========================================================================== */
 
 (function () {
   "use strict";
 
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   /* ------------------------------------------------------------------------
-     1. Navigation: Scroll state, Mobile Drawer & Active Section Highlight
+     1. Navigation, Scroll Progress Brass Thread, Back-to-Top & Hero Parallax
      ------------------------------------------------------------------------ */
   const siteNav = document.getElementById("site-nav");
   const navToggle = document.getElementById("nav-toggle");
   const navMenu = document.getElementById("nav-menu");
   const navLinks = document.querySelectorAll(".nav-links a");
+  const scrollProgress = document.getElementById("scroll-progress");
+  const backToTop = document.getElementById("back-to-top");
+  const heroBg = document.getElementById("hero-bg");
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (window.scrollY > 40) {
-        siteNav.classList.add("is-scrolled");
-      } else {
-        siteNav.classList.remove("is-scrolled");
-      }
-    },
-    { passive: true }
-  );
+  function onScroll() {
+    const y = window.scrollY;
+    if (siteNav) {
+      siteNav.classList.toggle("is-scrolled", y > 40);
+    }
+    if (scrollProgress) {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+      scrollProgress.style.width = pct.toFixed(2) + "%";
+    }
+    if (backToTop) {
+      backToTop.hidden = y < 520;
+    }
+    if (heroBg && !prefersReduced && y < window.innerHeight * 1.2) {
+      heroBg.style.transform = "scale(1.04) translateY(" + (y * 0.14).toFixed(1) + "px)";
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (backToTop) {
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+    });
+  }
 
   if (navToggle && navMenu) {
     navToggle.addEventListener("click", () => {
@@ -78,15 +99,13 @@
      2. Subtle Falling Sand Particles in Hero (respects reduced motion)
      ------------------------------------------------------------------------ */
   const sandCanvas = document.getElementById("sand-canvas");
-  const prefersReduced =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (sandCanvas && !prefersReduced) {
     const ctx = sandCanvas.getContext("2d");
     let width = 0;
     let height = 0;
     const grains = [];
-    const GRAIN_COUNT = 46;
+    const GRAIN_COUNT = 52;
 
     function resizeCanvas() {
       width = sandCanvas.width = sandCanvas.offsetWidth;
@@ -102,7 +121,7 @@
           r: Math.random() * 1.45 + 0.45,
           vy: Math.random() * 0.35 + 0.14,
           vx: (Math.random() - 0.5) * 0.18,
-          alpha: Math.random() * 0.42 + 0.12,
+          alpha: Math.random() * 0.44 + 0.12,
           phase: Math.random() * Math.PI * 2,
         });
       }
@@ -201,6 +220,7 @@
     },
   };
 
+  const charStage = document.getElementById("char-stage");
   const charTabs = document.querySelectorAll(".char-tab");
   const charImg = document.getElementById("char-img");
   const charJoin = document.getElementById("char-join");
@@ -224,16 +244,20 @@
         t.setAttribute("aria-selected", String(active));
       });
 
-      charImg.src = data.img;
-      charImg.alt = data.name + "の肖像";
-      charJoin.textContent = data.join;
-      charEn.textContent = data.en;
-      charName.textContent = data.name;
-      charQuote.textContent = data.quote;
-      charDesc.textContent = data.desc;
-      charSpecies.textContent = data.species;
-      charElement.textContent = data.element;
-      charRole.textContent = data.role;
+      if (charStage) charStage.classList.add("is-fading");
+      setTimeout(() => {
+        charImg.src = data.img;
+        charImg.alt = data.name + "の肖像";
+        charJoin.textContent = data.join;
+        charEn.textContent = data.en;
+        charName.textContent = data.name;
+        charQuote.textContent = data.quote;
+        charDesc.textContent = data.desc;
+        charSpecies.textContent = data.species;
+        charElement.textContent = data.element;
+        charRole.textContent = data.role;
+        if (charStage) charStage.classList.remove("is-fading");
+      }, 90);
     });
   });
 
@@ -275,7 +299,7 @@
       img: "assets/world/bg_battle_kouhaku.png",
       chapter: "SPECIAL STAGE — 特別会場",
       name: "紅白歌合戦会場",
-      desc: "白組・ウィトゲンシュタイン一人、紅組ゼロ人、司会者・ヘーゲル。奇妙な祝祭空間で『共産主義という幽霊』と遭遇しながら、言語と弁証法の歌合戦を目撃する特別マップ。",
+      desc: "白組・ウィトゲンシュタイン一人、紅組ゼロ人、司会者・ヘーゲル。奇妙な祝祭空間で『共産主義という幽霊』と遭遇しながら、短編小説『闇石鹸売りの少年』や『論理哲学歌合戦論考』に出会う特別マップ。",
     },
   };
 
@@ -297,26 +321,30 @@
         b.setAttribute("aria-selected", String(active));
       });
 
-      worldImg.src = w.img;
-      worldImg.alt = w.name;
-      worldChapter.textContent = w.chapter;
-      worldName.textContent = w.name;
-      worldDesc.textContent = w.desc;
+      worldImg.classList.add("is-fading");
+      setTimeout(() => {
+        worldImg.src = w.img;
+        worldImg.alt = w.name;
+        worldChapter.textContent = w.chapter;
+        worldName.textContent = w.name;
+        worldDesc.textContent = w.desc;
+        worldImg.classList.remove("is-fading");
+      }, 90);
     });
   });
 
   /* ------------------------------------------------------------------------
-     5. Interactive System Tabs
+     5. Interactive System Tabs (Updated with v64–v68 features)
      ------------------------------------------------------------------------ */
   const SYSTEMS = {
     battle: {
       kicker: "COMBAT MECHANICS",
-      title: "「かんじょう」で糸を紡ぎ、「うたう」で解き放つ",
-      desc: "本作のターン制コマンドバトルには MP がありません。代わりに「かんじょう」で喜びや哀しみの糸を場に紡ぎ、溜まった感情を「うたう」ことで強力な旋律を発動します。ベニとプロレはダメージに応じて「いかりゲージ」が上昇し、窮地ほど鋭い反撃が可能になります。",
+      title: "「かんじょう」で糸を紡ぎ、「きょうめい」で解き放つ",
+      desc: "本作のターン制コマンドバトルには MP がありません。「かんじょう」で喜びや哀しみの糸を紡ぎ、「うたう」で強力な旋律を放ちます。同ラウンド内で仲間が連続して歌や感情を繋げると『♪ きょうめいチェイン』が発生し、最大 4 連携の大合唱で全体回復＆いかり上昇が発動します。",
       points: [
-        "<strong>バランスの良い自動戦闘（ON/OFF）：</strong>うたう・かんじょう・回復を状況に応じて使い分けるオートバトルを搭載。",
-        "<strong>戦闘 BGM モード切替：</strong>「ことわり」設定から、通常戦もフィールド BGM のまま浸る設定やボスのみ切替が可能。",
-        "<strong>敵限定レアドロップ：</strong>全 68 体の被造物の半数以上に固有ドロップを実装。図鑑と装備の両面で収集を楽しめます。",
+        "<strong>じゃくてんブレイク＆画面シェイク：</strong>弱点属性を突くと自動で糸 +1＆迫力のヒット演出が発生。",
+        "<strong>すなチェイン（連勝ボーナス）：</strong>最大 10 連勝で経験値・びろびろ +30%、敵限定レアドロップ率も大幅上昇。",
+        "<strong>2倍速＆自動戦闘（ON/OFF）：</strong>戦闘画面右上のボタンからいつでも 2 倍速やオート戦闘を切り替え可能。",
       ],
       stats: [
         { num: "Lv 60", label: "レベル上限" },
@@ -326,17 +354,17 @@
       ],
     },
     explore: {
-      kicker: "EXPLORATION & ARCHIVES",
-      title: "32冊の蔵書、40種のふしぎ図鑑、108連の詩句",
-      desc: "序章を除くすべての章が広大な 4 マップ構成（全 21 マップ）。章を進めても過去のマップへ自由に帰還でき、道端に落ちた奇妙なオブジェや看板、哲学的な蔵書をじっくり収集できます。",
+      kicker: "EXPLORATION & DISCOVERY",
+      title: "みちびきの蝶、まなざしレーダー、マップ制覇報酬",
+      desc: "序章を除くすべての章が広大な 4 マップ構成（全 21 マップ）。未回収の秘宝へ導く『みちびきの蝶』、方角と歩数を示す『まなざし探索レーダー』、踏むと嬉しいハプニングが起きる『ひかりのすなだまり』など、歩くほどに発見が連鎖します。",
       points: [
-        "<strong>90% 達成で残り座標を案内：</strong>各やりこみ要素が 9 割に到達すると、未回収の残りがどのマップ・座標にあるかを表示。",
-        "<strong>サイドクエスト一覧：</strong>メニューのクエスト欄から進行状況と達成条件をいつでも確認できます。",
-        "<strong>野菜の大きさで効果が変化：</strong>拾える野菜は大・中・小のサイズによって回復量や効果が変動します。",
+        "<strong>マップ制覇ボーナス：</strong>各エリアの収集物を 100% 回収すると『すなつぶ +1 ＆ びろびろ報酬』を獲得。ミニマップで世界制覇数も一覧できます。",
+        "<strong>90% 達成座標ガイド＆ダウジング：</strong>近づくと光る気配センサーに加え、9 割集めると残りの座標を案内。",
+        "<strong>全 33 冊の蔵書＆仲間トーク：</strong>新収録の短編小説『闇石鹸売りの少年』をはじめ、道中の仲間ひとこと会話も充実。",
       ],
       stats: [
         { num: "21", label: "収録マップ数" },
-        { num: "32", label: "読める蔵書" },
+        { num: "33", label: "読める蔵書" },
         { num: "40", label: "ふしぎ図鑑" },
         { num: "108", label: "収集詩句" },
       ],
@@ -360,11 +388,11 @@
     mobile: {
       kicker: "ANDROID & AUTO-UPDATE",
       title: "タッチ操作の快適さと、ワンタップ自動データ更新",
-      desc: "Android スマートフォンでも快適に遊べるよう、画面のどこでも動かせる「ぷにこん」操作と「矢印ボタン」操作の両方を搭載。さらに GitHub と連動した OTA 自動更新機能を備えています。",
+      desc: "Android スマートフォンでも快適に遊べるよう、画面のどこでも動かせる「ぷにこん」操作と「矢印ボタン」操作の両方を搭載。さらに「じどうダッシュ」設定や GitHub 連動の OTA 自動更新機能を備えています。",
       points: [
         "<strong>タイトル画面「データこうしん」：</strong>シナリオ・画像・楽曲・プログラム修正まで、APK を入れ直さず最新化可能。",
         "<strong>自作 MP3 BGM 差し替え対応：</strong>好きな MP3 ファイルを配置するだけで、ゲーム内楽曲を自由に差し替えられます。",
-        "<strong>誤入力防止と快適 UI：</strong>マップ移動直後のスティック暴走防止や、戻るボタン・ページめくりもスマホ向けに最適化。",
+        "<strong>じどうダッシュ＆快適 UI：</strong>常時かけあし切替や誤入力防止、戻るボタン・ページめくりもスマホ向けに最適化。",
       ],
       stats: [
         { num: "APK", label: "Android 直接導入" },
@@ -412,16 +440,30 @@
   });
 
   /* ------------------------------------------------------------------------
-     6. Modals: Boss Art Lightbox & Lore Excerpt Modal
+     6. Gallery Mode Switch (Bosses <-> Oddities) & Lightbox Modal
      ------------------------------------------------------------------------ */
+  const galTabs = document.querySelectorAll(".gal-tab");
+  const galBosses = document.getElementById("gallery-bosses");
+  const galOddities = document.getElementById("gallery-oddities");
+
+  galTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const mode = tab.getAttribute("data-gal");
+      galTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      if (galBosses) galBosses.hidden = mode !== "bosses";
+      if (galOddities) galOddities.hidden = mode !== "oddities";
+    });
+  });
+
   const artModal = document.getElementById("art-modal");
   const modalArtImg = document.getElementById("modal-art-img");
   const modalArtSub = document.getElementById("modal-art-sub");
   const modalArtTitle = document.getElementById("modal-art-title");
   const modalArtCaption = document.getElementById("modal-art-caption");
-
-  const loreModal = document.getElementById("lore-modal");
-  const openLoreBtn = document.getElementById("open-lore-modal");
 
   function openModal(modal) {
     if (!modal) return;
@@ -453,8 +495,133 @@
     });
   });
 
-  if (openLoreBtn) {
-    openLoreBtn.addEventListener("click", () => openModal(loreModal));
+  /* ------------------------------------------------------------------------
+     7. Multi-Page Book Reader Modal (4 Selected Books from the 33-Book Archive)
+     ------------------------------------------------------------------------ */
+  const BOOKS_PREVIEW = {
+    gensouki: {
+      kicker: "BOOK 01 — SELECTED ARCHIVE",
+      title: "言創期（第1章〜第2章 抜粋）",
+      author: "著：真理の代弁者 ソフィスト・ディオニュソス",
+      pages: [
+        [
+          "はじめに人が現れた。意味もなく無限に続く回転の中、名もなき力のあふれる森の中。人は暗闇にいた、すべてのものは同じものだからである。",
+          "この創造的な生き物は、光を持った。世界を区別する理性、言葉という創造である。始まりも終わりもない永遠に、人が時間を流し込んだ。時間の流入が空間に意味を持たせた。",
+        ],
+        [
+          "人は、世界を説明したいと欲した。暗闇と恐怖を夜と名付け、明かりと恵みを昼と名付けた。人は、世界を変えたいと欲した。人の理想、充足された世界を、神と名付けた。",
+          "人が何千年、何万年の時間を費やすことでこの世界を生み出した。",
+        ],
+        [
+          "ある時、人は、人の生み出した楽園の中で、リンゴが落ちるのを見た。その瞬間、不意に世界の理に達した。生は、種として永遠でも、個体として有限であると知った。",
+          "言は、人が生み出しながら、人を裏切った。――全 25 ページの全文はゲーム本編にてお読みいただけます。",
+        ],
+      ],
+    },
+    kouhaku: {
+      kicker: "BOOK 31 — SPECIAL VENUE ARCHIVE",
+      title: "論理哲学歌合戦論考（抜粋）",
+      author: "著：L・ウィトゲンシュタイン（司会注：G・W・F・ヘーゲル）",
+      pages: [
+        [
+          "1. 紅白歌合戦会場とは、生起しているすべてのものである。",
+          "2. 白組にはウィトゲンシュタインただ一人が存在し、紅組には零人が存在する。この非対称こそが、今宵の弁証法的な出発点である（司会注）。",
+        ],
+        [
+          "7. 語りえぬことについては、歌うことも沈黙するほかない。――それでもなお、客席の奥からは『共産主義という幽霊』のアンコールが響き続けている。",
+          "※全 7 ページの全文は、ゲーム内の特別マップ『紅白歌合戦会場』にてお読みいただけます。",
+        ],
+      ],
+    },
+    wine: {
+      kicker: "BOOK 32 — CAGE RIM ARCHIVE",
+      title: "空飛ぶ鶏が光るときに葡萄酒をグラスに注ぐ。（抜粋）",
+      author: "著：匿名光学醸造学派（無許可抄訳・改訂第零版）",
+      pages: [
+        [
+          "およそ飛翔する家禽が可視光域の臨界を超えて燐光を帯びる刹那、観測者の手首における傾角と硝子杯の曲率とは、もはやユークリッド的な整合を放棄する。",
+          "注がれる葡萄酒は液体であることを一時的に猶予され、赤い幾何学として空中に静止したのち、遅れて杯底へ落下する。",
+        ],
+        [
+          "この異質な書物は、鳥籠のふちの右奥――偽りの創造主の格子のすぐそばに、まるで別の宇宙の書棚から滑り落ちたかのように置かれている。",
+          "※約 2,500 字におよぶ全文は、終章マップ『鳥籠のふち』にてお読みいただけます。",
+        ],
+      ],
+    },
+    soap: {
+      kicker: "BOOK 33 · NEW — SELECTED NOVEL",
+      title: "闇石鹸売りの少年（冒頭試読）",
+      author: "著：ソフィスト・ディオニュソス（Мальчик, торговавший мылом из-под полы）",
+      pages: [
+        [
+          "一九一八年の冬、モスクワのある通りに――どの通りかは言わないでおこう。ヘラクレイトスの相の下、今日の名称が翌朝には変わっているのだから。変わらないのは変わり続けることだけであるから。――若きひとりの少年が住んでいた。",
+          "名はアレクサンドル、姓は……姓も言わないでおこう。いま語ったところで、姓はのちに持ち主自身の手で随分と短く削ることになるものだから。",
+        ],
+        [
+          "床も壁もひどく冷え込んでいる。かつては、サモワールがコポコポと音を出し、ピアノの音色の中で、客間の詩人と聖人が夜明けまで神の存在を語り合っていた。いまは、そのどれも鳴ることなく、窓に吹雪が当たる音だけが響く。",
+          "残ったのは、母の遺品のフランス石鹸と、空腹と、少年の聡明な頭脳だけだ。",
+        ],
+        [
+          "空腹はフランス石鹸を小さなナイフで八等分する。一欠片の交換価値は、一日のパンだ。千切った『プラウダ』に、「今日のパン」の原料を包み、泥と雪と血で固まったスハレフカへ行く。",
+          "「石鹸はいかが！フランス製の上物です！もう、ここにしかありません！」――全 20 ページの全文は、ゲーム内『紅白歌合戦会場』にてお読みいただけます。",
+        ],
+      ],
+    },
+  };
+
+  const loreModal = document.getElementById("lore-modal");
+  const loreKicker = document.getElementById("lore-modal-kicker");
+  const loreTitle = document.getElementById("lore-modal-title");
+  const loreAuthor = document.getElementById("lore-modal-author");
+  const loreContent = document.getElementById("lore-modal-content");
+  const bookPrevBtn = document.getElementById("book-prev-btn");
+  const bookNextBtn = document.getElementById("book-next-btn");
+  const bookPageInd = document.getElementById("book-page-ind");
+
+  let activeBook = null;
+  let activeBookPage = 0;
+
+  function renderBookPage() {
+    if (!activeBook) return;
+    const total = activeBook.pages.length;
+    activeBookPage = Math.max(0, Math.min(total - 1, activeBookPage));
+    loreKicker.textContent = activeBook.kicker;
+    loreTitle.textContent = activeBook.title;
+    loreAuthor.textContent = activeBook.author;
+    const paras = activeBook.pages[activeBookPage];
+    loreContent.innerHTML = paras.map((p) => "<p>" + p + "</p>").join("");
+    bookPageInd.textContent = (activeBookPage + 1) + " / " + total;
+    bookPrevBtn.disabled = activeBookPage === 0;
+    bookNextBtn.disabled = activeBookPage >= total - 1;
+  }
+
+  document.querySelectorAll("[data-open-book]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-open-book");
+      if (!BOOKS_PREVIEW[key]) return;
+      activeBook = BOOKS_PREVIEW[key];
+      activeBookPage = 0;
+      renderBookPage();
+      openModal(loreModal);
+    });
+  });
+
+  if (bookPrevBtn) {
+    bookPrevBtn.addEventListener("click", () => {
+      if (activeBookPage > 0) {
+        activeBookPage -= 1;
+        renderBookPage();
+      }
+    });
+  }
+
+  if (bookNextBtn) {
+    bookNextBtn.addEventListener("click", () => {
+      if (activeBook && activeBookPage < activeBook.pages.length - 1) {
+        activeBookPage += 1;
+        renderBookPage();
+      }
+    });
   }
 
   document.querySelectorAll("[data-close-modal]").forEach((el) => {
@@ -462,11 +629,40 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAllModals();
+    if (e.key === "Escape") {
+      closeAllModals();
+    } else if (loreModal && !loreModal.hidden) {
+      if (e.key === "ArrowLeft" && activeBookPage > 0) {
+        activeBookPage -= 1;
+        renderBookPage();
+      } else if (e.key === "ArrowRight" && activeBook && activeBookPage < activeBook.pages.length - 1) {
+        activeBookPage += 1;
+        renderBookPage();
+      }
+    }
   });
 
   /* ------------------------------------------------------------------------
-     7. HTML5 Soundtrack Preview Player (Synced with Hero Quick Toggle)
+     8. URL Copy Button
+     ------------------------------------------------------------------------ */
+  const copyUrlBtn = document.getElementById("btn-copy-url");
+  if (copyUrlBtn) {
+    copyUrlBtn.addEventListener("click", () => {
+      const url = "https://u90777.github.io/hitotsubu-no-suna/";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          const orig = copyUrlBtn.textContent;
+          copyUrlBtn.textContent = "コピーしました！";
+          setTimeout(() => {
+            copyUrlBtn.textContent = orig;
+          }, 1800);
+        });
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. HTML5 Soundtrack Player + Live Audio Visualizer + Floating Mini-Player
      ------------------------------------------------------------------------ */
   const TRACKS = [
     {
@@ -528,10 +724,97 @@
   const trackBtns = document.querySelectorAll(".track-btn");
   const heroBgmToggle = document.getElementById("hero-bgm-toggle");
   const heroBgmLabel = document.getElementById("hero-bgm-label");
+  const miniPlayer = document.getElementById("mini-player");
+  const miniPlayBtn = document.getElementById("mini-play-btn");
+  const miniNextBtn = document.getElementById("mini-next-btn");
+  const miniTitle = document.getElementById("mini-title");
+  const soundSection = document.getElementById("sound");
+  const vizCanvas = document.getElementById("audio-visualizer");
 
   let currentIndex = 0;
   let isSeeking = false;
   let _loadSeq = 0;
+  let soundInView = false;
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+
+  if (soundSection && "IntersectionObserver" in window) {
+    const sObs = new IntersectionObserver(
+      (entries) => {
+        soundInView = entries[0].isIntersecting;
+        syncMiniPlayer();
+      },
+      { threshold: 0.15 }
+    );
+    sObs.observe(soundSection);
+  }
+
+  function syncMiniPlayer() {
+    if (!miniPlayer || !audio) return;
+    const shouldShow = !audio.paused && !soundInView;
+    miniPlayer.hidden = !shouldShow;
+  }
+
+  function initWebAudioVisualizer() {
+    if (audioCtx || !audio || !vizCanvas) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      const src = audioCtx.createMediaElementSource(audio);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch (_e) {
+      analyser = null;
+    }
+  }
+
+  // Visualizer render loop
+  if (vizCanvas) {
+    const vctx = vizCanvas.getContext("2d");
+    let vizPhase = 0;
+    function drawViz() {
+      const w = vizCanvas.width;
+      const h = vizCanvas.height;
+      vctx.clearRect(0, 0, w, h);
+      const bars = 32;
+      const gap = 3;
+      const bw = (w - gap * (bars - 1)) / bars;
+      const playing = audio && !audio.paused;
+
+      if (playing && analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+      }
+      vizPhase += playing ? 0.08 : 0.015;
+
+      for (let i = 0; i < bars; i++) {
+        let ratio = 0.08;
+        if (playing) {
+          if (analyser && freqData) {
+            ratio = Math.max(0.08, freqData[i] / 255);
+          } else {
+            ratio = 0.18 + 0.52 * Math.abs(Math.sin(vizPhase + i * 0.42));
+          }
+        } else {
+          ratio = 0.08 + 0.05 * Math.sin(vizPhase + i * 0.35);
+        }
+        const bh = Math.max(3, ratio * (h - 6));
+        const x = i * (bw + gap);
+        const y = h - bh;
+        const grad = vctx.createLinearGradient(0, y, 0, h);
+        grad.addColorStop(0, playing ? "#dfc389" : "rgba(201, 170, 110, 0.35)");
+        grad.addColorStop(1, playing ? "#a62f38" : "rgba(166, 47, 56, 0.2)");
+        vctx.fillStyle = grad;
+        vctx.fillRect(x, y, bw, bh);
+      }
+      window.requestAnimationFrame(drawViz);
+    }
+    drawViz();
+  }
 
   if (audio) {
     audio.volume = 0.7;
@@ -545,7 +828,9 @@
 
     function updateUIState(playing) {
       playBtn.textContent = playing ? "❚❚" : "▶";
-      playerStatus.textContent = playing ? "NOW PLAYING" : "PAUSED";
+      if (miniPlayBtn) miniPlayBtn.textContent = playing ? "❚❚" : "▶";
+      if (miniTitle) miniTitle.textContent = TRACKS[currentIndex].title;
+      playerStatus.textContent = playing ? "NOW PLAYING · MP3" : "PAUSED";
       if (heroBgmToggle && heroBgmLabel) {
         heroBgmToggle.classList.toggle("is-playing", playing);
         heroBgmToggle.setAttribute("aria-pressed", String(playing));
@@ -561,6 +846,7 @@
           badge.textContent = active && playing ? "PLAYING" : "PLAY";
         }
       });
+      syncMiniPlayer();
     }
 
     async function resolveTrackUrl(t) {
@@ -593,18 +879,22 @@
         if (seq !== _loadSeq) return;
         audio.src = url;
         if (autoplay) {
+          initWebAudioVisualizer();
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
           audio
             .play()
             .then(() => updateUIState(true))
             .catch(() => {
               playerError.textContent =
-                "お使いのブラウザでは音声の自動再生がブロックされたか、形式に対応していません。";
+                "お使いのブラウザでは音声の再生がブロックされたか、形式に対応していません。";
               playerError.hidden = false;
               updateUIState(false);
             });
         } else {
           updateUIState(false);
-          playerStatus.textContent = "READY TO PLAY";
+          playerStatus.textContent = "READY TO PLAY · MP3";
         }
       });
     }
@@ -614,13 +904,17 @@
         loadTrack(currentIndex, true);
         return;
       }
+      initWebAudioVisualizer();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
       if (audio.paused) {
         audio
           .play()
           .then(() => updateUIState(true))
           .catch(() => {
             playerError.textContent =
-              "お使いのブラウザでは OGG 形式の再生に対応していないか、再生がブロックされました。";
+              "お使いのブラウザでは音声の再生がブロックされたか、形式に対応していません。";
             playerError.hidden = false;
           });
       } else {
@@ -633,9 +927,9 @@
     prevBtn.addEventListener("click", () => loadTrack(currentIndex - 1, true));
     nextBtn.addEventListener("click", () => loadTrack(currentIndex + 1, true));
 
-    if (heroBgmToggle) {
-      heroBgmToggle.addEventListener("click", togglePlay);
-    }
+    if (miniPlayBtn) miniPlayBtn.addEventListener("click", togglePlay);
+    if (miniNextBtn) miniNextBtn.addEventListener("click", () => loadTrack(currentIndex + 1, true));
+    if (heroBgmToggle) heroBgmToggle.addEventListener("click", togglePlay);
 
     trackBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -682,7 +976,6 @@
       audio.volume = Number(volBar.value);
     });
 
-    // Initialize first track metadata without autoplaying
     loadTrack(0, false);
   }
 })();
