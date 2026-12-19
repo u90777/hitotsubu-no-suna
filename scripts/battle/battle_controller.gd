@@ -49,15 +49,19 @@ var auto_battle: bool = false
 var _auto_dispatching: bool = false
 var auto_kanjou_total: int = 0
 var auto_uta_total: int = 0
+var battle_speed: int = 1
+var round_harmony_chain: int = 0
 
 # UI Nodes
 var bg_rect: TextureRect
 var enemy_row: HBoxContainer
+var _enemy_row_base_pos: Vector2 = Vector2(20, 36)
 var enemy_nodes: Array = []
 var ally_row: HBoxContainer
 var ally_cards: Array = []
 var thread_bar_panel: PanelContainer
 var thread_label: Label
+var speed_toggle_btn: Button
 var auto_toggle_btn: Button
 var _auto_on_style: StyleBoxFlat
 var _auto_off_style: StyleBoxFlat
@@ -80,6 +84,8 @@ var _waiting_ok: bool = false
 var _tex_cache: Dictionary = {}
 var _anim_time: float = 0.0
 var _enemy_hit_timers: Dictionary = {}
+var _shake_timer: float = 0.0
+var _shake_strength: float = 0.0
 
 
 func _ready() -> void:
@@ -191,9 +197,16 @@ func _build_ui() -> void:
 	)
 	top_h.add_child(back_btn)
 
+	speed_toggle_btn = Button.new()
+	speed_toggle_btn.focus_mode = Control.FOCUS_NONE
+	speed_toggle_btn.custom_minimum_size = Vector2(44, 18)
+	speed_toggle_btn.add_theme_font_size_override("font_size", 9)
+	speed_toggle_btn.pressed.connect(_toggle_battle_speed)
+	top_h.add_child(speed_toggle_btn)
+
 	auto_toggle_btn = Button.new()
 	auto_toggle_btn.focus_mode = Control.FOCUS_NONE
-	auto_toggle_btn.custom_minimum_size = Vector2(114, 18)
+	auto_toggle_btn.custom_minimum_size = Vector2(106, 18)
 	auto_toggle_btn.add_theme_font_size_override("font_size", 9)
 	auto_toggle_btn.pressed.connect(_toggle_auto_battle)
 	top_h.add_child(auto_toggle_btn)
@@ -366,6 +379,9 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 			AudioManager.play_bgm("bgm_battle")
 
 	# Init threads from battle_constants + equipment + 蛇舐め + wild deer
+	battle_speed = 2 if int(Game.settings.get("battle_speed", 1)) >= 2 else 1
+	round_harmony_chain = 0
+	_refresh_speed_button()
 	var ts: Dictionary = Data.battle_constants.get("thread_start", {"joy": 1, "woe": 1})
 	joy_threads = int(ts.get("joy", 1)) + Game.next_battle_bonus_joy
 	woe_threads = int(ts.get("woe", 1))
@@ -770,6 +786,39 @@ func _toggle_auto_battle() -> void:
 			_refresh_status_ui()
 		else:
 			desc_label.text = "おまかせ あらがい：OFF（つぎの こうどうから 手動）"
+
+
+func _refresh_speed_button() -> void:
+	if speed_toggle_btn == null:
+		return
+	if battle_speed >= 2:
+		speed_toggle_btn.text = "▶▶2x"
+		speed_toggle_btn.add_theme_stylebox_override("normal", _auto_on_style)
+		speed_toggle_btn.add_theme_stylebox_override("hover", _auto_on_style)
+		speed_toggle_btn.add_theme_stylebox_override("pressed", _auto_on_style)
+		speed_toggle_btn.add_theme_color_override("font_color", Color(1.0, 0.96, 0.68))
+	else:
+		speed_toggle_btn.text = "▶ 1x"
+		speed_toggle_btn.add_theme_stylebox_override("normal", _auto_off_style)
+		speed_toggle_btn.add_theme_stylebox_override("hover", _auto_off_style)
+		speed_toggle_btn.add_theme_stylebox_override("pressed", _auto_off_style)
+		speed_toggle_btn.add_theme_color_override("font_color", Color(0.80, 0.78, 0.86))
+
+
+func _toggle_battle_speed() -> void:
+	if phase == Phase.END:
+		return
+	battle_speed = 2 if battle_speed < 2 else 1
+	Game.settings["battle_speed"] = battle_speed
+	if SaveManager:
+		SaveManager.save_settings()
+	AudioManager.play_se("se_ok" if battle_speed >= 2 else "se_cancel")
+	_refresh_speed_button()
+
+
+func _trigger_shake(strength: float = 4.5, duration: float = 0.22) -> void:
+	_shake_strength = maxf(_shake_strength, strength)
+	_shake_timer = maxf(_shake_timer, duration)
 
 
 func _queue_auto_actions_from_current() -> void:
@@ -1509,6 +1558,14 @@ func _can_use_skill(a: Dictionary, sk: Dictionary) -> bool:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
+	if _shake_timer > 0.0:
+		_shake_timer = maxf(0.0, _shake_timer - delta)
+		if enemy_row != null and is_instance_valid(enemy_row):
+			if _shake_timer > 0.0:
+				enemy_row.position = _enemy_row_base_pos + Vector2(randf_range(-_shake_strength, _shake_strength), randf_range(-_shake_strength * 0.5, _shake_strength * 0.5))
+			else:
+				enemy_row.position = _enemy_row_base_pos
+				_shake_strength = 0.0
 	for i in range(mini(enemies.size(), enemy_nodes.size())):
 		var e: Dictionary = enemies[i]
 		var en_tex: TextureRect = enemy_nodes[i]["tex"]
@@ -1802,6 +1859,7 @@ func _execute_round() -> void:
 	actors.sort_custom(func(x, y): return x["spd"] > y["spd"])
 
 	phase = Phase.ACT
+	round_harmony_chain = 0
 	var utagau_coughed_this_round = false
 	for item in actors:
 		if _check_battle_ended():
@@ -1835,6 +1893,20 @@ func _execute_round() -> void:
 			if act.get("type") == "uta" and utagau_coughed_this_round:
 				await _show_log("%s の うたは ひどい せきばらいに うちけされた！" % a["name"])
 				continue
+
+			var act_t: String = str(act.get("type", ""))
+			if act_t == "kanjou" or act_t == "uta":
+				round_harmony_chain += 1
+				if round_harmony_chain >= 2:
+					var h_pct = 15 if round_harmony_chain == 2 else (30 if round_harmony_chain == 3 else 50)
+					_spawn_battle_popup("♪ きょうめい ×%d (+%d%%)" % [round_harmony_chain, h_pct], Vector2(260, 56), Color(1.0, 0.88, 0.42))
+					if round_harmony_chain == 4:
+						for al_h in allies:
+							if al_h["hp"] > 0:
+								var h_amt = maxi(1, int(round(float(al_h["max_hp"]) * 0.10)))
+								al_h["hp"] = mini(al_h["max_hp"], al_h["hp"] + h_amt)
+						_modify_rage("beni", 6)
+						_spawn_battle_popup("♪ 大合唱！ 全体HP回復＆いかり+6", Vector2(210, 38), Color(1.0, 0.72, 0.88))
 
 			var repeats = 2 if a["double_action_next"] else 1
 			a["double_action_next"] = false
@@ -2094,12 +2166,23 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 			msgs.append("%s には はずれた！" % e["name"])
 			_try_party_quote("かんじょうが はずれた", a["id"])
 		else:
+			var is_weak = bool(hit_res.get("weak", false))
 			var ctxt = "よちょう！ " if hit_res["crit"] else ""
-			msgs.append("%s%s に %d の いたで！" % [ctxt, e["name"], hit_res["dmg"]])
-			_spawn_battle_popup(("%s-%d" % [ctxt, hit_res["dmg"]]), Vector2(280 + randf_range(-40, 40), 92), Color(1.0, 0.90, 0.35) if hit_res["crit"] else Color(1.0, 0.96, 0.92))
+			var wtxt = "じゃくてん！ " if is_weak else ""
+			msgs.append("%s%s%s に %d の いたで！" % [wtxt, ctxt, e["name"], hit_res["dmg"]])
+			var pop_col = Color(1.0, 0.90, 0.35) if (hit_res["crit"] or is_weak) else Color(1.0, 0.96, 0.92)
+			_spawn_battle_popup(("%s%s-%d" % [wtxt, ctxt, hit_res["dmg"]]), Vector2(280 + randf_range(-40, 40), 92), pop_col)
+			if is_weak:
+				if joy_threads <= woe_threads:
+					_add_threads(1, 0)
+				else:
+					_add_threads(0, 1)
+				_spawn_battle_popup("WEAK! +糸", Vector2(280 + randf_range(-30, 30), 72), Color(1.0, 0.85, 0.30))
+				_trigger_shake(4.5, 0.20)
 			if hit_res["crit"]:
 				AudioManager.play_se("se_battle_crit")
 				_try_party_quote("よちょう（会心）", a["id"])
+				_trigger_shake(5.5, 0.24)
 			else:
 				AudioManager.play_se("se_hit")
 			var hit_ei = enemies.find(e)
@@ -2251,21 +2334,29 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 	if e["id"] == "b_utagau" and sk["id"] != "u_koorogi":
 		b_mult *= 0.5
 
+	var h_mult: float = 1.0
+	if round_harmony_chain == 2:
+		h_mult = 1.15
+	elif round_harmony_chain == 3:
+		h_mult = 1.30
+	elif round_harmony_chain >= 4:
+		h_mult = 1.50
+
 	var raw_d: float
 	if is_uta:
 		var use_atk = str(sk.get("stat", "")) == "atk"
 		var atk_stat = float(_eff_stat(a, "atk" if use_atk else "spr"))
 		var def_stat = float(_eff_stat(e, "spr")) * 0.5 * def_ign
-		raw_d = (atk_stat * (power / 100.0) * 2.0 - def_stat) * e_mult * r_val * c_mult * w_mult * b_mult
+		raw_d = (atk_stat * (power / 100.0) * 2.0 - def_stat) * e_mult * r_val * c_mult * w_mult * b_mult * h_mult
 	else:
 		var atk_stat = float(_eff_stat(a, "atk"))
 		var def_stat = float(_eff_stat(e, "def")) * def_ign
-		raw_d = (atk_stat * (power / 100.0) * 2.0 - def_stat) * e_mult * r_val * c_mult * b_mult
+		raw_d = (atk_stat * (power / 100.0) * 2.0 - def_stat) * e_mult * r_val * c_mult * b_mult * h_mult
 
 	var dmg = maxi(1, int(round(raw_d)))
 	e["hp"] = maxi(0, e["hp"] - dmg)
 	_wake_on_damage(e)
-	return {"missed": false, "dmg": dmg, "crit": crit}
+	return {"missed": false, "dmg": dmg, "crit": crit, "weak": (e_mult > 1.05)}
 
 
 func _perform_item(a: Dictionary, key: String, target_idx: int) -> void:
@@ -2831,6 +2922,14 @@ func _handle_victory() -> void:
 	if Game.rage >= 100:
 		Game.set_flag("won_at_rage_100", true)
 
+	# Win Streak (すなチェイン) bonus: 2..10+ consecutive wins -> up to +30% EXP/birobiro & +15% rare drop rate
+	Game.win_streak += 1
+	if Game.win_streak > Game.best_win_streak:
+		Game.best_win_streak = Game.win_streak
+	var streak_steps: int = clampi(Game.win_streak - 1, 0, 10)
+	var streak_mult: float = 1.0 + float(streak_steps) * 0.03
+	var streak_rare_add: float = float(streak_steps) * 0.015
+
 	_try_party_quote("勝ち")
 	var total_exp = 0
 	var total_biro = 0
@@ -2862,14 +2961,14 @@ func _handle_victory() -> void:
 				var sz = _roll_veg_drop_size()
 				Game.add_item(d_str, 1, sz)
 				dropped_names.append(Game.get_item_display_name(Game.item_key(d_str, sz)))
-		# Rare foreign & enemy-exclusive drops
+		# Rare foreign & enemy-exclusive drops (boosted by Win Streak!)
 		for fi in Data.items_list:
 			var db = fi.get("dropped_by", null)
 			if db is Dictionary:
 				var matched_e: bool = (str(db.get("enemy", "")) == e["id"])
 				if not matched_e and db.has("enemies") and db["enemies"] is Array:
 					matched_e = db["enemies"].has(e["id"])
-				if matched_e and randf() < float(db.get("rate", 0.03)):
+				if matched_e and randf() < (float(db.get("rate", 0.03)) + streak_rare_add):
 					if Game.add_item(fi["id"], 1):
 						if str(fi.get("category", "")) == "enemy_drop":
 							dropped_names.append("★限定『%s』" % str(fi["name"]))
@@ -2881,6 +2980,11 @@ func _handle_victory() -> void:
 		total_exp = int(round(float(total_exp) * 1.5))
 		total_biro = int(round(float(total_biro) * 1.5))
 
+	# Win Streak multiplier
+	if streak_steps > 0:
+		total_exp = int(round(float(total_exp) * streak_mult))
+		total_biro = int(round(float(total_biro) * streak_mult))
+
 	# Birobiro multipliers (eq_yoku x2, eq_mazushisa x0.5)
 	var b_mult = 1.0
 	for a in allies:
@@ -2891,6 +2995,8 @@ func _handle_victory() -> void:
 	_sync_back_to_game(true)
 
 	var win_lines: Array = ["いたみを %d おぼえた。%d びろびろを ひろった。" % [total_exp, total_biro]]
+	if Game.win_streak >= 2:
+		win_lines.append("★ %d連勝すなチェイン！（EXP・びろびろ +%d%% ／ レアドロップ率UP）" % [Game.win_streak, streak_steps * 3])
 	if dropped_names.size() > 0:
 		win_lines.append("おとしもの：%s" % "、".join(dropped_names))
 	if Game.has_party_set_bonus("mittsu_no_yoku"):
@@ -2942,6 +3048,8 @@ func _sync_back_to_game(keep_half_rage: bool) -> void:
 
 func _finish_battle(result_str: String) -> void:
 	phase = Phase.END
+	if result_str == "fled" or result_str == "defeat":
+		Game.win_streak = 0
 	if result_str == "fled" or result_str == "tendo_calmed":
 		_sync_back_to_game(true)
 	battle_finished.emit({"result": result_str})
@@ -2977,7 +3085,7 @@ func _flash_fx(path: String) -> void:
 		return
 	fx_overlay.texture = t
 	fx_overlay.visible = true
-	await get_tree().create_timer(0.28).timeout
+	await get_tree().create_timer(0.15 if battle_speed >= 2 else 0.28).timeout
 	if is_instance_valid(fx_overlay):
 		fx_overlay.visible = false
 
@@ -2985,13 +3093,16 @@ func _flash_fx(path: String) -> void:
 func _show_log(txt: String) -> void:
 	_refresh_status_ui()
 	_refresh_auto_button()
+	_refresh_speed_button()
 	log_label.text = Game.format_text(txt)
 	_waiting_ok = true
-	# Brief auto-advance safety or press ok (snappier pacing during Auto-Battle)
+	# Brief auto-advance safety or press ok (snappier pacing during Auto-Battle / 2x speed)
 	var t = 0.0
-	var max_wait = 0.78 if auto_battle else 1.8
+	var spd_div = 1.9 if battle_speed >= 2 else 1.0
+	var max_wait = (0.78 if auto_battle else 1.8) / spd_div
 	while _waiting_ok and t < max_wait:
 		await get_tree().process_frame
 		t += get_process_delta_time()
-		max_wait = 0.78 if auto_battle else 1.8
+		spd_div = 1.9 if battle_speed >= 2 else 1.0
+		max_wait = (0.78 if auto_battle else 1.8) / spd_div
 	_waiting_ok = false

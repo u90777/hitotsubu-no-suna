@@ -60,6 +60,8 @@ var pending_transition: Dictionary = {} # {target_map, target_pos, auto_event}
 
 var visited_maps: Dictionary = {"m00_hakoniwa": true}
 var ng_plus_cycle: int = 0
+var win_streak: int = 0
+var best_win_streak: int = 0
 
 # Settings (ことわり)
 var settings: Dictionary = {
@@ -69,6 +71,8 @@ var settings: Dictionary = {
 	"window_scale": 2, # 1, 2, 3, 0=全画面
 	"hard_mode": false, # てごわい せかい（敵強化＆報酬UP）
 	"auto_battle": false, # おまかせ あらがい（自動戦闘 ON/OFF）
+	"battle_speed": 1, # 戦闘スピード (1=ふつう, 2=2倍速)
+	"auto_dash": false, # じどうダッシュ (常時かけあし ON/OFF)
 	"touch_mode": "auto", # ぷにこんタッチ操作 ("auto" / "on" / "off")
 	"battle_bgm_mode": "battle", # 戦闘時BGM ("battle" / "boss_only" / "field")
 	"debug_mode": false, # デバッグモード (はこにわのふうせん 1776)
@@ -1309,6 +1313,8 @@ func to_save_dict() -> Dictionary:
 		"mohemohe_shift": mohemohe_shift,
 		"visited_maps": visited_maps.duplicate(true),
 		"ng_plus_cycle": ng_plus_cycle,
+		"win_streak": win_streak,
+		"best_win_streak": best_win_streak,
 		"party": party.duplicate(true),
 		"rage": rage,
 		"rou_rage": rou_rage,
@@ -1348,6 +1354,8 @@ func from_save_dict(d: Dictionary) -> void:
 	visited_maps = d.get("visited_maps", {}).duplicate(true)
 	visited_maps[map_id] = true
 	ng_plus_cycle = int(d.get("ng_plus_cycle", 0))
+	win_streak = int(d.get("win_streak", 0))
+	best_win_streak = int(d.get("best_win_streak", 0))
 	party = d.get("party", []).duplicate(true)
 	for m in party:
 		if not m.has("sand_bonus"):

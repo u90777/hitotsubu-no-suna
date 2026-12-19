@@ -329,6 +329,7 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	_update_player_visual()
 	_update_hud()
 	_update_hint_text()
+	_show_area_banner(mid)
 
 
 func _rebuild_map_objects() -> void:
@@ -864,7 +865,7 @@ func _process(delta: float) -> void:
 		else:
 			player_dir = 0 if dir_vec.y > 0 else 3
 			Game.player_facing = Vector2i(0, 1 if dir_vec.y > 0 else -1)
-		var is_dash = Input.is_action_pressed("dash")
+		var is_dash = Input.is_action_pressed("dash") != bool(Game.settings.get("auto_dash", false))
 		var spd = WALK_SPEED * (DASH_MULT if is_dash else 1.0)
 		var prev_pos = player_pos
 		var step = dir_vec * spd * delta
@@ -1464,10 +1465,57 @@ func show_toast(msg: String) -> void:
 	toast_timer = 2.6
 
 
+func _show_area_banner(mid: String) -> void:
+	if hud_layer == null:
+		return
+	var old_b = hud_layer.get_node_or_null("AreaEntryBanner")
+	if old_b != null:
+		old_b.queue_free()
+	var nm: String = SaveManager.get_map_display_name(mid)
+	if nm == "":
+		return
+	var panel = PanelContainer.new()
+	panel.name = "AreaEntryBanner"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.position = Vector2(180, 44)
+	panel.size = Vector2(280, 36)
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.05, 0.08, 0.86)
+	sb.border_color = Color(0.80, 0.67, 0.44, 0.85)
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel", sb)
+
+	var lbl = Label.new()
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
+	lbl.text = "── %s ──" % nm
+	panel.add_child(lbl)
+
+	panel.modulate.a = 0.0
+	hud_layer.add_child(panel)
+	var tw = create_tween()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.35)
+	tw.tween_interval(1.65)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.55)
+	tw.tween_callback(func():
+		if is_instance_valid(panel):
+			panel.queue_free()
+	)
+
+
 func _update_gimmick_label() -> void:
 	if gimmick_label == null:
 		return
 	var g_parts: Array = []
+	if Game.win_streak >= 2:
+		g_parts.append("★ %d連勝" % Game.win_streak)
 	if Game.map_id == "m21_hell" and Game.is_carrying_soul_lamp:
 		g_parts.append("魂の灯：点灯")
 	if Game.map_id == "m31_corridor" and gaze_active:

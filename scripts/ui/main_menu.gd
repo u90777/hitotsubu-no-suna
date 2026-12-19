@@ -1216,6 +1216,8 @@ func _render_settings_tab() -> void:
 	var tm_lbl = "自動（タッチ検知）" if tm_val == "auto" else ("常にON（マウスでも試用可）" if tm_val == "on" else "OFF")
 	var bm_val = str(Game.settings.get("battle_bgm_mode", "battle"))
 	var bm_lbl = "戦闘BGM" if bm_val == "battle" else ("ボスのみ戦闘BGM" if bm_val == "boss_only" else "フィールドBGMのまま")
+	var bs_lbl = "2倍速（テンポUP）" if int(Game.settings.get("battle_speed", 1)) >= 2 else "ふつう（1x）"
+	var ad_lbl = "ON（常時かけあし）" if bool(Game.settings.get("auto_dash", false)) else "OFF"
 	var kb: Dictionary = Game.settings["keybinds"]
 	var rows = [
 		"おんがくの おおきさ：%d%%" % int(round(float(Game.settings["bgm_volume"]) * 100.0)),
@@ -1226,6 +1228,8 @@ func _render_settings_tab() -> void:
 		"おまかせ あらがい：%s" % ab_lbl,
 		"ぷにこん操作：%s" % tm_lbl,
 		"戦闘時のBGM：%s" % bm_lbl,
+		"戦闘スピード：%s" % bs_lbl,
+		"じどうダッシュ：%s" % ad_lbl,
 		"キー：しらべる（%s）" % OS.get_keycode_string(int(kb["ok"])),
 		"キー：キャンセル（%s）" % OS.get_keycode_string(int(kb["cancel"])),
 		"キー：とぶ（%s）" % OS.get_keycode_string(int(kb["jump"])),
@@ -1264,9 +1268,19 @@ func _render_settings_tab() -> void:
 				SaveManager.save_settings()
 				AudioManager.play_se("se_ok")
 				_refresh()
-			elif ci >= 8 and ci <= 12:
+			elif ci == 8:
+				Game.settings["battle_speed"] = 2 if int(Game.settings.get("battle_speed", 1)) < 2 else 1
+				SaveManager.save_settings()
+				AudioManager.play_se("se_ok")
+				_refresh()
+			elif ci == 9:
+				Game.settings["auto_dash"] = not bool(Game.settings.get("auto_dash", false))
+				SaveManager.save_settings()
+				AudioManager.play_se("se_ok")
+				_refresh()
+			elif ci >= 10 and ci <= 14:
 				_start_rebind(ci)
-			elif ci == 13:
+			elif ci == 15:
 				sub_mode = "debug"
 				cursor = 0
 				AudioManager.play_se("se_ok")
@@ -1275,12 +1289,12 @@ func _render_settings_tab() -> void:
 	if sub_mode == "rebind":
 		right_label.text = "あたらしい キーを おして ください……\n（Enter と Esc は いつでも つかえます）"
 	else:
-		right_label.text = "←→ で あたいを かえる。\n「戦闘時のBGM」で、戦闘に入ったときに「戦闘BGM」へ切り替えるか、「ボスのみ戦闘BGM」にするか、「フィールドBGMのまま」流し続けるかを選べます。\n「ぷにこん操作」を 自動 にすると、Android や タッチ操作を 検知した瞬間に 画面どこでもドラッグ移動できる ぷにこん が 有効になります。\n「おまかせ あらがい」を ON にすると、戦闘で「かんじょう」と「うたう」をバランスよく自動で選びます。\n「てごわい せかい」を ON にすると、敵が強くなるかわりに いたみ(経験値)と びろびろが 1.5倍になります。"
+		right_label.text = "←→ で あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、Shiftを押さなくても（Androidでも）常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘、「てごわい せかい」ONで敵強化＆報酬1.5倍。"
 
 
 func _start_rebind(row_i: int) -> void:
 	var acts = ["ok", "cancel", "jump", "gaze", "dash"]
-	pending_rebind_action = acts[row_i - 8]
+	pending_rebind_action = acts[row_i - 10]
 	sub_mode = "rebind"
 	_refresh()
 
@@ -1454,6 +1468,10 @@ func _handle_left_right(d: int) -> void:
 				var bm_order = ["battle", "boss_only", "field"]
 				var b_idx = bm_order.find(str(Game.settings.get("battle_bgm_mode", "battle")))
 				Game.settings["battle_bgm_mode"] = bm_order[(b_idx + d + bm_order.size()) % bm_order.size()]
+			8:
+				Game.settings["battle_speed"] = 2 if int(Game.settings.get("battle_speed", 1)) < 2 else 1
+			9:
+				Game.settings["auto_dash"] = not bool(Game.settings.get("auto_dash", false))
 		Game.apply_settings()
 	_refresh()
 
