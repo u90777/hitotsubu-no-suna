@@ -1,6 +1,6 @@
 {
   "party_max": 4,
-  "level_cap": 30,
+  "level_cap": 60,
   "thread_max": 9,
   "thread_start": {
     "joy": 1,

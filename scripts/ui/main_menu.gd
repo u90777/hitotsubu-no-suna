@@ -320,16 +320,18 @@ func _render_status_tab() -> void:
 	var cid: String = m["id"]
 	var st = Game.get_member_stats(m)
 	var cdata: Dictionary = Data.characters.get(cid, {})
+	var lv_cap: int = int(Data.battle_constants.get("level_cap", 60))
 	var next_exp = Data.get_exp_to_next(int(m["lv"]))
+	var exp_txt: String = "MAX" if int(m["lv"]) >= lv_cap else "%d / %d" % [int(m["exp"]), next_exp]
 	var rage_ln = ""
 	if cid == "beni": rage_ln = "\nいかり：%d / 100" % Game.rage
 	elif cid == "rou": rage_ln = "\nいかり（鉄）：%d / 100" % Game.rou_rage
 	var eq_names = []
 	for eid in m.get("equips", []):
 		eq_names.append(str(Data.equipment.get(eid, {}).get("name", eid)))
-	right_label.text = "%s（%s）\nゆうかんさ：%d　いたみ：%d / %d\nいのち：%d / %d\nくちばし：%d　はね：%d\nこころ：%d　つばさ：%d　きざし：%d%s\n概念：%s\nとくせい：%s%s" % [
+	right_label.text = "%s（%s）\nゆうかんさ：%d　いたみ：%s\nいのち：%d / %d\nくちばし：%d　はね：%d\nこころ：%d　つばさ：%d　きざし：%d%s\n概念：%s\nとくせい：%s%s" % [
 		Game.get_member_display_name(cid), str(cdata.get("species", "")),
-		m["lv"], m["exp"], next_exp,
+		m["lv"], exp_txt,
 		m["hp"], st["max_hp"], st["atk"], st["def"], st["spr"], st["spd"], st["luk"],
 		rage_ln,
 		"・".join(eq_names) if eq_names.size() > 0 else "なし",

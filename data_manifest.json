@@ -1,9 +1,9 @@
 {
-  "version": "20261219-125145",
-  "updated_at": "2026-12-19T12:51:45Z",
+  "version": "20261219-130822",
+  "updated_at": "2026-12-19T13:08:22Z",
   "files": {
     "data/battle_constants.json": {
-      "sha256": "fa428ecb786ea0b9032c7c988076c12263d5327c518fd35e346fd1a90aef7f0d",
+      "sha256": "a1ecb1ddbee9003b86906a361f3b9e7ed12c34108035de827a9639cb20620098",
       "size": 2212
     },
     "data/books.json": {
@@ -39,8 +39,8 @@
       "size": 18831
     },
     "data/growth.json": {
-      "sha256": "76f9933dbe6349f8c5ec8f2d691c9863c5d4cca69f9cd06e1474d08bab718003",
-      "size": 5609
+      "sha256": "b55f08742e572e6020957b748dbfc8c8425b8d63126b376715c1941a092fe14a",
+      "size": 8943
     },
     "data/items.json": {
       "sha256": "ac5b62b01cb298007115cdc5b8a69f517494a15192e98d1b907e7fb50513e4d7",

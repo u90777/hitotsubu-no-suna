@@ -69,7 +69,7 @@ func run_auto_event(ev_id: String) -> void:
 				{"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。ヤルダバオトが 作った 世界も、まだ 誰かの 机の上の『下書き』に すぎなかった らしいな。"},
 				{"type": "dialogue", "speaker": "神", "text": "ええ……ここは『砂粒のなかの世界』。不完全だといって 捨てられた 試作品や 忘れられた詩が 沈む場所です。"},
 				{"type": "dialogue", "speaker": Game.hero_name, "text": "（胸の奥の いかりは まだ 熱い。……この世界の いちばん奥にいる『最初の作り手』に 会いにいこう。）"},
-				{"type": "narration", "text": "【外伝：砂粒のなかの世界】レベル上限が Lv30 に 解放された。\n中央広場の「記憶を量る天秤」を 打ち倒し、北の「最初の設計室」の扉を 開こう。"},
+				{"type": "narration", "text": "【外伝：砂粒のなかの世界】レベル上限が Lv60 に 解放された。\n中央広場の「記憶を量る天秤」を 打ち倒し、北の「最初の設計室」の扉を 開こう。"},
 			]
 			await dlg.play_lines(lines_51)
 		"ending":
@@ -114,7 +114,7 @@ func run_ending_sequence() -> void:
 	if SaveManager:
 		SaveManager.save_clear_meta()
 		SaveManager.save_autosave()
-	await dlg.show_message("", "クリア ありがとう！\n天の岸辺の 格子の向こうに、外伝マップ『砂粒のなかの世界』が 開かれた！\nレベル上限も Lv30 まで 解放され、このまま 続けて 探索できます。\n（タイトル画面の「つよくて はじめから（NG+）」も 解放されました）")
+	await dlg.show_message("", "クリア ありがとう！\n天の岸辺の 格子の向こうに、外伝マップ『砂粒のなかの世界』が 開かれた！\nレベル上限も Lv60 まで 解放され、このまま 続けて 探索できます。\n（タイトル画面の「つよくて はじめから（NG+）」も 解放されました）")
 
 	var post_ans = await dlg.ask_choice("クリア後", "このまま 冒険を つづけますか？", ["このまま 探索をつづける（天の岸辺へ）", "タイトル画面へ もどる"])
 	Game.in_event = false
