@@ -488,12 +488,12 @@ func _interact_torinosu(x: int, y: int) -> void:
 
 	# Torinosu hub menu: Rest / Fast Travel (return to earlier maps anytime!) / Boss Trials
 	var dests: Array = Game.get_fast_travel_destinations()
-	var can_trial = bool(Game.get_flag("ch1_boss_done")) or bool(Game.get_flag("ch2_boss_done")) or bool(Game.get_flag("ch3_boss_done"))
+	var can_trial = _build_torinosu_trials().size() > 0
 	var opts: Array = ["やすむ・きおくする"]
 	if dests.size() > 0:
 		opts.append("べつの ばしょへ とぶ（章移動）")
 	if can_trial:
-		opts.append("とりのすの 試練（真ボス・連戦）")
+		opts.append("とりのすの 試練（真ボス・再戦）")
 	opts.append("やめる")
 
 	var pick = await dlg.ask_choice("とりのす", "とりのす で なにを しますか？", opts)
@@ -558,35 +558,84 @@ func _run_torinosu_fast_travel(dests: Array) -> void:
 		return
 
 
-func _run_torinosu_trials() -> void:
+func _has_defeated_boss(boss_id: String, flag_name: String = "") -> bool:
+	if flag_name != "" and bool(Game.get_flag(flag_name)):
+		return true
+	return bool(Game.zukan_enemies_defeated.get(boss_id, false))
+
+
+func _build_torinosu_trials() -> Array:
 	var trials: Array = []
-	if Game.get_flag("ch1_boss_done"):
-		var c1 = " ★済" if Game.get_flag("trial_kantokukan") else ""
-		trials.append({"id": "trial_kantokukan", "enemies": ["b_kantokukan"], "label": "真・鞭を持つ監督官" + c1, "reward_biro": 120, "sand": true})
-	if Game.get_flag("ch2_boss_done"):
-		var c2 = " ★済" if Game.get_flag("trial_koutei") else ""
-		trials.append({"id": "trial_koutei", "enemies": ["b_koutei"], "label": "真・月桂冠の皇帝" + c2, "reward_biro": 180, "sand": true})
-	if Game.get_flag("ch3_boss_done"):
-		var c3 = " ★済" if Game.get_flag("trial_utagau") else ""
-		trials.append({"id": "trial_utagau", "enemies": ["b_utagau"], "label": "真・疑う者" + c3, "reward_biro": 240, "sand": true})
-	if Game.get_flag("ch3_boss_done") or Game.chapter >= 4:
-		var c4 = " ★済" if Game.get_flag("trial_yaldabaoth") else ""
-		trials.append({"id": "trial_yaldabaoth", "enemies": ["b_yaldabaoth"], "label": "真・ヤルダバオト" + c4, "reward_biro": 350, "sand": true})
+	var defs: Array = [
+		{"id": "trial_kantokukan", "boss": "b_kantokukan", "name": "真・鞭を持つ監督官", "flag": "ch1_boss_done", "biro": 120, "sand": true},
+		{"id": "trial_koutei", "boss": "b_koutei", "name": "真・月桂冠の皇帝", "flag": "ch2_boss_done", "biro": 180, "sand": true},
+		{"id": "trial_utagau", "boss": "b_utagau", "name": "真・疑う者", "flag": "ch3_boss_done", "biro": 240, "sand": true},
+		{"id": "trial_yaldabaoth", "boss": "b_yaldabaoth", "name": "真・ヤルダバオト", "flag": "ch4_boss_done", "biro": 350, "sand": true, "extra_unlock": bool(Game.get_flag("ch3_boss_done")) or Game.chapter >= 4},
+		{"id": "trial_kinnokezume", "boss": "b_kinnokezume", "name": "真・金の蹴爪", "flag": "sub_toukei_done", "biro": 200, "sand": true},
+		{"id": "trial_shusendo", "boss": "b_shusendo", "name": "真・守銭奴のふくろ", "flag": "sub_shusendo_done", "biro": 320, "sand": true},
+		{"id": "trial_tenbin", "boss": "b_tenbin", "name": "真・記憶を量る天秤", "flag": "post_tenbin_done", "biro": 450, "sand": true},
+		{"id": "trial_archetype", "boss": "b_archetype", "name": "真・名もなき製作者の影", "flag": "post_archetype_done", "biro": 1000, "sand": false},
+		{"id": "trial_windfarm", "boss": "b_windfarm", "name": "真・風を紡ぐ巨車輪", "flag": "sub_opt_windfarm_done", "biro": 140, "sand": true},
+		{"id": "trial_greenhouse", "boss": "b_greenhouse", "name": "真・枯れぬ温室の女王", "flag": "sub_opt_greenhouse_done", "biro": 160, "sand": true},
+		{"id": "trial_belltower", "boss": "b_belltower", "name": "真・舌なき大鐘の守人", "flag": "sub_opt_belltower_done", "biro": 220, "sand": true},
+		{"id": "trial_observatory", "boss": "b_observatory", "name": "真・逆天の星読み師", "flag": "sub_opt_observatory_done", "biro": 260, "sand": true},
+		{"id": "trial_lighthouse", "boss": "b_lighthouse", "name": "真・果ての黒灯守", "flag": "sub_opt_lighthouse_done", "biro": 320, "sand": true},
+		{"id": "trial_sunken_choir", "boss": "b_sunken_choir", "name": "真・沈んだ聖歌隊の長", "flag": "sub_opt_sunken_choir_done", "biro": 360, "sand": true},
+	]
+	for d in defs:
+		var unlocked: bool = _has_defeated_boss(str(d["boss"]), str(d["flag"])) or bool(d.get("extra_unlock", false))
+		if unlocked:
+			var cleared_mark: String = " ★済" if Game.get_flag(str(d["id"])) else ""
+			trials.append({
+				"id": str(d["id"]),
+				"enemies": [str(d["boss"])],
+				"label": str(d["name"]) + cleared_mark,
+				"reward_biro": int(d["biro"]),
+				"sand": bool(d["sand"]),
+			})
 	if Game.get_flag("ch1_boss_done") and Game.get_flag("ch2_boss_done") and Game.get_flag("ch3_boss_done"):
 		var cr = " ★済" if Game.get_flag("trial_boss_rush") else ""
 		trials.append({"id": "trial_boss_rush", "enemies": ["rush"], "label": "四つの手の連戦（ボスラッシュ）" + cr, "reward_biro": 500, "sand": false})
-	if Game.get_flag("post_archetype_done"):
-		var ca = " ★済" if Game.get_flag("trial_archetype") else ""
-		trials.append({"id": "trial_archetype", "enemies": ["b_archetype"], "label": "真・名もなき製作者の影" + ca, "reward_biro": 1000, "sand": false})
+	return trials
 
-	var labels: Array = []
-	for t in trials:
-		labels.append(str(t["label"]))
-	labels.append("やめる")
-	var ans = await dlg.ask_choice("とりのすの 試練", "強化された つくりぬしの手 に 挑みますか？（負けても 全回復で もどれます）", labels)
-	if ans < 0 or ans >= trials.size():
+
+func _run_torinosu_trials() -> void:
+	var trials: Array = _build_torinosu_trials()
+	if trials.is_empty():
+		await dlg.show_message("とりのすの 試練", "まだ 再戦できる ボスは いないようだ。")
 		return
-	var tr: Dictionary = trials[ans]
+
+	var page: int = 0
+	var per_page: int = 5
+	var tr: Dictionary = {}
+	while true:
+		var start_i: int = page * per_page
+		var end_i: int = mini(start_i + per_page, trials.size())
+		var labels: Array = []
+		var slice: Array = []
+		for i in range(start_i, end_i):
+			labels.append(str(trials[i]["label"]))
+			slice.append(trials[i])
+		if end_i < trials.size():
+			labels.append("つぎの ページへ ▶")
+		if page > 0:
+			labels.append("◀ まえの ページへ")
+		labels.append("やめる")
+		var total_pages: int = int(ceil(float(trials.size()) / float(per_page)))
+		var prompt: String = "再戦する ボスを えらんでください（%d／%dページ・負けても全回復で もどれます）" % [page + 1, maxi(1, total_pages)]
+		var ans = await dlg.ask_choice("とりのすの 試練", prompt, labels)
+		var picked_txt: String = str(labels[ans]) if ans >= 0 and ans < labels.size() else "やめる"
+		if picked_txt == "やめる":
+			return
+		if picked_txt.begins_with("つぎの"):
+			page += 1
+			continue
+		if picked_txt.begins_with("◀"):
+			page -= 1
+			continue
+		tr = slice[ans]
+		break
+
 	Game.heal_party_full(false)
 
 	if tr["id"] == "trial_boss_rush":

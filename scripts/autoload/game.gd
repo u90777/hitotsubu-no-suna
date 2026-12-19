@@ -1134,7 +1134,12 @@ func get_oddity_found_count() -> int:
 
 func get_trial_cleared_count() -> int:
 	var n = 0
-	for tid in ["trial_kantokukan", "trial_koutei", "trial_utagau", "trial_yaldabaoth", "trial_boss_rush", "trial_archetype"]:
+	for tid in [
+		"trial_kantokukan", "trial_koutei", "trial_utagau", "trial_yaldabaoth",
+		"trial_kinnokezume", "trial_shusendo", "trial_tenbin", "trial_archetype",
+		"trial_windfarm", "trial_greenhouse", "trial_belltower", "trial_observatory",
+		"trial_lighthouse", "trial_sunken_choir", "trial_boss_rush"
+	]:
 		if get_flag(tid):
 			n += 1
 	return n
@@ -1155,13 +1160,14 @@ func get_completion_summary() -> Dictionary:
 		if get_flag(ofl):
 			subs += 1
 	var trials = get_trial_cleared_count()
+	var trials_max = 15
 	var total_got = babes + poems + books + en_def + odds + eqs + subs + trials
-	var total_max = 12 + Data.poem_lines_list.size() + books_max + en_max + odds_max + Data.equipment_list.size() + 25 + 6
+	var total_max = 12 + Data.poem_lines_list.size() + books_max + en_max + odds_max + Data.equipment_list.size() + 25 + trials_max
 	var pct = (float(total_got) / float(maxi(1, total_max))) * 100.0
 	return {
 		"babes": babes, "poems": poems, "books": books, "books_max": books_max, "enemies": en_def, "enemies_max": en_max,
 		"oddities": odds, "oddities_max": odds_max, "equips": eqs, "equips_max": Data.equipment_list.size(),
-		"subs": subs, "subs_max": 25, "trials": trials, "trials_max": 6, "pct": pct
+		"subs": subs, "subs_max": 25, "trials": trials, "trials_max": trials_max, "pct": pct
 	}
 
 
