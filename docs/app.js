@@ -470,34 +470,46 @@
      ------------------------------------------------------------------------ */
   const TRACKS = [
     {
+      id: "bgm_title",
       title: "ひとつぶのすな（タイトル）",
       note: "Title Theme — 無垢と不吉の序曲",
-      src: "assets/audio/bgm_title.ogg",
+      mp3: "assets/audio/bgm_title.mp3",
+      ogg: "assets/audio/bgm_title.ogg",
     },
     {
+      id: "bgm_hakoniwa",
       title: "ガラスの蓋のはこにわ",
       note: "Field — 静謐な序章の箱庭",
-      src: "assets/audio/bgm_hakoniwa.ogg",
+      mp3: "assets/audio/bgm_hakoniwa.mp3",
+      ogg: "assets/audio/bgm_hakoniwa.ogg",
     },
     {
+      id: "bgm_battle",
       title: "赤い胸のいかり",
       note: "Battle — 弦楽と鼓動の通常戦闘",
-      src: "assets/audio/bgm_battle.ogg",
+      mp3: "assets/audio/bgm_battle.mp3",
+      ogg: "assets/audio/bgm_battle.ogg",
     },
     {
+      id: "bgm_boss_koutei",
       title: "月桂冠の皇帝",
       note: "Boss — 地底の玉座に響く壮大な狂気",
-      src: "assets/audio/bgm_boss_koutei.ogg",
+      mp3: "assets/audio/bgm_boss_koutei.mp3",
+      ogg: "assets/audio/bgm_boss_koutei.ogg",
     },
     {
+      id: "bgm_yaldabaoth",
       title: "偽りの創造主・ヤルダバオト",
       note: "Final Boss — 鳥籠のふちの決戦",
-      src: "assets/audio/bgm_yaldabaoth.ogg",
+      mp3: "assets/audio/bgm_yaldabaoth.mp3",
+      ogg: "assets/audio/bgm_yaldabaoth.ogg",
     },
     {
+      id: "bgm_kouhaku_wittgenstein",
       title: "圧縮されたウィトゲンシュタイン",
       note: "Special — 紅白歌合戦会場テーマ",
-      src: "assets/audio/bgm_kouhaku_wittgenstein.ogg",
+      mp3: "assets/audio/bgm_kouhaku_wittgenstein.mp3",
+      ogg: "assets/audio/bgm_kouhaku_wittgenstein.ogg",
     },
   ];
 
@@ -519,6 +531,7 @@
 
   let currentIndex = 0;
   let isSeeking = false;
+  let _loadSeq = 0;
 
   if (audio) {
     audio.volume = 0.7;
@@ -550,10 +563,25 @@
       });
     }
 
+    async function resolveTrackUrl(t) {
+      if (t._resolved) return t._resolved;
+      try {
+        const res = await fetch(t.mp3, { method: "HEAD" });
+        if (res.ok) {
+          t._resolved = t.mp3;
+          return t.mp3;
+        }
+      } catch (_e) {
+        // Fallback to ogg
+      }
+      t._resolved = t.ogg;
+      return t.ogg;
+    }
+
     function loadTrack(index, autoplay) {
       currentIndex = (index + TRACKS.length) % TRACKS.length;
       const t = TRACKS[currentIndex];
-      audio.src = t.src;
+      const seq = ++_loadSeq;
       playerTrackTitle.textContent = t.title;
       playerTrackNote.textContent = t.note;
       playerError.hidden = true;
@@ -561,20 +589,24 @@
       timeCurrent.textContent = "0:00";
       timeDuration.textContent = "0:00";
 
-      if (autoplay) {
-        audio
-          .play()
-          .then(() => updateUIState(true))
-          .catch(() => {
-            playerError.textContent =
-              "お使いのブラウザでは OGG 形式の再生に対応していないか、再生がブロックされました。";
-            playerError.hidden = false;
-            updateUIState(false);
-          });
-      } else {
-        updateUIState(false);
-        playerStatus.textContent = "READY TO PLAY";
-      }
+      resolveTrackUrl(t).then((url) => {
+        if (seq !== _loadSeq) return;
+        audio.src = url;
+        if (autoplay) {
+          audio
+            .play()
+            .then(() => updateUIState(true))
+            .catch(() => {
+              playerError.textContent =
+                "お使いのブラウザでは音声の自動再生がブロックされたか、形式に対応していません。";
+              playerError.hidden = false;
+              updateUIState(false);
+            });
+        } else {
+          updateUIState(false);
+          playerStatus.textContent = "READY TO PLAY";
+        }
+      });
     }
 
     function togglePlay() {
