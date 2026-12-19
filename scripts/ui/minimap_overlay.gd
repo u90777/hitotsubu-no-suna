@@ -84,6 +84,23 @@ func _count_uncollected(mid: String) -> Dictionary:
 	return rem
 
 
+func _count_cleared_maps() -> Vector2i:
+	var cleared: int = 0
+	var total: int = 0
+	for m_key in Data.maps.keys():
+		var md = Data.get_map_data(str(m_key))
+		var col_cnt: int = 0
+		for obj in md.get("objects", []):
+			var ch: String = str(obj.get("ch", ""))
+			if ch in ["c", "s", "p", "b", "n"]:
+				col_cnt += 1
+		if col_cnt >= 2:
+			total += 1
+			if Game.get_flag("map_clear_" + str(m_key)):
+				cleared += 1
+	return Vector2i(cleared, total)
+
+
 func update_state(mid: String, ptile: Vector2i) -> void:
 	map_id = mid
 	player_tile = ptile
@@ -95,8 +112,9 @@ func update_state(mid: String, ptile: Vector2i) -> void:
 	if int(rem["poem"]) > 0: parts.append("詩句:%d" % int(rem["poem"]))
 	if int(rem["book"]) > 0: parts.append("本:%d" % int(rem["book"]))
 	if int(rem["odd"]) > 0: parts.append("ふしぎ:%d" % int(rem["odd"]))
-	var rem_txt: String = "未回収：%s" % " / ".join(parts) if parts.size() > 0 else "★ このマップの収集物 コンプリート！"
-	_title_lbl.text = "すなのめ ―― %s\nもくてき：%s\n%s" % [SaveManager.get_map_display_name(mid), obj_s, rem_txt]
+	var mc = _count_cleared_maps()
+	var rem_txt: String = "未回収：%s" % " / ".join(parts) if parts.size() > 0 else "★ このマップ 制覇済み！（世界制覇 %d/%d）" % [mc.x, mc.y]
+	_title_lbl.text = "すなのめ ―― %s（制覇 %d/%d）\nもくてき：%s\n%s" % [SaveManager.get_map_display_name(mid), mc.x, mc.y, obj_s, rem_txt]
 	if visible and _draw_ctrl != null:
 		_draw_ctrl.queue_redraw()
 

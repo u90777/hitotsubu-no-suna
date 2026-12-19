@@ -80,6 +80,8 @@ var _dash_dust_timer: float = 0.0
 var _glint_timer: float = 0.0
 var _near_uncollected: bool = false
 var _banter_timer: float = 38.0
+var _guide_butterfly: Dictionary = {}
+var _gaze_radar_cd: float = 0.0
 
 
 func _ready() -> void:
@@ -331,6 +333,7 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 
 	_rebuild_map_objects()
 	_spawn_lucky_spots(mid, spawn_tile)
+	_spawn_guide_butterfly(mid, spawn_tile)
 	_rebuild_followers()
 	_update_player_visual()
 	_update_hud()
@@ -840,12 +843,17 @@ func _process(delta: float) -> void:
 		open_main_menu()
 		return
 
-	# Gaze (V) - hold to reveal hidden paths '?' in m31
+	# Gaze (V) - hold to reveal hidden paths '?' in m31 AND pulse treasure radar on any map
+	if _gaze_radar_cd > 0.0:
+		_gaze_radar_cd = maxf(0.0, _gaze_radar_cd - delta)
 	var want_gaze = Game.can_gaze() and Input.is_action_pressed("gaze")
 	if want_gaze != gaze_active:
 		gaze_active = want_gaze
 		if gaze_active:
 			AudioManager.play_se("se_gaze_on")
+			if _gaze_radar_cd <= 0.0:
+				_gaze_radar_cd = 1.6
+				_trigger_gaze_radar()
 		gaze_overlay.visible = gaze_active
 		map_renderer.gaze_active = gaze_active
 		map_renderer.queue_redraw()
@@ -1383,6 +1391,7 @@ func _on_achievement(title: String) -> void:
 
 func _on_game_state_changed() -> void:
 	refresh_object_visibility()
+	_check_map_clear_reward()
 	_update_hud()
 
 
@@ -1829,6 +1838,9 @@ func _update_exploration_fx(delta: float, is_dash_now: bool, is_moving_now: bool
 			_banter_timer = randf_range(52.0, 78.0)
 			_try_companion_banter()
 
+	# 5. Guiding Butterfly flutter toward nearest uncollected secret
+	_update_guide_butterfly(delta)
+
 
 func _collect_lucky_spot(sp: Dictionary) -> void:
 	var nd: Node = sp.get("node", null)
@@ -1902,4 +1914,201 @@ func _try_companion_banter() -> void:
 	if pool.is_empty():
 		return
 	show_toast(str(pool[randi() % pool.size()]))
+
+
+func _get_uncollected_list(mid: String) -> Dictionary:
+	var md = Data.get_map_data(mid)
+	var total_cnt: int = 0
+	var rem_list: Array = []
+	for obj in md.get("objects", []):
+		var ch: String = str(obj.get("ch", ""))
+		var ox: int = int(obj.get("x", 0))
+		var oy: int = int(obj.get("y", 0))
+		if ch == "c":
+			total_cnt += 1
+			if not Game.get_flag("chest_%s_%d_%d" % [mid, ox, oy]):
+				rem_list.append({"tile": Vector2i(ox, oy), "label": "すなのつぼ"})
+		elif ch == "s":
+			total_cnt += 1
+			if not Game.get_flag("sand_%s_%d_%d" % [mid, ox, oy]):
+				rem_list.append({"tile": Vector2i(ox, oy), "label": "すなつぶ"})
+		elif ch == "p":
+			var pm = Data.get_poem_at(mid, ox, oy)
+			if not pm.is_empty():
+				total_cnt += 1
+				if not Game.get_flag(str(pm.get("id", ""))):
+					rem_list.append({"tile": Vector2i(ox, oy), "label": "詩句"})
+		elif ch == "b":
+			var bk = Data.get_book_at(mid, ox, oy)
+			if not bk.is_empty():
+				total_cnt += 1
+				if not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+					rem_list.append({"tile": Vector2i(ox, oy), "label": "蔵書"})
+		elif ch == "n":
+			var od = Data.get_oddity_at(mid, ox, oy)
+			if not od.is_empty():
+				total_cnt += 1
+				if not Game.is_oddity_found(str(od.get("id", ""))):
+					rem_list.append({"tile": Vector2i(ox, oy), "label": "ふしぎなもの"})
+	return {"total": total_cnt, "remaining": rem_list}
+
+
+func _compass_dir_jp(dx: float, dy: float) -> String:
+	var ang = rad_to_deg(atan2(dy, dx))
+	if ang >= -22.5 and ang < 22.5: return "東"
+	if ang >= 22.5 and ang < 67.5: return "南東"
+	if ang >= 67.5 and ang < 112.5: return "南"
+	if ang >= 112.5 and ang < 157.5: return "南西"
+	if ang >= 157.5 or ang < -157.5: return "西"
+	if ang >= -157.5 and ang < -112.5: return "北西"
+	if ang >= -112.5 and ang < -67.5: return "北"
+	return "北東"
+
+
+func _trigger_gaze_radar() -> void:
+	# Golden spark ring around Beni
+	for k in range(8):
+		var a = float(k) * (TAU / 8.0)
+		_spawn_glint_spark(player_pos + Vector2(cos(a) * 14.0, sin(a) * 14.0))
+	var info = _get_uncollected_list(Game.map_id)
+	var rem: Array = info["remaining"]
+	var cur_t = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
+	# Light up all uncollected items within 12 tiles
+	var best_item: Dictionary = {}
+	var best_d: float = 9999.0
+	for it in rem:
+		var tpos: Vector2i = it["tile"]
+		var d = Vector2(cur_t).distance_to(Vector2(tpos))
+		if d <= 12.0:
+			for _s in range(3):
+				_spawn_glint_spark(Vector2(tpos.x * TILE + 8, tpos.y * TILE + 6))
+		if d < best_d:
+			best_d = d
+			best_item = it
+	if best_item.is_empty():
+		if int(info["total"]) > 0:
+			show_toast("✦ まなざし：この地の 収集物は すべて 見つかったようだ。")
+		return
+	var bt: Vector2i = best_item["tile"]
+	var dir_s = _compass_dir_jp(float(bt.x - cur_t.x), float(bt.y - cur_t.y))
+	var steps_n = maxi(1, int(round(best_d)))
+	show_toast("✦ まなざし：%sのほう（約%d歩）に まだ見ぬ『%s』の気配……" % [dir_s, steps_n, str(best_item["label"])])
+
+
+func _spawn_guide_butterfly(mid: String, spawn_tile: Vector2i) -> void:
+	var old_nd: Node = _guide_butterfly.get("node", null)
+	if old_nd != null and is_instance_valid(old_nd):
+		old_nd.queue_free()
+	_guide_butterfly.clear()
+	var md = Data.get_map_data(mid)
+	var mw: int = int(md.get("w", 20))
+	var mh: int = int(md.get("h", 12))
+	if mw < 22:
+		return
+	var info = _get_uncollected_list(mid)
+	var rem: Array = info["remaining"]
+	if rem.is_empty():
+		return
+	# Pick a walkable spot 5..11 tiles from spawn
+	var cands: Array = []
+	for y in range(2, mh - 2):
+		for x in range(2, mw - 2):
+			var d = Vector2(x, y).distance_to(Vector2(spawn_tile))
+			if d >= 4.5 and d <= 11.0:
+				var ch = map_renderer.get_char_at(x, y)
+				if ch in [".", ",", ":", "%"]:
+					cands.append(Vector2i(x, y))
+	if cands.is_empty():
+		return
+	var pick: Vector2i = cands[randi() % cands.size()]
+	var b_node = ColorRect.new()
+	b_node.size = Vector2(5, 4)
+	b_node.color = Color(1.0, 0.78, 0.86, 0.92)
+	b_node.position = Vector2(pick.x * TILE + 6, pick.y * TILE + 5)
+	fx_layer.add_child(b_node)
+	_guide_butterfly = {
+		"node": b_node,
+		"pos": Vector2(pick.x * TILE + 8, pick.y * TILE + 8),
+		"phase": randf() * TAU,
+		"guiding": false,
+		"target": Vector2.ZERO,
+		"timer": 0.0,
+		"dust_cd": 0.0,
+	}
+
+
+func _update_guide_butterfly(delta: float) -> void:
+	if _guide_butterfly.is_empty():
+		return
+	var nd: ColorRect = _guide_butterfly.get("node", null)
+	if nd == null or not is_instance_valid(nd):
+		_guide_butterfly.clear()
+		return
+	_guide_butterfly["phase"] = float(_guide_butterfly["phase"]) + delta * 9.0
+	var ph = float(_guide_butterfly["phase"])
+	var bpos: Vector2 = _guide_butterfly["pos"]
+	if not bool(_guide_butterfly["guiding"]):
+		# Gentle idle hover until Beni gets close
+		var hover = Vector2(cos(ph * 0.45) * 4.0, sin(ph) * 3.0)
+		nd.position = bpos + hover - Vector2(2.5, 2.0)
+		nd.scale = Vector2(0.75 + 0.35 * absf(sin(ph)), 1.0)
+		if bpos.distance_to(player_pos) <= TILE * 2.6:
+			var info = _get_uncollected_list(Game.map_id)
+			var rem: Array = info["remaining"]
+			if rem.is_empty():
+				nd.queue_free()
+				_guide_butterfly.clear()
+				return
+			var best_pos = Vector2.ZERO
+			var best_d = 99999.0
+			for it in rem:
+				var tp: Vector2i = it["tile"]
+				var wp = Vector2(tp.x * TILE + 8, tp.y * TILE + 8)
+				var d = bpos.distance_to(wp)
+				if d < best_d:
+					best_d = d
+					best_pos = wp
+			_guide_butterfly["guiding"] = true
+			_guide_butterfly["target"] = best_pos
+			_guide_butterfly["timer"] = 2.4
+			AudioManager.play_se("se_cursor")
+	else:
+		var tgt: Vector2 = _guide_butterfly["target"]
+		var to_t = tgt - bpos
+		var step_d = 56.0 * delta
+		if to_t.length() > 4.0:
+			bpos += to_t.normalized() * step_d
+		_guide_butterfly["pos"] = bpos
+		nd.position = bpos + Vector2(0, sin(ph) * 2.5) - Vector2(2.5, 2.0)
+		nd.scale = Vector2(0.7 + 0.45 * absf(sin(ph * 1.4)), 1.0)
+		_guide_butterfly["dust_cd"] = float(_guide_butterfly["dust_cd"]) - delta
+		if float(_guide_butterfly["dust_cd"]) <= 0.0:
+			_guide_butterfly["dust_cd"] = 0.14
+			_spawn_glint_spark(bpos)
+		_guide_butterfly["timer"] = float(_guide_butterfly["timer"]) - delta
+		if float(_guide_butterfly["timer"]) <= 0.0 or bpos.distance_to(tgt) <= 8.0:
+			for _k in range(5):
+				_spawn_glint_spark(bpos + Vector2(randf_range(-5, 5), randf_range(-5, 5)))
+			nd.queue_free()
+			_guide_butterfly.clear()
+			show_toast("✦ みちびきの蝶が どこかを 指し示して 消えた……")
+
+
+func _check_map_clear_reward() -> void:
+	var mid: String = Game.map_id
+	if mid == "" or Game.get_flag("map_clear_" + mid):
+		return
+	var info = _get_uncollected_list(mid)
+	if int(info["total"]) < 2:
+		return
+	var rem: Array = info["remaining"]
+	if rem.is_empty():
+		Game.set_flag("map_clear_" + mid, true)
+		var b_bonus = 120 + Game.chapter * 30
+		Game.unspent_sand_grains += 1
+		Game.birobiro += b_bonus
+		AudioManager.play_se("se_levelup")
+		var m_nm = SaveManager.get_map_display_name(mid)
+		show_toast("★ マップ制覇『%s』！ 報酬：すなつぶ+1 ＆ %dびろびろ！" % [m_nm, b_bonus])
+
 
