@@ -325,48 +325,51 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_ch5.png")
 	else:
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_ch%d.png" % bg_ch)
-	if enemy_ids.has("b_archetype"):
-		AudioManager.play_bgm("bgm_archetype")
-	elif enemy_ids.has("b_tenbin"):
-		AudioManager.play_bgm("bgm_boss_tenbin")
-	elif enemy_ids.has("b_yaldabaoth"):
-		AudioManager.play_bgm("bgm_yaldabaoth")
-	elif enemy_ids.has("b_shusendo"):
-		AudioManager.play_bgm("bgm_boss_shusendo")
-	elif enemy_ids.has("b_utagau"):
-		AudioManager.play_bgm("bgm_utagau")
-	elif enemy_ids.has("b_kinnokezume"):
-		AudioManager.play_bgm("bgm_boss_kinnokezume")
-	elif enemy_ids.has("b_koutei"):
-		AudioManager.play_bgm("bgm_boss_koutei")
-	elif enemy_ids.has("b_kantokukan"):
-		AudioManager.play_bgm("bgm_boss_kantokukan")
-	elif enemy_ids.has("b_windfarm"):
-		AudioManager.play_bgm("bgm_boss_windfarm")
-	elif enemy_ids.has("b_greenhouse"):
-		AudioManager.play_bgm("bgm_boss_greenhouse")
-	elif enemy_ids.has("b_belltower"):
-		AudioManager.play_bgm("bgm_boss_belltower")
-	elif enemy_ids.has("b_observatory"):
-		AudioManager.play_bgm("bgm_boss_observatory")
-	elif enemy_ids.has("b_lighthouse"):
-		AudioManager.play_bgm("bgm_boss_lighthouse")
-	elif enemy_ids.has("b_sunken_choir"):
-		AudioManager.play_bgm("bgm_boss_sunken_choir")
-	elif enemy_ids.has("e_kyousan_yuurei"):
-		AudioManager.play_bgm("bgm_battle_spectre")
-	elif is_boss_battle:
-		AudioManager.play_bgm("bgm_boss")
-	elif Game.map_id == "m43_cage_rim" or (enemy_ids.size() > 0 and str(enemy_ids[0]).begins_with("e_rim_")):
-		AudioManager.play_bgm("bgm_battle_rim")
-	elif Game.map_id == "m60_sunanosoko":
-		AudioManager.play_bgm("bgm_battle_sand")
-	elif Game.map_id in ["m30_gate", "m31_corridor", "m32_throne", "m33_observatory"]:
-		AudioManager.play_bgm("bgm_battle_ch3")
-	elif Game.map_id in ["m20_dovecote_1f", "m20_dovecote_2f", "m21_hell", "m21_hell_under", "m21_hell_cockpit", "m22_belltower"]:
-		AudioManager.play_bgm("bgm_battle_ch2")
-	else:
-		AudioManager.play_bgm("bgm_battle")
+	var bbgm_mode: String = str(Game.settings.get("battle_bgm_mode", "battle"))
+	var should_play_battle_bgm: bool = (bbgm_mode == "battle") or (bbgm_mode == "boss_only" and is_boss_battle)
+	if should_play_battle_bgm:
+		if enemy_ids.has("b_archetype"):
+			AudioManager.play_bgm("bgm_archetype")
+		elif enemy_ids.has("b_tenbin"):
+			AudioManager.play_bgm("bgm_boss_tenbin")
+		elif enemy_ids.has("b_yaldabaoth"):
+			AudioManager.play_bgm("bgm_yaldabaoth")
+		elif enemy_ids.has("b_shusendo"):
+			AudioManager.play_bgm("bgm_boss_shusendo")
+		elif enemy_ids.has("b_utagau"):
+			AudioManager.play_bgm("bgm_utagau")
+		elif enemy_ids.has("b_kinnokezume"):
+			AudioManager.play_bgm("bgm_boss_kinnokezume")
+		elif enemy_ids.has("b_koutei"):
+			AudioManager.play_bgm("bgm_boss_koutei")
+		elif enemy_ids.has("b_kantokukan"):
+			AudioManager.play_bgm("bgm_boss_kantokukan")
+		elif enemy_ids.has("b_windfarm"):
+			AudioManager.play_bgm("bgm_boss_windfarm")
+		elif enemy_ids.has("b_greenhouse"):
+			AudioManager.play_bgm("bgm_boss_greenhouse")
+		elif enemy_ids.has("b_belltower"):
+			AudioManager.play_bgm("bgm_boss_belltower")
+		elif enemy_ids.has("b_observatory"):
+			AudioManager.play_bgm("bgm_boss_observatory")
+		elif enemy_ids.has("b_lighthouse"):
+			AudioManager.play_bgm("bgm_boss_lighthouse")
+		elif enemy_ids.has("b_sunken_choir"):
+			AudioManager.play_bgm("bgm_boss_sunken_choir")
+		elif enemy_ids.has("e_kyousan_yuurei"):
+			AudioManager.play_bgm("bgm_battle_spectre")
+		elif is_boss_battle:
+			AudioManager.play_bgm("bgm_boss")
+		elif Game.map_id == "m43_cage_rim" or (enemy_ids.size() > 0 and str(enemy_ids[0]).begins_with("e_rim_")):
+			AudioManager.play_bgm("bgm_battle_rim")
+		elif Game.map_id == "m60_sunanosoko":
+			AudioManager.play_bgm("bgm_battle_sand")
+		elif Game.map_id in ["m30_gate", "m31_corridor", "m32_throne", "m33_observatory"]:
+			AudioManager.play_bgm("bgm_battle_ch3")
+		elif Game.map_id in ["m20_dovecote_1f", "m20_dovecote_2f", "m21_hell", "m21_hell_under", "m21_hell_cockpit", "m22_belltower"]:
+			AudioManager.play_bgm("bgm_battle_ch2")
+		else:
+			AudioManager.play_bgm("bgm_battle")
 
 	# Init threads from battle_constants + equipment + 蛇舐め + wild deer
 	var ts: Dictionary = Data.battle_constants.get("thread_start", {"joy": 1, "woe": 1})

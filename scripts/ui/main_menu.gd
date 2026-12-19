@@ -1082,6 +1082,8 @@ func _render_settings_tab() -> void:
 	var ab_lbl = "ON（かんじょう・うたう自動）" if bool(Game.settings.get("auto_battle", false)) else "OFF（手動）"
 	var tm_val = str(Game.settings.get("touch_mode", "auto"))
 	var tm_lbl = "自動（タッチ検知）" if tm_val == "auto" else ("常にON（マウスでも試用可）" if tm_val == "on" else "OFF")
+	var bm_val = str(Game.settings.get("battle_bgm_mode", "battle"))
+	var bm_lbl = "戦闘BGM" if bm_val == "battle" else ("ボスのみ戦闘BGM" if bm_val == "boss_only" else "フィールドBGMのまま")
 	var kb: Dictionary = Game.settings["keybinds"]
 	var rows = [
 		"おんがくの おおきさ：%d%%" % int(round(float(Game.settings["bgm_volume"]) * 100.0)),
@@ -1091,6 +1093,7 @@ func _render_settings_tab() -> void:
 		"てごわい せかい：%s" % hm_lbl,
 		"おまかせ あらがい：%s" % ab_lbl,
 		"ぷにこん操作：%s" % tm_lbl,
+		"戦闘時のBGM：%s" % bm_lbl,
 		"キー：しらべる（%s）" % OS.get_keycode_string(int(kb["ok"])),
 		"キー：キャンセル（%s）" % OS.get_keycode_string(int(kb["cancel"])),
 		"キー：とぶ（%s）" % OS.get_keycode_string(int(kb["jump"])),
@@ -1120,18 +1123,25 @@ func _render_settings_tab() -> void:
 				Game.state_changed.emit()
 				AudioManager.play_se("se_ok")
 				_refresh()
-			elif ci >= 7:
+			elif ci == 7:
+				var bm_order = ["battle", "boss_only", "field"]
+				var b_idx = bm_order.find(str(Game.settings.get("battle_bgm_mode", "battle")))
+				Game.settings["battle_bgm_mode"] = bm_order[(b_idx + 1) % bm_order.size()]
+				SaveManager.save_settings()
+				AudioManager.play_se("se_ok")
+				_refresh()
+			elif ci >= 8:
 				_start_rebind(ci)
 		)
 	if sub_mode == "rebind":
 		right_label.text = "あたらしい キーを おして ください……\n（Enter と Esc は いつでも つかえます）"
 	else:
-		right_label.text = "←→ で あたいを かえる。\n「ぷにこん操作」を 自動 にすると、Android や タッチ操作を 検知した瞬間に 画面どこでもドラッグ移動できる ぷにこん が 有効になります。（常にON にすれば PC でもマウスドラッグで試せます）\n「おまかせ あらがい」を ON にすると、戦闘で「かんじょう」と「うたう」をバランスよく自動で選びます。（戦闘中も F キーで いつでも ON/OFF 切替可能）\n「てごわい せかい」を ON にすると、敵が強くなるかわりに いたみ(経験値)と びろびろが 1.5倍になります。"
+		right_label.text = "←→ で あたいを かえる。\n「戦闘時のBGM」で、戦闘に入ったときに「戦闘BGM」へ切り替えるか、「ボスのみ戦闘BGM」にするか、「フィールドBGMのまま」流し続けるかを選べます。\n「ぷにこん操作」を 自動 にすると、Android や タッチ操作を 検知した瞬間に 画面どこでもドラッグ移動できる ぷにこん が 有効になります。\n「おまかせ あらがい」を ON にすると、戦闘で「かんじょう」と「うたう」をバランスよく自動で選びます。\n「てごわい せかい」を ON にすると、敵が強くなるかわりに いたみ(経験値)と びろびろが 1.5倍になります。"
 
 
 func _start_rebind(row_i: int) -> void:
 	var acts = ["ok", "cancel", "jump", "gaze", "dash"]
-	pending_rebind_action = acts[row_i - 7]
+	pending_rebind_action = acts[row_i - 8]
 	sub_mode = "rebind"
 	_refresh()
 
@@ -1295,6 +1305,10 @@ func _handle_left_right(d: int) -> void:
 				var t_idx = tm_order.find(str(Game.settings.get("touch_mode", "auto")))
 				Game.settings["touch_mode"] = tm_order[(t_idx + d + tm_order.size()) % tm_order.size()]
 				Game.state_changed.emit()
+			7:
+				var bm_order = ["battle", "boss_only", "field"]
+				var b_idx = bm_order.find(str(Game.settings.get("battle_bgm_mode", "battle")))
+				Game.settings["battle_bgm_mode"] = bm_order[(b_idx + d + bm_order.size()) % bm_order.size()]
 		Game.apply_settings()
 	_refresh()
 

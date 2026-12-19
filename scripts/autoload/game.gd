@@ -70,6 +70,7 @@ var settings: Dictionary = {
 	"hard_mode": false, # てごわい せかい（敵強化＆報酬UP）
 	"auto_battle": false, # おまかせ あらがい（自動戦闘 ON/OFF）
 	"touch_mode": "auto", # ぷにこんタッチ操作 ("auto" / "on" / "off")
+	"battle_bgm_mode": "battle", # 戦闘時BGM ("battle" / "boss_only" / "field")
 	"keybinds": {
 		"ok": KEY_Z,
 		"cancel": KEY_X,

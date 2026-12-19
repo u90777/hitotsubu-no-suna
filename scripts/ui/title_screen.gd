@@ -217,11 +217,14 @@ func _refresh_sub_panel() -> void:
 		var sp_names = ["おそい", "ふつう", "はやい"]
 		var sc: int = int(Game.settings["window_scale"])
 		var sc_lbl = "ぜんがめん" if sc == 0 else ("960×540" if sc == 1 else ("1280×720(HD)" if sc == 2 else "1920×1080(FHD)"))
+		var bm_val = str(Game.settings.get("battle_bgm_mode", "battle"))
+		var bm_lbl = "戦闘BGM" if bm_val == "battle" else ("ボスのみ戦闘BGM" if bm_val == "boss_only" else "フィールドBGMのまま")
 		var rows = [
 			"おんがくの おおきさ：%d%%" % int(round(float(Game.settings["bgm_volume"]) * 100.0)),
 			"こうかおんの おおきさ：%d%%" % int(round(float(Game.settings["se_volume"]) * 100.0)),
 			"もじの はやさ：%s" % sp_names[clampi(int(Game.settings["text_speed"]), 0, 2)],
 			"がめんの おおきさ：%s" % sc_lbl,
+			"戦闘時のBGM：%s" % bm_lbl,
 		]
 		settings_cursor = clampi(settings_cursor, 0, rows.size() - 1)
 		for i in range(rows.size()):
@@ -298,11 +301,11 @@ func _process(_delta: float) -> void:
 			_refresh_menu()
 	elif mode == "settings":
 		if Input.is_action_just_pressed("move_up"):
-			settings_cursor = (settings_cursor - 1 + 4) % 4
+			settings_cursor = (settings_cursor - 1 + 5) % 5
 			AudioManager.play_se("se_cursor")
 			_refresh_sub_panel()
 		elif Input.is_action_just_pressed("move_down"):
-			settings_cursor = (settings_cursor + 1) % 4
+			settings_cursor = (settings_cursor + 1) % 5
 			AudioManager.play_se("se_cursor")
 			_refresh_sub_panel()
 		elif Input.is_action_just_pressed("move_left"):
@@ -367,5 +370,9 @@ func _adjust_setting(d: int) -> void:
 			var cur = order.find(int(Game.settings["window_scale"]))
 			cur = (cur + d + order.size()) % order.size()
 			Game.settings["window_scale"] = order[cur]
+		4:
+			var bm_order = ["battle", "boss_only", "field"]
+			var b_idx = bm_order.find(str(Game.settings.get("battle_bgm_mode", "battle")))
+			Game.settings["battle_bgm_mode"] = bm_order[(b_idx + d + bm_order.size()) % bm_order.size()]
 	Game.apply_settings()
 	_refresh_sub_panel()
