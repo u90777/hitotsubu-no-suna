@@ -1,6 +1,6 @@
 {
-  "version": "20261219-115302",
-  "updated_at": "2026-12-19T11:53:02Z",
+  "version": "20261219-124705",
+  "updated_at": "2026-12-19T12:47:05Z",
   "files": {
     "data/battle_constants.json": {
       "sha256": "fa428ecb786ea0b9032c7c988076c12263d5327c518fd35e346fd1a90aef7f0d",
@@ -23,12 +23,12 @@
       "size": 1819
     },
     "data/encounters.json": {
-      "sha256": "76a2986db679a36420b9a9c3fa10fbb398c5b2802313455272adcc938be7669f",
-      "size": 8364
+      "sha256": "24af9342e0e7adc50bfeaf7c7dff1f8b206c9d8e107a07dc705e59addbe0bdad",
+      "size": 9393
     },
     "data/enemies.json": {
-      "sha256": "326c286ff8ae2d600753b738f6d819a92ca9d54034907aadf087110c170758b1",
-      "size": 40113
+      "sha256": "b53090d402840a5bcbf452da25ddd54ec9540069feb31aecd89b1f0a49bb247c",
+      "size": 56975
     },
     "data/enemy_skill_rules.json": {
       "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",

@@ -40,110 +40,148 @@
     "m11_web": [
       {
         "enemies": [
-          "e_wanpaku"
+          "e_spindle_spider",
+          "e_spindle_spider"
         ],
-        "weight": 30
+        "weight": 26
       },
       {
         "enemies": [
-          "e_mitsubachi",
-          "e_mitsubachi"
+          "e_needle_mantis"
         ],
-        "weight": 30
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_spindle_spider",
+          "e_needle_mantis"
+        ],
+        "weight": 22
       },
       {
         "enemies": [
           "e_wanpaku",
-          "e_hanakogane"
+          "e_spindle_spider"
         ],
-        "weight": 20
+        "weight": 16
       },
       {
         "enemies": [
           "e_sunadokei",
-          "e_mitsubachi"
+          "e_needle_mantis"
         ],
-        "weight": 20
+        "weight": 12
       }
     ],
     "m20_dovecote": [
       {
         "enemies": [
-          "e_hishimeki",
-          "e_hishimeki"
+          "e_tremble_egg",
+          "e_cage_sparrow"
         ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_yominotama",
-          "e_yominotama"
-        ],
-        "weight": 25
+        "weight": 28
       },
       {
         "enemies": [
           "e_hishimeki",
-          "e_yominotama"
+          "e_cage_sparrow"
         ],
-        "weight": 25
+        "weight": 24
       },
       {
         "enemies": [
-          "e_hebiimori"
+          "e_tremble_egg",
+          "e_tremble_egg"
         ],
-        "weight": 15
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_cage_sparrow",
+          "e_cage_sparrow"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_hishimeki",
+          "e_yominotama"
+        ],
+        "weight": 12
       }
     ],
     "m21_hell": [
       {
         "enemies": [
-          "e_hebiimori",
-          "e_yominotama"
+          "e_cinder_hound",
+          "e_iron_leech"
         ],
-        "weight": 30
+        "weight": 26
       },
       {
         "enemies": [
+          "e_cinder_hound",
+          "e_cinder_hound"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_iron_leech",
           "e_nikuya"
         ],
-        "weight": 25
+        "weight": 22
       },
       {
         "enemies": [
           "e_nikuya",
-          "e_hishimeki"
+          "e_cinder_hound"
         ],
-        "weight": 25
+        "weight": 18
       },
       {
         "enemies": [
-          "e_hebiimori",
+          "e_iron_leech",
           "e_hebiimori"
         ],
-        "weight": 20
+        "weight": 12
       }
     ],
     "m30_gate": [
       {
         "enemies": [
-          "e_borobata",
+          "e_gate_cherub",
+          "e_keyhole_wasp"
+        ],
+        "weight": 28
+      },
+      {
+        "enemies": [
+          "e_gate_cherub",
           "e_borobata"
         ],
-        "weight": 40
+        "weight": 22
       },
       {
         "enemies": [
-          "e_gekkeikan"
+          "e_keyhole_wasp",
+          "e_keyhole_wasp"
         ],
-        "weight": 30
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_gekkeikan",
+          "e_gate_cherub"
+        ],
+        "weight": 18
       },
       {
         "enemies": [
           "e_borobata",
-          "e_gekkeikan"
+          "e_keyhole_wasp"
         ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m31_corridor": [
@@ -237,217 +275,223 @@
     "m12_windfarm": [
       {
         "enemies": [
-          "e_wind_vane"
+          "e_wind_vane",
+          "e_gust_scarecrow"
         ],
-        "weight": 40
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_gear_crow",
+          "e_gear_crow"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_gust_scarecrow",
+          "e_gear_crow"
+        ],
+        "weight": 22
       },
       {
         "enemies": [
           "e_wind_vane",
-          "e_buyo"
+          "e_wind_vane"
         ],
-        "weight": 25
+        "weight": 18
       },
       {
         "enemies": [
-          "e_hanakogane",
+          "e_gear_crow",
           "e_buyo"
         ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_mitsubachi",
-          "e_sunadokei"
-        ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_wanpaku",
-          "e_buyo"
-        ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m13_greenhouse": [
       {
         "enemies": [
-          "e_glass_petal"
+          "e_glass_petal",
+          "e_dew_mantis"
         ],
-        "weight": 40
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_wax_tulip",
+          "e_wax_tulip"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_dew_mantis",
+          "e_wax_tulip"
+        ],
+        "weight": 24
       },
       {
         "enemies": [
           "e_glass_petal",
-          "e_mitsubachi"
+          "e_glass_petal"
         ],
-        "weight": 25
+        "weight": 16
       },
       {
         "enemies": [
-          "e_hanakogane",
-          "e_mitsubachi"
+          "e_dew_mantis",
+          "e_hanakogane"
         ],
-        "weight": 40
-      },
-      {
-        "enemies": [
-          "e_mitsubachi",
-          "e_mitsubachi"
-        ],
-        "weight": 30
-      },
-      {
-        "enemies": [
-          "e_sunadokei",
-          "e_wanpaku"
-        ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m22_belltower": [
       {
         "enemies": [
-          "e_bell_moth"
+          "e_bell_moth",
+          "e_clapper_bat"
         ],
-        "weight": 40
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_pendulum_owl",
+          "e_clapper_bat"
+        ],
+        "weight": 24
       },
       {
         "enemies": [
           "e_bell_moth",
-          "e_hishimeki"
+          "e_pendulum_owl"
         ],
-        "weight": 25
+        "weight": 22
       },
       {
         "enemies": [
-          "e_hishimeki",
+          "e_clapper_bat",
+          "e_clapper_bat"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_pendulum_owl",
           "e_yominotama"
         ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_hebiimori",
-          "e_hishimeki"
-        ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_nikuya",
-          "e_yominotama"
-        ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m33_observatory": [
       {
         "enemies": [
-          "e_star_lens"
+          "e_star_lens",
+          "e_astrolabe_jelly"
         ],
-        "weight": 40
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_eclipse_moth",
+          "e_astrolabe_jelly"
+        ],
+        "weight": 24
       },
       {
         "enemies": [
           "e_star_lens",
-          "e_koumori"
+          "e_eclipse_moth"
         ],
-        "weight": 25
+        "weight": 22
       },
       {
         "enemies": [
-          "e_koumori",
+          "e_astrolabe_jelly",
+          "e_astrolabe_jelly"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_eclipse_moth",
           "e_utagauhoshi"
         ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_fukurou",
-          "e_utagauhoshi"
-        ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_kakeruhi",
-          "e_koumori"
-        ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m41_lighthouse": [
       {
         "enemies": [
-          "e_tide_lantern"
+          "e_tide_lantern",
+          "e_salt_gull"
         ],
-        "weight": 40
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_foghorn_crab",
+          "e_salt_gull"
+        ],
+        "weight": 24
       },
       {
         "enemies": [
           "e_tide_lantern",
+          "e_foghorn_crab"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_salt_gull",
+          "e_salt_gull"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_foghorn_crab",
           "e_borobata"
         ],
-        "weight": 25
-      },
-      {
-        "enemies": [
-          "e_borobata",
-          "e_fukurou"
-        ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_utagauhoshi",
-          "e_kakeruhi"
-        ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_sunabito",
-          "e_kakeruhi"
-        ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m42_sunken_choir": [
       {
         "enemies": [
-          "e_choir_shell"
+          "e_choir_shell",
+          "e_drowned_organist"
         ],
-        "weight": 40
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_coral_seraph",
+          "e_drowned_organist"
+        ],
+        "weight": 24
       },
       {
         "enemies": [
           "e_choir_shell",
-          "e_yominotama"
+          "e_coral_seraph"
         ],
-        "weight": 25
+        "weight": 22
       },
       {
         "enemies": [
-          "e_yominotama",
+          "e_drowned_organist",
+          "e_drowned_organist"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_coral_seraph",
           "e_garasutori"
         ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_borobata",
-          "e_sunabito"
-        ],
-        "weight": 35
-      },
-      {
-        "enemies": [
-          "e_garasutori",
-          "e_utagauhoshi"
-        ],
-        "weight": 30
+        "weight": 12
       }
     ],
     "m43_cage_rim": [

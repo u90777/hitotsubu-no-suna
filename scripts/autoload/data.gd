@@ -313,7 +313,7 @@ func _verify_counts() -> bool:
 		"characters": [characters.size(), 4],
 		"kanjou": [kanjou.size(), 47],
 		"uta": [uta.size(), 63],
-		"enemies": [enemies.size(), 48],
+		"enemies": [enemies.size(), 68],
 		"items": [items.size(), 27],
 		"equipment": [equipment.size(), 41],
 		"statuses": [statuses.size(), 7],
