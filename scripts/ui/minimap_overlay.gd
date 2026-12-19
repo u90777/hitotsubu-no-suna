@@ -75,7 +75,7 @@ func _count_uncollected(mid: String) -> Dictionary:
 				rem["poem"] = int(rem["poem"]) + 1
 		elif ch == "b":
 			var bk = Data.get_book_at(mid, x, y)
-			if not bk.is_empty() and not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+			if not bk.is_empty() and not Game.get_flag(str(bk.get("flag", ""))):
 				rem["book"] = int(rem["book"]) + 1
 		elif ch == "n":
 			var od = Data.get_oddity_at(mid, x, y)
@@ -199,7 +199,7 @@ func _on_canvas_draw() -> void:
 				r_scale = 0.50
 		elif ch == "b":
 			var bk = Data.get_book_at(map_id, x, y)
-			if not bk.is_empty() and not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+			if not bk.is_empty() and not Game.get_flag(str(bk.get("flag", ""))):
 				dot_c = Color(0.42, 0.92, 0.58)
 				r_scale = 0.52
 		elif ch == "n":

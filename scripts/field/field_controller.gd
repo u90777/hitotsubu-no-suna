@@ -1830,7 +1830,7 @@ func _update_exploration_fx(delta: float, is_dash_now: bool, is_moving_now: bool
 					is_uncol = true
 			elif ch == "b":
 				var bk = Data.get_book_at(Game.map_id, ox, oy)
-				if not bk.is_empty() and not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+				if not bk.is_empty() and not Game.get_flag(str(bk.get("flag", ""))):
 					is_uncol = true
 			elif ch == "n":
 				var od = Data.get_oddity_at(Game.map_id, ox, oy)
@@ -1959,7 +1959,7 @@ func _get_uncollected_list(mid: String) -> Dictionary:
 			var bk = Data.get_book_at(mid, ox, oy)
 			if not bk.is_empty():
 				total_cnt += 1
-				if not Game.get_flag("book_%s" % str(bk.get("id", ""))):
+				if not Game.get_flag(str(bk.get("flag", ""))):
 					rem_list.append({"tile": Vector2i(ox, oy), "label": "蔵書"})
 		elif ch == "n":
 			var od = Data.get_oddity_at(mid, ox, oy)
