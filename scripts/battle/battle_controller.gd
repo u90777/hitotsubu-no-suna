@@ -2868,12 +2868,19 @@ func _handle_victory() -> void:
 				var sz = _roll_veg_drop_size()
 				Game.add_item(d_str, 1, sz)
 				dropped_names.append(Game.get_item_display_name(Game.item_key(d_str, sz)))
-		# Rare foreign drops (3% from specific enemies)
+		# Rare foreign & enemy-exclusive drops
 		for fi in Data.items_list:
 			var db = fi.get("dropped_by", null)
-			if db is Dictionary and db.get("enemy", "") == e["id"] and randf() < float(db.get("rate", 0.03)):
-				if Game.add_item(fi["id"], 1):
-					dropped_names.append(fi["name"])
+			if db is Dictionary:
+				var matched_e: bool = (str(db.get("enemy", "")) == e["id"])
+				if not matched_e and db.has("enemies") and db["enemies"] is Array:
+					matched_e = db["enemies"].has(e["id"])
+				if matched_e and randf() < float(db.get("rate", 0.03)):
+					if Game.add_item(fi["id"], 1):
+						if str(fi.get("category", "")) == "enemy_drop":
+							dropped_names.append("★限定『%s』" % str(fi["name"]))
+						else:
+							dropped_names.append(str(fi["name"]))
 
 	# Hard mode bonus (+50% EXP & birobiro)
 	if bool(Game.settings.get("hard_mode", false)):

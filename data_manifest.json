@@ -1,6 +1,6 @@
 {
-  "version": "20261219-124705",
-  "updated_at": "2026-12-19T12:47:05Z",
+  "version": "20261219-125145",
+  "updated_at": "2026-12-19T12:51:45Z",
   "files": {
     "data/battle_constants.json": {
       "sha256": "fa428ecb786ea0b9032c7c988076c12263d5327c518fd35e346fd1a90aef7f0d",
@@ -43,8 +43,8 @@
       "size": 5609
     },
     "data/items.json": {
-      "sha256": "cbb11ad65cd795ac42cb91dce5728433806fb772f7b50347e227da8f96f9eac8",
-      "size": 14420
+      "sha256": "ac5b62b01cb298007115cdc5b8a69f517494a15192e98d1b907e7fb50513e4d7",
+      "size": 21569
     },
     "data/kanjou.json": {
       "sha256": "75ea4c950f8f1f2445f9b10f3f7c3b35a12c900c0261d68643a6112fea4a5b1e",

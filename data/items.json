@@ -525,5 +525,247 @@
     },
     "after_line": "しろい かぶを かじると、のどの おくから ふるい こもりうたが あふれた。",
     "category": "vegetable"
+  },
+  {
+    "id": "i_drop_amber_nectar",
+    "name": "琥珀の虫蜜",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "heal_hp",
+    "value": 140,
+    "price": 0,
+    "desc": "【敵限定】1人のいのちを140回復する、固まった黄金色の甘い蜜。",
+    "after_line": "くちの なかで ふるい 夏の おとが ぱちんと はじけた。",
+    "dropped_by": {
+      "enemies": [
+        "e_mitsubachi",
+        "e_hanakogane",
+        "e_buyo"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_crimson_spool",
+    "name": "紅糸のボビン",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "thread_joy",
+    "value": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、喜びの糸を+3本ふやす真紅の糸巻き。",
+    "after_line": "ほどけた 赤い いとが、こころの すきまを きゅっと 結んだ。",
+    "dropped_by": {
+      "enemies": [
+        "e_spindle_spider",
+        "e_needle_mantis",
+        "e_wanpaku"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_wind_seed",
+    "name": "逆風の羽根種",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "double_action_next_turn",
+    "value": 1,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方1人が次のひとまばたきに2回行動できる不思議な種。",
+    "after_line": "はねが かるく なった。かぜより はやく とべそうな きがする。",
+    "dropped_by": {
+      "enemies": [
+        "e_wind_vane",
+        "e_gear_crow",
+        "e_dew_mantis"
+      ],
+      "rate": 0.15
+    }
+  },
+  {
+    "id": "i_drop_wax_tear",
+    "name": "蜜蝋のしずく",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "heal_ratio_all",
+    "value": 0.45,
+    "price": 0,
+    "desc": "【敵限定】味方全員のいのちを45%回復し、どくを治すあたたかな蝋の粒。",
+    "after_line": "ほんのり あたたかい ろうの にほいが、むれの 傷を そっと ふさいだ。",
+    "dropped_by": {
+      "enemies": [
+        "e_wax_tulip",
+        "e_glass_petal",
+        "e_tremble_egg"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_feather_charm",
+    "name": "抜け落ちた銀羽",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "revive",
+    "value": 0.7,
+    "price": 0,
+    "desc": "【敵限定】ねむってしまった仲間1人を、いのち70%で目覚めさせる銀色の羽根。",
+    "after_line": "やわらかな はねが ほほを くすぐり、ねむりから つれもどした。",
+    "dropped_by": {
+      "enemies": [
+        "e_hishimeki",
+        "e_cage_sparrow",
+        "e_pendulum_owl"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_ember_coal",
+    "name": "消えぬ熾火炭",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "buff_atk",
+    "value": 0.45,
+    "turns": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方1人のくちばしを+45%高める赤く燻る炭片（3ひとまばたき）。",
+    "after_line": "のどの おくが かっと あつく なり、くちばしに ひばなが やどった。",
+    "dropped_by": {
+      "enemies": [
+        "e_cinder_hound",
+        "e_nikuya",
+        "e_iron_leech"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_bronze_chime",
+    "name": "青銅の鐘かけら",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "cure_party",
+    "value": 1,
+    "cure": [
+      "poison",
+      "fear",
+      "confuse",
+      "doubt",
+      "sleep",
+      "cage"
+    ],
+    "immune_turns": 2,
+    "beni_rage": -25,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方全員の状態異常をすべて祓い2ターン耐性付与＋ベニのいかり-25。",
+    "after_line": "ちいさな かねの ねいろが ひびき、にごった きもちが すうっと 澄んだ。",
+    "dropped_by": {
+      "enemies": [
+        "e_bell_moth",
+        "e_clapper_bat",
+        "e_gate_cherub"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_keyhole_eye",
+    "name": "鍵穴の硝子玉",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "gaze_all_enemies",
+    "value": 1,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、敵全員の弱点といのちを看破し、味方全員の急所率を高める硝子玉。",
+    "after_line": "かぎあなの むこうがわまで、すけて みえる ように なった。",
+    "dropped_by": {
+      "enemies": [
+        "e_keyhole_wasp",
+        "e_fukurou",
+        "e_utagauhoshi"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_eclipse_dust",
+    "name": "日蝕の金鱗粉",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "thread_woe",
+    "value": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、哀しみの糸を+3本ふやす金色に光る夜の鱗粉。",
+    "after_line": "くらい そらの かけらが ゆびさきに まといつき、しずかな 糸を つむいだ。",
+    "dropped_by": {
+      "enemies": [
+        "e_eclipse_moth",
+        "e_astrolabe_jelly",
+        "e_star_lens"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_salt_crystal",
+    "name": "灯台の白塩晶",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "heal_full_one",
+    "value": 1,
+    "price": 0,
+    "desc": "【敵限定】味方1人のいのちを全回復し、戦闘中ならはね+20%（3ひとまばたき）。",
+    "after_line": "しおからい けっしょうが 溶けると、からだの しんまで みちたりた。",
+    "dropped_by": {
+      "enemies": [
+        "e_salt_gull",
+        "e_foghorn_crab",
+        "e_tide_lantern"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_sunken_score",
+    "name": "濡れた聖歌の断片",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "buff_uta",
+    "value": 0.5,
+    "turns": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方1人のうた（こころ）の威力を+50%高める水底の譜面（3ひとまばたき）。",
+    "after_line": "ぬれた おんぷが のどを 通りぬけ、うたごえが ゆめのように ひびいた。",
+    "dropped_by": {
+      "enemies": [
+        "e_drowned_organist",
+        "e_coral_seraph",
+        "e_choir_shell"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_cage_shard",
+    "name": "鳥籠の欠片",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "revive_all_and_heal",
+    "value": 1,
+    "price": 0,
+    "desc": "【敵限定・希少】ねむった仲間全員を蘇生し、むれ全員のいのちを大きく回復する鉄格子の破片。",
+    "after_line": "おれた 鉄格子の かたわらで、みんなが もういちど はねを ひろげた。",
+    "dropped_by": {
+      "enemies": [
+        "e_rim_bar",
+        "e_rim_eye",
+        "e_rim_feather",
+        "e_monogatarikui",
+        "e_garasutori"
+      ],
+      "rate": 0.14
+    }
   }
 ]
