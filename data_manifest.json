@@ -1,6 +1,6 @@
 {
-  "version": "20261219-131724",
-  "updated_at": "2026-12-19T13:17:24Z",
+  "version": "20261219-132252",
+  "updated_at": "2026-12-19T13:22:52Z",
   "files": {
     "data/battle_constants.json": {
       "sha256": "a1ecb1ddbee9003b86906a361f3b9e7ed12c34108035de827a9639cb20620098",
@@ -51,8 +51,8 @@
       "size": 22551
     },
     "data/maps.json": {
-      "sha256": "23772e0f311831cfffbc674a3c34dc0f2e79f128ff0cd19ceb2d748223d2ad10",
-      "size": 150912
+      "sha256": "dbab6afa0646eb867c3423f07393eb33ffb06271f098a4c8b43279a343d31204",
+      "size": 150921
     },
     "data/nonsense_signs.json": {
       "sha256": "cc45dd936feceb7d0a5454c54118c171fbf74c47a14bab017ff5909c83f4dfd3",

@@ -454,6 +454,7 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				"曲がった鉄格子の切れ端": "odd_x20",
 				"紙じゃない草の押し花": "odd_x21",
 				"ふうせん": "obj_balloon",
+				"メタいふうせん": "obj_balloon",
 			}
 			if custom_odd_map.has(nm):
 				return _load_tex("res://art/oddities/%s.png" % str(custom_odd_map[nm]))

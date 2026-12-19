@@ -842,9 +842,9 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 
 
 func _interact_oddity(x: int, y: int, nm: String) -> void:
-	if Game.map_id == "m00_hakoniwa" and nm == "ふうせん":
+	if Game.map_id == "m00_hakoniwa" and nm.contains("ふうせん"):
 		AudioManager.play_se("se_oddity")
-		await dlg.show_message("赤いふうせん", "赤いふうせん が ふわふわ 浮かんでいる。\n糸の さきに 4桁の ダイヤルが ぶらさがっている……。")
+		await dlg.show_message("メタいふうせん", "これはえんどこんてんつだよ。")
 		var pop_script: Script = load("res://scripts/ui/password_popup.gd")
 		var pop: CanvasLayer = CanvasLayer.new()
 		pop.set_script(pop_script)
@@ -857,9 +857,9 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 			var is_new_eq: bool = Game.grant_equip("eq_super_trotsky_pickaxe")
 			AudioManager.play_se("se_levelup")
 			if is_new_eq:
-				await dlg.show_message("赤いふうせん", "カチリ、と 異質な 音が 鳴り、ふうせんから 眩い 光が こぼれた！\n★ 秘蔵の概念『スーパートロツキーピッケル』（くちばし+2500・きざし+100）を 手に入れた！")
+				await dlg.show_message("メタいふうせん", "カチリ、と 異質な 音が 鳴り、ふうせんから 眩い 光が こぼれた！\n★ 秘蔵の概念『スーパートロツキーピッケル』（くちばし+2500・きざし+100）を 手に入れた！")
 			else:
-				await dlg.show_message("赤いふうせん", "『スーパートロツキーピッケル』は すでに 手に入れている。\n（メニューの「概念」から そうび できます）")
+				await dlg.show_message("メタいふうせん", "『スーパートロツキーピッケル』は すでに 手に入れているよ。\n（メニューの「概念」から そうび できます）")
 		elif entered == "1776":
 			var next_dbg: bool = not bool(Game.settings.get("debug_mode", false))
 			Game.settings["debug_mode"] = next_dbg
@@ -868,12 +868,12 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 			SaveManager.save_settings()
 			AudioManager.play_se("se_levelup" if next_dbg else "se_cancel")
 			if next_dbg:
-				await dlg.show_message("赤いふうせん", "★ デバッグモードが 有効になりました！\nメニューの「ことわり」→「★ デバッグメニュー」から、エンカウント切替・レベル変更・ストーリー進行度変更・全解放などが つかえます。")
+				await dlg.show_message("メタいふうせん", "★ デバッグモードが 有効になりました！\nメニューの「ことわり」→「★ デバッグメニュー」から、エンカウント切替・レベル変更・ストーリー進行度変更・全解放などが つかえます。")
 			else:
-				await dlg.show_message("赤いふうせん", "デバッグモードを OFF に しました。")
+				await dlg.show_message("メタいふうせん", "デバッグモードを OFF に しました。")
 		else:
 			AudioManager.play_se("se_cancel")
-			await dlg.show_message("赤いふうせん", "『%s』……ふうせんは すこし ゆれただけで、なにも おきなかった。" % entered)
+			await dlg.show_message("メタいふうせん", "『%s』……ふうせんは すこし ゆれただけで、なにも おきなかった。" % entered)
 		return
 
 	AudioManager.play_se("se_oddity")
