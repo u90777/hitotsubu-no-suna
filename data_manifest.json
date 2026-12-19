@@ -1,14 +1,14 @@
 {
-  "version": "20261219-171430",
-  "updated_at": "2026-12-19T17:14:30Z",
+  "version": "20261219-171828",
+  "updated_at": "2026-12-19T17:18:28Z",
   "files": {
     "code_patch.pck": {
       "sha256": "8b6356ad9f5e11f61dc59e3c4a099d8f6256fb4cbd270839a8a049e711a25721",
       "size": 619712
     },
     "data/battle_constants.json": {
-      "sha256": "a1ecb1ddbee9003b86906a361f3b9e7ed12c34108035de827a9639cb20620098",
-      "size": 2212
+      "sha256": "4b3e83eebe517904f70ddc73aba7f35c5472883281b554358827c21677edab89",
+      "size": 2211
     },
     "data/books.json": {
       "sha256": "c8b26cd32b414ac67889d211af6e70dc999c216f1d132b837a0568761fd3654b",
@@ -31,8 +31,8 @@
       "size": 9393
     },
     "data/enemies.json": {
-      "sha256": "b53090d402840a5bcbf452da25ddd54ec9540069feb31aecd89b1f0a49bb247c",
-      "size": 56975
+      "sha256": "4e0c2ef881227b528b40e6323ae4933f948f0ca8a00bfe63e7525de2642f49a3",
+      "size": 56992
     },
     "data/enemy_skill_rules.json": {
       "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",
@@ -43,8 +43,8 @@
       "size": 20153
     },
     "data/growth.json": {
-      "sha256": "b55f08742e572e6020957b748dbfc8c8425b8d63126b376715c1941a092fe14a",
-      "size": 8943
+      "sha256": "70b575b60a71da96eace5984935f27194d4fed0b35e6012d8d6e5730c3a7ab3a",
+      "size": 8951
     },
     "data/items.json": {
       "sha256": "ac5b62b01cb298007115cdc5b8a69f517494a15192e98d1b907e7fb50513e4d7",

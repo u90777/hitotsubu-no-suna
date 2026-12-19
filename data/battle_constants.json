@@ -35,8 +35,8 @@
   "exp_mult": 1.0,
   "encounter": {
     "mode": "random",
-    "steps_min": 24,
-    "steps_max": 40,
+    "steps_min": 38,
+    "steps_max": 62,
     "safe_zones": [
       "town",
       "indoor",

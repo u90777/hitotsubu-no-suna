@@ -334,239 +334,239 @@
   "exp_table": [
     {
       "lv": 1,
-      "exp_to_next": 6
+      "exp_to_next": 12
     },
     {
       "lv": 2,
-      "exp_to_next": 18
+      "exp_to_next": 32
     },
     {
       "lv": 3,
-      "exp_to_next": 34
+      "exp_to_next": 60
     },
     {
       "lv": 4,
-      "exp_to_next": 55
+      "exp_to_next": 96
     },
     {
       "lv": 5,
-      "exp_to_next": 78
+      "exp_to_next": 136
     },
     {
       "lv": 6,
-      "exp_to_next": 105
+      "exp_to_next": 184
     },
     {
       "lv": 7,
-      "exp_to_next": 134
+      "exp_to_next": 234
     },
     {
       "lv": 8,
-      "exp_to_next": 167
+      "exp_to_next": 292
     },
     {
       "lv": 9,
-      "exp_to_next": 201
+      "exp_to_next": 352
     },
     {
       "lv": 10,
-      "exp_to_next": 238
+      "exp_to_next": 416
     },
     {
       "lv": 11,
-      "exp_to_next": 278
+      "exp_to_next": 486
     },
     {
       "lv": 12,
-      "exp_to_next": 319
-    },
-    {
-      "lv": 13,
-      "exp_to_next": 363
-    },
-    {
-      "lv": 14,
-      "exp_to_next": 409
-    },
-    {
-      "lv": 15,
-      "exp_to_next": 456
-    },
-    {
-      "lv": 16,
-      "exp_to_next": 506
-    },
-    {
-      "lv": 17,
       "exp_to_next": 558
     },
     {
+      "lv": 13,
+      "exp_to_next": 635
+    },
+    {
+      "lv": 14,
+      "exp_to_next": 716
+    },
+    {
+      "lv": 15,
+      "exp_to_next": 798
+    },
+    {
+      "lv": 16,
+      "exp_to_next": 886
+    },
+    {
+      "lv": 17,
+      "exp_to_next": 976
+    },
+    {
       "lv": 18,
-      "exp_to_next": 611
+      "exp_to_next": 1069
     },
     {
       "lv": 19,
-      "exp_to_next": 667
+      "exp_to_next": 1167
     },
     {
       "lv": 20,
-      "exp_to_next": 724
+      "exp_to_next": 1267
     },
     {
       "lv": 21,
-      "exp_to_next": 782
+      "exp_to_next": 1368
     },
     {
       "lv": 22,
-      "exp_to_next": 843
+      "exp_to_next": 1475
     },
     {
       "lv": 23,
-      "exp_to_next": 905
+      "exp_to_next": 1584
     },
     {
       "lv": 24,
-      "exp_to_next": 969
+      "exp_to_next": 1696
     },
     {
       "lv": 25,
-      "exp_to_next": 1034
+      "exp_to_next": 1810
     },
     {
       "lv": 26,
-      "exp_to_next": 1101
+      "exp_to_next": 1927
     },
     {
       "lv": 27,
-      "exp_to_next": 1170
+      "exp_to_next": 2048
     },
     {
       "lv": 28,
-      "exp_to_next": 1240
+      "exp_to_next": 2170
     },
     {
       "lv": 29,
-      "exp_to_next": 1312
+      "exp_to_next": 2296
     },
     {
       "lv": 30,
-      "exp_to_next": 1385
+      "exp_to_next": 2424
     },
     {
       "lv": 31,
-      "exp_to_next": 1459
+      "exp_to_next": 2553
     },
     {
       "lv": 32,
-      "exp_to_next": 1536
+      "exp_to_next": 2688
     },
     {
       "lv": 33,
-      "exp_to_next": 1613
+      "exp_to_next": 2823
     },
     {
       "lv": 34,
-      "exp_to_next": 1692
+      "exp_to_next": 2961
     },
     {
       "lv": 35,
-      "exp_to_next": 1772
+      "exp_to_next": 3101
     },
     {
       "lv": 36,
-      "exp_to_next": 1854
+      "exp_to_next": 3244
     },
     {
       "lv": 37,
-      "exp_to_next": 1937
+      "exp_to_next": 3390
     },
     {
       "lv": 38,
-      "exp_to_next": 2022
+      "exp_to_next": 3538
     },
     {
       "lv": 39,
-      "exp_to_next": 2107
+      "exp_to_next": 3687
     },
     {
       "lv": 40,
-      "exp_to_next": 2195
+      "exp_to_next": 3841
     },
     {
       "lv": 41,
-      "exp_to_next": 2283
+      "exp_to_next": 3995
     },
     {
       "lv": 42,
-      "exp_to_next": 2373
+      "exp_to_next": 4153
     },
     {
       "lv": 43,
-      "exp_to_next": 2464
+      "exp_to_next": 4312
     },
     {
       "lv": 44,
-      "exp_to_next": 2556
+      "exp_to_next": 4473
     },
     {
       "lv": 45,
-      "exp_to_next": 2650
+      "exp_to_next": 4638
     },
     {
       "lv": 46,
-      "exp_to_next": 2745
+      "exp_to_next": 4804
     },
     {
       "lv": 47,
-      "exp_to_next": 2841
+      "exp_to_next": 4972
     },
     {
       "lv": 48,
-      "exp_to_next": 2938
+      "exp_to_next": 5142
     },
     {
       "lv": 49,
-      "exp_to_next": 3037
+      "exp_to_next": 5315
     },
     {
       "lv": 50,
-      "exp_to_next": 3136
+      "exp_to_next": 5488
     },
     {
       "lv": 51,
-      "exp_to_next": 3237
+      "exp_to_next": 5665
     },
     {
       "lv": 52,
-      "exp_to_next": 3340
+      "exp_to_next": 5845
     },
     {
       "lv": 53,
-      "exp_to_next": 3443
+      "exp_to_next": 6025
     },
     {
       "lv": 54,
-      "exp_to_next": 3547
+      "exp_to_next": 6207
     },
     {
       "lv": 55,
-      "exp_to_next": 3653
+      "exp_to_next": 6393
     },
     {
       "lv": 56,
-      "exp_to_next": 3760
+      "exp_to_next": 6580
     },
     {
       "lv": 57,
-      "exp_to_next": 3868
+      "exp_to_next": 6769
     },
     {
       "lv": 58,
-      "exp_to_next": 3977
+      "exp_to_next": 6960
     },
     {
       "lv": 59,
-      "exp_to_next": 4088
+      "exp_to_next": 7154
     }
   ]
 }
