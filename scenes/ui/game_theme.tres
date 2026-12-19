@@ -3,68 +3,70 @@
 [ext_resource type="FontFile" path="res://art/fonts/ipagp.ttf" id="1_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.06, 0.055, 0.085, 0.94)
+bg_color = Color(0.055, 0.06, 0.09, 0.95)
 border_width_left = 2
-border_width_top = 2
+border_width_top = 3
 border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.86, 0.81, 0.72, 0.95)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
+border_width_bottom = 3
+border_color = Color(0.84, 0.71, 0.44, 0.96)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+shadow_size = 4
+content_margin_left = 9.0
+content_margin_top = 7.0
+content_margin_right = 9.0
+content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.11, 0.1, 0.15, 0.9)
+bg_color = Color(0.10, 0.11, 0.16, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.5, 0.45, 0.8)
-content_margin_left = 6.0
+border_width_bottom = 2
+border_color = Color(0.68, 0.56, 0.35, 0.85)
+content_margin_left = 7.0
 content_margin_top = 3.0
-content_margin_right = 6.0
+content_margin_right = 7.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
-bg_color = Color(0.24, 0.14, 0.18, 0.95)
+bg_color = Color(0.30, 0.12, 0.14, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.95, 0.85, 0.65, 1)
-content_margin_left = 6.0
+border_color = Color(0.96, 0.84, 0.54, 1)
+content_margin_left = 7.0
 content_margin_top = 3.0
-content_margin_right = 6.0
+content_margin_right = 7.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
-bg_color = Color(0.08, 0.08, 0.1, 0.6)
+bg_color = Color(0.07, 0.08, 0.11, 0.62)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.3, 0.28, 0.3, 0.5)
-content_margin_left = 6.0
+border_color = Color(0.32, 0.29, 0.26, 0.5)
+content_margin_left = 7.0
 content_margin_top = 3.0
-content_margin_right = 6.0
+content_margin_right = 7.0
 content_margin_bottom = 3.0
 
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 12
-Label/colors/font_color = Color(0.95, 0.92, 0.86, 1)
-RichTextLabel/colors/default_color = Color(0.95, 0.92, 0.86, 1)
+Label/colors/font_color = Color(0.95, 0.92, 0.84, 1)
+RichTextLabel/colors/default_color = Color(0.95, 0.92, 0.84, 1)
 Panel/styles/panel = SubResource("StyleBoxFlat_panel")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
-Button/colors/font_color = Color(0.92, 0.89, 0.82, 1)
-Button/colors/font_focus_color = Color(1, 0.95, 0.78, 1)
-Button/colors/font_hover_color = Color(1, 0.95, 0.78, 1)
-Button/colors/font_disabled_color = Color(0.48, 0.45, 0.48, 1)
+Button/colors/font_color = Color(0.93, 0.89, 0.80, 1)
+Button/colors/font_focus_color = Color(1, 0.94, 0.72, 1)
+Button/colors/font_hover_color = Color(1, 0.94, 0.72, 1)
+Button/colors/font_disabled_color = Color(0.48, 0.46, 0.45, 1)
 Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/hover = SubResource("StyleBoxFlat_btn_focus")
 Button/styles/pressed = SubResource("StyleBoxFlat_btn_focus")

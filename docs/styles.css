@@ -2265,3 +2265,188 @@ code {
     bottom: 0.8rem;
   }
 }
+
+/* ==========================================================================
+   V3 HELLENIC CLASSICAL GREEK AESTHETIC OVERLAY
+   Meander (Greek Key) Friezes · Doric Fluted Marble Reliefs · Aegean Obsidian
+   ========================================================================== */
+
+:root {
+  --bg-deep: #090a10;
+  --bg-alt: #0e1018;
+  --bg-surface: #131520;
+  --bg-elevated: #1a1d2a;
+
+  --ink-primary: #f1eadb;
+  --ink-secondary: #bfb6a4;
+  --ink-muted: #847c6e;
+
+  --brass: #d4b16a;
+  --brass-bright: #ebd08f;
+  --brass-dim: rgba(212, 177, 106, 0.34);
+  --brass-faint: rgba(212, 177, 106, 0.13);
+
+  --crimson: #9e2d35;
+  --crimson-hover: #b83740;
+
+  /* Reusable repeating SVG Greek Meander (Key Pattern) frieze in antique gold */
+  --greek-meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M0 10H10V4H6V6H8V8H2V2H14V10H16V2H28V8H22V6H24V4H20V10H32' fill='none' stroke='%23d4b16a' stroke-opacity='0.52' stroke-width='1.2'/%3E%3C/svg%3E");
+  --doric-flute: repeating-linear-gradient(90deg, rgba(212, 177, 106, 0.09) 0px, rgba(212, 177, 106, 0.09) 2px, transparent 2px, transparent 7px);
+}
+
+/* Greek Meander Frieze along bottom of Hero */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  z-index: 6;
+  background-image: var(--greek-meander);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-color: rgba(9, 10, 16, 0.72);
+  border-top: 1px solid var(--brass-dim);
+}
+
+/* Subtle Greek Meander Divider at top of alternating sections */
+.section-alt::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background-image: var(--greek-meander);
+  background-repeat: repeat-x;
+  background-position: center;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Classical Carved Marble Pediment Styling on Major Frames */
+.char-stage,
+.system-panel,
+.sound-player,
+.spec-block,
+.modal-dialog {
+  border-top: 3px solid var(--brass);
+  border-bottom: 3px solid var(--brass-dim);
+  position: relative;
+}
+
+/* Doric Fluted Column Side Reliefs on Download Sanctuary & Character Dossier */
+.download-box {
+  position: relative;
+  border-top: 4px solid var(--brass);
+  border-bottom: 4px solid var(--brass);
+  background:
+    linear-gradient(135deg, rgba(158, 45, 53, 0.16), rgba(19, 21, 32, 0.96) 54%),
+    var(--bg-surface);
+}
+
+.download-box::before,
+.download-box::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 22px;
+  background-image: var(--doric-flute);
+  border-left: 1px solid var(--brass-dim);
+  border-right: 1px solid var(--brass-dim);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.download-box::before {
+  left: 12px;
+}
+
+.download-box::after {
+  right: 12px;
+}
+
+/* Modal Greek Key Top Frieze */
+.modal-dialog::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 12px;
+  background-image: var(--greek-meander);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-color: rgba(9, 10, 16, 0.85);
+  border-bottom: 1px solid var(--brass-dim);
+}
+
+/* Classical Engraved Portrait & Book Stele Accents */
+.portrait-frame {
+  border-top: 3px solid var(--brass);
+  border-bottom: 3px solid var(--brass);
+  background:
+    linear-gradient(180deg, rgba(212, 177, 106, 0.08), transparent 24%),
+    var(--bg-surface);
+}
+
+.book-card {
+  border-top: 2px solid var(--brass-dim);
+  border-bottom: 2px solid var(--brass-dim);
+}
+
+.book-card.is-featured {
+  border-top-color: var(--brass);
+  border-bottom-color: var(--brass);
+}
+
+/* Greek Laurel Ornamental Accent on Section Headings */
+.section-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.section-heading::before {
+  content: "❧";
+  font-family: var(--font-serif-en);
+  font-size: 0.82em;
+  color: var(--brass);
+  opacity: 0.85;
+}
+
+.section-heading::after {
+  content: "❦";
+  font-family: var(--font-serif-en);
+  font-size: 0.82em;
+  color: var(--brass);
+  opacity: 0.85;
+}
+
+/* Footer Meander Top Border */
+.site-footer {
+  position: relative;
+  border-top: none;
+  padding-top: 3.8rem;
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background-image: var(--greek-meander);
+  background-repeat: repeat-x;
+  background-position: center;
+  border-top: 1px solid var(--brass-dim);
+  border-bottom: 1px solid var(--brass-dim);
+}
+
+@media (max-width: 720px) {
+  .download-box::before,
+  .download-box::after {
+    display: none;
+  }
+}

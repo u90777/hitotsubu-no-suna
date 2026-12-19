@@ -1498,26 +1498,42 @@ func _show_area_banner(mid: String) -> void:
 	var panel = PanelContainer.new()
 	panel.name = "AreaEntryBanner"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.position = Vector2(180, 44)
-	panel.size = Vector2(280, 36)
+	panel.position = Vector2(165, 42)
+	panel.size = Vector2(310, 42)
 	var sb = StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.05, 0.08, 0.86)
-	sb.border_color = Color(0.80, 0.67, 0.44, 0.85)
-	sb.set_border_width_all(1)
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
+	sb.bg_color = Color(0.055, 0.06, 0.095, 0.92)
+	sb.border_color = Color(0.86, 0.72, 0.44, 0.95)
+	sb.border_width_top = 3
+	sb.border_width_bottom = 3
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
 	panel.add_theme_stylebox_override("panel", sb)
+
+	var vb_b = VBoxContainer.new()
+	vb_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb_b.add_theme_constant_override("separation", 1)
+	panel.add_child(vb_b)
+
+	var sub_l = Label.new()
+	sub_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_l.add_theme_font_size_override("font_size", 8)
+	sub_l.add_theme_color_override("font_color", Color(0.84, 0.71, 0.44, 0.92))
+	sub_l.text = "回 回 ──  Τ Ο Π Ο Σ  ── 回 回"
+	vb_b.add_child(sub_l)
 
 	var lbl = Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", 12)
-	lbl.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
-	lbl.text = "── %s ──" % nm
-	panel.add_child(lbl)
+	lbl.add_theme_color_override("font_color", Color(0.97, 0.94, 0.84))
+	lbl.text = "❧  %s  ❦" % nm
+	vb_b.add_child(lbl)
 
 	panel.modulate.a = 0.0
 	hud_layer.add_child(panel)
