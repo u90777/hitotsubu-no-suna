@@ -133,11 +133,11 @@ func _show_cg(path: String, dur: float) -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0, 0, 0, 1)
 	cl.add_child(bg)
-	var tr = TextureRect.new()
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.texture = load(path)
-	cl.add_child(tr)
+	var tr_rect = TextureRect.new()
+	tr_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr_rect.texture = load(path)
+	cl.add_child(tr_rect)
 	field.add_child(cl)
 	var t = 0.0
 	while t < dur:
@@ -474,7 +474,7 @@ func interact_object(obj: Dictionary) -> void:
 # =========================================================
 # TORINOSU (RECOVERY, SAVE, PARTY TALKS, NIGHT TOGGLE, HOURGLASS RETURN)
 # =========================================================
-func _interact_torinosu(x: int, y: int) -> void:
+func _interact_torinosu(_x: int, _y: int) -> void:
 	# Prologue m00 first torinosu triggers 0-2b night transition!
 	if Game.map_id == "m00_hakoniwa" and not Game.get_flag("prologue_done"):
 		if not Game.is_night:
@@ -607,7 +607,7 @@ func _run_torinosu_trials() -> void:
 
 	var page: int = 0
 	var per_page: int = 5
-	var tr: Dictionary = {}
+	var trial_pick: Dictionary = {}
 	while true:
 		var start_i: int = page * per_page
 		var end_i: int = mini(start_i + per_page, trials.size())
@@ -633,12 +633,12 @@ func _run_torinosu_trials() -> void:
 		if picked_txt.begins_with("◀"):
 			page -= 1
 			continue
-		tr = slice[ans]
+		trial_pick = slice[ans]
 		break
 
 	Game.heal_party_full(false)
 
-	if tr["id"] == "trial_boss_rush":
+	if trial_pick["id"] == "trial_boss_rush":
 		var rush_list = [["b_kantokukan", "第1戦：真・鞭を持つ監督官"], ["b_koutei", "第2戦：真・月桂冠の皇帝"], ["b_utagau", "第3戦：真・疑う者"], ["b_yaldabaoth", "最終戦：真・ヤルダバオト"]]
 		for stage in rush_list:
 			await dlg.show_message("とりのすの 試練", "%s が あらわれた！" % stage[1])
@@ -661,14 +661,14 @@ func _run_torinosu_trials() -> void:
 		await dlg.show_message("とりのすの 試練", msg)
 		return
 
-	var res = await field.start_battle(tr["enemies"], true, "trial_boss")
+	var res = await field.start_battle(trial_pick["enemies"], true, "trial_boss")
 	if res.get("result") == "victory":
-		var first_clear = not bool(Game.get_flag(tr["id"]))
-		Game.set_flag(tr["id"], true)
-		var b_gain: int = int(tr["reward_biro"])
+		var first_clear = not bool(Game.get_flag(trial_pick["id"]))
+		Game.set_flag(trial_pick["id"], true)
+		var b_gain: int = int(trial_pick["reward_biro"])
 		Game.birobiro += b_gain
-		var msg2 = "%s を うちたおした！\nびろびろ %dまい を てにいれた！" % [str(tr["label"]).split(" ★")[0], b_gain]
-		if first_clear and bool(tr["sand"]):
+		var msg2 = "%s を うちたおした！\nびろびろ %dまい を てにいれた！" % [str(trial_pick["label"]).split(" ★")[0], b_gain]
+		if first_clear and bool(trial_pick["sand"]):
 			Game.unspent_sand_grains += 1
 			msg2 += "\n初回クリアほうしゅう：すなつぶ を 1つ てにいれた！"
 		await dlg.show_message("とりのすの 試練", msg2)
@@ -845,13 +845,13 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 	AudioManager.play_se("se_oddity")
 	# Special mirror for 欲望 in m31 (50, 19)
 	if Game.map_id == "m31_corridor" and x == 50 and y == 19:
-		var cnt = int(Game.get_flag("mirror_yokubou_count", 0)) + 1
-		Game.set_flag("mirror_yokubou_count", cnt)
-		if cnt == 1:
+		var m_cnt = int(Game.get_flag("mirror_yokubou_count", 0)) + 1
+		Game.set_flag("mirror_yokubou_count", m_cnt)
+		if m_cnt == 1:
 			await dlg.show_message("", "（姿見に%sが うつっている。すこし ほしそうな かおを している）" % Game.hero_name)
-		elif cnt == 2:
+		elif m_cnt == 2:
 			await dlg.show_message("", "（うつった%sは、もっと ほしそうな かおを している。なにが ほしいのかは、かがみの おくにも うつっていない）" % Game.hero_name)
-		elif cnt == 3 and not Game.get_flag("eq_yokubou"):
+		elif m_cnt == 3 and not Game.get_flag("eq_yokubou"):
 			Game.grant_equip("eq_yokubou")
 			await dlg.show_message("", "（うつった%sが、さきに はねを のばして くる。なにかを わたされた）\n概念「欲望」を てにいれた！" % Game.hero_name)
 		else:
@@ -1060,7 +1060,7 @@ func _interact_treadmill(x: int, y: int) -> void:
 			await dlg.show_message("神", "あせ、と いうのですね。これが。")
 
 
-func _interact_chest(x: int, y: int, nm: String) -> void:
+func _interact_chest(x: int, y: int, _nm: String) -> void:
 	var cflag = "chest_%s_%d_%d" % [Game.map_id, x, y]
 	if Game.get_flag(cflag):
 		await dlg.show_message("", "すなのつぼは からっぽだ。")
@@ -1138,7 +1138,7 @@ func _interact_chest(x: int, y: int, nm: String) -> void:
 			await dlg.show_message("", "すなのつぼを あけた。びろびろ 25まい が はいっていた。")
 
 
-func _interact_big_flower(x: int, y: int, nm: String) -> void:
+func _interact_big_flower(x: int, y: int, _nm: String) -> void:
 	# Flower 1 at (6,10) holds babe_m10_2!
 	if x == 6 and y == 10 and not Game.get_flag("babe_m10_2"):
 		var cnt = Game.collect_babe("babe_m10_2")
@@ -1203,7 +1203,7 @@ func _interact_pickup_item(obj: Dictionary) -> void:
 		await dlg.show_message("", "ひばりの 羽を ひろった！（%d／3）" % fcnt)
 
 
-func _interact_gate(x: int, y: int, nm: String) -> void:
+func _interact_gate(_x: int, _y: int, _nm: String) -> void:
 	if Game.map_id == "m30_gate":
 		await dlg.show_message("天国の門", "門は かたく とじている。わきの うえた犬に パンくずを 3つ あげよう。")
 	elif Game.map_id == "m40_shore":
@@ -1254,7 +1254,7 @@ func _interact_gate(x: int, y: int, nm: String) -> void:
 # =========================================================
 # BOSSES ('B')
 # =========================================================
-func _interact_boss(x: int, y: int, nm: String) -> void:
+func _interact_boss(_x: int, _y: int, nm: String) -> void:
 	if Game.map_id == "m11_web" and not Game.get_flag("ch1_boss_done"):
 		await dlg.play_section("1-8")
 		var res = await field.start_battle(["b_kantokukan"], true, "")
@@ -1352,7 +1352,7 @@ func _interact_boss(x: int, y: int, nm: String) -> void:
 		await _interact_new_map_optional_boss(nm)
 
 
-func _interact_new_map_optional_boss(nm: String) -> void:
+func _interact_new_map_optional_boss(_nm: String) -> void:
 	var specs: Dictionary = {
 		"m12_windfarm": {
 			"boss_id": "b_windfarm", "title": "風を紡ぐ巨車輪", "flag": "sub_opt_windfarm_done",

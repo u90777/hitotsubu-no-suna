@@ -456,7 +456,7 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 	var hp_mult = 1.65 if is_trial else (1.45 if is_hard else 1.0)
 	var stat_mult = 1.25 if is_trial else (1.20 if is_hard else 1.0)
 	var max_hp = maxi(1, int(round(float(ed.get("hp", 30)) * hp_mult)))
-	var hp = maxi(1, max_hp / 2) if weakened else max_hp
+	var hp = maxi(1, int(floor(float(max_hp) / 2.0))) if weakened else max_hp
 	var ename = ("真・" if is_trial else "") + str(ed.get("name", eid))
 	enemies.append({
 		"id": eid,
@@ -1517,8 +1517,8 @@ func _process(delta: float) -> void:
 	_anim_time += delta
 	for i in range(mini(enemies.size(), enemy_nodes.size())):
 		var e: Dictionary = enemies[i]
-		var tr: TextureRect = enemy_nodes[i]["tex"]
-		if tr == null or not is_instance_valid(tr):
+		var en_tex: TextureRect = enemy_nodes[i]["tex"]
+		if en_tex == null or not is_instance_valid(en_tex):
 			continue
 		if e["hp"] <= 0:
 			continue
@@ -1527,12 +1527,12 @@ func _process(delta: float) -> void:
 			ht = maxf(0.0, ht - delta)
 			_enemy_hit_timers[i] = ht
 			var shake_x = sin(ht * 95.0) * 5.0 * (ht / 0.24)
-			tr.position.x = shake_x
-			tr.modulate = Color(1.6, 0.55, 0.55, 1.0) if ht > 0.06 else Color.WHITE
+			en_tex.position.x = shake_x
+			en_tex.modulate = Color(1.6, 0.55, 0.55, 1.0) if ht > 0.06 else Color.WHITE
 		else:
-			tr.position.x = 0.0
+			en_tex.position.x = 0.0
 			var bob = sin(_anim_time * 2.4 + float(i) * 1.3) * 2.2
-			tr.position.y = bob
+			en_tex.position.y = bob
 			tr.modulate = Color.WHITE
 	if phase != Phase.END and Input.is_action_just_pressed("battle_auto"):
 		_toggle_auto_battle()
@@ -1978,12 +1978,12 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 	# Support / Heal / Buff / Cure skills
 	if not is_enemy_target and kind in ["heal", "buff", "cure", "revive"]:
 		var targets: Array = [a] if tgt_mode == "self" else (allies if tgt_mode in ["ally_all", "all_allies"] else [allies[clampi(target_idx, 0, allies.size() - 1)]])
-		var msgs: Array = ["%s の %s！" % [a["name"], sk["name"]]]
+		var sup_msgs: Array = ["%s の %s！" % [a["name"], sk["name"]]]
 		for ta in targets:
 			if extra.has("revive_hp_ratio") and ta["hp"] <= 0:
 				ta["hp"] = maxi(1, int(round(float(ta["max_hp"]) * float(extra["revive_hp_ratio"]))))
 				ta["statuses"].clear()
-				msgs.append("%s が めを さました！" % ta["name"])
+				sup_msgs.append("%s が めを さました！" % ta["name"])
 				_try_party_quote("ねむりから おきた", ta["id"])
 				AudioManager.play_se("se_heal")
 			elif ta["hp"] > 0:
@@ -1991,12 +1991,12 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 					var h_mult = 1.3 if (a["id"] == "kami" and a["kami_form"] == "light") else 1.0
 					var heal = int(round(float(_eff_stat(a, "spr")) * (float(sk["power"]) / 100.0) * 1.5 * randf_range(0.95, 1.05) * h_mult))
 					ta["hp"] = mini(ta["max_hp"], ta["hp"] + maxi(1, heal))
-					msgs.append("%s の いのちが %d もどった。" % [ta["name"], heal])
+					sup_msgs.append("%s の いのちが %d もどった。" % [ta["name"], heal])
 					AudioManager.play_se("se_heal")
 				elif extra.has("heal_ratio"):
 					var heal = maxi(1, int(round(float(ta["max_hp"]) * float(extra["heal_ratio"]))))
 					ta["hp"] = mini(ta["max_hp"], ta["hp"] + heal)
-					msgs.append("%s の いのちが %d もどった。" % [ta["name"], heal])
+					sup_msgs.append("%s の いのちが %d もどった。" % [ta["name"], heal])
 					AudioManager.play_se("se_heal")
 				var turns = int(extra.get("turns", 3))
 				for stat_k in ["atk", "def", "spr", "spd"]:
@@ -2013,7 +2013,7 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 					ta["regen_turns"] = turns
 				if extra.has("cure"):
 					_cure_statuses(ta, extra["cure"])
-		await _show_log("\n".join(msgs))
+		await _show_log("\n".join(sup_msgs))
 		if extra.has("extra_action_chance") and randf() < float(extra["extra_action_chance"]):
 			a["double_action_next"] = true
 			await _show_log("%s は もういちど うごける きざし！" % a["name"])
@@ -2184,11 +2184,11 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 			cr += 20.0
 		cr += float(eff.get("crit_add", 0))
 		if a["id"] == "beni":
-			cr += float(int(Game.rage / 10))
+			cr += float(int(floor(float(Game.rage) / 10.0)))
 			if a["tendo_turns"] > 0:
 				cr += float(Data.battle_constants.get("rage", {}).get("tendo_crit_add", 25))
 		elif a["id"] == "rou":
-			cr += float(int(Game.rou_rage / 10))
+			cr += float(int(floor(float(Game.rou_rage) / 10.0)))
 		cr = clampf(cr, 0.0, float(crit_cap))
 		crit = (randf() * 100.0) < cr
 

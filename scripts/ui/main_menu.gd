@@ -302,10 +302,10 @@ func _render_status_tab() -> void:
 		return
 
 	for i in range(Game.party.size()):
-		var m: Dictionary = Game.party[i]
-		var st = Game.get_member_stats(m)
+		var pm: Dictionary = Game.party[i]
+		var pst = Game.get_member_stats(pm)
 		var ci = i
-		_add_row("%s  ゆうかんさ%d  いのち%d/%d" % [Game.get_member_display_name(m["id"]), m["lv"], m["hp"], st["max_hp"]], i == member_idx, func():
+		_add_row("%s  ゆうかんさ%d  いのち%d/%d" % [Game.get_member_display_name(pm["id"]), pm["lv"], pm["hp"], pst["max_hp"]], i == member_idx, func():
 			member_idx = ci
 			_refresh()
 		)
@@ -476,7 +476,7 @@ func _use_field_item(key: String, target_i: int) -> void:
 			for pm in Game.party:
 				var mhp = Game.get_member_stats(pm)["max_hp"]
 				if int(pm["hp"]) <= 0:
-					pm["hp"] = maxi(1, mhp / 2)
+					pm["hp"] = maxi(1, int(floor(float(mhp) / 2.0)))
 					pm["statuses"] = []
 				else:
 					pm["hp"] = mini(mhp, int(pm["hp"]) + int(round(float(mhp) * 0.3)))
@@ -799,15 +799,15 @@ func _render_omen_tab() -> void:
 	if sub_mode == "jukebox":
 		cursor = clampi(cursor, 0, JUKEBOX_TRACKS.size() - 1)
 		for i in range(JUKEBOX_TRACKS.size()):
-			var tr: Array = JUKEBOX_TRACKS[i]
-			var playing_mark = " ♪" if AudioManager.current_bgm_id == str(tr[0]) else ""
+			var track: Array = JUKEBOX_TRACKS[i]
+			var playing_mark = " ♪" if AudioManager.current_bgm_id == str(track[0]) else ""
 			var ci = i
-			_add_row("%s%s" % [tr[1], playing_mark], i == cursor, func():
+			_add_row("%s%s" % [track[1], playing_mark], i == cursor, func():
 				cursor = ci
 				_jukebox_used = true
-				AudioManager.play_bgm(str(tr[0]))
+				AudioManager.play_bgm(str(track[0]))
 				var src_tag: String = "MP3" if AudioManager.current_bgm_source.to_lower().ends_with(".mp3") else "OGG"
-				status_msg.text = "♪ 再生中：%s（%s / %s）" % [tr[1], tr[0], src_tag]
+				status_msg.text = "♪ 再生中：%s（%s / %s）" % [track[1], track[0], src_tag]
 				_refresh()
 			)
 		var cur_tr: Array = JUKEBOX_TRACKS[cursor]

@@ -510,7 +510,7 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if nm.contains("床下の男"): return _load_tex("res://art/npcs/npc_underfloor.png")
 			if nm.contains("給金まどぐち"): return _load_tex("res://art/npcs/npc_window.png")
 			if nm.contains("魂") or nm.contains("たましい") or nm.contains("星座"):
-				var s_idx = (absi(x + y / 2) % 4) + 1
+				var s_idx = (absi(x + int(floor(float(y) / 2.0))) % 4) + 1
 				return _load_tex("res://art/npcs/npc_soul_%d.png" % s_idx)
 			# Distinct World Creatures & Objects!
 			if nm.contains("太陽"): return _load_tex("res://art/npcs/npc_moon.png" if Game.is_night else "res://art/npcs/npc_sun.png")
