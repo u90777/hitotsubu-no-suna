@@ -165,16 +165,22 @@
         <p class="download-version" id="release-version">LATEST RELEASE · GODOT 4.8 PROJECT</p>
         <h3 class="download-title">ひとつぶのすな ～こまどりのいかり～</h3>
         <p class="download-note">
-          最新版プロジェクト一式（約 7.75 MiB）を GitHub Releases から直接ダウンロードできます。
-          Android 版 APK を公開した際も、同じく Releases ページから取得できます。
+          Android スマートフォンでそのまま遊べる <strong>APK ファイル</strong>、または PC（Godot 4.8）用の最新プロジェクト ZIP をダウンロードできます。
         </p>
         <div class="download-buttons">
           <a
-            id="btn-download-zip"
+            id="btn-download-apk"
             class="btn btn-primary"
+            href="https://github.com/u90777/hitotsubu-no-suna/releases/latest/download/hitotsubu_no_suna.apk"
+          >
+            Android 版 APK をダウンロード
+          </a>
+          <a
+            id="btn-download-zip"
+            class="btn btn-secondary"
             href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip"
           >
-            最新版 ZIP をダウンロード
+            PC / Godot 用 ZIP をダウンロード
           </a>
           <a
             id="btn-releases-page"
@@ -183,21 +189,12 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            GitHub Releases を開く
-          </a>
-          <a
-            id="btn-repo-page"
-            class="btn btn-secondary"
-            href="https://github.com/u90777/hitotsubu-no-suna"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            リポジトリを見る
+            GitHub Releases 一覧
           </a>
         </div>
         <div class="download-guide">
+          <p><strong>Android での遊び方：</strong>「Android 版 APK をダウンロード」から <code>hitotsubu_no_suna.apk</code> を保存してタップし、インストールしてください（※初回のみ「提供元不明のアプリのインストール」を許可する必要があります）。</p>
           <p><strong>PC での遊び方：</strong>ZIP を解凍し、Godot Engine 4.8 で <code>project.godot</code> を開いて実行（F5）してください。</p>
-          <p><strong>Android での遊び方：</strong>Godot 4.8 の Android プリセットから APK を書き出すか、Releases に公開される APK をインストールしてください。</p>
         </div>
       </div>
     </section>
