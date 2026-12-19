@@ -1953,7 +1953,8 @@ func _execute_round() -> void:
 							if al_h["hp"] > 0:
 								var h_amt = maxi(1, int(round(float(al_h["max_hp"]) * 0.10)))
 								al_h["hp"] = mini(al_h["max_hp"], al_h["hp"] + h_amt)
-						_modify_rage("beni", 6)
+						if allies.size() > 0:
+							_modify_rage(allies[0], 6)
 						_spawn_battle_popup("♪ 大合唱！ 全体HP回復＆いかり+6", Vector2(210, 38), Color(1.0, 0.72, 0.88))
 
 			var repeats = 2 if a["double_action_next"] else 1
