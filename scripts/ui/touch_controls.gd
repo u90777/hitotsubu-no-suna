@@ -104,7 +104,7 @@ func _update_skill_buttons() -> void:
 	if btn_jump != null:
 		btn_jump.visible = Game.can_jump()
 	if btn_gaze != null:
-		btn_gaze.visible = true
+		btn_gaze.visible = Game.can_gaze()
 		var is_g_on = false
 		if Game.active_field != null and Game.active_field.get("_touch_gaze_on") != null:
 			is_g_on = bool(Game.active_field._touch_gaze_on)

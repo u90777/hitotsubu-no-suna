@@ -845,10 +845,10 @@ func _process(delta: float) -> void:
 		open_main_menu()
 		return
 
-	# Gaze (V / Android まなざし): radar pulse works in ALL chapters; hidden paths '?' require Ch3+ can_gaze()
+	# Gaze (V / Android まなざし): unlocked after Kami joins (Game.can_gaze())
 	if _gaze_radar_cd > 0.0:
 		_gaze_radar_cd = maxf(0.0, _gaze_radar_cd - delta)
-	if Input.is_action_just_pressed("gaze") and _gaze_radar_cd <= 0.0:
+	if Game.can_gaze() and Input.is_action_just_pressed("gaze") and _gaze_radar_cd <= 0.0:
 		_gaze_radar_cd = 1.4
 		AudioManager.play_se("se_gaze_on")
 		_trigger_gaze_radar()
@@ -2112,15 +2112,16 @@ func _update_guide_butterfly(delta: float) -> void:
 
 
 func toggle_touch_gaze() -> void:
+	if not Game.can_gaze():
+		return
 	AudioManager.play_se("se_gaze_on")
 	_trigger_gaze_radar()
-	if Game.can_gaze():
-		_touch_gaze_on = not _touch_gaze_on
-		gaze_active = _touch_gaze_on
-		gaze_overlay.visible = gaze_active
-		map_renderer.gaze_active = gaze_active
-		map_renderer.queue_redraw()
-		_update_hud()
+	_touch_gaze_on = not _touch_gaze_on
+	gaze_active = _touch_gaze_on
+	gaze_overlay.visible = gaze_active
+	map_renderer.gaze_active = gaze_active
+	map_renderer.queue_redraw()
+	_update_hud()
 
 
 func _get_world_collect_progress() -> Dictionary:

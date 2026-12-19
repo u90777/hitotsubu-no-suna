@@ -1,10 +1,10 @@
 {
-  "version": "20261219-171319",
-  "updated_at": "2026-12-19T17:13:19Z",
+  "version": "20261219-171430",
+  "updated_at": "2026-12-19T17:14:30Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "f5f4adf3803c94b4c933926fe1485052c6f065e008be7f7f05a5ce74ffbb7063",
-      "size": 619728
+      "sha256": "8b6356ad9f5e11f61dc59e3c4a099d8f6256fb4cbd270839a8a049e711a25721",
+      "size": 619712
     },
     "data/battle_constants.json": {
       "sha256": "a1ecb1ddbee9003b86906a361f3b9e7ed12c34108035de827a9639cb20620098",
