@@ -1005,7 +1005,7 @@ func _render_zukan_tab() -> void:
 				{"cat": "summary", "name": "総合達成率：%.1f%%" % float(comp["pct"]), "cur": 0, "max": 0},
 				{"cat": "babes", "name": "なみだのみどりご", "cur": int(comp["babes"]), "max": 12},
 				{"cat": "poems", "name": "よげんのしょ（詩句）", "cur": int(comp["poems"]), "max": Data.poem_lines_list.size()},
-				{"cat": "books", "name": "ほんだな（本）", "cur": int(comp["books"]), "max": int(comp.get("books_max", 32))},
+				{"cat": "books", "name": "ほんだな（本）", "cur": int(comp["books"]), "max": int(comp.get("books_max", 33))},
 				{"cat": "enemies", "name": "ぞうぶつろく（敵）", "cur": int(comp["enemies"]), "max": int(comp.get("enemies_max", 68))},
 				{"cat": "oddities", "name": "ふしぎ図鑑（奇物）", "cur": int(comp["oddities"]), "max": int(comp.get("oddities_max", 40))},
 				{"cat": "equips", "name": "概念（装備）", "cur": int(comp["equips"]), "max": int(comp["equips_max"])},

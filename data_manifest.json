@@ -1,9 +1,9 @@
 {
-  "version": "20261219-152851",
-  "updated_at": "2026-12-19T15:28:51Z",
+  "version": "20261219-153150",
+  "updated_at": "2026-12-19T15:31:50Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "09d082fd3b7bc197d1891c757949011ae7324687c100b014e44af66dfd4c52aa",
+      "sha256": "34625e6af1492bb8ed7130ba7456b9d10a08fb2c9eddf27e688201e098a6fc6f",
       "size": 609360
     },
     "data/battle_constants.json": {
@@ -11,8 +11,8 @@
       "size": 2212
     },
     "data/books.json": {
-      "sha256": "fbcdde0e73431abd805febe622df3e26fd33ba96cd91f81009c18527c4598e1f",
-      "size": 133500
+      "sha256": "c8b26cd32b414ac67889d211af6e70dc999c216f1d132b837a0568761fd3654b",
+      "size": 146650
     },
     "data/characters.json": {
       "sha256": "a50c4c1bb4c4b7168d81025bc9ea92463d87a8071aaa9426a903cb967c488e37",
@@ -55,8 +55,8 @@
       "size": 22551
     },
     "data/maps.json": {
-      "sha256": "dbab6afa0646eb867c3423f07393eb33ffb06271f098a4c8b43279a343d31204",
-      "size": 150921
+      "sha256": "c48f4263e49c5f69397cb32666a5367d103cca460db86e4fc529d2a24c4332cc",
+      "size": 151098
     },
     "data/nonsense_signs.json": {
       "sha256": "cc45dd936feceb7d0a5454c54118c171fbf74c47a14bab017ff5909c83f4dfd3",

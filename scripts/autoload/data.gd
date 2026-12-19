@@ -356,7 +356,7 @@ func _verify_counts() -> bool:
 		"nonsense_signs": [nonsense_signs.size(), 38],
 		"subevents": [subevents.size(), 18],
 		"maps": [maps.size(), 21],
-		"books": [books.size(), 32],
+		"books": [books.size(), 33],
 		"oddities": [oddities.size(), 40],
 		"treadmills": [treadmills.get("machines", []).size(), 3],
 	}
