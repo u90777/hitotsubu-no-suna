@@ -10,6 +10,7 @@ const WALK_SPEED = 80.0
 const DASH_MULT = 1.6
 
 var map_renderer: MapRenderer
+var boss_sanctuary_fx: Node2D
 var objects_layer: Node2D
 var actors_layer: Node2D
 var fx_layer: Node2D
@@ -101,6 +102,13 @@ func _build_scene_tree() -> void:
 	map_renderer = MapRenderer.new()
 	map_renderer.name = "MapRenderer"
 	add_child(map_renderer)
+
+	if ResourceLoader.exists("res://scripts/field/boss_sanctuary_fx.gd"):
+		var bfx_script: Script = load("res://scripts/field/boss_sanctuary_fx.gd")
+		boss_sanctuary_fx = Node2D.new()
+		boss_sanctuary_fx.name = "BossSanctuaryFX"
+		boss_sanctuary_fx.set_script(bfx_script)
+		add_child(boss_sanctuary_fx)
 
 	objects_layer = Node2D.new()
 	objects_layer.name = "ObjectsLayer"
@@ -284,6 +292,8 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	Game.release_all_movement_inputs()
 	Game.map_id = mid
 	map_renderer.setup(mid)
+	if boss_sanctuary_fx != null and boss_sanctuary_fx.has_method("setup"):
+		boss_sanctuary_fx.setup(mid)
 	player_pos = Vector2(spawn_tile.x * TILE + 8, spawn_tile.y * TILE + 8)
 	last_tile = spawn_tile
 	Game.player_tile = spawn_tile
