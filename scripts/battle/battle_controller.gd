@@ -1663,21 +1663,25 @@ func _select_root(idx: int) -> void:
 	AudioManager.play_se("se_ok")
 	if cid == "kanjou":
 		var learned = Game.get_member_kanjou(a["id"])
-		pending_group_list.clear()
-		for fam in Data.skill_rules.get("menu", {}).get("families", []):
-			if learned.any(func(k): return k["family"] == fam):
-				pending_group_list.append(fam)
-		sub_cursor = 0
-		menu_depth = 1
+		pending_skill_list.clear()
+		var fam_order: Array = Data.skill_rules.get("menu", {}).get("families", [])
+		for fam in fam_order:
+			for k in learned:
+				if str(k.get("family", "")) == str(fam):
+					pending_skill_list.append(k)
+		for k in learned:
+			if not pending_skill_list.has(k):
+				pending_skill_list.append(k)
+		skill_cursor = 0
+		menu_depth = 2
 		_rebuild_cmd_menu()
 	elif cid == "uta":
 		var learned = Game.get_member_uta(a["id"])
-		pending_group_list.clear()
+		pending_skill_list.clear()
 		for u in learned:
-			if not pending_group_list.has(u["genre"]):
-				pending_group_list.append(u["genre"])
-		sub_cursor = 0
-		menu_depth = 1
+			pending_skill_list.append(u)
+		skill_cursor = 0
+		menu_depth = 2
 		_rebuild_cmd_menu()
 	elif cid == "guard":
 		sub_cursor = 0
@@ -1698,10 +1702,18 @@ func _select_root(idx: int) -> void:
 		menu_depth = 1
 		_rebuild_cmd_menu()
 	elif cid == "gaze":
+		var living_cnt = 0
+		for e in enemies:
+			if e["hp"] > 0:
+				living_cnt += 1
 		target_is_ally = false
 		target_cursor = _first_living_enemy()
-		menu_depth = 3
-		_rebuild_cmd_menu()
+		if living_cnt <= 1:
+			queued_actions[input_member_idx] = {"type": "gaze", "target_idx": target_cursor}
+			_advance_input_member()
+		else:
+			menu_depth = 3
+			_rebuild_cmd_menu()
 	elif cid == "flee":
 		queued_actions[input_member_idx] = {"type": "flee"}
 		_advance_input_member()
@@ -1769,10 +1781,18 @@ func _select_skill(idx: int) -> void:
 		menu_depth = 3
 		_rebuild_cmd_menu()
 	else:
+		var living_cnt = 0
+		for e in enemies:
+			if e["hp"] > 0:
+				living_cnt += 1
 		target_is_ally = false
 		target_cursor = _first_living_enemy()
-		menu_depth = 3
-		_rebuild_cmd_menu()
+		if living_cnt <= 1:
+			queued_actions[input_member_idx] = {"type": pending_cmd_type, "skill": sk, "target_idx": target_cursor}
+			_advance_input_member()
+		else:
+			menu_depth = 3
+			_rebuild_cmd_menu()
 
 
 func _cycle_target(dir_i: int) -> void:
