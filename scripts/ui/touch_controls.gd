@@ -53,9 +53,14 @@ func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
+	_force_release_all()
 	_update_visibility()
 	Game.input_device_changed.connect(func(_d): _update_visibility())
 	Game.state_changed.connect(_on_state_changed)
+
+
+func _exit_tree() -> void:
+	_force_release_all()
 
 
 func _notification(what: int) -> void:
@@ -383,10 +388,12 @@ func _force_release_all() -> void:
 	stick_active = false
 	stick_touch_id = -1
 	_using_mouse_sim = false
+	_active_touches.clear()
+	_ok_tap_timer = 0.0
 	for a in ["move_left", "move_right", "move_up", "move_down", "dash"]:
 		_dir_state[a] = false
 		Input.action_release(a)
-	for act in ["jump", "gaze"]:
+	for act in ["jump", "gaze", "ok"]:
 		Input.action_release(act)
 	if idle_hint_lbl != null:
 		idle_hint_lbl.visible = not use_dpad

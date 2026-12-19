@@ -70,6 +70,7 @@ var _active_shop: Node = null
 var _active_book: Node = null
 var _feather_particles: Array = []
 var _portal_cooldown: float = 0.0
+var _warp_input_lock: float = 0.0
 var _ambient_overlay: Control
 var _ambient_particles: Array = []
 var _ambient_time: float = 0.0
@@ -280,12 +281,14 @@ func _load_tex(path: String) -> Texture2D:
 
 
 func load_map(mid: String, spawn_tile: Vector2i) -> void:
+	Game.release_all_movement_inputs()
 	Game.map_id = mid
 	map_renderer.setup(mid)
 	player_pos = Vector2(spawn_tile.x * TILE + 8, spawn_tile.y * TILE + 8)
 	last_tile = spawn_tile
 	Game.player_tile = spawn_tile
 	_portal_cooldown = 0.35
+	_warp_input_lock = 0.16
 	tremor_timer = 0.0
 	tide_timer = 0.0
 	tide_is_low = true
@@ -778,6 +781,8 @@ func _run_post_load_events() -> void:
 func _process(delta: float) -> void:
 	if _portal_cooldown > 0.0:
 		_portal_cooldown -= delta
+	if _warp_input_lock > 0.0:
+		_warp_input_lock -= delta
 	if toast_timer > 0.0:
 		toast_timer -= delta
 		if toast_timer <= 0.0:
@@ -787,7 +792,7 @@ func _process(delta: float) -> void:
 	_update_gimmicks(delta)
 	_update_ambient_fx(delta)
 
-	if Game.in_battle or Game.in_event or Game.in_menu or Game.map_id == "m50_hakoniwa_end":
+	if Game.in_battle or Game.in_event or Game.in_menu or Game.map_id == "m50_hakoniwa_end" or _warp_input_lock > 0.0:
 		interact_prompt_panel.visible = false
 		return
 

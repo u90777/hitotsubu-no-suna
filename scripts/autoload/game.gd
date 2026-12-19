@@ -1228,7 +1228,17 @@ func auto_equip_best(member_id: String) -> String:
 	return "おすすめ概念を そうびした！（%s / %s）" % [n1, n2]
 
 
+func release_all_movement_inputs() -> void:
+	for act in ["move_up", "move_down", "move_left", "move_right", "dash", "jump", "gaze"]:
+		Input.action_release(act)
+	if active_field != null and is_instance_valid(active_field):
+		var tc = active_field.get("touch_controls")
+		if tc != null and is_instance_valid(tc) and tc.has_method("_force_release_all"):
+			tc._force_release_all()
+
+
 func change_to_field(target_map: String, target_pos: Vector2i = Vector2i(-1, -1), auto_event: String = "") -> void:
+	release_all_movement_inputs()
 	map_id = target_map
 	visited_maps[target_map] = true
 	if target_pos.x >= 0 and target_pos.y >= 0:
