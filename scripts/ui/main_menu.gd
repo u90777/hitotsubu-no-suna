@@ -999,29 +999,63 @@ func _render_zukan_tab() -> void:
 					]
 		6: # やりこみ達成率
 			var comp = Game.get_completion_summary()
-			var tr_rows = [
-				"総合達成率：%.1f%%" % float(comp["pct"]),
-				"なみだのみどりご：%d／12" % int(comp["babes"]),
-				"よげんのしょ（詩句）：%d／%d" % [int(comp["poems"]), Data.poem_lines_list.size()],
-				"ほんだな（本）：%d／%d" % [int(comp["books"]), int(comp.get("books_max", 32))],
-				"ぞうぶつろく（敵）：%d／%d" % [int(comp["enemies"]), int(comp.get("enemies_max", 28))],
-				"ふしぎ図鑑（奇物）：%d／%d" % [int(comp["oddities"]), int(comp.get("oddities_max", 40))],
-				"概念（装備）：%d／%d" % [int(comp["equips"]), int(comp["equips_max"])],
-				"サイドクエスト：%d／%d" % [int(comp["subs"]), int(comp.get("subs_max", 19))],
-				"とりのすの試練（真ボス・連戦）：%d／%d" % [int(comp["trials"]), int(comp.get("trials_max", 6))],
+			var sign_cur: int = Game.get_sign_count()
+			var sign_max: int = Data.nonsense_signs_list.size()
+			var cat_defs: Array = [
+				{"cat": "summary", "name": "総合達成率：%.1f%%" % float(comp["pct"]), "cur": 0, "max": 0},
+				{"cat": "babes", "name": "なみだのみどりご", "cur": int(comp["babes"]), "max": 12},
+				{"cat": "poems", "name": "よげんのしょ（詩句）", "cur": int(comp["poems"]), "max": Data.poem_lines_list.size()},
+				{"cat": "books", "name": "ほんだな（本）", "cur": int(comp["books"]), "max": int(comp.get("books_max", 32))},
+				{"cat": "enemies", "name": "ぞうぶつろく（敵）", "cur": int(comp["enemies"]), "max": int(comp.get("enemies_max", 68))},
+				{"cat": "oddities", "name": "ふしぎ図鑑（奇物）", "cur": int(comp["oddities"]), "max": int(comp.get("oddities_max", 40))},
+				{"cat": "equips", "name": "概念（装備）", "cur": int(comp["equips"]), "max": int(comp["equips_max"])},
+				{"cat": "signs", "name": "意味のない看板", "cur": sign_cur, "max": sign_max},
+				{"cat": "subs", "name": "サイドクエスト", "cur": int(comp["subs"]), "max": int(comp.get("subs_max", 25))},
+				{"cat": "trials", "name": "とりのすの試練（真ボス・連戦）", "cur": int(comp["trials"]), "max": int(comp.get("trials_max", 15))},
 			]
-			cursor = clampi(cursor, 0, tr_rows.size() - 1)
-			for i in range(tr_rows.size()):
+			cursor = clampi(cursor, 0, cat_defs.size() - 1)
+			for i in range(cat_defs.size()):
+				var cd: Dictionary = cat_defs[i]
+				var row_lbl: String = str(cd["name"])
+				if str(cd["cat"]) != "summary":
+					var cc: int = int(cd["cur"])
+					var cm: int = int(cd["max"])
+					var badge: String = ""
+					if cm > 0 and cc >= cm:
+						badge = " ★完"
+					elif cm > 0 and cc * 10 >= cm * 9:
+						badge = " [90%ヒント!]"
+					row_lbl = "%s：%d／%d%s" % [str(cd["name"]), cc, cm, badge]
 				var ci = i
-				_add_row(tr_rows[i], i == cursor, func():
+				_add_row(row_lbl, i == cursor, func():
 					cursor = ci
 					_refresh()
 				)
-			var hm_txt = "ON（敵強化・報酬1.5倍）" if bool(Game.settings.get("hard_mode", false)) else "OFF（ふつう）"
-			var ng_txt = "%d周目" % (Game.ng_plus_cycle + 1)
-			right_label.text = "【スナノヨ やりこみ記録】\n総合達成率：%.1f%%\n周回：%s\nてごわいせかい：%s\n\n■ とりのすの試練\nとりのす から 強化版ボス（真・監督官 / 真・皇帝 / 真・疑う者 / 真・ヤルダバオト）や「四つの手の連戦」に 挑めます！\n■ マップ移動\nとりのす から 過去の章のマップへ いつでも もどれます。" % [
-				float(comp["pct"]), ng_txt, hm_txt
-			]
+			var sel_cd: Dictionary = cat_defs[cursor]
+			if str(sel_cd["cat"]) == "summary":
+				var hm_txt = "ON（敵強化・報酬1.5倍）" if bool(Game.settings.get("hard_mode", false)) else "OFF（ふつう）"
+				var ng_txt = "%d周目" % (Game.ng_plus_cycle + 1)
+				right_label.text = "【スナノヨ やりこみ記録】\n総合達成率：%.1f%%\n周回：%s\nてごわいせかい：%s\n\n■ 90%%達成・残り場所ガイド\n各項目を 9割（90%%）以上 集めると、その項目を選んだときに 残りの未収集アイテムの 正確な場所・座標が すべて表示されます！\n\n■ とりのすの試練\nとりのす から 全14体の真ボスや「四つの手の連戦」に 挑めます。" % [
+					float(comp["pct"]), ng_txt, hm_txt
+				]
+			else:
+				var sc_cur: int = int(sel_cd["cur"])
+				var sc_max: int = int(sel_cd["max"])
+				var pct_cat: float = (float(sc_cur) / float(maxi(1, sc_max))) * 100.0
+				var req_90: int = int(ceil(float(sc_max) * 0.9))
+				if sc_cur >= sc_max:
+					right_label.text = "【%s】%d／%d（100%%）\n\n★ 完全コンプリート達成！おめでとうございます！" % [str(sel_cd["name"]), sc_cur, sc_max]
+				elif sc_cur * 10 >= sc_max * 9:
+					var hints: Array = Game.get_remaining_hints(str(sel_cd["cat"]))
+					var body_h: String = "\n".join(hints) if hints.size() > 0 else "（残り項目なし）"
+					right_label.text = "【%s】%d／%d（%.1f%%）\n★ 90%%達成ボーナス：残りの場所ガイド解放！\n（※ホイール・▲▼・PgUp/PgDnでスクロール）\n\n%s" % [
+						str(sel_cd["name"]), sc_cur, sc_max, pct_cat, body_h
+					]
+				else:
+					var need_more: int = maxi(1, req_90 - sc_cur)
+					right_label.text = "【%s】%d／%d（%.1f%%）\n\n90%%（%d個）以上 集めると、残りの 未収集アイテムが どこにあるか 正確な場所・座標が 表示されます。\n（あと %d個で 残り場所ガイド解放！）" % [
+						str(sel_cd["name"]), sc_cur, sc_max, pct_cat, req_90, need_more
+					]
 
 
 func _open_book_from_menu(book_id: String) -> void:

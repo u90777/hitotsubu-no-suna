@@ -1497,3 +1497,110 @@ func debug_apply_story_stage(stage_idx: int) -> String:
 		debug_unlock_all_maps()
 	state_changed.emit()
 	return str(names[idx])
+
+
+# =========================================================
+# 90% COMPLETION REMAINING LOCATION GUIDE
+# =========================================================
+func _fmt_map_pos(mid: String, x: int, y: int) -> String:
+	var mname: String = SaveManager.get_map_display_name(mid) if SaveManager else mid
+	if x >= 0 and y >= 0:
+		return "%s (%d, %d)" % [mname, x, y]
+	return mname
+
+
+func get_remaining_hints(category: String) -> Array:
+	var out: Array = []
+	match category:
+		"babes":
+			var babe_defs: Array = [
+				{"flag": "babe_m10_2", "label": "野の花の草原 (6, 10) の大きな花を調べる"},
+				{"flag": "babe_m11_1", "label": "糸の作業所 (12, 14)"},
+				{"flag": "babe_m20_2", "label": "震える鳩舎2階 (4, 46) 鳩がいない部屋"},
+				{"flag": "babe_m21_1", "label": "地底 (4, 20) 西の暗がり"},
+				{"flag": "babe_m21_2", "label": "地底 (8, 11) まどぐちの裏"},
+				{"flag": "babe_m30_1", "label": "天国の門 (17, 14) 犬の骨の山"},
+				{"flag": "babe_m30_2", "label": "天国の門 (23, 14) 猫の寝床"},
+				{"flag": "babe_m31_1", "label": "光と影の回廊 (8, 28) 星が消えた場所"},
+				{"flag": "babe_m31_2", "label": "光と影の回廊 (60, 28) 柱の影"},
+				{"flag": "babe_m40_1", "label": "天の岸辺 (30, 27) 波が引いたときだけ見える"},
+				{"flag": "babe_sub_s2", "label": "野の花の草原：花を3つ調べるサブイベント"},
+				{"flag": "babe_sub_s7", "label": "震える鳩舎：鳩たちに話しかけるサブイベント"},
+			]
+			for bd in babe_defs:
+				if not bool(get_flag(str(bd["flag"]))):
+					out.append("・%s" % str(bd["label"]))
+		"poems":
+			for p in Data.poem_lines_list:
+				if not bool(get_flag(str(p["id"]))):
+					var pos: Array = p.get("pos", [-1, -1])
+					var px: int = int(pos[0]) if pos.size() >= 2 else -1
+					var py: int = int(pos[1]) if pos.size() >= 2 else -1
+					out.append("・詩句「%s…」 → %s" % [str(p.get("ja", "")).substr(0, 14), _fmt_map_pos(str(p.get("map", "")), px, py)])
+		"books":
+			for b in Data.books_list:
+				if not bool(get_flag(str(b.get("flag", "")))):
+					var pos: Array = b.get("pos", [-1, -1])
+					var px: int = int(pos[0]) if pos.size() >= 2 else -1
+					var py: int = int(pos[1]) if pos.size() >= 2 else -1
+					out.append("・『%s』 → %s" % [str(b.get("title", "")), _fmt_map_pos(str(b.get("map", "")), px, py)])
+		"enemies":
+			for e in Data.get_zukan_enemies():
+				var zid: String = str(e.get("zukan_id", e["id"]))
+				if not zukan_enemies_defeated.has(zid):
+					var orig: String = str(e.get("origin", "各地"))
+					out.append("・%s → %s" % [str(e.get("name", zid)), orig])
+		"oddities":
+			for o in Data.oddities_list:
+				if not is_oddity_found(str(o["id"])):
+					var pos: Array = o.get("pos", [-1, -1])
+					var px: int = int(pos[0]) if pos.size() >= 2 else -1
+					var py: int = int(pos[1]) if pos.size() >= 2 else -1
+					out.append("・%s → %s" % [str(o.get("name", "")), _fmt_map_pos(str(o.get("map", "")), px, py)])
+		"equips":
+			for eq in Data.equipment_list:
+				var fl: String = str(eq.get("flag", eq["id"]))
+				if not bool(get_flag(fl)):
+					var wh: String = str(eq.get("where", "探索で入手"))
+					out.append("・%s → %s" % [str(eq.get("name", "")), wh])
+		"signs":
+			for s in Data.nonsense_signs_list:
+				if not bool(get_flag("sign_" + str(s["id"]))):
+					var pos: Array = s.get("pos", [-1, -1])
+					var px: int = int(pos[0]) if pos.size() >= 2 else -1
+					var py: int = int(pos[1]) if pos.size() >= 2 else -1
+					out.append("・看板 #%s → %s" % [str(s.get("id", "")), _fmt_map_pos(str(s.get("map", "")), px, py)])
+		"subs":
+			for sb in Data.subevents_list:
+				if not bool(get_flag(str(sb.get("flag", "")))):
+					var mnm: String = SaveManager.get_map_display_name(str(sb.get("map", ""))) if SaveManager else str(sb.get("map", ""))
+					out.append("・%s → %s" % [str(sb.get("title", "")), mnm])
+			if not bool(get_flag("sub_kouhaku_done")):
+				out.append("・紅白歌合戦 → とりのすワープ『特別会場：紅白歌合戦会場』")
+			var opt_bosses: Array = [
+				["sub_opt_windfarm_done", "風を紡ぐ巨車輪", "風車の丘 (64, 37)"],
+				["sub_opt_greenhouse_done", "枯れぬ温室の女王", "ガラスの温室 (38, 32)"],
+				["sub_opt_belltower_done", "舌なき大鐘の守人", "さびた鐘楼 (40, 40)"],
+				["sub_opt_observatory_done", "逆天の星読み師", "まばたきの天文台 (9, 29)"],
+				["sub_opt_lighthouse_done", "果ての黒灯守", "果ての灯台 (59, 26)"],
+				["sub_opt_sunken_choir_done", "沈んだ聖歌隊の長", "沈んだ聖歌隊の島 (14, 31)"],
+			]
+			for ob in opt_bosses:
+				if not bool(get_flag(str(ob[0]))):
+					out.append("・任意ボス：%s → %s" % [str(ob[1]), str(ob[2])])
+		"trials":
+			var tr_defs: Array = [
+				["trial_kantokukan", "真・鞭を持つ監督官"], ["trial_koutei", "真・月桂冠の皇帝"],
+				["trial_utagau", "真・疑う者"], ["trial_yaldabaoth", "真・ヤルダバオト"],
+				["trial_kinnokezume", "真・金の蹴爪"], ["trial_shusendo", "真・守銭奴のふくろ"],
+				["trial_tenbin", "真・記憶を量る天秤"], ["trial_archetype", "真・名もなき製作者の影"],
+				["trial_windfarm", "真・風を紡ぐ巨車輪"], ["trial_greenhouse", "真・枯れぬ温室の女王"],
+				["trial_belltower", "真・舌なき大鐘の守人"], ["trial_observatory", "真・逆天の星読み師"],
+				["trial_lighthouse", "真・果ての黒灯守"], ["trial_sunken_choir", "真・沈んだ聖歌隊の長"],
+				["trial_boss_rush", "四つの手の連戦（ボスラッシュ）"],
+			]
+			for td in tr_defs:
+				if not bool(get_flag(str(td[0]))):
+					out.append("・%s → とりのすの試練（本編で撃破後に解放）" % str(td[1]))
+	return out
+
