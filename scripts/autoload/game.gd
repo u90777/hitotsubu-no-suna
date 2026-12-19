@@ -71,6 +71,8 @@ var settings: Dictionary = {
 	"auto_battle": false, # おまかせ あらがい（自動戦闘 ON/OFF）
 	"touch_mode": "auto", # ぷにこんタッチ操作 ("auto" / "on" / "off")
 	"battle_bgm_mode": "battle", # 戦闘時BGM ("battle" / "boss_only" / "field")
+	"debug_mode": false, # デバッグモード (はこにわのふうせん 1776)
+	"debug_no_encounter": false, # エンカウント無効化 (デバッグ用)
 	"keybinds": {
 		"ok": KEY_Z,
 		"cancel": KEY_X,
@@ -1376,4 +1378,122 @@ func from_save_dict(d: Dictionary) -> void:
 	for m in party:
 		sync_member_skills(m)
 	roll_next_encounter_steps()
+
+
+# =========================================================
+# DEBUG MODE HELPERS (Unlocked via Hakoniwa Balloon: 1776)
+# =========================================================
+func debug_set_party_level(new_lv: int) -> int:
+	var lv_cap: int = int(Data.battle_constants.get("level_cap", 60))
+	var clamped: int = clampi(new_lv, 1, lv_cap)
+	for m in party:
+		m["lv"] = clamped
+		m["exp"] = 0
+		sync_member_skills(m)
+		var st = get_member_stats(m)
+		m["hp"] = st["max_hp"]
 	state_changed.emit()
+	return clamped
+
+
+func debug_recruit_all_party() -> void:
+	for cid in ["rou", "koorogi", "kami"]:
+		if not has_party_member(cid):
+			add_party_member(cid)
+	state_changed.emit()
+
+
+func debug_unlock_all_maps() -> void:
+	for mid in Data.maps.keys():
+		visited_maps[str(mid)] = true
+	state_changed.emit()
+
+
+func debug_unlock_all_equips() -> void:
+	for eq in Data.equipment_list:
+		grant_equip(str(eq["id"]))
+	state_changed.emit()
+
+
+func debug_unlock_all_zukan_and_books() -> void:
+	for b in Data.books_list:
+		flags[str(b.get("flag", b["id"] + "_read"))] = true
+	for o in Data.oddities_list:
+		var cflag: String = str(o.get("count_flag", "nonsense_" + str(o["id"]) + "_count"))
+		if int(flags.get(cflag, 0)) <= 0:
+			flags[cflag] = 1
+	for e in Data.enemies_list:
+		var zid: String = str(e.get("zukan_id", e["id"]))
+		zukan_enemies_defeated[zid] = true
+		zukan_enemies_scanned[zid] = true
+	state_changed.emit()
+
+
+func debug_apply_story_stage(stage_idx: int) -> String:
+	var names: Array = [
+		"序章（はこにわ）",
+		"第1章開始（プロレ加入）",
+		"第1章クリア（第2章へ）",
+		"第2章クリア（第3章・なめくじ加入）",
+		"第3章クリア（終章・神加入）",
+		"終章・ヤルダバオト解放（鳥籠の敵7種撃破）",
+		"本編クリア（外伝・砂粒の底解放）",
+		"全イベント・全マップ・全ボス解放",
+	]
+	var idx: int = clampi(stage_idx, 0, names.size() - 1)
+	if idx >= 1:
+		chapter = maxi(chapter, 1)
+		flags["prologue_done"] = true
+		flags["prologue_intro_seen"] = true
+		flags["ch1_intro_seen"] = true
+		flags["ch1_rou_joined"] = true
+		if not has_party_member("rou"):
+			add_party_member("rou")
+		visited_maps["m10_meadow"] = true
+		visited_maps["m11_web"] = true
+	if idx >= 2:
+		chapter = maxi(chapter, 2)
+		flags["ch1_boss_done"] = true
+		flags["ch2_intro_seen"] = true
+		visited_maps["m20_dovecote_1f"] = true
+		visited_maps["m20_dovecote_2f"] = true
+		visited_maps["m21_hell"] = true
+	if idx >= 3:
+		chapter = maxi(chapter, 3)
+		flags["ch2_tendo_done"] = true
+		flags["ch2_boss_done"] = true
+		flags["ch3_intro_seen"] = true
+		flags["ch2_koorogi_joined"] = true
+		if not has_party_member("koorogi"):
+			add_party_member("koorogi")
+		visited_maps["m30_gate"] = true
+		visited_maps["m31_corridor"] = true
+		visited_maps["m32_throne"] = true
+	if idx >= 4:
+		chapter = maxi(chapter, 4)
+		flags["ch3_gate_open"] = true
+		flags["ch3_boss_done"] = true
+		flags["ch4_intro_seen"] = true
+		flags["ch3_kami_joined"] = true
+		if not has_party_member("kami"):
+			add_party_member("kami")
+		visited_maps["m40_shore"] = true
+		visited_maps["m41_lighthouse"] = true
+		visited_maps["m42_sunken_choir"] = true
+		visited_maps["m43_cage_rim"] = true
+	if idx >= 5:
+		flags["ch4_hibari_talked"] = true
+		for reid in ["e_rim_bar", "e_rim_eye", "e_rim_feather", "e_rim_key", "e_rim_wind", "e_rim_chorus", "e_rim_scrap"]:
+			zukan_enemies_defeated[reid] = true
+	if idx >= 6:
+		chapter = maxi(chapter, 5)
+		flags["ch4_boss_done"] = true
+		flags["game_cleared"] = true
+		flags["ch5_intro_seen"] = true
+		visited_maps["m60_sunanosoko"] = true
+	if idx >= 7:
+		flags["post_tenbin_done"] = true
+		flags["post_archetype_done"] = true
+		debug_unlock_all_maps()
+	state_changed.emit()
+	return str(names[idx])

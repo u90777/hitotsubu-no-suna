@@ -569,6 +569,19 @@
       },
       "flag": "eq_kago_fuchi",
       "from_poem": false
+    },
+    {
+      "id": "eq_super_trotsky_pickaxe",
+      "name": "スーパートロツキーピッケル",
+      "desc": "くちばし+2500・きざし+100（はこにわの ふうせん・1878）",
+      "line": "凍てついた歴史の壁をひと振りで打ち砕く、常識外のピッケル。",
+      "where": "はこにわの「ふうせん」で 1878 を入力",
+      "effect": {
+        "atk": 2500,
+        "luk": 100
+      },
+      "flag": "eq_super_trotsky_pickaxe",
+      "from_poem": false
     }
   ]
 }

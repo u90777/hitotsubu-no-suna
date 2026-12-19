@@ -1075,8 +1075,104 @@ func _do_save(slot: int) -> void:
 	_refresh()
 
 
+var debug_story_stage: int = 1
+
+
 # --- TAB 8: ことわり ---
 func _render_settings_tab() -> void:
+	if sub_mode == "debug":
+		var no_enc: bool = bool(Game.settings.get("debug_no_encounter", false))
+		var cur_lv: int = int(Game.party[0]["lv"]) if Game.party.size() > 0 else 1
+		var lv_cap: int = int(Data.battle_constants.get("level_cap", 60))
+		var stage_names: Array = [
+			"序章（はこにわ）",
+			"第1章開始（プロレ加入）",
+			"第1章クリア（第2章へ）",
+			"第2章クリア（第3章・なめくじ加入）",
+			"第3章クリア（終章・神加入）",
+			"終章・ヤルダバオト解放（鳥籠の敵7種済）",
+			"本編クリア（外伝・砂粒の底解放）",
+			"全イベント・全マップ・全ボス解放",
+		]
+		debug_story_stage = clampi(debug_story_stage, 0, stage_names.size() - 1)
+		var dbg_rows: Array = [
+			"敵エンカウント：%s" % ("OFF（出ない）" if no_enc else "通常（出る）"),
+			"パーティLv：+1（現在 Lv%d / %d）" % [cur_lv, lv_cap],
+			"パーティLv：+5",
+			"パーティLv：-1",
+			"パーティLv：60（最大）にする",
+			"ストーリー進行度選択（←→）：%s" % str(stage_names[debug_story_stage]),
+			"▶ 選択中のストーリー進行度を 適用する",
+			"パーティ全回復（HP全快・異常解除・いかり0）",
+			"びろびろ +10000 ＆ すなつぶ +10",
+			"全仲間を加入（プロレ・なめくじ・神）",
+			"全概念（装備）を解放",
+			"全マップ移動（とりのすワープ）を解放",
+			"全本・全図鑑・全ボス試練を解放",
+			"デバッグモードを OFF にする",
+		]
+		cursor = clampi(cursor, 0, dbg_rows.size() - 1)
+		for i in range(dbg_rows.size()):
+			var ci: int = i
+			_add_row(dbg_rows[i], i == cursor, func():
+				cursor = ci
+				match ci:
+					0:
+						Game.settings["debug_no_encounter"] = not bool(Game.settings.get("debug_no_encounter", false))
+						SaveManager.save_settings()
+						status_msg.text = "エンカウントを %s にしました。" % ("OFF" if bool(Game.settings["debug_no_encounter"]) else "通常")
+					1:
+						var nl = Game.debug_set_party_level(cur_lv + 1)
+						status_msg.text = "全員のレベルを Lv%d に変更しました。" % nl
+					2:
+						var nl2 = Game.debug_set_party_level(cur_lv + 5)
+						status_msg.text = "全員のレベルを Lv%d に変更しました。" % nl2
+					3:
+						var nl3 = Game.debug_set_party_level(cur_lv - 1)
+						status_msg.text = "全員のレベルを Lv%d に変更しました。" % nl3
+					4:
+						var nl4 = Game.debug_set_party_level(lv_cap)
+						status_msg.text = "全員のレベルを最大（Lv%d）にしました。" % nl4
+					5:
+						debug_story_stage = (debug_story_stage + 1) % stage_names.size()
+						status_msg.text = "進行度候補：%s（下の「適用する」で反映）" % str(stage_names[debug_story_stage])
+					6:
+						var applied = Game.debug_apply_story_stage(debug_story_stage)
+						status_msg.text = "進行度を「%s」へ適用しました！" % applied
+					7:
+						Game.heal_party_full(true)
+						Game.rage = 0
+						Game.rou_rage = 0
+						status_msg.text = "パーティを全回復し、いかりを0にしました。"
+					8:
+						Game.birobiro += 10000
+						Game.unspent_sand_grains += 10
+						status_msg.text = "びろびろ +10000・すなつぶ +10 を付与しました。"
+					9:
+						Game.debug_recruit_all_party()
+						status_msg.text = "プロレ・なめくじ・神 を全員仲間にしました。"
+					10:
+						Game.debug_unlock_all_equips()
+						status_msg.text = "すべての概念（装備）を解放しました。"
+					11:
+						Game.debug_unlock_all_maps()
+						status_msg.text = "全21マップへの「とりのすワープ」を解放しました。"
+					12:
+						Game.debug_unlock_all_zukan_and_books()
+						status_msg.text = "全本・全図鑑・全ボス再戦を解放しました。"
+					13:
+						Game.settings["debug_mode"] = false
+						Game.settings["debug_no_encounter"] = false
+						SaveManager.save_settings()
+						sub_mode = ""
+						cursor = 0
+						status_msg.text = "デバッグモードを OFF にしました。"
+				AudioManager.play_se("se_ok")
+				_refresh()
+			)
+		right_label.text = "【★ デバッグメニュー】\nはこにわの ふうせん（1776）で解放された開発・検証用メニューです。\n\n・敵エンカウント ON/OFF\n・パーティLv 自由変更（Lv1〜Lv60）\n・ストーリー進行度の一括切替（仲間・章・ボスフラグ同期）\n・全回復 / びろびろ＆すなつぶ付与 / 全概念・全マップ・全図鑑解放\n\n（※「← もどる／とじる」または X で ことわりへ戻ります）"
+		return
+
 	var sp_names = ["おそい", "ふつう", "はやい"]
 	var sc: int = int(Game.settings["window_scale"])
 	var sc_lbl = "ぜんがめん" if sc == 0 else ("960×540" if sc == 1 else ("1280×720(HD)" if sc == 2 else "1920×1080(FHD)"))
@@ -1102,6 +1198,8 @@ func _render_settings_tab() -> void:
 		"キー：まなざし（%s）" % OS.get_keycode_string(int(kb["gaze"])),
 		"キー：はしる（%s）" % OS.get_keycode_string(int(kb["dash"])),
 	]
+	if bool(Game.settings.get("debug_mode", false)):
+		rows.append("★ デバッグメニューを開く")
 	cursor = clampi(cursor, 0, rows.size() - 1)
 	for i in range(rows.size()):
 		var ci = i
@@ -1132,8 +1230,13 @@ func _render_settings_tab() -> void:
 				SaveManager.save_settings()
 				AudioManager.play_se("se_ok")
 				_refresh()
-			elif ci >= 8:
+			elif ci >= 8 and ci <= 12:
 				_start_rebind(ci)
+			elif ci == 13:
+				sub_mode = "debug"
+				cursor = 0
+				AudioManager.play_se("se_ok")
+				_refresh()
 		)
 	if sub_mode == "rebind":
 		right_label.text = "あたらしい キーを おして ください……\n（Enter と Esc は いつでも つかえます）"
@@ -1289,6 +1392,12 @@ func _handle_left_right(d: int) -> void:
 	elif tab_idx == 7:
 		zukan_sub = (zukan_sub + d + ZUKAN_SUBS.size()) % ZUKAN_SUBS.size()
 		cursor = 0
+	elif tab_idx == 9 and sub_mode == "debug":
+		if cursor == 5:
+			debug_story_stage = (debug_story_stage + d + 8) % 8
+		elif cursor == 1:
+			var cur_lv: int = int(Game.party[0]["lv"]) if Game.party.size() > 0 else 1
+			Game.debug_set_party_level(cur_lv + d)
 	elif tab_idx == 9 and sub_mode == "":
 		match cursor:
 			0: Game.settings["bgm_volume"] = clampf(float(Game.settings["bgm_volume"]) + d * 0.1, 0.0, 1.0)

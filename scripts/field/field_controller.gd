@@ -453,6 +453,7 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				"外側の風が鳴る空き瓶": "odd_x19",
 				"曲がった鉄格子の切れ端": "odd_x20",
 				"紙じゃない草の押し花": "odd_x21",
+				"ふうせん": "obj_balloon",
 			}
 			if custom_odd_map.has(nm):
 				return _load_tex("res://art/oddities/%s.png" % str(custom_odd_map[nm]))
@@ -1055,7 +1056,8 @@ func _on_entered_tile(tile: Vector2i) -> void:
 			return
 
 	# 2. Random encounter step count
-	if Game.can_encounter_on(Game.map_id, tile):
+	var dbg_no_enc: bool = bool(Game.settings.get("debug_mode", false)) and bool(Game.settings.get("debug_no_encounter", false))
+	if not dbg_no_enc and Game.can_encounter_on(Game.map_id, tile):
 		var ch = map_renderer.get_char_at(tile.x, tile.y)
 		var step_val = 0.5 if (Game.map_id == "m10_meadow" and ch == "=") else 1.0
 		half_step_accum += step_val

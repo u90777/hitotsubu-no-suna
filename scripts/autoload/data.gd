@@ -315,7 +315,7 @@ func _verify_counts() -> bool:
 		"uta": [uta.size(), 63],
 		"enemies": [enemies.size(), 68],
 		"items": [items.size(), 39],
-		"equipment": [equipment.size(), 41],
+		"equipment": [equipment.size(), 42],
 		"statuses": [statuses.size(), 7],
 		"poem_lines": [poem_lines.size(), 108],
 		"nonsense_signs": [nonsense_signs.size(), 38],

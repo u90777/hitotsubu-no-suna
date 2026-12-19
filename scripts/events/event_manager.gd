@@ -842,6 +842,40 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 
 
 func _interact_oddity(x: int, y: int, nm: String) -> void:
+	if Game.map_id == "m00_hakoniwa" and nm == "ふうせん":
+		AudioManager.play_se("se_oddity")
+		await dlg.show_message("赤いふうせん", "赤いふうせん が ふわふわ 浮かんでいる。\n糸の さきに 4桁の ダイヤルが ぶらさがっている……。")
+		var pop_script: Script = load("res://scripts/ui/password_popup.gd")
+		var pop: CanvasLayer = CanvasLayer.new()
+		pop.set_script(pop_script)
+		field.add_child(pop)
+		var entered: String = await pop.done
+		pop.queue_free()
+		if entered == "":
+			return
+		if entered == "1878":
+			var is_new_eq: bool = Game.grant_equip("eq_super_trotsky_pickaxe")
+			AudioManager.play_se("se_levelup")
+			if is_new_eq:
+				await dlg.show_message("赤いふうせん", "カチリ、と 異質な 音が 鳴り、ふうせんから 眩い 光が こぼれた！\n★ 秘蔵の概念『スーパートロツキーピッケル』（くちばし+2500・きざし+100）を 手に入れた！")
+			else:
+				await dlg.show_message("赤いふうせん", "『スーパートロツキーピッケル』は すでに 手に入れている。\n（メニューの「概念」から そうび できます）")
+		elif entered == "1776":
+			var next_dbg: bool = not bool(Game.settings.get("debug_mode", false))
+			Game.settings["debug_mode"] = next_dbg
+			if not next_dbg:
+				Game.settings["debug_no_encounter"] = false
+			SaveManager.save_settings()
+			AudioManager.play_se("se_levelup" if next_dbg else "se_cancel")
+			if next_dbg:
+				await dlg.show_message("赤いふうせん", "★ デバッグモードが 有効になりました！\nメニューの「ことわり」→「★ デバッグメニュー」から、エンカウント切替・レベル変更・ストーリー進行度変更・全解放などが つかえます。")
+			else:
+				await dlg.show_message("赤いふうせん", "デバッグモードを OFF に しました。")
+		else:
+			AudioManager.play_se("se_cancel")
+			await dlg.show_message("赤いふうせん", "『%s』……ふうせんは すこし ゆれただけで、なにも おきなかった。" % entered)
+		return
+
 	AudioManager.play_se("se_oddity")
 	# Special mirror for 欲望 in m31 (50, 19)
 	if Game.map_id == "m31_corridor" and x == 50 and y == 19:
@@ -1346,6 +1380,7 @@ func _interact_boss(_x: int, _y: int, nm: String) -> void:
 				{"type": "dialogue", "speaker": "プロレ", "text": "へへっ……腹が 減ったな。地上へ 戻って、うまい 野菜でも 食おうぜ！"},
 				{"type": "dialogue", "speaker": "なめくじ", "text": "ちり。まだまだ 歩き足りないな、ベニ。好きな ところへ 飛んでいこうぜ。"},
 				{"type": "narration", "text": "【外伝クリア！】\n究極の概念「永遠のひと粒」と びろびろ 1500まい を てにいれた！\nとりのすの試練に「真・名もなき製作者の影」が 追加された！"},
+				{"type": "narration", "text": "……舞い落ちた 最後の紙片の 裏に、赤いインクで こう 記されていた。\n\n　　　『 1878 』\n\n（はこにわの「ふうせん」で 入力してみよう）"},
 			]
 			await dlg.play_lines(post_a)
 	else:

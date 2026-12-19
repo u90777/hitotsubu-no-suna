@@ -1,6 +1,6 @@
 {
-  "version": "20261219-130822",
-  "updated_at": "2026-12-19T13:08:22Z",
+  "version": "20261219-131724",
+  "updated_at": "2026-12-19T13:17:24Z",
   "files": {
     "data/battle_constants.json": {
       "sha256": "a1ecb1ddbee9003b86906a361f3b9e7ed12c34108035de827a9639cb20620098",
@@ -35,8 +35,8 @@
       "size": 312
     },
     "data/equipment.json": {
-      "sha256": "87686354791d0c26c377ecc66488defd13ca42e8f5d2022a07ea92d36001b0b1",
-      "size": 18831
+      "sha256": "f8d84e6df32df23e94eba04a88226292317560cf9dcb0249935bc44908a94cb4",
+      "size": 19342
     },
     "data/growth.json": {
       "sha256": "b55f08742e572e6020957b748dbfc8c8425b8d63126b376715c1941a092fe14a",
@@ -51,8 +51,8 @@
       "size": 22551
     },
     "data/maps.json": {
-      "sha256": "96cdb3e1fd01881b7b05360f2a710abe93fd16eb1e08e13c4d3e5a40f57fbd64",
-      "size": 150674
+      "sha256": "23772e0f311831cfffbc674a3c34dc0f2e79f128ff0cd19ceb2d748223d2ad10",
+      "size": 150912
     },
     "data/nonsense_signs.json": {
       "sha256": "cc45dd936feceb7d0a5454c54118c171fbf74c47a14bab017ff5909c83f4dfd3",
