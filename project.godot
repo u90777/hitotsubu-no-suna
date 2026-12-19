@@ -17,11 +17,11 @@ config/icon="res://icon.png"
 
 [autoload]
 
+UpdateManager="*res://scripts/autoload/update_manager.gd"
 Data="*res://scripts/autoload/data.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Game="*res://scripts/autoload/game.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
-UpdateManager="*res://scripts/autoload/update_manager.gd"
 
 [display]
 

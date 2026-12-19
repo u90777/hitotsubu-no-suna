@@ -32,8 +32,8 @@ func setup(mid: String) -> void:
 	rows = md.get("rows", [])
 	var prefix = _tileset_prefix(mid)
 	var path = "res://art/tiles/tile_%s.png" % prefix
-	if ResourceLoader.exists(path):
-		tileset_tex = load(path)
+	if Data.has_tex(path):
+		tileset_tex = Data.load_tex(path)
 	queue_redraw()
 
 

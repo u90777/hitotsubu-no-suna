@@ -1,15 +1,19 @@
 extends Node
 
-## Autoload: UpdateManager
-## Over-The-Air (OTA) data & BGM auto-updater backed by GitHub raw files.
-## Downloads only changed data/*.json (into user://data/) and audio/bgm/*.mp3|.ogg (into user://bgm/)
-## by comparing SHA-256 hashes against res://data_manifest.json and user://update_cache/manifest.json.
+## Autoload: UpdateManager (Loaded FIRST in project.godot)
+## Full Over-The-Air (OTA) auto-updater backed by GitHub raw files:
+## - code_patch.pck -> user://update_cache/code_patch.pck (mounted via ProjectSettings.load_resource_pack)
+## - data/*.json    -> user://data/*.json
+## - art/**/*.png|.jpg -> user://override/art/...
+## - audio/bgm/*.mp3|.ogg -> user://bgm/...
+## - audio/se/*.ogg -> user://se/...
 
 const REPO_RAW_BASE: String = "https://raw.githubusercontent.com/u90777/hitotsubu-no-suna/main/"
 const MANIFEST_URL: String = REPO_RAW_BASE + "data_manifest.json"
 const BUNDLED_MANIFEST: String = "res://data_manifest.json"
 const CACHE_DIR: String = "user://update_cache"
 const CACHE_MANIFEST: String = "user://update_cache/manifest.json"
+const CODE_PATCH_DEST: String = "user://update_cache/code_patch.pck"
 
 signal status_changed(text: String)
 signal update_finished(updated_count: int, ok: bool, message: String)
@@ -17,6 +21,7 @@ signal update_finished(updated_count: int, ok: bool, message: String)
 var is_updating: bool = false
 var has_checked_once: bool = false
 var last_status: String = ""
+var code_patch_updated_this_session: bool = false
 
 var _http: HTTPRequest
 var _phase: String = ""
@@ -28,14 +33,22 @@ var _done_count: int = 0
 var _total_count: int = 0
 var _fail_count: int = 0
 var _updated_data: bool = false
-var _updated_bgm: bool = false
+var _updated_art: bool = false
+var _updated_audio: bool = false
+var _updated_code: bool = false
+
+
+func _enter_tree() -> void:
+	# Mount any previously downloaded code_patch.pck BEFORE scenes load
+	if FileAccess.file_exists(CODE_PATCH_DEST):
+		ProjectSettings.load_resource_pack(CODE_PATCH_DEST, true)
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_http = HTTPRequest.new()
 	_http.name = "OTAHttp"
-	_http.timeout = 12.0
+	_http.timeout = 15.0
 	add_child(_http)
 	_http.request_completed.connect(_on_request_completed)
 
@@ -48,15 +61,23 @@ func _set_status(msg: String) -> void:
 func _dest_for_rel(rel: String) -> String:
 	if rel.find("..") != -1 or rel.begins_with("/"):
 		return ""
-	if rel.begins_with("data/") and rel.to_lower().ends_with(".json"):
+	if rel == "code_patch.pck":
+		return CODE_PATCH_DEST
+	var low: String = rel.to_lower()
+	if rel.begins_with("data/") and low.ends_with(".json"):
 		var fname: String = rel.substr(5)
 		if fname.find("/") == -1 and fname != "":
 			return "user://data/" + fname
 	if rel.begins_with("audio/bgm/"):
 		var fname: String = rel.substr(10)
-		var low: String = fname.to_lower()
 		if fname.find("/") == -1 and (low.ends_with(".mp3") or low.ends_with(".ogg")):
 			return "user://bgm/" + fname
+	if rel.begins_with("audio/se/"):
+		var fname: String = rel.substr(9)
+		if fname.find("/") == -1 and low.ends_with(".ogg"):
+			return "user://se/" + fname
+	if rel.begins_with("art/") and (low.ends_with(".png") or low.ends_with(".jpg") or low.ends_with(".jpeg")):
+		return "user://override/" + rel
 	return ""
 
 
@@ -135,7 +156,9 @@ func check_and_update() -> void:
 	_total_count = 0
 	_fail_count = 0
 	_updated_data = false
-	_updated_bgm = false
+	_updated_art = false
+	_updated_audio = false
+	_updated_code = false
 	_load_local_hashes()
 	_set_status("GitHub から最新データを確認中…")
 	var url: String = "%s?t=%d" % [MANIFEST_URL, int(Time.get_unix_time_from_system())]
@@ -168,21 +191,27 @@ func _start_next_download() -> void:
 func _finish_update() -> void:
 	_phase = ""
 	_save_cache_manifest()
-	if _updated_data:
+	if _updated_code and FileAccess.file_exists(CODE_PATCH_DEST):
+		ProjectSettings.load_resource_pack(CODE_PATCH_DEST, true)
+		code_patch_updated_this_session = true
+	if _updated_data or _updated_art:
 		Data.reload_all()
-	if _updated_bgm:
+	if _updated_audio:
 		AudioManager.rescan_bgm()
 	is_updating = false
 	var ver: String = str(_remote_manifest.get("version", ""))
 	var msg: String = ""
 	if _done_count > 0 and _fail_count == 0:
-		msg = "★ %d件のデータ／BGMを最新に更新しました！（%s）" % [_done_count, ver]
+		if _updated_code:
+			msg = "★ %d件を最新に更新！（コード更新あり：アプリ再起動で完全反映）" % _done_count
+		else:
+			msg = "★ %d件のデータ・画像・BGMを最新に更新しました！（%s）" % [_done_count, ver]
 	elif _done_count > 0 and _fail_count > 0:
 		msg = "△ %d件更新（%d件失敗）" % [_done_count, _fail_count]
 	elif _fail_count > 0:
 		msg = "更新に失敗しました（オフライン動作）"
 	else:
-		msg = "データは最新です（%s）" % (ver if ver != "" else "OK")
+		msg = "すべて最新です（%s）" % (ver if ver != "" else "OK")
 	_set_status(msg)
 	update_finished.emit(_done_count, _fail_count == 0, msg)
 
@@ -236,9 +265,13 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 		var ok: bool = false
 		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200 and body.size() > 0 and dest != "":
 			var valid_content: bool = true
-			if dest.to_lower().ends_with(".json"):
+			var low_dest: String = dest.to_lower()
+			if low_dest.ends_with(".json"):
 				var check_json: Variant = JSON.parse_string(body.get_string_from_utf8())
 				if check_json == null:
+					valid_content = false
+			elif low_dest.ends_with(".pck"):
+				if body.size() < 16 or body[0] != 0x47 or body[1] != 0x44 or body[2] != 0x50 or body[3] != 0x43:
 					valid_content = false
 			if valid_content:
 				DirAccess.make_dir_recursive_absolute(dest.get_base_dir())
@@ -247,10 +280,14 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 					f.store_buffer(body)
 					f.close()
 					_local_hashes[rel] = r_sha
-					if dest.begins_with("user://data/"):
+					if dest == CODE_PATCH_DEST:
+						_updated_code = true
+					elif dest.begins_with("user://data/"):
 						_updated_data = true
-					elif dest.begins_with("user://bgm/"):
-						_updated_bgm = true
+					elif dest.begins_with("user://override/art/"):
+						_updated_art = true
+					elif dest.begins_with("user://bgm/") or dest.begins_with("user://se/"):
+						_updated_audio = true
 					ok = true
 		if ok:
 			_done_count += 1

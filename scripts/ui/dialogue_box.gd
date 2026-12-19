@@ -147,14 +147,8 @@ func _get_face_for_speaker(speaker: String) -> Texture2D:
 		key = "face_kami"
 	if key == "":
 		return null
-	if _face_cache.has(key):
-		return _face_cache[key]
 	var path = "res://art/characters/%s.png" % key
-	if ResourceLoader.exists(path):
-		var tex: Texture2D = load(path)
-		_face_cache[key] = tex
-		return tex
-	return null
+	return Data.load_tex(path)
 
 
 func _process(delta: float) -> void:
@@ -278,12 +272,8 @@ func _set_box_content(speaker: String, text: String, muted: bool, custom_portrai
 	_speaker_label.text = Game.format_text(speaker)
 	_speaker_label.visible = speaker != ""
 	var face: Texture2D = null
-	if custom_portrait != "" and ResourceLoader.exists(custom_portrait):
-		if _face_cache.has(custom_portrait):
-			face = _face_cache[custom_portrait]
-		else:
-			face = load(custom_portrait)
-			_face_cache[custom_portrait] = face
+	if custom_portrait != "" and Data.has_tex(custom_portrait):
+		face = Data.load_tex(custom_portrait)
 		_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	else:

@@ -279,13 +279,7 @@ func _build_hud() -> void:
 
 
 func _load_tex(path: String) -> Texture2D:
-	if _tex_cache.has(path):
-		return _tex_cache[path]
-	if ResourceLoader.exists(path):
-		var t: Texture2D = load(path)
-		_tex_cache[path] = t
-		return t
-	return null
+	return Data.load_tex(path)
 
 
 func load_map(mid: String, spawn_tile: Vector2i) -> void:

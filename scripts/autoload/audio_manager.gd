@@ -197,7 +197,8 @@ func play_se(asset_id: String) -> void:
 func play_se_varied(asset_id: String, pitch_var: float = 0.06, vol_mult: float = 1.0) -> void:
 	if asset_id == "" or se_volume <= 0.001:
 		return
-	var path = "res://audio/se/%s.ogg" % asset_id
+	var user_se: String = "user://se/%s.ogg" % asset_id
+	var path: String = user_se if FileAccess.file_exists(user_se) else ("res://audio/se/%s.ogg" % asset_id)
 	var stream = _load_audio(path)
 	if stream == null:
 		return

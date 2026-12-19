@@ -136,7 +136,7 @@ func _show_cg(path: String, dur: float) -> void:
 	var tr_rect = TextureRect.new()
 	tr_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tr_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr_rect.texture = load(path)
+	tr_rect.texture = Data.load_tex(path)
 	cl.add_child(tr_rect)
 	field.add_child(cl)
 	var t = 0.0

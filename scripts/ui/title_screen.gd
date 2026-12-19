@@ -43,6 +43,9 @@ func _on_update_status(txt: String) -> void:
 
 
 func _on_update_finished(updated_count: int, ok: bool, msg: String) -> void:
+	if updated_count > 0 and ok and bg != null:
+		if Data.has_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
+			bg.texture = Data.load_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg")
 	if update_lbl:
 		update_lbl.text = msg
 		if updated_count > 0 and ok:
@@ -66,10 +69,10 @@ func _build_ui() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bg.modulate = Color(0.96, 0.94, 0.98, 1.0)
-	if ResourceLoader.exists("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
-		bg.texture = load("res://art/backgrounds/bg_title_beni_hourglass.jpg")
-	elif ResourceLoader.exists("res://art/events/ev_hakoniwa_open.png"):
-		bg.texture = load("res://art/events/ev_hakoniwa_open.png")
+	if Data.has_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
+		bg.texture = Data.load_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg")
+	elif Data.has_tex("res://art/events/ev_hakoniwa_open.png"):
+		bg.texture = Data.load_tex("res://art/events/ev_hakoniwa_open.png")
 	add_child(bg)
 
 	var glass_sb = StyleBoxFlat.new()

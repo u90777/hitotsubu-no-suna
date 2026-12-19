@@ -85,7 +85,42 @@ func _read_json(path: String) -> Variant:
 	return parsed
 
 
+var _tex_override_cache: Dictionary = {}
+
+
+func clear_tex_cache() -> void:
+	_tex_override_cache.clear()
+
+
+func has_tex(res_path: String) -> bool:
+	if res_path.begins_with("res://"):
+		var ov: String = "user://override/" + res_path.substr(6)
+		if FileAccess.file_exists(ov):
+			return true
+	return ResourceLoader.exists(res_path)
+
+
+func load_tex(res_path: String) -> Texture2D:
+	if _tex_override_cache.has(res_path):
+		return _tex_override_cache[res_path]
+	if res_path.begins_with("res://"):
+		var ov: String = "user://override/" + res_path.substr(6)
+		if FileAccess.file_exists(ov):
+			var img: Image = Image.load_from_file(ov)
+			if img != null and not img.is_empty():
+				var itex: ImageTexture = ImageTexture.create_from_image(img)
+				_tex_override_cache[res_path] = itex
+				return itex
+	if ResourceLoader.exists(res_path):
+		var res = ResourceLoader.load(res_path)
+		if res is Texture2D:
+			_tex_override_cache[res_path] = res
+			return res
+	return null
+
+
 func reload_all() -> void:
+	clear_tex_cache()
 	load_all()
 
 
