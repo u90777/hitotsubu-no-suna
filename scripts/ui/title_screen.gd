@@ -62,9 +62,10 @@ func _build_ui() -> void:
 
 	bg = TextureRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	bg.modulate = Color(0.94, 0.92, 0.96, 1.0)
+	bg.modulate = Color(0.96, 0.94, 0.98, 1.0)
 	if ResourceLoader.exists("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
 		bg.texture = load("res://art/backgrounds/bg_title_beni_hourglass.jpg")
 	elif ResourceLoader.exists("res://art/events/ev_hakoniwa_open.png"):
@@ -77,13 +78,13 @@ func _build_ui() -> void:
 	glass_sb.set_border_width_all(1)
 	glass_sb.set_corner_radius_all(6)
 	glass_sb.content_margin_left = 10.0
-	glass_sb.content_margin_top = 8.0
+	glass_sb.content_margin_top = 6.0
 	glass_sb.content_margin_right = 10.0
-	glass_sb.content_margin_bottom = 8.0
+	glass_sb.content_margin_bottom = 6.0
 
 	var title_panel = PanelContainer.new()
-	title_panel.position = Vector2(20, 14)
-	title_panel.size = Vector2(332, 74)
+	title_panel.position = Vector2(146, 14)
+	title_panel.size = Vector2(320, 68)
 	title_panel.add_theme_stylebox_override("panel", glass_sb)
 	add_child(title_panel)
 
@@ -94,7 +95,7 @@ func _build_ui() -> void:
 	title_lbl = Label.new()
 	title_lbl.text = "ひとつぶのすな ～こまどりのいかり～"
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 17)
+	title_lbl.add_theme_font_size_override("font_size", 16)
 	title_lbl.add_theme_color_override("font_color", Color(0.99, 0.94, 0.80))
 	tv.add_child(title_lbl)
 
@@ -106,8 +107,8 @@ func _build_ui() -> void:
 	tv.add_child(sub_lbl)
 
 	var mp = PanelContainer.new()
-	mp.position = Vector2(20, 102)
-	mp.size = Vector2(198, 204)
+	mp.position = Vector2(226, 98)
+	mp.size = Vector2(188, 206)
 	mp.add_theme_stylebox_override("panel", glass_sb)
 	add_child(mp)
 
