@@ -1533,7 +1533,7 @@ func _process(delta: float) -> void:
 			en_tex.position.x = 0.0
 			var bob = sin(_anim_time * 2.4 + float(i) * 1.3) * 2.2
 			en_tex.position.y = bob
-			tr.modulate = Color.WHITE
+			en_tex.modulate = Color.WHITE
 	if phase != Phase.END and Input.is_action_just_pressed("battle_auto"):
 		_toggle_auto_battle()
 		return
