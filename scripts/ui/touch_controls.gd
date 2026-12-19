@@ -104,7 +104,11 @@ func _update_skill_buttons() -> void:
 	if btn_jump != null:
 		btn_jump.visible = Game.can_jump()
 	if btn_gaze != null:
-		btn_gaze.visible = Game.can_gaze()
+		btn_gaze.visible = true
+		var is_g_on = false
+		if Game.active_field != null and Game.active_field.get("_touch_gaze_on") != null:
+			is_g_on = bool(Game.active_field._touch_gaze_on)
+		btn_gaze.text = "まなざし:ON" if is_g_on else "まなざし"
 	if dpad_container != null:
 		dpad_container.visible = use_dpad
 	if btn_pad_toggle != null:
@@ -168,7 +172,12 @@ func _build_ui() -> void:
 	btn_ok = _make_orb_btn("しらべる", Vector2(546, 280), Vector2(78, 56), "ok", Color(0.68, 0.24, 0.26, 0.72), Color(0.98, 0.84, 0.58, 0.92))
 	btn_cancel = _make_orb_btn("メニュー", Vector2(474, 294), Vector2(64, 42), "cancel", Color(0.18, 0.20, 0.30, 0.68), Color(0.76, 0.78, 0.90, 0.85))
 	btn_jump = _make_orb_btn("とぶ", Vector2(554, 228), Vector2(66, 42), "jump", Color(0.22, 0.42, 0.36, 0.70), Color(0.72, 0.96, 0.86, 0.88))
-	btn_gaze = _make_orb_btn("まなざし", Vector2(478, 236), Vector2(68, 42), "gaze", Color(0.32, 0.22, 0.48, 0.70), Color(0.86, 0.76, 0.98, 0.88))
+	btn_gaze = _make_orb_btn("まなざし", Vector2(478, 236), Vector2(68, 42), "", Color(0.32, 0.22, 0.48, 0.72), Color(0.86, 0.76, 0.98, 0.90))
+	btn_gaze.pressed.connect(func():
+		if Game.active_field != null and Game.active_field.has_method("toggle_touch_gaze"):
+			Game.active_field.toggle_touch_gaze()
+			_update_skill_buttons()
+	)
 	btn_map = _make_orb_btn("地図", Vector2(574, 186), Vector2(48, 34), "", Color(0.24, 0.30, 0.42, 0.70), Color(0.74, 0.90, 0.98, 0.86))
 	btn_map.pressed.connect(func():
 		_force_release_all()

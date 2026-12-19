@@ -84,21 +84,31 @@ func _count_uncollected(mid: String) -> Dictionary:
 	return rem
 
 
-func _count_cleared_maps() -> Vector2i:
-	var cleared: int = 0
-	var total: int = 0
+func _get_world_pct() -> Dictionary:
+	var total_all: int = 0
+	var got_all: int = 0
 	for m_key in Data.maps.keys():
-		var md = Data.get_map_data(str(m_key))
-		var col_cnt: int = 0
+		var mid: String = str(m_key)
+		var md = Data.get_map_data(mid)
+		var rem = _count_uncollected(mid)
+		var rem_sum = int(rem["chest"]) + int(rem["sand"]) + int(rem["poem"]) + int(rem["book"]) + int(rem["odd"])
+		var map_tot: int = 0
 		for obj in md.get("objects", []):
 			var ch: String = str(obj.get("ch", ""))
-			if ch in ["c", "s", "p", "b", "n"]:
-				col_cnt += 1
-		if col_cnt >= 2:
-			total += 1
-			if Game.get_flag("map_clear_" + str(m_key)):
-				cleared += 1
-	return Vector2i(cleared, total)
+			var ox: int = int(obj.get("x", 0))
+			var oy: int = int(obj.get("y", 0))
+			if ch == "c" or ch == "s":
+				map_tot += 1
+			elif ch == "p" and not Data.get_poem_at(mid, ox, oy).is_empty():
+				map_tot += 1
+			elif ch == "b" and not Data.get_book_at(mid, ox, oy).is_empty():
+				map_tot += 1
+			elif ch == "n" and not Data.get_oddity_at(mid, ox, oy).is_empty():
+				map_tot += 1
+		total_all += map_tot
+		got_all += maxi(0, map_tot - rem_sum)
+	var pct = int(floor(float(got_all) * 100.0 / float(maxi(1, total_all))))
+	return {"got": got_all, "total": total_all, "pct": pct}
 
 
 func update_state(mid: String, ptile: Vector2i) -> void:
@@ -112,9 +122,10 @@ func update_state(mid: String, ptile: Vector2i) -> void:
 	if int(rem["poem"]) > 0: parts.append("詩句:%d" % int(rem["poem"]))
 	if int(rem["book"]) > 0: parts.append("本:%d" % int(rem["book"]))
 	if int(rem["odd"]) > 0: parts.append("ふしぎ:%d" % int(rem["odd"]))
-	var mc = _count_cleared_maps()
-	var rem_txt: String = "未回収：%s" % " / ".join(parts) if parts.size() > 0 else "★ このマップ 制覇済み！（世界制覇 %d/%d）" % [mc.x, mc.y]
-	_title_lbl.text = "すなのめ ―― %s（制覇 %d/%d）\nもくてき：%s\n%s" % [SaveManager.get_map_display_name(mid), mc.x, mc.y, obj_s, rem_txt]
+	var wp = _get_world_pct()
+	var wp_pct = int(wp["pct"])
+	var rem_txt: String = "未回収：%s" % " / ".join(parts) if parts.size() > 0 else "★ このマップ 制覇済み！"
+	_title_lbl.text = "すなのめ ―― %s（世界制覇 %d%%）\nもくてき：%s\n%s" % [SaveManager.get_map_display_name(mid), wp_pct, obj_s, rem_txt]
 	if visible and _draw_ctrl != null:
 		_draw_ctrl.queue_redraw()
 

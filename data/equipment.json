@@ -582,6 +582,28 @@
       },
       "flag": "eq_super_trotsky_pickaxe",
       "from_poem": false
+    },
+    {
+      "id": "eq_world_sand_crown",
+      "name": "ひとつぶの王冠（世界のすべて）",
+      "desc": "全マップ100%制覇の至宝。HP+999・くちばし/よろい/こころ+777・はやさ+300・きざし+200・必中・うた+50%・開幕糸+3/+3・びろびろ2倍",
+      "line": "一粒の砂に世界を見たこまどりへ贈られる、黄金と紅の永遠の王冠。",
+      "where": "全マップの収集物を 100% 制覇する",
+      "effect": {
+        "hp": 999,
+        "atk": 777,
+        "def": 777,
+        "spr": 777,
+        "spd": 300,
+        "luk": 200,
+        "always_hit": true,
+        "uta_power": 0.5,
+        "start_joy": 3,
+        "start_woe": 3,
+        "birobiro_mult": 2.0
+      },
+      "flag": "eq_world_sand_crown",
+      "from_poem": false
     }
   ]
 }

@@ -82,6 +82,7 @@ var _near_uncollected: bool = false
 var _banter_timer: float = 38.0
 var _guide_butterfly: Dictionary = {}
 var _gaze_radar_cd: float = 0.0
+var _touch_gaze_on: bool = false
 
 
 func _ready() -> void:
@@ -304,6 +305,7 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	tide_timer = 0.0
 	tide_is_low = true
 	gaze_active = false
+	_touch_gaze_on = false
 	s18_feathers_spawned.clear()
 
 	# Audio
@@ -843,17 +845,16 @@ func _process(delta: float) -> void:
 		open_main_menu()
 		return
 
-	# Gaze (V) - hold to reveal hidden paths '?' in m31 AND pulse treasure radar on any map
+	# Gaze (V / Android まなざし): radar pulse works in ALL chapters; hidden paths '?' require Ch3+ can_gaze()
 	if _gaze_radar_cd > 0.0:
 		_gaze_radar_cd = maxf(0.0, _gaze_radar_cd - delta)
-	var want_gaze = Game.can_gaze() and Input.is_action_pressed("gaze")
+	if Input.is_action_just_pressed("gaze") and _gaze_radar_cd <= 0.0:
+		_gaze_radar_cd = 1.4
+		AudioManager.play_se("se_gaze_on")
+		_trigger_gaze_radar()
+	var want_gaze = Game.can_gaze() and (Input.is_action_pressed("gaze") or _touch_gaze_on)
 	if want_gaze != gaze_active:
 		gaze_active = want_gaze
-		if gaze_active:
-			AudioManager.play_se("se_gaze_on")
-			if _gaze_radar_cd <= 0.0:
-				_gaze_radar_cd = 1.6
-				_trigger_gaze_radar()
 		gaze_overlay.visible = gaze_active
 		map_renderer.gaze_active = gaze_active
 		map_renderer.queue_redraw()
@@ -2094,21 +2095,91 @@ func _update_guide_butterfly(delta: float) -> void:
 			show_toast("✦ みちびきの蝶が どこかを 指し示して 消えた……")
 
 
+func toggle_touch_gaze() -> void:
+	AudioManager.play_se("se_gaze_on")
+	_trigger_gaze_radar()
+	if Game.can_gaze():
+		_touch_gaze_on = not _touch_gaze_on
+		gaze_active = _touch_gaze_on
+		gaze_overlay.visible = gaze_active
+		map_renderer.gaze_active = gaze_active
+		map_renderer.queue_redraw()
+		_update_hud()
+
+
+func _get_world_collect_progress() -> Dictionary:
+	var total_all: int = 0
+	var got_all: int = 0
+	for m_key in Data.maps.keys():
+		var mid: String = str(m_key)
+		var info = _get_uncollected_list(mid)
+		var t_cnt: int = int(info["total"])
+		var r_cnt: int = (info["remaining"] as Array).size()
+		total_all += t_cnt
+		got_all += maxi(0, t_cnt - r_cnt)
+	var pct: int = 0
+	if total_all > 0:
+		pct = int(floor(float(got_all) * 100.0 / float(total_all)))
+	return {"got": got_all, "total": total_all, "pct": pct}
+
+
 func _check_map_clear_reward() -> void:
 	var mid: String = Game.map_id
-	if mid == "" or Game.get_flag("map_clear_" + mid):
+	if mid != "" and not Game.get_flag("map_clear_" + mid):
+		var info = _get_uncollected_list(mid)
+		if int(info["total"]) >= 2 and (info["remaining"] as Array).is_empty():
+			Game.set_flag("map_clear_" + mid, true)
+
+	# 10% World Map Exploration Milestones (10%, 20%, ..., 90%) + 100% Grand Treasure!
+	var wp = _get_world_collect_progress()
+	var pct: int = int(wp["pct"])
+	if int(wp["total"]) <= 0:
 		return
-	var info = _get_uncollected_list(mid)
-	if int(info["total"]) < 2:
-		return
-	var rem: Array = info["remaining"]
-	if rem.is_empty():
-		Game.set_flag("map_clear_" + mid, true)
-		var b_bonus = 120 + Game.chapter * 30
-		Game.unspent_sand_grains += 1
-		Game.birobiro += b_bonus
+
+	var milestone_defs = {
+		10: {"sand": 1, "biro": 150, "item": "", "note": ""},
+		20: {"sand": 1, "biro": 250, "item": "i_tomato", "note": "大きなトマト×1"},
+		30: {"sand": 2, "biro": 350, "item": "", "note": ""},
+		40: {"sand": 2, "biro": 500, "item": "i_daikon", "note": "大きなだいこん×1"},
+		50: {"sand": 3, "biro": 800, "item": "", "note": "全員HP全回復！", "heal": true},
+		60: {"sand": 3, "biro": 1000, "item": "i_ninjin", "note": "大きなにんじん×1"},
+		70: {"sand": 4, "biro": 1300, "item": "", "note": ""},
+		80: {"sand": 5, "biro": 1800, "item": "i_kabu", "note": "大きなかぶ×1"},
+		90: {"sand": 6, "biro": 2500, "item": "", "note": "全員HP全回復！", "heal": true},
+	}
+
+	for step_p in [10, 20, 30, 40, 50, 60, 70, 80, 90]:
+		var fkey = "world_clear_milestone_%d" % step_p
+		if pct >= step_p and not Game.get_flag(fkey):
+			Game.set_flag(fkey, true)
+			var md: Dictionary = milestone_defs[step_p]
+			var s_add = int(md["sand"])
+			var b_add = int(md["biro"])
+			Game.unspent_sand_grains += s_add
+			Game.birobiro += b_add
+			var it_id: String = str(md.get("item", ""))
+			if it_id != "":
+				Game.add_item(it_id, 1, "large")
+			if bool(md.get("heal", false)):
+				Game.heal_party_full()
+			AudioManager.play_se("se_levelup")
+			var extra_s: String = (" ＆ " + str(md["note"])) if str(md["note"]) != "" else ""
+			show_toast("★ 世界制覇 %d%% 達成！ 報酬：すなつぶ+%d ＆ %dびろびろ%s" % [step_p, s_add, b_add, extra_s])
+			break
+
+	# 100% GRAND TREASURE: Unbelievably luxurious ultimate reward!
+	if pct >= 100 and not Game.get_flag("world_clear_milestone_100"):
+		Game.set_flag("world_clear_milestone_100", true)
+		Game.grant_equip("eq_world_sand_crown")
+		Game.unspent_sand_grains += 30
+		Game.birobiro += 50000
+		for vid in ["i_tomato", "i_daikon", "i_ninjin", "i_kabu"]:
+			Game.add_item(vid, 3, "large")
+		Game.heal_party_full()
 		AudioManager.play_se("se_levelup")
-		var m_nm = SaveManager.get_map_display_name(mid)
-		show_toast("★ マップ制覇『%s』！ 報酬：すなつぶ+1 ＆ %dびろびろ！" % [m_nm, b_bonus])
+		show_toast("👑 全マップ100%制覇！！ 至宝『ひとつぶの王冠（世界のすべて）』＋すなつぶ+30＋50,000びろびろ＋大野菜セット獲得！！")
+		if dialogue_box != null and not Game.in_event and not Game.in_battle:
+			dialogue_box.show_message("スナノヨの記憶", "【👑 全マップ 100% 完全制覇！！】\n一粒の砂のすみずみまで歩いた こまどりへ、信じられないほど豪華な至宝が贈られた！\n\n★ 最強概念『ひとつぶの王冠（世界のすべて）』（HP+999 / 全能力+777 / はやさ+300 / きざし+200 / 必中 / うた+50% / 開幕糸+3,+3 / びろびろ2倍）\n★ すなつぶ +30　★ 50,000 びろびろ　★ 大きな野菜セット各3個　★ 全員完全回復！")
+
 
 
