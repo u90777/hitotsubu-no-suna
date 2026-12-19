@@ -843,15 +843,26 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 
 func _interact_oddity(x: int, y: int, nm: String) -> void:
 	if Game.map_id == "m00_hakoniwa" and nm.contains("ふうせん"):
+		var prev_ev: bool = Game.in_event
+		Game.in_event = true
+		Game.release_all_movement_inputs()
+		Game.state_changed.emit()
 		AudioManager.play_se("se_oddity")
 		await dlg.show_message("メタいふうせん", "これはえんどこんてんつだよ。")
+		Game.in_event = true
+		Game.release_all_movement_inputs()
+		Game.state_changed.emit()
 		var pop_script: Script = load("res://scripts/ui/password_popup.gd")
-		var pop: CanvasLayer = CanvasLayer.new()
-		pop.set_script(pop_script)
-		field.add_child(pop)
-		var entered: String = await pop.done
-		pop.queue_free()
+		var entered: String = ""
+		if pop_script != null:
+			var pop: CanvasLayer = pop_script.new()
+			field.add_child(pop)
+			entered = await pop.done
+			if is_instance_valid(pop):
+				pop.queue_free()
 		if entered == "":
+			Game.in_event = prev_ev
+			Game.state_changed.emit()
 			return
 		if entered == "1878":
 			var is_new_eq: bool = Game.grant_equip("eq_super_trotsky_pickaxe")
@@ -874,6 +885,8 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 		else:
 			AudioManager.play_se("se_cancel")
 			await dlg.show_message("メタいふうせん", "『%s』……ふうせんは すこし ゆれただけで、なにも おきなかった。" % entered)
+		Game.in_event = prev_ev
+		Game.state_changed.emit()
 		return
 
 	AudioManager.play_se("se_oddity")
