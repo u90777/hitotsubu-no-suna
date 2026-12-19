@@ -120,7 +120,7 @@ func _build_ui() -> void:
 	b_buy.custom_minimum_size = Vector2(68, 24)
 	b_buy.add_theme_font_size_override("font_size", 10)
 	b_buy.add_theme_color_override("font_color", Color(1.0, 0.94, 0.68))
-	b_buy.pressed.connect(_buy_selected)
+	b_buy.pressed.connect(_try_buy)
 	ctrl_h.add_child(b_buy)
 
 	var sp_s = Control.new()
