@@ -1,10 +1,10 @@
 {
-  "version": "20261225-142608",
-  "updated_at": "2026-12-25T14:26:08Z",
+  "version": "20261225-143752",
+  "updated_at": "2026-12-25T14:37:52Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "d9a29154db0962818145f71342e841c79e8616723b1cc6780de02c2340b27c80",
-      "size": 973616
+      "sha256": "0bd6f65bfbf081a7af7d8252b65c3f495a390ff05d844593beae9517190ca979",
+      "size": 978528
     },
     "data/battle_constants.json": {
       "sha256": "4b3e83eebe517904f70ddc73aba7f35c5472883281b554358827c21677edab89",
@@ -2270,10 +2270,6 @@
       "sha256": "7ef0a21002a269e8824276373caf7689a8b2b5ff2bc56be0c9f54d368a996686",
       "size": 69943
     },
-    "audio/bgm/bgm_ch4_shore.ogg.mp3": {
-      "sha256": "8112f6813dbe161dbb446cd621010296621cdeaa11b4ebea1c9b5124377807a3",
-      "size": 3909209
-    },
     "audio/bgm/bgm_ch5_sand.mp3": {
       "sha256": "a476918d161d02fe2074e2302bd407a92fc241233224f4fd81562b4046d0cac3",
       "size": 4208602
@@ -2633,6 +2629,10 @@
     "audio/se/se_save.ogg": {
       "sha256": "ae6e3f0c7fda4580013ea508ab135ce8510a7255c0ec2f3e17cffb952e26fcbf",
       "size": 5179
+    },
+    "audio/se/se_stamp.ogg": {
+      "sha256": "8a7d9783020f336ccb4f9da517dea34a9cefda7440f5c88a3a58f2fd4c9a350b",
+      "size": 4906
     },
     "audio/se/se_step_grass.ogg": {
       "sha256": "b9f158a373fd1fae1573866a1e01c844cf2cc450e22729d4fb186afeada7dde9",

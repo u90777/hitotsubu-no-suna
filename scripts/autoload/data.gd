@@ -106,7 +106,21 @@ func load_tex(res_path: String) -> Texture2D:
 	if res_path.begins_with("res://"):
 		var ov: String = "user://override/" + res_path.substr(6)
 		if FileAccess.file_exists(ov):
-			var img: Image = Image.load_from_file(ov)
+			var img: Image = Image.load_from_file(ProjectSettings.globalize_path(ov))
+			if img == null or img.is_empty():
+				img = Image.load_from_file(ov)
+			if img == null or img.is_empty():
+				var raw: PackedByteArray = FileAccess.get_file_as_bytes(ov)
+				if raw.size() > 0:
+					var tmp_img: Image = Image.new()
+					var low_ov: String = ov.to_lower()
+					var err_img: int = ERR_INVALID_DATA
+					if low_ov.ends_with(".png"):
+						err_img = tmp_img.load_png_from_buffer(raw)
+					elif low_ov.ends_with(".jpg") or low_ov.ends_with(".jpeg"):
+						err_img = tmp_img.load_jpg_from_buffer(raw)
+					if err_img == OK and not tmp_img.is_empty():
+						img = tmp_img
 			if img != null and not img.is_empty():
 				var itex: ImageTexture = ImageTexture.create_from_image(img)
 				_tex_override_cache[res_path] = itex

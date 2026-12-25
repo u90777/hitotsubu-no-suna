@@ -14,6 +14,7 @@ const BUNDLED_MANIFEST: String = "res://data_manifest.json"
 const CACHE_DIR: String = "user://update_cache"
 const CACHE_MANIFEST: String = "user://update_cache/manifest.json"
 const CODE_PATCH_DEST: String = "user://update_cache/code_patch.pck"
+const MAX_RETRIES: int = 2
 
 signal status_changed(text: String)
 signal update_finished(updated_count: int, ok: bool, message: String)
@@ -33,6 +34,9 @@ var _local_hashes: Dictionary = {}
 var _done_count: int = 0
 var _total_count: int = 0
 var _fail_count: int = 0
+var _done_bytes: int = 0
+var _total_bytes: int = 0
+var _unsaved_writes: int = 0
 var _updated_data: bool = false
 var _updated_art: bool = false
 var _updated_audio: bool = false
@@ -93,7 +97,7 @@ func _ready() -> void:
 		call_deferred("_apply_patched_theme")
 	_http = HTTPRequest.new()
 	_http.name = "OTAHttp"
-	_http.timeout = 15.0
+	_http.timeout = 45.0
 	add_child(_http)
 	_http.request_completed.connect(_on_request_completed)
 
@@ -188,6 +192,41 @@ func _encode_rel_url(rel: String) -> String:
 	return "/".join(encoded)
 
 
+func _priority_for_rel(rel: String) -> int:
+	if rel == "code_patch.pck":
+		return 0
+	if rel.begins_with("data/"):
+		return 1
+	if rel.begins_with("art/"):
+		return 2
+	if rel.begins_with("audio/se/"):
+		return 3
+	if rel.to_lower().ends_with(".ogg"):
+		return 4
+	return 5
+
+
+func _is_valid_payload(dest: String, body: PackedByteArray) -> bool:
+	var low_dest: String = dest.to_lower()
+	if low_dest.ends_with(".json"):
+		return JSON.parse_string(body.get_string_from_utf8()) != null
+	if low_dest.ends_with(".pck"):
+		return body.size() >= 16 and body[0] == 0x47 and body[1] == 0x44 and body[2] == 0x50 and body[3] == 0x43
+	if low_dest.ends_with(".png"):
+		return body.size() >= 8 and body[0] == 0x89 and body[1] == 0x50 and body[2] == 0x4E and body[3] == 0x47
+	if low_dest.ends_with(".jpg") or low_dest.ends_with(".jpeg"):
+		return body.size() >= 4 and body[0] == 0xFF and body[1] == 0xD8
+	if low_dest.ends_with(".ogg"):
+		return body.size() >= 4 and body[0] == 0x4F and body[1] == 0x67 and body[2] == 0x67 and body[3] == 0x53
+	if low_dest.ends_with(".mp3"):
+		if body.size() < 4:
+			return false
+		var is_id3: bool = body[0] == 0x49 and body[1] == 0x44 and body[2] == 0x33
+		var is_sync: bool = body[0] == 0xFF and (body[1] & 0xE0) == 0xE0
+		return is_id3 or is_sync
+	return body.size() > 0
+
+
 func check_and_update() -> void:
 	if is_updating:
 		return
@@ -200,6 +239,9 @@ func check_and_update() -> void:
 	_done_count = 0
 	_total_count = 0
 	_fail_count = 0
+	_done_bytes = 0
+	_total_bytes = 0
+	_unsaved_writes = 0
 	_updated_data = false
 	_updated_art = false
 	_updated_audio = false
@@ -216,21 +258,36 @@ func check_and_update() -> void:
 		update_finished.emit(0, false, msg)
 
 
+func _request_current_item() -> void:
+	_phase = "file"
+	var idx: int = _done_count + _fail_count + 1
+	var rel: String = str(_current_item.get("rel", ""))
+	var fname: String = rel.get_file()
+	var retries: int = int(_current_item.get("retries", 0))
+	var retry_tag: String = (" [再試行%d]" % retries) if retries > 0 else ""
+	if _total_bytes >= 1048576:
+		var done_mb: float = float(_done_bytes) / 1048576.0
+		var tot_mb: float = float(_total_bytes) / 1048576.0
+		_set_status("更新中 (%d/%d · %.1f/%.1fMB)%s：%s" % [idx, _total_count, done_mb, tot_mb, retry_tag, fname])
+	else:
+		_set_status("更新ダウンロード中 (%d/%d)%s：%s" % [idx, _total_count, retry_tag, fname])
+	var url: String = "%s%s?t=%d" % [REPO_RAW_BASE, _encode_rel_url(rel), int(Time.get_unix_time_from_system())]
+	var err: int = _http.request(url, PackedStringArray(["Cache-Control: no-cache"]))
+	if err != OK:
+		if retries < MAX_RETRIES:
+			_current_item["retries"] = retries + 1
+			call_deferred("_request_current_item")
+		else:
+			_fail_count += 1
+			_start_next_download()
+
+
 func _start_next_download() -> void:
 	if _queue.is_empty():
 		_finish_update()
 		return
 	_current_item = _queue.pop_front()
-	_phase = "file"
-	var idx: int = _done_count + _fail_count + 1
-	var rel: String = str(_current_item.get("rel", ""))
-	var fname: String = rel.get_file()
-	_set_status("更新ダウンロード中 (%d/%d)：%s" % [idx, _total_count, fname])
-	var url: String = "%s%s?t=%d" % [REPO_RAW_BASE, _encode_rel_url(rel), int(Time.get_unix_time_from_system())]
-	var err: int = _http.request(url, PackedStringArray(["Cache-Control: no-cache"]))
-	if err != OK:
-		_fail_count += 1
-		_start_next_download()
+	_request_current_item()
 
 
 func _finish_update() -> void:
@@ -255,7 +312,7 @@ func _finish_update() -> void:
 		else:
 			msg = "★ %d件のデータ・画像・BGMを最新に更新しました！（%s）%s" % [_done_count, ver, pck_tag]
 	elif _done_count > 0 and _fail_count > 0:
-		msg = "△ %d件更新（%d件失敗）" % [_done_count, _fail_count]
+		msg = "△ %d件更新（%d件失敗・もう一度押すと続きから再開できます）" % [_done_count, _fail_count]
 	elif _fail_count > 0:
 		msg = "更新に失敗しました（オフライン動作）"
 	else:
@@ -294,11 +351,23 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 			var r_sha: String = str(info.get("sha256", ""))
 			var l_sha: String = str(_local_hashes.get(rel_s, ""))
 			if r_sha != "" and r_sha != l_sha:
+				var fsize: int = int(info.get("size", 0))
+				_total_bytes += maxi(0, fsize)
 				_queue.append({
 					"rel": rel_s,
 					"sha256": r_sha,
 					"dest": dest,
+					"size": fsize,
+					"prio": _priority_for_rel(rel_s),
+					"retries": 0,
 				})
+		_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var pa: int = int(a.get("prio", 9))
+			var pb: int = int(b.get("prio", 9))
+			if pa != pb:
+				return pa < pb
+			return str(a.get("rel", "")) < str(b.get("rel", ""))
+		)
 		_total_count = _queue.size()
 		if _total_count == 0:
 			_finish_update()
@@ -310,18 +379,10 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 		var rel: String = str(_current_item.get("rel", ""))
 		var dest: String = str(_current_item.get("dest", ""))
 		var r_sha: String = str(_current_item.get("sha256", ""))
+		var fsize: int = int(_current_item.get("size", 0))
 		var ok: bool = false
 		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200 and body.size() > 0 and dest != "":
-			var valid_content: bool = true
-			var low_dest: String = dest.to_lower()
-			if low_dest.ends_with(".json"):
-				var check_json: Variant = JSON.parse_string(body.get_string_from_utf8())
-				if check_json == null:
-					valid_content = false
-			elif low_dest.ends_with(".pck"):
-				if body.size() < 16 or body[0] != 0x47 or body[1] != 0x44 or body[2] != 0x50 or body[3] != 0x43:
-					valid_content = false
-			if valid_content:
+			if _is_valid_payload(dest, body):
 				DirAccess.make_dir_recursive_absolute(dest.get_base_dir())
 				var f = FileAccess.open(dest, FileAccess.WRITE)
 				if f != null:
@@ -339,6 +400,18 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 					ok = true
 		if ok:
 			_done_count += 1
+			_done_bytes += maxi(fsize, body.size())
+			_unsaved_writes += 1
+			# Save manifest incrementally so large MP3 syncs are 100% resumable
+			if dest == CODE_PATCH_DEST or dest.to_lower().ends_with(".mp3") or _unsaved_writes >= 10:
+				_save_cache_manifest()
+				_unsaved_writes = 0
+			_start_next_download()
 		else:
-			_fail_count += 1
-		_start_next_download()
+			var retries: int = int(_current_item.get("retries", 0))
+			if retries < MAX_RETRIES:
+				_current_item["retries"] = retries + 1
+				call_deferred("_request_current_item")
+			else:
+				_fail_count += 1
+				_start_next_download()

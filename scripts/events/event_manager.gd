@@ -723,7 +723,17 @@ func _build_torinosu_trials() -> Array:
 		{"id": "trial_lighthouse", "boss": "b_lighthouse", "name": "真・果ての黒灯守", "flag": "sub_opt_lighthouse_done", "biro": 320, "sand": true},
 		{"id": "trial_sunken_choir", "boss": "b_sunken_choir", "name": "真・沈んだ聖歌隊の長", "flag": "sub_opt_sunken_choir_done", "biro": 360, "sand": true},
 		{"id": "trial_seiai", "boss": "b_seiai", "name": "真・性愛規範性", "flag": "sub_opt_church_done", "biro": 150, "sand": true},
+		{"id": "trial_nemuraseya", "boss": "b_mk_nemuraseya", "name": "真・ねむらせ屋", "flag": "mk_nemuraseya_done", "biro": 220, "sand": true},
 		{"id": "trial_sanba", "boss": "b_mk_sanba", "name": "真・福引きの産婆", "flag": "mk_boss_done", "biro": 300, "sand": true},
+		{"id": "trial_seido", "boss": "b_seido", "name": "真・制度", "flag": "sub_ai_done", "biro": 260, "sand": true},
+		{"id": "trial_myakuutsu", "boss": "b_myakuutsu", "name": "真・みゃくうつもの", "flag": "sub_opt_genzai_done", "biro": 280, "sand": true},
+		{"id": "trial_kanashimi", "boss": "b_kanashimi", "name": "真・かなしみ", "flag": "sub_opt_kasou_done", "biro": 300, "sand": true},
+		{"id": "trial_tenkyu_nabe", "boss": "b_tenkyu_nabe", "name": "真・天球をいためる鍋", "flag": "sub_opt_kara_done", "biro": 320, "sand": true},
+		{"id": "trial_dionysus", "boss": "b_dionysus", "name": "真・ソフィスト・ディオニュソス", "flag": "dio_kingdom_done", "biro": 600, "sand": true},
+		{"id": "trial_babel_nimrod", "boss": "b_babel_nimrod", "name": "真・狩人ニムロドの影", "flag": "", "biro": 400, "sand": true},
+		{"id": "trial_babel_balal", "boss": "b_babel_balal", "name": "真・バラル（混乱）", "flag": "", "biro": 450, "sand": true},
+		{"id": "trial_babel_ziggurat", "boss": "b_babel_ziggurat", "name": "真・七層のジッグラト", "flag": "", "biro": 500, "sand": true},
+		{"id": "trial_babel_koe", "boss": "b_babel_koe", "name": "真・くだってくる声", "flag": "", "biro": 600, "sand": true},
 	]
 	for d in defs:
 		var unlocked: bool = _has_defeated_boss(str(d["boss"]), str(d["flag"])) or bool(d.get("extra_unlock", false))

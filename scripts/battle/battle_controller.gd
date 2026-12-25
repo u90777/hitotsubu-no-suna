@@ -403,7 +403,7 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 			AudioManager.play_bgm("bgm_boss_sanba")
 		elif enemy_ids.has("b_myakuutsu"):
 			AudioManager.play_bgm("bgm_boss_myakuutsu")
-		elif Game.map_id == "m90_babel":
+		elif Game.map_id == "m90_babel" or enemy_ids.has("b_babel_nimrod") or enemy_ids.has("b_babel_balal") or enemy_ids.has("b_babel_ziggurat") or enemy_ids.has("b_babel_koe"):
 			AudioManager.play_bgm("bgm_boss_babel")
 		elif enemy_ids.has("b_kanashimi"):
 			AudioManager.play_bgm("bgm_boss_kanashimi")
@@ -445,9 +445,9 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 			AudioManager.play_bgm("bgm_battle_rim")
 		elif Game.map_id == "m60_sunanosoko":
 			AudioManager.play_bgm("bgm_battle_sand")
-		elif Game.map_id in ["m30_gate", "m31_corridor", "m32_throne", "m33_observatory"]:
+		elif Game.map_id in ["m30_gate", "m31_corridor", "m32_throne", "m33_observatory", "m34_neither", "m35_kara"]:
 			AudioManager.play_bgm("bgm_battle_ch3")
-		elif Game.map_id in ["m20_dovecote_1f", "m20_dovecote_2f", "m21_hell", "m21_hell_under", "m21_hell_cockpit", "m22_belltower"]:
+		elif Game.map_id in ["m20_dovecote_1f", "m20_dovecote_2f", "m21_hell", "m21_hell_under", "m21_hell_cockpit", "m22_belltower", "m23_thames", "m24_genzai", "m25_kasou"]:
 			AudioManager.play_bgm("bgm_battle_ch2")
 		else:
 			AudioManager.play_bgm("bgm_battle")
