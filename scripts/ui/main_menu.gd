@@ -36,6 +36,9 @@ var header_info: Label
 var left_scroll: ScrollContainer
 var left_vbox: VBoxContainer
 var right_scroll: ScrollContainer
+var right_vbox: VBoxContainer
+var right_art_wrap: CenterContainer
+var right_art_rect: TextureRect
 var right_label: Label
 var status_msg: Label
 var hint_label: Label
@@ -120,11 +123,43 @@ func _build_ui() -> void:
 	Game.style_touch_scroll(right_scroll)
 	body_h.add_child(right_scroll)
 
+	right_vbox = VBoxContainer.new()
+	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_vbox.add_theme_constant_override("separation", 6)
+	right_scroll.add_child(right_vbox)
+
+	right_art_wrap = CenterContainer.new()
+	right_art_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_art_wrap.visible = false
+	right_vbox.add_child(right_art_wrap)
+
+	var art_frame = PanelContainer.new()
+	var art_sb = StyleBoxFlat.new()
+	art_sb.bg_color = Color(0.06, 0.05, 0.08, 0.92)
+	art_sb.border_width_left = 1
+	art_sb.border_width_top = 1
+	art_sb.border_width_right = 1
+	art_sb.border_width_bottom = 1
+	art_sb.border_color = Color(0.79, 0.67, 0.43, 0.85)
+	art_sb.content_margin_left = 6.0
+	art_sb.content_margin_top = 6.0
+	art_sb.content_margin_right = 6.0
+	art_sb.content_margin_bottom = 6.0
+	art_frame.add_theme_stylebox_override("panel", art_sb)
+	right_art_wrap.add_child(art_frame)
+
+	right_art_rect = TextureRect.new()
+	right_art_rect.custom_minimum_size = Vector2(120, 120)
+	right_art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	right_art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	right_art_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	art_frame.add_child(right_art_rect)
+
 	right_label = Label.new()
 	right_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right_label.add_theme_font_size_override("font_size", 11)
-	right_scroll.add_child(right_label)
+	right_vbox.add_child(right_label)
 
 	status_msg = Label.new()
 	status_msg.add_theme_font_size_override("font_size", 10)
@@ -242,6 +277,11 @@ func _refresh() -> void:
 		left_vbox.remove_child(c)
 		c.queue_free()
 
+	if right_art_wrap != null:
+		right_art_wrap.visible = false
+	if right_art_rect != null:
+		right_art_rect.texture = null
+
 	match tab_idx:
 		0: _render_status_tab()
 		1: _render_skills_tab()
@@ -254,6 +294,27 @@ func _refresh() -> void:
 		8: _render_save_tab()
 		9: _render_settings_tab()
 		10: _render_quit_tab()
+
+
+func _set_right_art(res_path: String, box_size: Vector2 = Vector2(120, 120)) -> void:
+	if right_art_wrap == null or right_art_rect == null:
+		return
+	var tex: Texture2D = Data.load_tex(res_path) if res_path != "" else null
+	if tex != null:
+		right_art_rect.custom_minimum_size = box_size
+		right_art_rect.texture = tex
+		right_art_wrap.visible = true
+	else:
+		right_art_rect.texture = null
+		right_art_wrap.visible = false
+
+
+func _add_section_header(title: String) -> void:
+	var lbl = Label.new()
+	lbl.text = "─ %s ─" % title
+	lbl.add_theme_font_size_override("font_size", 9)
+	lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
+	left_vbox.add_child(lbl)
 
 
 func _add_row(txt: String, sel: bool, cb: Callable = Callable()) -> void:
@@ -802,83 +863,99 @@ func _render_quests_tab() -> void:
 
 
 # --- TAB 6: よげんのしょ ---
+# [file_id, title, category] — 全66曲を「基本→各章フィールド→幕間/外伝/無限迷宮→通常戦闘→本編ボス→任意ボス→幕間/外伝/バベルボス」の規則順で整理
 const JUKEBOX_TRACKS = [
-	["bgm_title", "タイトル：ひとつぶのすな"],
-	["bgm_hakoniwa", "序章：はこにわ"],
-	["bgm_m50_hakoniwa_end", "終幕：はこにわ（帰還）"],
-	["bgm_ch1", "第1章：野の花の草原"],
-	["bgm_ch1_web", "第1章：糸の作業場"],
-	["bgm_m12_windfarm", "第1章：風車の丘"],
-	["bgm_m13_greenhouse", "第1章：ガラスの温室"],
-	["bgm_m14_church", "第1章：崩れた教会"],
-	["bgm_ch2", "第2章：ふるえる鳩舎 1階"],
-	["bgm_m20_dovecote_2f", "第2章：ふるえる鳩舎 2階"],
-	["bgm_ch2_hell", "第2章：地獄の底"],
-	["bgm_m21_hell_under", "第2章：地獄の地下闘鶏場"],
-	["bgm_m21_hell_cockpit", "第2章：地獄の操縦室"],
-	["bgm_m22_belltower", "第2章：さびた鐘楼"],
-	["bgm_m23_thames", "第2章：テムズ川"],
-	["bgm_m24_genzai", "第2章：原罪の落ちる川"],
-	["bgm_boss_myakuutsu", "ボス：みゃくうつもの"],
-	["bgm_m25_kasou", "第2章：火葬場"],
-	["bgm_boss_kanashimi", "ボス：かなしみ"],
-	["bgm_m90_babel", "クリア後：バベルの塔"],
-	["bgm_boss_babel", "ボス：バベルの塔の 番人"],
-	["bgm_m34_neither", "第3章：天国でも地獄でもない場所"],
-	["bgm_m35_kara", "第3章：ひびわれた殻の台所"],
-	["bgm_boss_tenkyu_nabe", "ボス：天球をいためる鍋"],
-	["bgm_ch3", "第3章：天国の門"],
-	["bgm_ch3_corridor", "第3章：またたく回廊"],
-	["bgm_m32_throne", "第3章：玉座の間"],
-	["bgm_m33_observatory", "第3章：まばたきの天文台"],
-	["bgm_ch4_shore", "終章：天の岸辺"],
-	["bgm_m41_lighthouse", "終章：果ての灯台"],
-	["bgm_m42_sunken_choir", "終章：沈んだ聖歌隊の島"],
-	["bgm_ch4_rim", "終章：鳥籠のふち"],
-	["bgm_m80_morning", "幕間：うぶすなの町（朝）"],
-	["bgm_m80_night", "幕間：うぶすなの町（夜）"],
-	["bgm_m81_tokoyoru", "幕間：とこよるの根"],
-	["bgm_m82_kujibiki", "幕間：くじびき堂"],
-	["bgm_ch5_sand", "外伝：砂粒のなかの世界"],
-	["bgm_kouhaku_wittgenstein", "特別：圧縮されたウィトゲンシュタイン"],
-	["bgm_battle", "戦闘（第1章）：あらがい"],
-	["bgm_battle_ch2", "戦闘（第2章）：鳩舎と地獄の狂騒"],
-	["bgm_battle_ch3", "戦闘（第3章）：天国の偽りの讃歌"],
-	["bgm_battle_rim", "戦闘（鳥籠のふち）：七つの番鳥"],
-	["bgm_battle_sand", "戦闘（外伝）：砂粒の深淵"],
-	["bgm_battle_spectre", "戦闘（紅白）：共産主義という幽霊"],
-	["bgm_boss", "中ボス・試練戦：つくりぬしの手"],
-	["bgm_boss_kantokukan", "第1章ボス：鞭を持つ監督官"],
-	["bgm_boss_koutei", "第1章大ボス：月桂冠の皇帝"],
-	["bgm_boss_kinnokezume", "第2章ボス：金の蹴爪"],
-	["bgm_utagau", "第3章ボス：疑う者"],
-	["bgm_boss_shusendo", "第3章大ボス：守銭奴のふくろ"],
-	["bgm_yaldabaoth", "最終決戦：ヤルダバオト"],
-	["bgm_boss_tenbin", "外伝ボス：記憶を量る天秤"],
-	["bgm_archetype", "外伝裏ボス：名もなき製作者の影"],
-	["bgm_boss_windfarm", "任意ボス：風を紡ぐ巨車輪"],
-	["bgm_boss_greenhouse", "任意ボス：枯れぬ温室の女王"],
-	["bgm_boss_belltower", "任意ボス：舌なき大鐘の守人"],
-	["bgm_boss_observatory", "任意ボス：逆天の星読み師"],
-	["bgm_boss_lighthouse", "任意ボス：果ての黒灯守"],
-	["bgm_boss_sunken_choir", "任意ボス：沈んだ聖歌隊の長"],
-	["bgm_boss_nemuraseya", "幕間 中ボス：ねむらせ屋"],
-	["bgm_boss_sanba", "幕間ボス：福引きの産婆"],
-	["bgm_boss_seiai", "任意ボス：性愛規範性"],
-	["bgm_m61_cheese", "戦争と狂気の王国〜チーズ味〜"],
-	["bgm_boss_dionysus", "ソフィスト・ディオニュソス"],
-	["bgm_boss_seido", "たのみごと「愛」：制度"],
-	["bgm_gameover", "ねむりのとき（ゲームオーバー）"],
+	# I. タイトル・序章・終幕
+	["bgm_title", "タイトル：ひとつぶのすな", "Ⅰ. タイトル・序章・終幕"],
+	["bgm_hakoniwa", "序章：はこにわ", "Ⅰ. タイトル・序章・終幕"],
+	["bgm_m50_hakoniwa_end", "終幕：はこにわ（帰還）", "Ⅰ. タイトル・序章・終幕"],
+	["bgm_gameover", "終焉：ねむりのとき（ゲームオーバー）", "Ⅰ. タイトル・序章・終幕"],
+	# II. フィールド：第1章
+	["bgm_ch1", "第1章：野の花の草原", "Ⅱ. フィールド：第1章"],
+	["bgm_ch1_web", "第1章：糸の作業場", "Ⅱ. フィールド：第1章"],
+	["bgm_m12_windfarm", "第1章：風車の丘", "Ⅱ. フィールド：第1章"],
+	["bgm_m13_greenhouse", "第1章：ガラスの温室", "Ⅱ. フィールド：第1章"],
+	["bgm_m14_church", "第1章：崩れた教会", "Ⅱ. フィールド：第1章"],
+	# III. フィールド：第2章
+	["bgm_ch2", "第2章：ふるえる鳩舎 1階", "Ⅲ. フィールド：第2章"],
+	["bgm_m20_dovecote_2f", "第2章：ふるえる鳩舎 2階", "Ⅲ. フィールド：第2章"],
+	["bgm_ch2_hell", "第2章：地獄の底", "Ⅲ. フィールド：第2章"],
+	["bgm_m21_hell_under", "第2章：地獄の地下闘鶏場", "Ⅲ. フィールド：第2章"],
+	["bgm_m21_hell_cockpit", "第2章：地獄の操縦室", "Ⅲ. フィールド：第2章"],
+	["bgm_m22_belltower", "第2章：さびた鐘楼", "Ⅲ. フィールド：第2章"],
+	["bgm_m23_thames", "第2章：テムズ川", "Ⅲ. フィールド：第2章"],
+	["bgm_m24_genzai", "第2章：原罪の落ちる川", "Ⅲ. フィールド：第2章"],
+	["bgm_m25_kasou", "第2章：火葬場", "Ⅲ. フィールド：第2章"],
+	# IV. フィールド：第3章
+	["bgm_ch3", "第3章：天国の門", "Ⅳ. フィールド：第3章"],
+	["bgm_ch3_corridor", "第3章：またたく回廊", "Ⅳ. フィールド：第3章"],
+	["bgm_m32_throne", "第3章：玉座の間", "Ⅳ. フィールド：第3章"],
+	["bgm_m33_observatory", "第3章：まばたきの天文台", "Ⅳ. フィールド：第3章"],
+	["bgm_m34_neither", "第3章：天国でも地獄でもない場所", "Ⅳ. フィールド：第3章"],
+	["bgm_m35_kara", "第3章：ひびわれた殻の台所", "Ⅳ. フィールド：第3章"],
+	# V. フィールド：終章
+	["bgm_ch4_shore", "終章：天の岸辺", "Ⅴ. フィールド：終章"],
+	["bgm_m41_lighthouse", "終章：果ての灯台", "Ⅴ. フィールド：終章"],
+	["bgm_m42_sunken_choir", "終章：沈んだ聖歌隊の島", "Ⅴ. フィールド：終章"],
+	["bgm_ch4_rim", "終章：鳥籠のふち", "Ⅴ. フィールド：終章"],
+	# VI. フィールド：幕間・外伝・特別
+	["bgm_m80_morning", "幕間：うぶすなの町（朝）", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_m80_night", "幕間：うぶすなの町（夜）", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_m81_tokoyoru", "幕間：とこよるの根", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_m82_kujibiki", "幕間：くじびき堂", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_ch5_sand", "外伝：砂粒のなかの世界", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_m61_cheese", "外伝：戦争と狂気の王国〜チーズ味〜", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_kouhaku_wittgenstein", "特別：圧縮されたウィトゲンシュタイン", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_m90_babel", "無限迷宮：バベルの塔", "Ⅵ. フィールド：幕間・外伝・特別"],
+	# VII. 通常戦闘
+	["bgm_battle", "戦闘（第1章）：あらがい", "Ⅶ. 通常戦闘"],
+	["bgm_battle_ch2", "戦闘（第2章）：鳩舎と地獄の狂騒", "Ⅶ. 通常戦闘"],
+	["bgm_battle_ch3", "戦闘（第3章）：天国の偽りの讃歌", "Ⅶ. 通常戦闘"],
+	["bgm_battle_rim", "戦闘（鳥籠のふち）：七つの番鳥", "Ⅶ. 通常戦闘"],
+	["bgm_battle_sand", "戦闘（外伝）：砂粒の深淵", "Ⅶ. 通常戦闘"],
+	["bgm_battle_spectre", "戦闘（紅白）：共産主義という幽霊", "Ⅶ. 通常戦闘"],
+	# VIII. ボス戦闘：本編
+	["bgm_boss", "中ボス・試練戦：つくりぬしの手", "Ⅷ. ボス戦闘：本編"],
+	["bgm_boss_kantokukan", "第1章ボス：鞭を持つ監督官", "Ⅷ. ボス戦闘：本編"],
+	["bgm_boss_koutei", "第2章大ボス：月桂冠の皇帝", "Ⅷ. ボス戦闘：本編"],
+	["bgm_boss_kinnokezume", "第2章ボス：金の蹴爪", "Ⅷ. ボス戦闘：本編"],
+	["bgm_utagau", "第3章ボス：疑う者", "Ⅷ. ボス戦闘：本編"],
+	["bgm_boss_shusendo", "第3章大ボス：守銭奴のふくろ", "Ⅷ. ボス戦闘：本編"],
+	["bgm_yaldabaoth", "最終決戦：ヤルダバオト", "Ⅷ. ボス戦闘：本編"],
+	# IX. ボス戦闘：各地の任意ボス（章順）
+	["bgm_boss_windfarm", "第1章任意：風を紡ぐ巨車輪", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_greenhouse", "第1章任意：枯れぬ温室の女王", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_seiai", "第1章任意：性愛規範性", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_belltower", "第2章任意：舌なき大鐘の守人", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_seido", "第2章任意：制度（たのみごと「愛」）", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_myakuutsu", "第2章任意：みゃくうつもの", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_kanashimi", "第2章任意：かなしみ", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_observatory", "第3章任意：逆天の星読み師", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_tenkyu_nabe", "第3章任意：天球をいためる鍋", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_lighthouse", "終章任意：果ての黒灯守", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	["bgm_boss_sunken_choir", "終章任意：沈んだ聖歌隊の長", "Ⅸ. ボス戦闘：各地の任意ボス"],
+	# X. ボス戦闘：幕間・外伝・バベル
+	["bgm_boss_nemuraseya", "幕間中ボス：ねむらせ屋", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
+	["bgm_boss_sanba", "幕間ボス：福引きの産婆", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
+	["bgm_boss_tenbin", "外伝ボス：記憶を量る天秤", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
+	["bgm_archetype", "外伝裏ボス：名もなき製作者の影", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
+	["bgm_boss_dionysus", "外伝ボス：ソフィスト・ディオニュソス", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
+	["bgm_boss_babel", "無限迷宮：バベルの塔の番人", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
 ]
 
 func _render_omen_tab() -> void:
 	if sub_mode == "jukebox":
 		cursor = clampi(cursor, 0, JUKEBOX_TRACKS.size() - 1)
+		var last_cat: String = ""
 		for i in range(JUKEBOX_TRACKS.size()):
 			var track: Array = JUKEBOX_TRACKS[i]
+			var cat: String = str(track[2]) if track.size() >= 3 else ""
+			if cat != "" and cat != last_cat:
+				_add_section_header(cat)
+				last_cat = cat
 			var playing_mark = " ♪" if AudioManager.current_bgm_id == str(track[0]) else ""
 			var ci = i
-			_add_row("%s%s" % [track[1], playing_mark], i == cursor, func():
+			_add_row("%02d. %s%s" % [i + 1, track[1], playing_mark], i == cursor, func():
 				cursor = ci
 				_jukebox_used = true
 				AudioManager.play_bgm(str(track[0]))
@@ -887,11 +964,12 @@ func _render_omen_tab() -> void:
 				_refresh()
 			)
 		var cur_tr: Array = JUKEBOX_TRACKS[cursor]
+		var cur_cat: String = str(cur_tr[2]) if cur_tr.size() >= 3 else ""
 		var diag: Dictionary = AudioManager.get_bgm_diagnostics()
 		var cur_src: String = str(diag.get("source", ""))
 		var fmt_label: String = "MP3" if cur_src.to_lower().ends_with(".mp3") else ("OGG" if cur_src.to_lower().ends_with(".ogg") else "なし")
-		right_label.text = "【おんがくしつ（BGM鑑賞）】\n\n曲名：%s\nファイルID：%s\n現在の再生形式：%s\n検出MP3数：APK内 %d曲 ／ 端末内 %d曲\n\n決定で その曲を 再生します。\n戻るで もどります。\n（※audio/bgm/%s.mp3 を置くと自作MP3で再生可能）" % [
-			cur_tr[1], cur_tr[0], fmt_label,
+		right_label.text = "【おんがくしつ（BGM鑑賞）】\n分類：%s\n曲番号：%02d／%d\n曲名：%s\nファイルID：%s\n現在の再生形式：%s\n検出MP3数：APK内 %d曲 ／ 端末内 %d曲\n\n決定で その曲を 再生します。\n戻るで もどります。\n（※audio/bgm/%s.mp3 を置くと自作MP3で再生可能）" % [
+			cur_cat, cursor + 1, JUKEBOX_TRACKS.size(), cur_tr[1], cur_tr[0], fmt_label,
 			int(diag.get("res_mp3", 0)), int(diag.get("user_mp3", 0)),
 			cur_tr[0]
 		]
@@ -946,7 +1024,7 @@ func _render_zukan_tab() -> void:
 	left_vbox.add_child(head)
 
 	match zukan_sub:
-		0: # ぞうぶつろく (21 enemies)
+		0: # ぞうぶつろく (102 enemies)
 			var list = Data.get_zukan_enemies()
 			cursor = clampi(cursor, 0, list.size() - 1)
 			for i in range(list.size()):
@@ -958,7 +1036,12 @@ func _render_zukan_tab() -> void:
 					_refresh()
 				)
 			var cur_e: Dictionary = list[cursor]
+			if right_scroll != null:
+				right_scroll.scroll_vertical = 0
 			if Game.zukan_enemies_defeated.has(cur_e["id"]):
+				var eid_str: String = str(cur_e["id"])
+				var is_boss_art: bool = eid_str.begins_with("b_")
+				_set_right_art("res://art/enemies/ene_%s.png" % eid_str, Vector2(140, 140) if is_boss_art else Vector2(116, 116))
 				var scanned = Game.zukan_enemies_scanned.has(cur_e["id"])
 				var mat = str(cur_e.get("look", "")) if scanned else "（みつめる で ざいりょうが わかる）"
 				right_label.text = "【%s】属性:%s  いのち:%d\nくせ：%s\nつぶやき：「%s」\nコラージュ材料：%s" % [
@@ -1061,6 +1144,7 @@ func _render_zukan_tab() -> void:
 				if right_scroll != null:
 					right_scroll.scroll_vertical = 0
 				if Game.is_oddity_found(str(co["id"])):
+					_set_right_art("res://art/oddities/%s.png" % str(co["id"]), Vector2(76, 76))
 					var ztxt = str(co.get("zukan_text", ""))
 					if ztxt == "":
 						ztxt = "%s\n\n%s" % [str(co.get("text_1", "")), str(co.get("text_2_on", ""))]
@@ -1109,7 +1193,7 @@ func _render_zukan_tab() -> void:
 			if str(sel_cd["cat"]) == "summary":
 				var hm_txt = "ON（敵強化・報酬1.5倍）" if bool(Game.settings.get("hard_mode", false)) else "OFF（ふつう）"
 				var ng_txt = "%d周目" % (Game.ng_plus_cycle + 1)
-				right_label.text = "【スナノヨ やりこみ記録】\n総合達成率：%.1f%%\n周回：%s\nてごわいせかい：%s\nバベルの塔 最高到達：%s\n　ひろった ことば（のべ）：%d　名を きざんだ 階：%d　見た 窓：%d\n　つくった 文：%d種　鏡の こまどりに 勝った：%d回\n刻印れんが：ひろった数 %d　いちばんの つよさ %d　バベル級 %dこ\n\n■ 90%%達成・残り場所ガイド\n各項目を 9割（90%%）以上 集めると、その項目を選んだときに 残りの未収集アイテムの 正確な場所・座標が すべて表示されます！\n\n■ とりのすの試練\nとりのす から 全14体の真ボスや「四つの手の連戦」に 挑めます。" % [
+				right_label.text = "【スナノヨ やりこみ記録】\n総合達成率：%.1f%%\n周回：%s\nてごわいせかい：%s\nバベルの塔 最高到達：%s\n　ひろった ことば（のべ）：%d　名を きざんだ 階：%d　見た 窓：%d\n　つくった 文：%d種　鏡の こまどりに 勝った：%d回\n刻印れんが：ひろった数 %d　いちばんの つよさ %d　バベル級 %dこ\n\n■ 90%%達成・残り場所ガイド\n各項目を 9割（90%%）以上 集めると、その項目を選んだときに 残りの未収集アイテムの 正確な場所・座標が すべて表示されます！\n\n■ とりのすの試練\nとりのす から 全26体の真ボスや「四つの手の連戦」に 挑めます。" % [
 					float(comp["pct"]), ng_txt, hm_txt, ("%d階（番人 %d体 撃破）" % [int(Game.get_flag("babel_best", 0)), int(Game.get_flag("babel_bosses_beaten", 0))]) if int(Game.get_flag("babel_best", 0)) > 0 else "まだ のぼっていない",
 					int(Game.get_flag("babel_words_total", 0)), (Game.get_flag("babel_names", []) as Array).size(), (Game.get_flag("babel_windows", {}) as Dictionary).size(),
 					(Game.get_flag("babel_sentences_made", {}) as Dictionary).size(), int(Game.get_flag("babel_mirror_won", 0)),
