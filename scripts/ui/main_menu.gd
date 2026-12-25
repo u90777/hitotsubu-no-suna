@@ -1038,6 +1038,202 @@ func _render_omen_tab() -> void:
 
 
 # --- TAB 6: ずかん ---
+const ZUKAN_MAP_ORDER = [
+	"m00_hakoniwa",
+	"m10_meadow", "m11_web", "m12_windfarm", "m13_greenhouse", "m14_church",
+	"m20_dovecote_1f", "m20_dovecote_2f", "m21_hell", "m21_hell_under", "m21_hell_cockpit", "m22_belltower", "m23_thames", "m24_genzai", "m25_kasou",
+	"m30_gate", "m31_corridor", "m32_throne", "m33_observatory", "m34_neither", "m35_kara",
+	"m40_shore", "m41_lighthouse", "m42_sunken_choir", "m43_cage_rim",
+	"m80_ubusuna", "m81_tokoyoru", "m82_kujibiki",
+	"m60_sunanosoko", "m61_cheese", "m70_kouhaku", "m90_babel",
+]
+
+const ZUKAN_BOSS_ORDER = [
+	"b_kantokukan", "b_windfarm", "b_greenhouse", "b_seiai",
+	"b_koutei", "b_kinnokezume", "b_belltower", "b_seido", "b_myakuutsu", "b_kanashimi",
+	"b_utagau", "b_observatory", "b_tenkyu_nabe",
+	"b_shusendo", "b_lighthouse", "b_sunken_choir", "b_yaldabaoth",
+	"b_mk_nemuraseya", "b_mk_sanba",
+	"b_tenbin", "b_archetype", "b_dionysus",
+	"b_babel_nimrod", "b_babel_balal", "b_babel_ziggurat", "b_babel_koe",
+]
+
+
+func _zukan_map_group(map_id_str: String) -> Dictionary:
+	var idx: int = ZUKAN_MAP_ORDER.find(map_id_str)
+	if idx == -1:
+		idx = 999
+	var cat: String = "Ⅵ. 幕間・外伝・特別"
+	if map_id_str == "m00_hakoniwa":
+		cat = "Ⅰ. 序章：はこにわ"
+	elif map_id_str.begins_with("m1"):
+		cat = "Ⅱ. 第1章"
+	elif map_id_str.begins_with("m2"):
+		cat = "Ⅲ. 第2章"
+	elif map_id_str.begins_with("m3"):
+		cat = "Ⅳ. 第3章"
+	elif map_id_str.begins_with("m4"):
+		cat = "Ⅴ. 終章"
+	return {"idx": idx, "cat": cat}
+
+
+func _get_sorted_zukan_enemies() -> Array:
+	var raw: Array = Data.get_zukan_enemies()
+	var items: Array = []
+	for i in range(raw.size()):
+		var e: Dictionary = raw[i]
+		var eid: String = str(e.get("id", ""))
+		var tags: Array = e.get("tags", [])
+		var ch: int = int(e.get("chapter", 1))
+		var is_boss: bool = eid.begins_with("b_") or tags.has("boss")
+		var grp: int = 0
+		var sub: int = i
+		var cat: String = ""
+		if is_boss:
+			var bpos: int = ZUKAN_BOSS_ORDER.find(eid)
+			if bpos == -1:
+				bpos = 900 + i
+			if tags.has("ubusuna") or tags.has("babel") or ch >= 5:
+				grp = 7
+				cat = "Ⅷ. 幕間・外伝・バベルのボス"
+			else:
+				grp = 6
+				cat = "Ⅶ. 本編・各地のボス"
+			sub = bpos
+		elif tags.has("babel"):
+			grp = 5
+			cat = "Ⅵ. バベルの塔の被造物"
+			sub = i
+		elif tags.has("ubusuna"):
+			grp = 4
+			cat = "Ⅴ. 幕間・外伝の被造物"
+			sub = 100 + i
+		elif ch >= 5:
+			grp = 4
+			cat = "Ⅴ. 幕間・外伝の被造物"
+			sub = 200 + i
+		elif ch == 4:
+			grp = 3
+			cat = "Ⅳ. 終章の被造物"
+			if tags.has("lighthouse"):
+				sub = 100 + i
+			elif tags.has("sunken_choir"):
+				sub = 200 + i
+			elif tags.has("cage_rim"):
+				sub = 300 + i
+			else:
+				sub = i
+		elif ch == 3:
+			grp = 2
+			cat = "Ⅲ. 第3章の被造物"
+			if tags.has("gate"):
+				sub = 50 + i
+			elif tags.has("observatory"):
+				sub = 200 + i
+			elif tags.has("kara"):
+				sub = 300 + i
+			else:
+				sub = 100 + i
+		elif ch == 2:
+			grp = 1
+			cat = "Ⅱ. 第2章の被造物"
+			if tags.has("dovecote"):
+				sub = 50 + i
+			elif tags.has("hell"):
+				sub = 150 + i
+			elif tags.has("belltower"):
+				sub = 250 + i
+			elif tags.has("thames"):
+				sub = 350 + i
+			elif tags.has("kasou"):
+				sub = 450 + i
+			else:
+				sub = 100 + i
+		else:
+			grp = 0
+			cat = "Ⅰ. 第1章の被造物"
+			if tags.has("web"):
+				sub = 100 + i
+			elif tags.has("windfarm"):
+				sub = 200 + i
+			elif tags.has("greenhouse"):
+				sub = 300 + i
+			else:
+				sub = i
+		items.append({"enemy": e, "grp": grp, "sub": sub, "cat": cat})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["grp"]) != int(b["grp"]):
+			return int(a["grp"]) < int(b["grp"])
+		return int(a["sub"]) < int(b["sub"])
+	)
+	return items
+
+
+func _get_sorted_zukan_skills() -> Array:
+	var owner_order: Array = ["beni", "rou", "koorogi", "kami"]
+	var owner_names: Dictionary = {"beni": "ベニ", "rou": "プロレ", "koorogi": "なめくじ", "kami": "神"}
+	var roman: Array = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ"]
+	var items: Array = []
+	for i in range(Data.kanjou_list.size()):
+		var sk: Dictionary = Data.kanjou_list[i]
+		var ow: String = str(sk.get("owner", "beni"))
+		var oi: int = owner_order.find(ow)
+		if oi == -1:
+			oi = 4
+		var grp: int = oi * 2
+		var r_str: String = str(roman[grp]) if grp < roman.size() else str(grp + 1)
+		var cat: String = "%s. %sのかんじょう" % [r_str, str(owner_names.get(ow, ow))]
+		var lv_v: int = int(sk.get("learn_lv", 0))
+		items.append({"skill": sk, "grp": grp, "lv": lv_v, "idx": i, "cat": cat})
+	for i in range(Data.uta_list.size()):
+		var sk2: Dictionary = Data.uta_list[i]
+		var ow2: String = str(sk2.get("owner", "beni"))
+		var oi2: int = owner_order.find(ow2)
+		if oi2 == -1:
+			oi2 = 4
+		var grp2: int = oi2 * 2 + 1
+		var r_str2: String = str(roman[grp2]) if grp2 < roman.size() else str(grp2 + 1)
+		var cat2: String = "%s. %sのうた" % [r_str2, str(owner_names.get(ow2, ow2))]
+		var lv_v2: int = int(sk2.get("learn_lv", 0))
+		items.append({"skill": sk2, "grp": grp2, "lv": lv_v2, "idx": i, "cat": cat2})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["grp"]) != int(b["grp"]):
+			return int(a["grp"]) < int(b["grp"])
+		if int(a["lv"]) != int(b["lv"]):
+			return int(a["lv"]) < int(b["lv"])
+		return int(a["idx"]) < int(b["idx"])
+	)
+	return items
+
+
+func _get_sorted_zukan_books() -> Array:
+	var items: Array = []
+	for i in range(Data.books_list.size()):
+		var b: Dictionary = Data.books_list[i]
+		var mg: Dictionary = _zukan_map_group(str(b.get("map", "")))
+		items.append({"book": b, "midx": int(mg["idx"]), "cat": str(mg["cat"]), "no": int(b.get("no", i + 1)), "idx": i})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["midx"]) != int(b["midx"]):
+			return int(a["midx"]) < int(b["midx"])
+		return int(a["no"]) < int(b["no"])
+	)
+	return items
+
+
+func _get_sorted_zukan_oddities() -> Array:
+	var items: Array = []
+	for i in range(Data.oddities_list.size()):
+		var o: Dictionary = Data.oddities_list[i]
+		var mg: Dictionary = _zukan_map_group(str(o.get("map", "")))
+		items.append({"odd": o, "midx": int(mg["idx"]), "cat": str(mg["cat"]), "idx": i})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["midx"]) != int(b["midx"]):
+			return int(a["midx"]) < int(b["midx"])
+		return int(a["idx"]) < int(b["idx"])
+	)
+	return items
+
+
 func _render_zukan_tab() -> void:
 	zukan_sub = clampi(zukan_sub, 0, ZUKAN_SUBS.size() - 1)
 	var sub_title = "＜ %s ＞（←→ で きりかえ）" % ZUKAN_SUBS[zukan_sub]
@@ -1048,32 +1244,44 @@ func _render_zukan_tab() -> void:
 	left_vbox.add_child(head)
 
 	match zukan_sub:
-		0: # ぞうぶつろく (102 enemies)
-			var list = Data.get_zukan_enemies()
-			cursor = clampi(cursor, 0, list.size() - 1)
-			for i in range(list.size()):
-				var e: Dictionary = list[i]
+		0: # ぞうぶつろく (章順・ボス分類整理済み)
+			var elist: Array = _get_sorted_zukan_enemies()
+			cursor = clampi(cursor, 0, maxi(0, elist.size() - 1))
+			var seen_cnt: int = 0
+			var last_ecat: String = ""
+			for i in range(elist.size()):
+				var entry: Dictionary = elist[i]
+				var e: Dictionary = entry["enemy"]
+				var ecat: String = str(entry["cat"])
+				if ecat != last_ecat:
+					_add_section_header(ecat)
+					last_ecat = ecat
 				var seen = Game.zukan_enemies_defeated.has(e["id"])
+				if seen:
+					seen_cnt += 1
 				var ci = i
-				_add_row(e["name"] if seen else "？？？", i == cursor, func():
+				_add_row("%03d. %s" % [i + 1, e["name"] if seen else "？？？"], i == cursor, func():
 					cursor = ci
 					_refresh()
 				)
-			var cur_e: Dictionary = list[cursor]
-			if right_scroll != null:
-				right_scroll.scroll_vertical = 0
-			if Game.zukan_enemies_defeated.has(cur_e["id"]):
-				var eid_str: String = str(cur_e["id"])
-				var is_boss_art: bool = eid_str.begins_with("b_")
-				_set_right_art("res://art/enemies/ene_%s.png" % eid_str, Vector2(140, 140) if is_boss_art else Vector2(116, 116))
-				var scanned = Game.zukan_enemies_scanned.has(cur_e["id"])
-				var mat = str(cur_e.get("look", "")) if scanned else "（みつめる で ざいりょうが わかる）"
-				right_label.text = "【%s】属性:%s  いのち:%d\nくせ：%s\nつぶやき：「%s」\nコラージュ材料：%s" % [
-					cur_e["name"], Data.get_element_name(cur_e["element"]), cur_e["hp"],
-					str(cur_e.get("habit", "")), str(cur_e.get("mutter", "")), mat
-				]
-			else:
-				right_label.text = "まだ たおして いない 被造物。"
+			if cursor < elist.size():
+				var cur_entry: Dictionary = elist[cursor]
+				var cur_e: Dictionary = cur_entry["enemy"]
+				if right_scroll != null:
+					right_scroll.scroll_vertical = 0
+				if Game.zukan_enemies_defeated.has(cur_e["id"]):
+					var eid_str: String = str(cur_e["id"])
+					var is_boss_art: bool = eid_str.begins_with("b_")
+					_set_right_art("res://art/enemies/ene_%s.png" % eid_str, Vector2(140, 140) if is_boss_art else Vector2(116, 116))
+					var scanned = Game.zukan_enemies_scanned.has(cur_e["id"])
+					var mat = str(cur_e.get("look", "")) if scanned else "（みつめる で ざいりょうが わかる）"
+					right_label.text = "【%s】(%d／%d 撃破)\n分類：%s\n属性:%s  いのち:%d\nくせ：%s\nつぶやき：「%s」\nコラージュ材料：%s" % [
+						cur_e["name"], seen_cnt, elist.size(), str(cur_entry["cat"]),
+						Data.get_element_name(cur_e["element"]), cur_e["hp"],
+						str(cur_e.get("habit", "")), str(cur_e.get("mutter", "")), mat
+					]
+				else:
+					right_label.text = "まだ たおして いない 被造物。\n分類：%s（現在 %d／%d 撃破）" % [str(cur_entry["cat"]), seen_cnt, elist.size()]
 		1: # じゅうにんろく
 			var met = Game.zukan_npcs_met.keys()
 			met.sort()
@@ -1086,7 +1294,7 @@ func _render_zukan_tab() -> void:
 			cursor = clampi(cursor, 0, met.size() - 1)
 			for i in range(met.size()):
 				var ci = i
-				_add_row(str(met[i]), i == cursor, func():
+				_add_row("%02d. %s" % [i + 1, str(met[i])], i == cursor, func():
 					cursor = ci
 					_refresh()
 				)
@@ -1094,23 +1302,36 @@ func _render_zukan_tab() -> void:
 			if nm == "みっつの目":
 				right_label.text = "" # Intentionally blank per spec!
 			else:
-				right_label.text = "【%s】\n%s" % [nm, str(Data.dialogue.get("npc_repeat_lines", {}).get(nm, "すなのよの 住人。"))]
-		2: # わざのしょ (91 skills)
-			var all_sk: Array = Data.kanjou_list + Data.uta_list
-			cursor = clampi(cursor, 0, all_sk.size() - 1)
-			for i in range(all_sk.size()):
-				var sk: Dictionary = all_sk[i]
+				right_label.text = "【%s】（出会った住人：%d人）\n%s" % [nm, met.size(), str(Data.dialogue.get("npc_repeat_lines", {}).get(nm, "すなのよの 住人。"))]
+		2: # わざのしょ (仲間別・かんじょう／うた順)
+			var slist: Array = _get_sorted_zukan_skills()
+			cursor = clampi(cursor, 0, maxi(0, slist.size() - 1))
+			var got_cnt: int = 0
+			var last_scat: String = ""
+			for i in range(slist.size()):
+				var sentry: Dictionary = slist[i]
+				var sk: Dictionary = sentry["skill"]
+				var scat: String = str(sentry["cat"])
+				if scat != last_scat:
+					_add_section_header(scat)
+					last_scat = scat
 				var got = Game.zukan_skills_learned.has(sk["id"])
+				if got:
+					got_cnt += 1
 				var ci = i
-				_add_row(sk["name"] if got else "？？？", i == cursor, func():
+				_add_row("%03d. %s" % [i + 1, sk["name"] if got else "？？？"], i == cursor, func():
 					cursor = ci
 					_refresh()
 				)
-			var csk: Dictionary = all_sk[cursor]
-			if Game.zukan_skills_learned.has(csk["id"]):
-				right_label.text = "【%s】\n%s\n\n語り：%s" % [csk["name"], str(csk.get("desc", "")), str(csk.get("lore", ""))]
-			else:
-				right_label.text = "まだ おぼえて いない わざ。（%d／110）" % Game.zukan_skills_learned.size()
+			if cursor < slist.size():
+				var cur_s: Dictionary = slist[cursor]
+				var csk: Dictionary = cur_s["skill"]
+				if Game.zukan_skills_learned.has(csk["id"]):
+					right_label.text = "【%s】(%d／%d 習得)\n分類：%s\n%s\n\n語り：%s" % [
+						csk["name"], got_cnt, slist.size(), str(cur_s["cat"]), str(csk.get("desc", "")), str(csk.get("lore", ""))
+					]
+				else:
+					right_label.text = "まだ おぼえて いない わざ。\n分類：%s（現在 %d／%d 習得）" % [str(cur_s["cat"]), got_cnt, slist.size()]
 		3: # やおやの帳面
 			var keys = Game.zukan_shop_eaten.keys()
 			keys.sort()
@@ -1121,36 +1342,51 @@ func _render_zukan_tab() -> void:
 			cursor = clampi(cursor, 0, keys.size() - 1)
 			for i in range(keys.size()):
 				var ci = i
-				_add_row(Game.get_item_display_name(keys[i]), i == cursor, func():
+				_add_row("%02d. %s" % [i + 1, Game.get_item_display_name(keys[i])], i == cursor, func():
 					cursor = ci
 					_refresh()
 				)
-			right_label.text = "【%s】\n「%s」" % [Game.get_item_display_name(keys[cursor]), str(Game.zukan_shop_eaten[keys[cursor]])]
-		4: # ほんだな (22 books)
-			var blist = Data.books_list
-			cursor = clampi(cursor, 0, blist.size() - 1)
+			right_label.text = "【%s】（記録：%d種）\n「%s」" % [Game.get_item_display_name(keys[cursor]), keys.size(), str(Game.zukan_shop_eaten[keys[cursor]])]
+		4: # ほんだな (章・マップ順)
+			var blist: Array = _get_sorted_zukan_books()
+			cursor = clampi(cursor, 0, maxi(0, blist.size() - 1))
+			var last_bcat: String = ""
 			for i in range(blist.size()):
-				var b: Dictionary = blist[i]
+				var bentry: Dictionary = blist[i]
+				var b: Dictionary = bentry["book"]
+				var bcat: String = str(bentry["cat"])
+				if bcat != last_bcat:
+					_add_section_header(bcat)
+					last_bcat = bcat
 				var read: bool = bool(Game.get_flag(str(b["flag"])))
 				var ci = i
-				_add_row("%02d. %s" % [int(b["no"]), b["title"] if read else "？？？"], i == cursor, func():
+				_add_row("%02d. %s" % [i + 1, b["title"] if read else "？？？"], i == cursor, func():
 					cursor = ci
 					if read:
 						_open_book_from_menu(b["id"])
 				)
-			var cb: Dictionary = blist[cursor]
-			if Game.get_flag(str(cb["flag"])):
-				right_label.text = "『%s』\nかいた もの：%s\nばしょ：%s\n\n%s\n\n（Z で よみなおす）" % [
-					cb["title"], str(cb.get("author", "")), str(cb.get("place", "")), str(cb.get("summary", ""))
-				]
-			else:
-				right_label.text = "まだ よんで いない 本。（%d／%d）" % [Game.get_book_count(), blist.size()]
-		5: # ふしぎ図鑑 (40 oddities)
-			var olist = Data.oddities_list
+			if cursor < blist.size():
+				var cb_entry: Dictionary = blist[cursor]
+				var cb: Dictionary = cb_entry["book"]
+				if Game.get_flag(str(cb["flag"])):
+					right_label.text = "『%s』(%d／%d 冊)\n分類：%s\nかいた もの：%s\nばしょ：%s\n\n%s\n\n（Z で よみなおす）" % [
+						cb["title"], Game.get_book_count(), blist.size(), str(cb_entry["cat"]),
+						str(cb.get("author", "")), str(cb.get("place", "")), str(cb.get("summary", ""))
+					]
+				else:
+					right_label.text = "まだ よんで いない 本。\n分類：%s（現在 %d／%d 冊）" % [str(cb_entry["cat"]), Game.get_book_count(), blist.size()]
+		5: # ふしぎ図鑑 (章・マップ順)
+			var olist: Array = _get_sorted_zukan_oddities()
 			var omax = olist.size()
 			cursor = clampi(cursor, 0, maxi(0, omax - 1))
+			var last_ocat: String = ""
 			for i in range(omax):
-				var o: Dictionary = olist[i]
+				var oentry: Dictionary = olist[i]
+				var o: Dictionary = oentry["odd"]
+				var ocat: String = str(oentry["cat"])
+				if ocat != last_ocat:
+					_add_section_header(ocat)
+					last_ocat = ocat
 				var found = Game.is_oddity_found(str(o["id"]))
 				var ci = i
 				_add_row("%02d. %s" % [i + 1, str(o["name"]) if found else "？？？"], i == cursor, func():
@@ -1158,7 +1394,8 @@ func _render_zukan_tab() -> void:
 					_refresh()
 				)
 			if cursor < omax:
-				var co: Dictionary = olist[cursor]
+				var co_entry: Dictionary = olist[cursor]
+				var co: Dictionary = co_entry["odd"]
 				var m_nm = SaveManager.get_map_display_name(str(co.get("map", "")))
 				if right_scroll != null:
 					right_scroll.scroll_vertical = 0
@@ -1167,12 +1404,12 @@ func _render_zukan_tab() -> void:
 					var ztxt = str(co.get("zukan_text", ""))
 					if ztxt == "":
 						ztxt = "%s\n\n%s" % [str(co.get("text_1", "")), str(co.get("text_2_on", ""))]
-					right_label.text = "【%s】(%d／%d 発見)　※ホイール／PgUp・PgDnでスクロール\nばしょ：%s\n\n%s\n\n────────────\n報酬：5個(80びろびろ) / 10個(すなつぶ) / 19個(ふしぎの眼) / 30個(すなつぶ×2) / %d個(全制覇祝福)" % [
-						co["name"], Game.get_oddity_found_count(), omax, m_nm, ztxt, omax
+					right_label.text = "【%s】(%d／%d 発見)　※ホイール／PgUp・PgDnでスクロール\n分類：%s ／ ばしょ：%s\n\n%s\n\n────────────\n報酬：5個(80びろびろ) / 10個(すなつぶ) / 19個(ふしぎの眼) / 30個(すなつぶ×2) / %d個(全制覇祝福)" % [
+						co["name"], Game.get_oddity_found_count(), omax, str(co_entry["cat"]), m_nm, ztxt, omax
 					]
 				else:
-					right_label.text = "まだ みつけて いない ふしぎ。\nヒント：%s の どこかにある（現在 %d／%d）\n\n報酬：5個(80びろびろ) / 10個(すなつぶ) / 19個(ふしぎの眼) / 30個(すなつぶ×2) / %d個(全制覇祝福)" % [
-						m_nm, Game.get_oddity_found_count(), omax, omax
+					right_label.text = "まだ みつけて いない ふしぎ。\n分類：%s\nヒント：%s の どこかにある（現在 %d／%d）\n\n報酬：5個(80びろびろ) / 10個(すなつぶ) / 19個(ふしぎの眼) / 30個(すなつぶ×2) / %d個(全制覇祝福)" % [
+						str(co_entry["cat"]), m_nm, Game.get_oddity_found_count(), omax, omax
 					]
 		6: # やりこみ達成率
 			var comp = Game.get_completion_summary()
