@@ -1132,13 +1132,8 @@ func _render_zukan_tab() -> void:
 			for i in range(blist.size()):
 				var b: Dictionary = blist[i]
 				var read: bool = bool(Game.get_flag(str(b["flag"])))
-				var glow = ""
-				if b["id"] == "book_02" and read:
-					var max_p = 1 + (1 if Game.get_flag("prologue_done") else 0) + (1 if Game.get_flag("ch1_boss_done") else 0) + (1 if Game.get_flag("ch2_boss_done") else 0) + (1 if Game.get_flag("final_cage_seen") else 0)
-					if max_p > int(Game.get_flag("tesura_seen_pages", 1)):
-						glow = " ★新ページ！"
 				var ci = i
-				_add_row("%02d. %s%s" % [int(b["no"]), b["title"] if read else "？？？", glow], i == cursor, func():
+				_add_row("%02d. %s" % [int(b["no"]), b["title"] if read else "？？？"], i == cursor, func():
 					cursor = ci
 					if read:
 						_open_book_from_menu(b["id"])

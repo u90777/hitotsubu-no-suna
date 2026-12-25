@@ -125,11 +125,11 @@ func run_ending_sequence() -> void:
 	await dlg.play_section("ending")
 	await _show_cg("res://art/events/ev_eye.png", 2.2)
 
-	# Staff roll with Page 6 of テスラニキせっき
+	# Staff roll
 	var credits = [
 		{"type": "narration", "text": "籠の中の１羽のコマドリは　天上の怒りを"},
-		{"type": "narration", "text": "一粒の砂には　世界があり"},
-		{"type": "narration", "text": "―― テスラニキせっき　さいごのページ ――\n%s" % str(Data.books.get("book_02", {}).get("pages", ["", "", "", "", "", ""])[5])},
+		{"type": "narration", "text": "一粒の砂には　世界があり　一輪の野の花には　天がある"},
+		{"type": "narration", "text": "てのひらに無限を握り　ひとときのなかに永遠を抱く"},
 		{"type": "narration", "text": "ひとつぶのすな～こまどりのいかり～\nおわり"},
 	]
 	await dlg.play_lines(credits)

@@ -153,20 +153,7 @@ func open_book(book_id: String) -> void:
 
 	Game.set_flag(str(book_data.get("flag", book_id + "_read")), true)
 	var raw_pages: Array = book_data.get("pages", [])
-	pages.clear()
-
-	# Progressive page unlock for book_02 (テスラニキせっき)
-	if book_id == "book_02":
-		var max_p = 1
-		if Game.get_flag("prologue_done"): max_p = 2
-		if Game.get_flag("ch1_boss_done"): max_p = 3
-		if Game.get_flag("ch2_boss_done"): max_p = 4
-		if Game.get_flag("final_cage_seen"): max_p = 5
-		for i in range(mini(max_p, raw_pages.size())):
-			pages.append(raw_pages[i])
-		Game.set_flag("tesura_seen_pages", max_p)
-	else:
-		pages = raw_pages.duplicate()
+	pages = raw_pages.duplicate()
 
 	if pages.is_empty():
 		pages = [""]
