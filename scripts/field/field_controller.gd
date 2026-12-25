@@ -345,10 +345,38 @@ func _load_tex(path: String) -> Texture2D:
 	return Data.load_tex(path)
 
 
+func _get_bgm_for_map_safe(mid: String) -> String:
+	match mid:
+		"m90_babel": return "bgm_m90_babel"
+		"m14_church": return "bgm_m14_church"
+		"m23_thames": return "bgm_m23_thames"
+		"m24_genzai": return "bgm_m24_genzai"
+		"m25_kasou": return "bgm_m25_kasou"
+		"m34_neither": return "bgm_m34_neither"
+		"m35_kara": return "bgm_m35_kara"
+		"m61_cheese": return "bgm_m61_cheese"
+		"m80_ubusuna": return "bgm_m80_night" if Game.is_night else "bgm_m80_morning"
+		"m81_tokoyoru": return "bgm_m81_tokoyoru"
+		"m82_kujibiki": return "bgm_m82_kujibiki"
+	return AudioManager.get_bgm_for_map(mid)
+
+
 func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	Game.release_all_movement_inputs()
 	set_world_flipped(false)
 	Game.map_id = mid
+	if mid == "m90_babel":
+		var bmd: Dictionary = BabelEvents.sync_to_data()
+		var bw: int = int(bmd.get("w", 0))
+		var bh: int = int(bmd.get("h", 0))
+		var brows: Array = bmd.get("rows", [])
+		var bad_sp: bool = spawn_tile.x < 0 or spawn_tile.y < 0 or spawn_tile.x >= bw or spawn_tile.y >= bh
+		if not bad_sp and spawn_tile.y < brows.size():
+			var br: String = str(brows[spawn_tile.y])
+			if spawn_tile.x < br.length() and br.substr(spawn_tile.x, 1) == "#":
+				bad_sp = true
+		if bad_sp:
+			spawn_tile = BabelEvents.spawn_tile_for(bmd)
 	map_renderer.setup(mid)
 	if boss_sanctuary_fx != null and boss_sanctuary_fx.has_method("setup"):
 		boss_sanctuary_fx.setup(mid)
@@ -365,7 +393,7 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	s18_feathers_spawned.clear()
 
 	# Audio
-	AudioManager.play_bgm(AudioManager.get_bgm_for_map(mid))
+	AudioManager.play_bgm(_get_bgm_for_map_safe(mid))
 
 	# Camera zoom & limits (crisp ~2x RPG framing so sprites and maps fill the HD screen)
 	if mid == "m00_hakoniwa" or mid == "m50_hakoniwa_end":
@@ -1594,7 +1622,7 @@ func start_battle(enemy_ids: Array, is_boss: bool = false, special_mode: String 
 		Game.set_flag("final_done", true)
 		Game.change_to_field("m50_hakoniwa_end", Vector2i(9, 6), "ending")
 		return outcome
-	AudioManager.play_bgm(AudioManager.get_bgm_for_map(Game.map_id))
+	AudioManager.play_bgm(_get_bgm_for_map_safe(Game.map_id))
 	_update_player_visual()
 	_update_hud()
 	return outcome

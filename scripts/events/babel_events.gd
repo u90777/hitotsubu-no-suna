@@ -406,13 +406,36 @@ static func mirror_now() -> bool:
 
 # --- 迷路を つくる -----------------------------------------------------------
 static func map_data() -> Dictionary:
-	var f := cur_floor()
+	var f: int = cur_floor()
 	var sd: int = int(Game.get_flag("babel_seed", 1))
-	var key := "%d:%d" % [f, sd]
-	if key != _cache_key:
+	var key: String = "%d:%d" % [f, sd]
+	if key != _cache_key or _cache.is_empty():
 		_cache = _build(f, sd)
 		_cache_key = key
+	if Data != null:
+		Data.maps[MAP_ID] = _cache
 	return _cache
+
+
+static func sync_to_data() -> Dictionary:
+	var md: Dictionary = map_data()
+	if Data != null:
+		Data.maps[MAP_ID] = md
+		Data.encounters[MAP_ID] = encounter_table()
+	return md
+
+
+static func spawn_tile_for(md: Dictionary) -> Vector2i:
+	for obj in md.get("objects", []):
+		if str(obj.get("ch", "")) == "v":
+			return Vector2i(int(obj.get("x", 1)), int(obj.get("y", 1)))
+	var rlist: Array = md.get("rows", [])
+	for y in range(rlist.size()):
+		var row_s: String = str(rlist[y])
+		for x in range(row_s.length()):
+			if row_s.substr(x, 1) == ".":
+				return Vector2i(x, y)
+	return Vector2i(1, 1)
 
 
 static func _build(f: int, sd: int) -> Dictionary:
@@ -829,8 +852,10 @@ func _go_to_floor(f: int, new_run: bool, keep_words: bool = false) -> void:
 	Game.set_flag("babel_chests", {})
 	if f > best_floor():
 		Game.set_flag("babel_best", f)
+	var md_floor: Dictionary = sync_to_data()
+	var sp_floor: Vector2i = spawn_tile_for(md_floor)
 	AudioManager.play_se("se_portal")
-	Game.change_to_field(MAP_ID, Vector2i(-1, -1))
+	Game.change_to_field(MAP_ID, sp_floor)
 
 
 # --- 塔の なか ----------------------------------------------------------------

@@ -27,6 +27,10 @@ var is_night_tint: bool = false
 func setup(mid: String) -> void:
 	map_id = mid
 	var md = Data.get_map_data(mid)
+	if mid == "m90_babel" and (md.is_empty() or (md.get("rows", []) as Array).is_empty()):
+		var bscr: Script = load("res://scripts/events/babel_events.gd")
+		if bscr != null:
+			md = bscr.sync_to_data()
 	map_w = int(md.get("w", 20))
 	map_h = int(md.get("h", 12))
 	rows = md.get("rows", [])
