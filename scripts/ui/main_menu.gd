@@ -980,9 +980,119 @@ func _get_heard_jukebox_count() -> int:
 	return n
 
 
+var _jukebox_backfilled: bool = false
+
+
+func _backfill_heard_bgms_safe() -> void:
+	if _jukebox_backfilled:
+		return
+	_jukebox_backfilled = true
+	var g_heard: Variant = Game.settings.get("bgms_heard", {})
+	var g_dict: Dictionary = g_heard if g_heard is Dictionary else {}
+	var changed: bool = false
+	var to_add: Array = ["bgm_title", "bgm_hakoniwa"]
+	if AudioManager.current_bgm_id != "" and AudioManager.current_bgm_id.begins_with("bgm_"):
+		to_add.append(AudioManager.current_bgm_id)
+	var map_bgm_table: Dictionary = {
+		"m00_hakoniwa": "bgm_hakoniwa",
+		"m10_meadow": "bgm_ch1",
+		"m11_web": "bgm_ch1_web",
+		"m12_windfarm": "bgm_m12_windfarm",
+		"m13_greenhouse": "bgm_m13_greenhouse",
+		"m14_church": "bgm_m14_church",
+		"m20_dovecote_1f": "bgm_ch2",
+		"m20_dovecote_2f": "bgm_m20_dovecote_2f",
+		"m21_hell": "bgm_ch2_hell",
+		"m21_hell_under": "bgm_m21_hell_under",
+		"m21_hell_cockpit": "bgm_m21_hell_cockpit",
+		"m22_belltower": "bgm_m22_belltower",
+		"m23_thames": "bgm_m23_thames",
+		"m24_genzai": "bgm_m24_genzai",
+		"m25_kasou": "bgm_m25_kasou",
+		"m30_gate": "bgm_ch3",
+		"m31_corridor": "bgm_ch3_corridor",
+		"m32_throne": "bgm_m32_throne",
+		"m33_observatory": "bgm_m33_observatory",
+		"m34_neither": "bgm_m34_neither",
+		"m35_kara": "bgm_m35_kara",
+		"m40_shore": "bgm_ch4_shore",
+		"m41_lighthouse": "bgm_m41_lighthouse",
+		"m42_sunken_choir": "bgm_m42_sunken_choir",
+		"m43_cage_rim": "bgm_ch4_rim",
+		"m60_sunanosoko": "bgm_ch5_sand",
+		"m61_cheese": "bgm_m61_cheese",
+		"m70_kouhaku": "bgm_kouhaku_wittgenstein",
+		"m80_ubusuna": "bgm_m80_morning",
+		"m81_tokoyoru": "bgm_m81_tokoyoru",
+		"m82_kujibiki": "bgm_m82_kujibiki",
+		"m90_babel": "bgm_m90_babel",
+	}
+	for mid in Game.visited_maps.keys():
+		var mkey: String = str(mid)
+		if map_bgm_table.has(mkey):
+			to_add.append(str(map_bgm_table[mkey]))
+	if not Game.zukan_enemies_defeated.is_empty():
+		to_add.append("bgm_battle")
+	if Game.visited_maps.has("m20_dovecote_1f") or Game.visited_maps.has("m21_hell"):
+		to_add.append("bgm_battle_ch2")
+	if Game.visited_maps.has("m30_gate") or Game.visited_maps.has("m31_corridor"):
+		to_add.append("bgm_battle_ch3")
+	if Game.visited_maps.has("m43_cage_rim"):
+		to_add.append("bgm_battle_rim")
+	if Game.visited_maps.has("m60_sunanosoko"):
+		to_add.append("bgm_battle_sand")
+	if Game.zukan_enemies_defeated.has("e_kyousan_yuurei"):
+		to_add.append("bgm_battle_spectre")
+	var boss_bgms: Dictionary = {
+		"b_kantokukan": "bgm_boss_kantokukan",
+		"b_koutei": "bgm_boss_koutei",
+		"b_kinnokezume": "bgm_boss_kinnokezume",
+		"b_utagau": "bgm_utagau",
+		"b_shusendo": "bgm_boss_shusendo",
+		"b_yaldabaoth": "bgm_yaldabaoth",
+		"b_tenbin": "bgm_boss_tenbin",
+		"b_archetype": "bgm_archetype",
+		"b_windfarm": "bgm_boss_windfarm",
+		"b_greenhouse": "bgm_boss_greenhouse",
+		"b_belltower": "bgm_boss_belltower",
+		"b_observatory": "bgm_boss_observatory",
+		"b_lighthouse": "bgm_boss_lighthouse",
+		"b_sunken_choir": "bgm_boss_sunken_choir",
+		"b_mk_nemuraseya": "bgm_boss_nemuraseya",
+		"b_mk_sanba": "bgm_boss_sanba",
+		"b_seiai": "bgm_boss_seiai",
+		"b_dionysus": "bgm_boss_dionysus",
+		"b_seido": "bgm_boss_seido",
+		"b_myakuutsu": "bgm_boss_myakuutsu",
+		"b_tenkyu_nabe": "bgm_boss_tenkyu_nabe",
+		"b_kanashimi": "bgm_boss_kanashimi",
+		"b_babel_nimrod": "bgm_boss_babel",
+		"b_babel_balal": "bgm_boss_babel",
+		"b_babel_ziggurat": "bgm_boss_babel",
+		"b_babel_koe": "bgm_boss_babel",
+	}
+	for bid in boss_bgms.keys():
+		if Game.zukan_enemies_defeated.has(bid):
+			to_add.append(str(boss_bgms[bid]))
+	if int(Game.flags.get("babel_best", 0)) > 0:
+		to_add.append("bgm_m90_babel")
+	if bool(Game.flags.get("ch4_boss_done", false)):
+		to_add.append("bgm_m50_hakoniwa_end")
+	for tid in to_add:
+		var ts: String = str(tid)
+		if ts != "" and not g_dict.has(ts):
+			g_dict[ts] = true
+			changed = true
+		if Game.has_method("mark_bgm_heard"):
+			Game.mark_bgm_heard(ts, false)
+	if changed:
+		Game.settings["bgms_heard"] = g_dict
+		if SaveManager != null:
+			SaveManager.save_settings()
+
+
 func _render_omen_tab() -> void:
-	if AudioManager.current_bgm_id != "":
-		_mark_bgm_heard_safe(AudioManager.current_bgm_id, false)
+	_backfill_heard_bgms_safe()
 	var heard_total: int = _get_heard_jukebox_count()
 	if sub_mode == "jukebox":
 		cursor = clampi(cursor, 0, JUKEBOX_TRACKS.size() - 1)

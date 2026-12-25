@@ -453,6 +453,18 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 			AudioManager.play_bgm("bgm_battle_ch2")
 		else:
 			AudioManager.play_bgm("bgm_battle")
+		var b_id: String = AudioManager.current_bgm_id
+		if b_id != "" and b_id.begins_with("bgm_"):
+			if Game.has_method("mark_bgm_heard"):
+				Game.mark_bgm_heard(b_id, true)
+			else:
+				var g_h: Variant = Game.settings.get("bgms_heard", {})
+				var g_d: Dictionary = g_h if g_h is Dictionary else {}
+				if not g_d.has(b_id):
+					g_d[b_id] = true
+					Game.settings["bgms_heard"] = g_d
+					if SaveManager != null:
+						SaveManager.save_settings()
 
 	# Init threads from battle_constants + equipment + 蛇舐め + wild deer
 	battle_speed = 2 if int(Game.settings.get("battle_speed", 1)) >= 2 else 1

@@ -121,6 +121,7 @@ var _banter_timer: float = 38.0
 var _guide_butterfly: Dictionary = {}
 var _gaze_radar_cd: float = 0.0
 var _touch_gaze_on: bool = false
+var _last_recorded_bgm: String = ""
 
 
 func _ready() -> void:
@@ -1063,7 +1064,27 @@ func _horror_process(delta: float) -> void:
 			_horror_shadow_t = randf_range(3.0, 6.0)
 
 
+func _record_current_bgm_if_new() -> void:
+	if Game.in_menu:
+		return
+	var cur_b: String = AudioManager.current_bgm_id
+	if cur_b == "" or cur_b == _last_recorded_bgm or not cur_b.begins_with("bgm_"):
+		return
+	_last_recorded_bgm = cur_b
+	if Game.has_method("mark_bgm_heard"):
+		Game.mark_bgm_heard(cur_b, true)
+		return
+	var g_heard: Variant = Game.settings.get("bgms_heard", {})
+	var g_dict: Dictionary = g_heard if g_heard is Dictionary else {}
+	if not g_dict.has(cur_b):
+		g_dict[cur_b] = true
+		Game.settings["bgms_heard"] = g_dict
+		if SaveManager != null:
+			SaveManager.save_settings()
+
+
 func _process(delta: float) -> void:
+	_record_current_bgm_if_new()
 	if _horror_shadow != null:
 		_horror_process(delta)
 	if _world_crown_msg_pending:
