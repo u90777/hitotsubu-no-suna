@@ -415,8 +415,8 @@
       "line": "落ちた砂がまた上へ戻るとき、世界は一拍だけ息をつく",
       "where": "外伝・砂粒のなかの世界 西の書庫のすなのつぼ",
       "effect": {
-        "spr": 8,
-        "spd": 10,
+        "spr_flat": 8,
+        "spd_flat": 10,
         "start_joy": 1
       },
       "flag": "eq_sunadokei_heart",
@@ -429,7 +429,7 @@
       "line": "鍵は最初から、内側のポケットに入っていた",
       "where": "外伝・砂粒のなかの世界 東の鏡回廊のすなのつぼ",
       "effect": {
-        "atk": 12,
+        "atk_flat": 12,
         "crit_add": 10,
         "resist": [
           "cage"
@@ -445,8 +445,8 @@
       "line": "釣り合わないからこそ、世界は前へ転がる",
       "where": "外伝・砂粒のなかの世界「記憶を量る天秤」を倒す",
       "effect": {
-        "def": 10,
-        "spr": 10,
+        "def_flat": 10,
+        "spr_flat": 10,
         "start_joy": 1,
         "start_woe": 1
       },
@@ -460,11 +460,11 @@
       "line": "一粒の砂に世界があり、一輪の野の花に天がある",
       "where": "外伝・砂粒のなかの世界「名もなき製作者の影」を倒す",
       "effect": {
-        "hp": 40,
-        "atk": 14,
-        "def": 10,
-        "spr": 14,
-        "spd": 8,
+        "hp_flat": 40,
+        "atk_flat": 14,
+        "def_flat": 10,
+        "spr_flat": 14,
+        "spd_flat": 8,
         "crit_add": 10
       },
       "flag": "eq_eien_suna",
@@ -477,8 +477,8 @@
       "line": "語りえぬものについては、沈黙しなければならない。",
       "where": "特別会場・紅白歌合戦会場で紅白歌合戦を見届ける",
       "effect": {
-        "spr": 12,
-        "def": 8,
+        "spr_flat": 12,
+        "def_flat": 8,
         "resist": [
           "doubt"
         ]
@@ -493,7 +493,7 @@
       "line": "風が吹くから回るのではなく、回るから風が吹くように見える",
       "where": "第1章・風車の丘のすなのつぼ",
       "effect": {
-        "spd": 6,
+        "spd_flat": 6,
         "crit_add": 5
       },
       "flag": "eq_fuusha",
@@ -506,8 +506,8 @@
       "line": "造花にも、朝になれば水滴だけは宿る",
       "where": "第1章・ガラスの温室のすなのつぼ",
       "effect": {
-        "hp": 18,
-        "spr": 5
+        "hp_flat": 18,
+        "spr_flat": 5
       },
       "flag": "eq_onshitsu",
       "from_poem": false
@@ -519,8 +519,8 @@
       "line": "鳴らない鐘ほど、耳の奥で長く響く",
       "where": "第2章・さびた鐘楼のすなのつぼ",
       "effect": {
-        "def": 8,
-        "spr": 6,
+        "def_flat": 8,
+        "spr_flat": 6,
         "resist": [
           "fear"
         ]
@@ -535,7 +535,7 @@
       "line": "遠くを小さく見れば、星もてのひらに乗る",
       "where": "第3章・まばたきの天文台のすなのつぼ",
       "effect": {
-        "spr": 10,
+        "spr_flat": 10,
         "crit_add": 8
       },
       "flag": "eq_bouenkyou",
@@ -548,8 +548,8 @@
       "line": "海の果てでも、小さな火は消えずに待っている",
       "where": "終章・果ての灯台のすなのつぼ",
       "effect": {
-        "hp": 25,
-        "atk": 8,
+        "hp_flat": 25,
+        "atk_flat": 8,
         "start_joy": 1
       },
       "flag": "eq_toudai",
@@ -562,8 +562,8 @@
       "line": "波の底に沈んだ歌は、塩の味になって残る",
       "where": "終章・沈んだ聖歌隊の島のすなのつぼ",
       "effect": {
-        "spr": 12,
-        "def": 6,
+        "spr_flat": 12,
+        "def_flat": 6,
         "start_woe": 1
       },
       "flag": "eq_seika",
@@ -576,8 +576,8 @@
       "line": "格子のすき間を抜ける風だけは、どの籠よりも自由だ",
       "where": "終章・鳥籠のふちのすなのつぼ",
       "effect": {
-        "atk": 10,
-        "spd": 10,
+        "atk_flat": 10,
+        "spd_flat": 10,
         "crit_add": 8
       },
       "flag": "eq_kago_fuchi",
@@ -590,8 +590,8 @@
       "line": "凍てついた歴史の壁をひと振りで打ち砕く、常識外のピッケル。",
       "where": "はこにわの「ふうせん」で 1878 を入力",
       "effect": {
-        "atk": 2500,
-        "luk": 100
+        "atk_flat": 2500,
+        "luk_flat": 100
       },
       "flag": "eq_super_trotsky_pickaxe",
       "from_poem": false
@@ -603,12 +603,12 @@
       "line": "一粒の砂に世界を見たこまどりへ贈られる、黄金と紅の永遠の王冠。",
       "where": "全マップの収集物を 100% 制覇する",
       "effect": {
-        "hp": 999,
-        "atk": 777,
-        "def": 777,
-        "spr": 777,
-        "spd": 300,
-        "luk": 200,
+        "hp_flat": 999,
+        "atk_flat": 777,
+        "def_flat": 777,
+        "spr_flat": 777,
+        "spd_flat": 300,
+        "luk_flat": 200,
         "always_hit": true,
         "uta_power": 0.5,
         "start_joy": 3,

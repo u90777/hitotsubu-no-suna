@@ -442,6 +442,7 @@ func get_effective_equip_effects(member: Dictionary) -> Dictionary:
 	var has_gainen: bool = equips.has("eq_gainen")
 	var combined: Dictionary = {
 		"hp": 0.0, "atk": 0.0, "def": 0.0, "spr": 0.0, "spd": 0.0, "luk": 0.0,
+		"hp_flat": 0, "atk_flat": 0, "def_flat": 0, "spr_flat": 0, "spd_flat": 0, "luk_flat": 0,
 		"evade_add": 0, "crit_add": 0, "crit_add_if_no_rage": 0,
 		"start_joy": 0, "start_woe": 0,
 		"regen_ratio": 0.0, "status_turns_add": 0,
@@ -479,7 +480,7 @@ func _apply_single_equip_effect(combined: Dictionary, eff: Dictionary, cid: Stri
 	for k in ["hp", "atk", "def", "spr", "spd", "luk", "regen_ratio", "poison_on_hit", "uta_mult_add", "uta_power", "battle_start_hp_cost_ratio", "after_battle_stall_chance"]:
 		if eff.has(k):
 			combined[k] = float(combined[k]) + float(eff[k])
-	for k in ["evade_add", "crit_add", "start_joy", "start_woe", "status_turns_add", "item_extra_cost"]:
+	for k in ["hp_flat", "atk_flat", "def_flat", "spr_flat", "spd_flat", "luk_flat", "evade_add", "crit_add", "start_joy", "start_woe", "status_turns_add", "item_extra_cost"]:
 		if eff.has(k):
 			combined[k] = int(combined[k]) + int(eff[k])
 	if eff.has("thread_start_joy"):
@@ -536,12 +537,12 @@ func get_member_stats(member: Dictionary) -> Dictionary:
 	var base_luk: int = Data.get_base_stat(cid, "luk", lv) + int(sb.get("luk", 0))
 
 	var hp_mult: float = 1.0 + float(eff["hp"]) + (0.10 if get_flag("ch3_cat_fed") else 0.0)
-	var max_hp: int = maxi(1, int(round(float(base_hp) * hp_mult)))
-	var atk: int = maxi(1, int(round(float(base_atk) * (1.0 + float(eff["atk"])))))
-	var def_v: int = maxi(1, int(round(float(base_def) * (1.0 + float(eff["def"])))))
-	var spr: int = maxi(1, int(round(float(base_spr) * (1.0 + float(eff["spr"])))))
-	var spd: int = maxi(1, int(round(float(base_spd) * (1.0 + float(eff["spd"])))))
-	var luk: int = maxi(1, int(round(float(base_luk) * (1.0 + float(eff["luk"])))))
+	var max_hp: int = maxi(1, int(round(float(base_hp) * hp_mult)) + int(eff["hp_flat"]))
+	var atk: int = maxi(1, int(round(float(base_atk) * (1.0 + float(eff["atk"])))) + int(eff["atk_flat"]))
+	var def_v: int = maxi(1, int(round(float(base_def) * (1.0 + float(eff["def"])))) + int(eff["def_flat"]))
+	var spr: int = maxi(1, int(round(float(base_spr) * (1.0 + float(eff["spr"])))) + int(eff["spr_flat"]))
+	var spd: int = maxi(1, int(round(float(base_spd) * (1.0 + float(eff["spd"])))) + int(eff["spd_flat"]))
+	var luk: int = maxi(1, int(round(float(base_luk) * (1.0 + float(eff["luk"])))) + int(eff["luk_flat"]))
 
 	return {
 		"max_hp": max_hp,
@@ -1348,6 +1349,9 @@ func auto_equip_best(member_id: String) -> String:
 		var sc = 0.0
 		for k in weights.keys():
 			sc += float(eff.get(k, 0.0)) * float(weights[k]) * 100.0
+			var flat_v: float = float(eff.get(str(k) + "_flat", 0.0))
+			if flat_v != 0.0:
+				sc += flat_v * float(weights[k]) * (0.6 if str(k) == "hp" else 1.8)
 		sc += float(eff.get("crit_add", 0)) * 0.5
 		sc += float(eff.get("regen_ratio", 0.0)) * 180.0
 		sc += float(eff.get("uta_power", 0.0)) * 120.0
