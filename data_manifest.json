@@ -1,6 +1,6 @@
 {
-  "version": "20261225-163034",
-  "updated_at": "2026-12-25T16:30:34Z",
+  "version": "20261225-223455",
+  "updated_at": "2026-12-25T22:34:55Z",
   "files": {
     "code_patch.pck": {
       "sha256": "4e457ff6dad702e9ae1c672c337a40fbced976f572ba8940b67b7043ba012e34",
@@ -95,8 +95,8 @@
       "size": 33019
     },
     "art/backgrounds/bg_battle_babel.png": {
-      "sha256": "e0c4c560b5e9a7953035937cae4d1c8ac56a6bfb1aa16c97c76c3ad11ca26252",
-      "size": 11727
+      "sha256": "e9a2cd2ed1aa5b973a88e1ae31b858e13d76a000b17615f9b6934a8d3c9f23c9",
+      "size": 1060502
     },
     "art/backgrounds/bg_battle_ch1.png": {
       "sha256": "0e4b59a3c2d62d51895631a4576634a152fecbe2c78509be69cd01605ff122cf",
@@ -119,32 +119,32 @@
       "size": 181866
     },
     "art/backgrounds/bg_battle_genzai.png": {
-      "sha256": "6ede7cd2b7bb775b0e5841d67c934ea46c39b0eb7cdff2756354213d6342a470",
-      "size": 10446
+      "sha256": "c92501f4af54b8d813c8e315b17f7be6e3b92e500024aa6ab1af6d6ae7736366",
+      "size": 1004454
     },
     "art/backgrounds/bg_battle_kara.png": {
-      "sha256": "ad634befe84a57beb9e63b6314dedd9c75298fdb5d752424fa0753587ca22208",
-      "size": 17345
+      "sha256": "9019d3c7222804dd7ab5f0dd133297602297f3f2710758b0f241199e59525c77",
+      "size": 1025922
     },
     "art/backgrounds/bg_battle_kasou.png": {
-      "sha256": "b23bfade576a360b170da980fe653b9842be9a40fb737ca27b4f64c978084a8a",
-      "size": 16065
+      "sha256": "5a514d3587f96caf0c00cfce21b8d36f3454cbfca81b9f54e5a145b444d9b0a1",
+      "size": 1008386
     },
     "art/backgrounds/bg_battle_kouhaku.png": {
       "sha256": "b11d5342820fc1414c1498088f2b1b83576687a286f596b114dde38c708c9cef",
       "size": 114636
     },
     "art/backgrounds/bg_battle_neither.png": {
-      "sha256": "4924c7a322f8d5cf704376d3c4e928a592f8d548f3845a99354d22873e8de1af",
-      "size": 25017
+      "sha256": "f882dd6e0fb7fe871337e7463e9a53deae3a0e758882d0d7c76f64d964dd2d8a",
+      "size": 978465
     },
     "art/backgrounds/bg_battle_thames.png": {
-      "sha256": "a0a0e007d07fd301c4a79afcd976037e97c0ea694c0c0380cdaa61e77b9c250a",
-      "size": 10383
+      "sha256": "a23ad930bb4813438c7df5ec8b6d381d9b4c171bb923cbd8c00434a5ed8fc5c5",
+      "size": 978385
     },
     "art/backgrounds/bg_battle_ubusuna.png": {
-      "sha256": "62f63091eeb8d7d886073a6bf4190e94358fa893a28477222a93949bd252609b",
-      "size": 48349
+      "sha256": "57729f433a3bba58ec72cf26f9d3d3569be63ab2d07dc172644678406fd577d0",
+      "size": 1016052
     },
     "art/backgrounds/bg_title_beni_hourglass.jpg": {
       "sha256": "83e8fdd9dcc9c1e209681884220332df97ac77186d9aa91c577ab635cd47a8ff",
@@ -475,20 +475,20 @@
       "size": 24895
     },
     "art/enemies/ene_e_karaga.png": {
-      "sha256": "d47132fb8a65a409a5b8543abc3a482f3d8de9b89626e2bb8f10bc61c97b6b08",
-      "size": 28217
+      "sha256": "14c9e7ac7913318b4a0b199fc93172aee8896463764f3b19107106c38092b20e",
+      "size": 33300
     },
     "art/enemies/ene_e_kemuri_hitogata.png": {
-      "sha256": "fea99e52b4a6870706d0d66a4d47894d021b83661883ea77b72cd5afd41c5dd9",
-      "size": 21225
+      "sha256": "4bc6501cb5a78d0ddd140c57d3c333af0706169c58fb0d978d3c902233c7c54f",
+      "size": 41568
     },
     "art/enemies/ene_e_keyhole_wasp.png": {
       "sha256": "f9af93bbbceaf9cf18e107b705155d48e9de48062d4da20c9a6f8b3dcc457392",
       "size": 7652
     },
     "art/enemies/ene_e_kotsutsubo.png": {
-      "sha256": "0db2ec38991ad7e9fece0d7a9e47d18f566f9b2674280b77533c1cddf81ae1d2",
-      "size": 18927
+      "sha256": "55885d9df66775fbd32c0812d535e7ccbcac8d1201d1177053addcfaf537b026",
+      "size": 33913
     },
     "art/enemies/ene_e_koumori.png": {
       "sha256": "06badd59e592247984fd7742f2aa602ce649d320bc743917a980f5e43e5c2b87",
@@ -527,8 +527,8 @@
       "size": 24332
     },
     "art/enemies/ene_e_mofuku_karasu.png": {
-      "sha256": "347af70df230d9ad19c22bc050c12c1fa268efe03a06b3a4db18838878b8643e",
-      "size": 18518
+      "sha256": "11cc5eadfa21fd36b486203c8ed9bf2067ea43806f24d701a50334444ba1e235",
+      "size": 29532
     },
     "art/enemies/ene_e_monogatarikui.png": {
       "sha256": "3744ab8f6e69a8eae57e6b641661239051c416e402d37a62acee67888c563432",
@@ -551,8 +551,8 @@
       "size": 8658
     },
     "art/enemies/ene_e_reikyusha.png": {
-      "sha256": "fef745a042ae79397c7490059554f07b7400032575885bbb5e04801ace4e74c9",
-      "size": 27055
+      "sha256": "14150b054b8cff51219adda7417fcf163f8f4b8bcf527626440f73dfbc86fb00",
+      "size": 44320
     },
     "art/enemies/ene_e_rim_bar.png": {
       "sha256": "48c37590bf8757fe80b5d9089588399996e982293a7676342ce6ce7947a4524a",
@@ -627,8 +627,8 @@
       "size": 28377
     },
     "art/enemies/ene_e_wataru.png": {
-      "sha256": "820f3551f6d9c425f936d65bd3beb39feba4a9e800a97a3597a46f41399baf9b",
-      "size": 30469
+      "sha256": "43069a12c74a4a86d16e6464783db644d3510840e5ca47e49508583bed4ccbbe",
+      "size": 41812
     },
     "art/enemies/ene_e_wax_tulip.png": {
       "sha256": "f7f158b98308c16a808c0632517b82b486df6a3dc21e03614abae8a566580ec0",
@@ -1735,8 +1735,8 @@
       "size": 10770
     },
     "art/oddities/odd_night_mirror.png": {
-      "sha256": "4a413fefbafce7992f31e6bb02e9b7d3ed7c225deac9bd7d131e04d683098855",
-      "size": 4880
+      "sha256": "c4b49ae6277c1c752957ac147ea1efef3d52f5f77a11bb1a6dae5b7d5b503359",
+      "size": 5185
     },
     "art/oddities/odd_x01.png": {
       "sha256": "08c66142daca4dc3ed404f0dafc9b93b7929f3e63611385e80f5037ab8083961",
@@ -1823,52 +1823,52 @@
       "size": 1555
     },
     "art/oddities/odd_x22.png": {
-      "sha256": "cb7873aa5c551acf15eb612c2634ac3ee05015680493d4faaba0e99f39a7f90e",
-      "size": 444
+      "sha256": "de80843be03663ff8700d20396c06a279ff1557aa5a62f9076a8e293043df8db",
+      "size": 6209
     },
     "art/oddities/odd_x23.png": {
-      "sha256": "3512328214d9d340180fc5c34871b953db41df4f5ef700f45747b79e82a91eeb",
-      "size": 2916
+      "sha256": "4a02b19db10d6e8220862eaf749b84194828d5a55e855e71af58d7c2c0ee1d5b",
+      "size": 8633
     },
     "art/oddities/odd_x24.png": {
-      "sha256": "ac98e4c5b95ea352e6a3af4ec93dac286161ffecb590f1eaf5157de37b92ff14",
-      "size": 3702
+      "sha256": "93bc22a450ca7e5cbcfd3c15ddc3876c86c4ad800018a3dbbcf07dec3b03f0db",
+      "size": 6281
     },
     "art/oddities/odd_x25.png": {
-      "sha256": "9812e3fe3970d20bca276de5121173246b769e17ddf15b2b1d99ce12bdf52760",
-      "size": 5540
+      "sha256": "979a5e6c276be4756f79a57857421c09f4bc25f600bc9643cacec1d01bd84334",
+      "size": 7515
     },
     "art/oddities/odd_x26.png": {
-      "sha256": "5da78fc7c19b33ccd2ec8dc22568dda726afd77ff193af4edb74ef4a3ce4d72f",
-      "size": 4460
+      "sha256": "a4f109c19849b7b0c181f99a4ab15353ad510875ff57c259b60391eb65f2c837",
+      "size": 9721
     },
     "art/oddities/odd_x27.png": {
-      "sha256": "d6b1f3338273bab58d7b56196c1f1a90b80b3734441ff8cf818b1f0bbac11237",
-      "size": 3205
+      "sha256": "2ac17075affefe4b8ce495cb81207a603e4660f7eba7aa6d6d772d8336b12f67",
+      "size": 8214
     },
     "art/oddities/odd_x28.png": {
-      "sha256": "90aecd27cedecccbfb67a0028b6fca08d4d152f99792bfaa1409464925b791a3",
-      "size": 4556
+      "sha256": "289219e57d45ee654d1ab58d61976c056220bcc5518f24683322981e8897e150",
+      "size": 6627
     },
     "art/oddities/odd_x29.png": {
-      "sha256": "a987daa1e27db95c7936a07e49e339add09a571f65116d693d0150ee96e66945",
-      "size": 3475
+      "sha256": "bebd959e8ca8222dbfe458ec0b48953f4bf732d4f339fde3481184e3d0c22593",
+      "size": 5891
     },
     "art/oddities/odd_x30.png": {
-      "sha256": "c2ae530cf4b95c2a4a1e8c6cf816d64c014a0d06445ffd765f7d0caafd5914e4",
-      "size": 3097
+      "sha256": "93a09a06080fadde40f6bf67849e5dfe210ad7f22820a179e3a11efd2d89a6c6",
+      "size": 5662
     },
     "art/oddities/odd_x31.png": {
-      "sha256": "a79aa17313aad805be4131b8cad64b73afeeaa00b0a2ad3df374179dba29ed41",
-      "size": 3576
+      "sha256": "5584bc9e9b7f7c32bb6a6d41bad8cf8a2287557793d127b5145b731cfdafb94a",
+      "size": 5144
     },
     "art/oddities/odd_x32.png": {
-      "sha256": "91e169b4fdb47356375e405202cede95b21aabebeae0021b21a255cca4970514",
-      "size": 3108
+      "sha256": "30066d60a656268684f70dc484354db1cb0771e4f10bac16c18fb43262929487",
+      "size": 7454
     },
     "art/oddities/odd_x33.png": {
-      "sha256": "f10a120ad84d6c64ff804c6ea103166aa1066de820ee21c93c8c303ab339274d",
-      "size": 3880
+      "sha256": "11a187caae9dfbbe33c9c3b0b8e0be43b9851cd11652795d8ecad9ce496bc6b6",
+      "size": 6679
     },
     "art/tiles/tile_m00.png": {
       "sha256": "2191c7c4bf0c92ebe815a3bb061e7248e486fff0059cb9cd4aa957f32b0656f2",
