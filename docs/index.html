@@ -97,9 +97,9 @@
       <div class="hero-meta" aria-label="配信情報">
         <span>Android APK / PC (Godot 4.8)</span>
         <span class="meta-sep">／</span>
-        <span>無料配布・Ver 1.0.2（最新）</span>
+        <span>無料配布・Ver 1.0.2（OTA最新同期済）</span>
         <span class="meta-sep">／</span>
-        <span>蔵書 33 冊・全 46 曲</span>
+        <span>全 31 マップ＋無限の塔・蔵書 42 冊・全 66 曲 MP3</span>
       </div>
     </div>
 
@@ -133,19 +133,19 @@
         </div>
         <ul class="news-list">
           <li class="news-item">
-            <time datetime="2026-12-20">2026.12.20</time>
+            <time datetime="2026-12-25">2026.12.25</time>
             <span class="news-tag tag-release">NEW</span>
-            <span class="news-text">短編小説<strong>『闇石鹸売りの少年』</strong>（全20頁）を蔵書 33 冊目として実装。公式サイト楽曲試聴も全 6 曲フル MP3 音源へ更新しました。</span>
+            <span class="news-text"><strong>大型拡張＆全 66 曲 MP3 同期！</strong> 新エリア 10 マップ（うぶすなの町・テムズ川・原罪の落ちる川・火葬場・台所等）、無限ダンジョン<strong>「バベルの塔」＆ハクスラ「刻印れんが」</strong>、新ボス 12 体（描き直し画風反映）、新蔵書 9 冊を追加。</span>
           </li>
           <li class="news-item">
             <time datetime="2026-12-20">2026.12.20</time>
             <span class="news-tag tag-update">SYSTEM</span>
-            <span class="news-text">戦闘に<strong>共鳴チェイン・大合唱・弱点ブレイク・連勝すなチェイン・2倍速</strong>、探索に<strong>みちびきの蝶・まなざしレーダー・ひかりのすなだまり・マップ制覇報酬</strong>を追加。</span>
+            <span class="news-text">短編小説<strong>『闇石鹸売りの少年』</strong>収録。スマホ版 2 タップ技選択・共鳴チェイン＆大合唱・弱点ブレイク・マップ制覇 10% ごと報酬・強くてニューゲームに対応しました。</span>
           </li>
           <li class="news-item">
             <time datetime="2026-12-19">2026.12.19</time>
             <span class="news-tag tag-sound">RELEASE</span>
-            <span class="news-text">Android 版 APK（<strong>Ver 1.0.2</strong>）を公開。ギリシア神殿 UI・2ステップ戦闘・ワイドスクロールバー・全データ自動更新（PCK対応）を搭載しました。</span>
+            <span class="news-text">Android 版 APK（<strong>Ver 1.0.2</strong>）を公開。タイトル画面の<strong>「データこうしん」</strong>から最新マップ・描き直しイラスト・全 66 曲 MP3 音源まで自動反映されます。</span>
           </li>
         </ul>
       </div>
@@ -287,17 +287,17 @@
       <div class="section-header">
         <p class="section-kicker">Γ · World of Sunanoyo</p>
         <h2 id="world-heading" class="section-heading">スナノヨの舞台</h2>
-        <p class="section-lead">全 21 マップに広がる、静謐で奇妙な箱庭と廃墟の群島。</p>
+        <p class="section-lead">全 31 マップと無限の塔に広がる、静謐で奇妙な箱庭と廃墟の群島。</p>
       </div>
 
       <div class="world-viewer">
         <div class="world-stage">
-          <img id="world-img" src="assets/world/bg_battle_ch1.png" alt="第1章・糸の作業所と風車の丘の風景" />
+          <img id="world-img" src="assets/world/bg_battle_ch1.png" alt="第1章・糸の作業所と崩れた教会の風景" />
           <div class="world-stage-overlay">
-            <p class="world-chapter-label" id="world-chapter">CHAPTER I — 全 4 マップ</p>
-            <h3 class="world-area-name" id="world-name">野の草原・糸の作業所・風車の丘・ガラスの温室</h3>
+            <p class="world-chapter-label" id="world-chapter">CHAPTER I — 全 5 マップ</p>
+            <h3 class="world-area-name" id="world-name">野の草原・糸の作業所・風車の丘・ガラスの温室・崩れた教会</h3>
             <p class="world-area-desc" id="world-desc">
-              はこにわの外に広がる最初の地。止まらぬ糸車と監督官の鞭が響く作業所、回り続ける巨大な風車の丘、そして枯れない植物が閉じ込められたガラスの温室が点在する。
+              はこにわの外に広がる最初の地。止まらぬ糸車と監督官の鞭が響く作業所、回り続ける風車の丘、枯れない植物の温室、そして祈りの残響が眠る「崩れた教会」が点在する。
             </p>
           </div>
         </div>
@@ -305,27 +305,35 @@
         <div class="world-thumbs" role="tablist" aria-label="章ごとの舞台を選択">
           <button type="button" class="world-thumb is-active" role="tab" aria-selected="true" data-world="ch1" id="tab-world-ch1">
             <span class="thumb-num">CH. 01</span>
-            <span class="thumb-name">糸の作業所と風車の丘</span>
+            <span class="thumb-name">作業所・風車・崩れた教会</span>
           </button>
           <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch2" id="tab-world-ch2">
             <span class="thumb-num">CH. 02</span>
-            <span class="thumb-name">震える鳩舎と地獄の底</span>
+            <span class="thumb-name">鳩舎・テムズ川・火葬場</span>
           </button>
           <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch3" id="tab-world-ch3">
             <span class="thumb-num">CH. 03</span>
-            <span class="thumb-name">天国の門とまばたきの天文台</span>
+            <span class="thumb-name">天国の門・殻の台所</span>
           </button>
           <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch4" id="tab-world-ch4">
             <span class="thumb-num">CH. 04</span>
             <span class="thumb-name">天の岸辺と鳥籠のふち</span>
           </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ubusuna" id="tab-world-ubusuna">
+            <span class="thumb-num">INT. 01</span>
+            <span class="thumb-name">うぶすなの町・とこよる</span>
+          </button>
           <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="ch5" id="tab-world-ch5">
             <span class="thumb-num">EX. 01</span>
-            <span class="thumb-name">砂の底（クリア後外伝）</span>
+            <span class="thumb-name">砂の底・チーズの王国</span>
           </button>
           <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="kouhaku" id="tab-world-kouhaku">
             <span class="thumb-num">EX. 02</span>
             <span class="thumb-name">紅白歌合戦会場</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="babel" id="tab-world-babel">
+            <span class="thumb-num">EX. 03</span>
+            <span class="thumb-name">無限迷宮・バベルの塔</span>
           </button>
         </div>
       </div>
@@ -336,13 +344,13 @@
       <div class="section-header">
         <p class="section-kicker">Δ · Game System</p>
         <h2 id="system-heading" class="section-heading">システム</h2>
-        <p class="section-lead">感情を紡ぎ、歌を響かせ、蝶に導かれて世界の隅々まで記憶を集める。</p>
+        <p class="section-lead">感情を紡ぎ、歌を響かせ、無限の塔と箱庭の隅々まで記憶を集める。</p>
       </div>
 
       <div class="system-tabs" role="tablist" aria-label="システム紹介タブ">
         <button type="button" class="sys-tab is-active" role="tab" aria-selected="true" data-sys="battle" id="tab-sys-battle">01. 共鳴と歌の戦闘</button>
         <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="explore" id="tab-sys-explore">02. 探索・蝶・制覇</button>
-        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="endgame" id="tab-sys-endgame">03. 14体のボス再戦</button>
+        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="endgame" id="tab-sys-endgame">03. バベルの塔＆26体ボス</button>
         <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="mobile" id="tab-sys-mobile">04. Android・自動更新</button>
       </div>
 
@@ -355,8 +363,8 @@
           </p>
           <ul class="sys-points" id="sys-points">
             <li><strong>じゃくてんブレイク＆画面シェイク：</strong>弱点属性を突くと自動で糸 +1＆迫力のヒット演出が発生。</li>
-            <li><strong>すなチェイン（連勝ボーナス）：</strong>最大 10 連勝で経験値・びろびろ +30%、敵限定レアドロップ率も大幅上昇。</li>
-            <li><strong>2倍速＆自動戦闘（ON/OFF）：</strong>戦闘画面右上のボタンからいつでも 2 倍速やオート戦闘を切り替え可能。</li>
+            <li><strong>すなチェイン＆2タップ確認：</strong>最大 10 連勝で経験値・びろびろ +30%。スマホ版は 1 回目のタップで技効果を確認、2 回目で発動する誤爆防止仕様。</li>
+            <li><strong>2倍速＆自動戦闘（ON/OFF）：</strong>戦闘画面右上のボタンからいつでも 2 倍速やオート戦闘、BGM 維持設定を切り替え可能。</li>
           </ul>
         </div>
         <div class="sys-panel-stats" id="sys-stats">
@@ -365,16 +373,16 @@
             <span class="metric-label">レベル上限</span>
           </div>
           <div class="stat-metric">
-            <span class="metric-num">68</span>
+            <span class="metric-num">102</span>
             <span class="metric-label">登場する被造物</span>
           </div>
           <div class="stat-metric">
-            <span class="metric-num">14</span>
+            <span class="metric-num">26</span>
             <span class="metric-label">固有ボス（全再戦可）</span>
           </div>
           <div class="stat-metric">
-            <span class="metric-num">46</span>
-            <span class="metric-label">専用楽曲数</span>
+            <span class="metric-num">66</span>
+            <span class="metric-label">専用 MP3 楽曲</span>
           </div>
         </div>
       </div>
@@ -477,6 +485,47 @@
             <h3 class="art-title">名もなき製作者の影</h3>
           </div>
         </article>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_seiai.png" data-title="性愛規範性" data-sub="幕間 新ボス ／ 最小結婚論" data-caption="ひとつの枠だけを『ほんとうのつながり』と定め、余白を切り落とし続ける巨大な規範の化身。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_seiai.png" alt="性愛規範性" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">NEW BOSS · REDRAWN</p>
+            <h3 class="art-title">性愛規範性</h3>
+          </div>
+        </article>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_tenkyu_nabe.png" data-title="天球をいためる鍋" data-sub="第3章 新ボス ／ ひびわれた殻の台所" data-caption="星々と天球儀を塩と砂糖で強火に炒め続ける、巨大な鉄鍋の料理人。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_tenkyu_nabe.png" alt="天球をいためる鍋" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">NEW BOSS · REDRAWN</p>
+            <h3 class="art-title">天球をいためる鍋</h3>
+          </div>
+        </article>
+
+        <article class="art-card" data-art="assets/bosses/ene_b_babel_nimrod.png" data-title="狩人ニムロドの影" data-sub="無限迷宮 番人 ／ バベルの塔" data-caption="天に届く塔を築きはじめたと伝えられる古き狩人の影。言葉を分断する無限の塔の最初の番人。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_babel_nimrod.png" alt="狩人ニムロドの影" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">TOWER OF BABEL</p>
+            <h3 class="art-title">狩人ニムロドの影</h3>
+          </div>
+        </article>
+
+        <article class="art-card is-spoiler" data-art="assets/bosses/ene_b_dionysus.png" data-title="ソフィスト・ディオニュソス" data-sub="新ボス ／ 真理の代弁者" data-caption="知を酒で割り、狂気で温め、演劇として売り歩く詭弁と祝祭の化身。『言創期』の著者その人。">
+          <div class="art-thumb">
+            <img src="assets/bosses/ene_b_dionysus.png" alt="ソフィスト・ディオニュソス" loading="lazy" />
+            <span class="spoiler-veil">新ボスネタバレ注意<br /><small>クリックで表示</small></span>
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">NEW BOSS · REDRAWN</p>
+            <h3 class="art-title">ソフィスト・ディオニュソス</h3>
+          </div>
+        </article>
       </div>
 
       <!-- Curiosities Grid (Oddities) -->
@@ -531,6 +580,26 @@
           </div>
         </article>
 
+        <article class="art-card" data-art="assets/oddities/odd_x23.png" data-title="へその緒の電話線" data-sub="ふしぎ図鑑 No.42 ／ うぶすなの町" data-caption="石畳のすき間から生えた黒い電話のコード。耳をあてると、まだ生まれていない誰かの寝息がきこえる。">
+          <div class="art-thumb">
+            <img src="assets/oddities/odd_x23.png" alt="へその緒の電話線" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">SPECIMEN 42 · NEW</p>
+            <h3 class="art-title">へその緒の電話線</h3>
+          </div>
+        </article>
+
+        <article class="art-card" data-art="assets/oddities/odd_x33.png" data-title="燃えのこった 呼び鈴" data-sub="ふしぎ図鑑 No.52 ／ 火葬場" data-caption="収骨室の台に置かれたすすけた真鍮の呼び鈴。押しても鳴らないが、奥でパチパチと小さく響き続けている。">
+          <div class="art-thumb">
+            <img src="assets/oddities/odd_x33.png" alt="燃えのこった呼び鈴" loading="lazy" />
+          </div>
+          <div class="art-meta">
+            <p class="art-sub">SPECIMEN 52 · NEW</p>
+            <h3 class="art-title">燃えのこった 呼び鈴</h3>
+          </div>
+        </article>
+
         <article class="art-card" data-art="assets/oddities/obj_balloon.png" data-title="メタいふうせん" data-sub="はこにわの秘密" data-caption="「これはえんどこんてんつだよ。」――4桁のあいことばを入力することで、秘蔵の概念や特別な機能がひらく。">
           <div class="art-thumb">
             <img src="assets/oddities/obj_balloon.png" alt="メタいふうせん" loading="lazy" />
@@ -546,9 +615,9 @@
     <!-- Selected Library / Book Preview Archive -->
     <section id="archive" class="section section-alt reveal" aria-labelledby="archive-heading">
       <div class="section-header">
-        <p class="section-kicker">Ζ · Selected Library — 33 Books</p>
+        <p class="section-kicker">Ζ · Selected Library — 42 Books</p>
         <h2 id="archive-heading" class="section-heading">蔵書アーカイブ（試読）</h2>
-        <p class="section-lead">ゲーム内の各地に眠る全 33 冊の書物・短編小説から、象徴的な 4 冊をページめくり形式で試し読みできます。</p>
+        <p class="section-lead">ゲーム内の各地に眠る全 42 冊の書物・短編小説から、象徴的な 6 冊をページめくり形式で試し読みできます。</p>
       </div>
 
       <div class="book-grid">
@@ -576,12 +645,28 @@
           <button type="button" class="btn-text" data-open-book="wine">試読を開く →</button>
         </article>
 
-        <article class="book-card is-featured">
-          <p class="book-no">BOOK 33 · NEW</p>
+        <article class="book-card">
+          <p class="book-no">BOOK 33</p>
           <h3 class="book-title">闇石鹸売りの少年</h3>
           <p class="book-author">著：ソフィスト・ディオニュソス</p>
           <p class="book-blurb">1918年冬のモスクワ。母の遺品のフランス石鹸を八等分して売る少年アレクサンドルと歴史の回転の物語。</p>
           <button type="button" class="btn-text" data-open-book="soap">試読を開く →</button>
+        </article>
+
+        <article class="book-card is-featured">
+          <p class="book-no">BOOK 36 · NEW</p>
+          <h3 class="book-title">最小結婚論</h3>
+          <p class="book-author">幕間・新収録蔵書</p>
+          <p class="book-blurb">「けっこんを ちいさく する。なくす のでは ない。」――〈恋愛伴侶規範〉を静かに解体する新収録の論考。</p>
+          <button type="button" class="btn-text" data-open-book="marriage">試読を開く →</button>
+        </article>
+
+        <article class="book-card is-featured">
+          <p class="book-no">BOOK 37 · NEW</p>
+          <h3 class="book-title">ソフィスト・ディオニュソス</h3>
+          <p class="book-author">著：ソフィスト・ディオニュソス</p>
+          <p class="book-blurb">「知を酒で割り、狂気で温め、演劇として売り歩く」――自らの偉大さとこの世界の誕生を謳う怪書。</p>
+          <button type="button" class="btn-text" data-open-book="dionysus">試読を開く →</button>
         </article>
       </div>
     </section>
@@ -589,9 +674,9 @@
     <!-- Soundtrack Preview Section -->
     <section id="sound" class="section reveal" aria-labelledby="sound-heading">
       <div class="section-header">
-        <p class="section-kicker">Η · Original Soundtrack</p>
+        <p class="section-kicker">Η · Original Soundtrack — 66 Tracks</p>
         <h2 id="sound-heading" class="section-heading">楽曲試聴</h2>
-        <p class="section-lead">ネオクラシックとダーク・アンビエントが交錯する全 46 曲より、6 曲のフル MP3 音源を試聴できます。</p>
+        <p class="section-lead">ネオクラシックとダーク・アンビエントが交錯する全 66 曲より、新曲を含む 10 曲のフル MP3 音源を試聴できます。</p>
       </div>
 
       <div class="sound-player" id="sound-player">
@@ -687,6 +772,46 @@
               <span class="track-badge">PLAY</span>
             </button>
           </li>
+          <li>
+            <button type="button" class="track-btn" data-index="6">
+              <span class="track-num">07</span>
+              <span class="track-info">
+                <strong>うぶすなの町・夜</strong>
+                <small>Interlude — 夜の石畳と静かな幕間（NEW）</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="7">
+              <span class="track-num">08</span>
+              <span class="track-info">
+                <strong>火葬場</strong>
+                <small>Field — 炉の火と鎮魂の響き（NEW）</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="8">
+              <span class="track-num">09</span>
+              <span class="track-info">
+                <strong>バベルの塔</strong>
+                <small>Infinite Dungeon — 混ざる方言と無限の螺旋（NEW）</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="9">
+              <span class="track-num">10</span>
+              <span class="track-info">
+                <strong>ソフィスト・ディオニュソス</strong>
+                <small>Boss — 真理の代弁者の狂宴（NEW）</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
         </ol>
       </div>
     </section>
@@ -700,11 +825,11 @@
       </div>
 
       <div class="download-box">
-        <p class="download-version" id="release-version">LATEST RELEASE (v.1.0.2) · ANDROID APK (約 243.4 MB)</p>
+        <p class="download-version" id="release-version">LATEST RELEASE (v.1.0.2) · OTA 最新データ同期済（全 716 ファイル / MP3 全 66 曲）</p>
         <h3 class="download-title">ひとつぶのすな ～こまどりのいかり～</h3>
         <p class="download-note">
-          Android 端末に <strong><code>hitotsubu_no_suna.apk</code></strong> をそのままインストールしてプレイできます。<br />
-          一度インストールすれば、以後のシナリオ・画像・楽曲・システム更新はタイトル画面の<strong>「データこうしん」</strong>から自動反映されます。
+          Android 端末に <strong><code>hitotsubu_no_suna.apk</code></strong> をインストール後、タイトル画面の<strong>「データこうしん」</strong>を押すだけで、<br />
+          最新の 31 マップ・無限ダンジョン「バベルの塔」・描き直しイラスト・全 66 曲の MP3 音源まで自動反映されます。
         </p>
 
         <div class="download-buttons">
@@ -732,7 +857,7 @@
           <li>
             <span class="step-num">STEP 03</span>
             <strong>起動＆データこうしん</strong>
-            <p>アプリを起動後、タイトル画面の「データこうしん」を押すと常に最新状態で遊べます。</p>
+            <p>アプリを起動後、タイトル画面の「データこうしん」を押すと最新マップ・イラスト・全 66 曲 MP3 が自動導入されます（Wi-Fi 推奨）。</p>
           </li>
         </ol>
 
@@ -741,7 +866,7 @@
             <strong>その他の配布形式：</strong>
             <a href="https://github.com/u90777/hitotsubu-no-suna/releases/tag/v.1.0.2" target="_blank" rel="noopener noreferrer">GitHub Releases（v.1.0.2）</a>
             ／
-            <a href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip">PC・Godot 4.8 用プロジェクト ZIP</a>
+            <a href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip">PC・Godot 4.8 用プロジェクト ZIP（全 66 曲 MP3 込み）</a>
           </p>
         </div>
 
@@ -781,19 +906,19 @@
           </div>
           <div class="spec-row">
             <dt>収録規模</dt>
-            <dd>全 21 マップ ／ 被造物 68 体（ボス 14 体） ／ 専用楽曲 46 曲</dd>
+            <dd>全 31 マップ＋無限ダンジョン「バベルの塔」 ／ 被造物 102 体（ボス 26 体） ／ 専用 MP3 楽曲 66 曲</dd>
           </div>
           <div class="spec-row">
-            <dt>収集要素</dt>
-            <dd>蔵書 33 冊 ／ ふしぎ図鑑 40 種 ／ 詩句 108 連 ／ 敵限定ドロップ 12 種</dd>
+            <dt>収集・やりこみ</dt>
+            <dd>蔵書 42 冊 ／ ふしぎ図鑑 52 種 ／ 詩句 120 連 ／ 装備 56 種 ／ 刻印れんがハクスラ ／ NG+</dd>
           </div>
           <div class="spec-row">
             <dt>操作・快適機能</dt>
-            <dd>ぷにこん・矢印切替 ／ 2倍速・自動戦闘 ／ じどうダッシュ ／ まなざしレーダー</dd>
+            <dd>ぷにこん・矢印切替 ／ 2タップ技選択 ／ 2倍速・自動戦闘 ／ じどうダッシュ ／ まなざしレーダー</dd>
           </div>
           <div class="spec-row">
             <dt>アップデート</dt>
-            <dd>タイトル画面「データこうしん」による GitHub 連動自動更新</dd>
+            <dd>タイトル画面「データこうしん」による GitHub 連動フル自動更新（PCK・画像・全 MP3 対応）</dd>
           </div>
         </dl>
       </div>
@@ -816,13 +941,13 @@
         <details class="faq-item">
           <summary>アップデートするたびに APK を入れ直す必要はありますか？</summary>
           <p>
-            いいえ、通常の更新（物語・マップ・敵・画像・楽曲・システム修正など）はタイトル画面の<strong>「データこうしん」</strong>を押すだけで、セーブデータを残したまま自動で最新版に更新されます。
+            いいえ、通常の更新（新マップ・バベルの塔・ボス・描き直しイラスト・全 66 曲の MP3 楽曲・システム修正など）はタイトル画面の<strong>「データこうしん」</strong>を押すだけで、セーブデータを残したまま自動で最新版に更新されます。
           </p>
         </details>
         <details class="faq-item">
           <summary>パソコン（Windows 等）で遊ぶにはどうすればよいですか？</summary>
           <p>
-            ダウンロード欄の「PC・Godot 4.8 用プロジェクト ZIP」を解凍し、無料の <strong>Godot Engine 4.8</strong> から <code>project.godot</code> を読み込んで実行（F5）することでプレイできます。
+            ダウンロード欄の「PC・Godot 4.8 用プロジェクト ZIP」を解凍し、無料の <strong>Godot Engine 4.8</strong> から <code>project.godot</code> を読み込んで実行（F5）することで、全 66 曲 MP3 音源込みの最新状態でプレイできます。
           </p>
         </details>
         <details class="faq-item">

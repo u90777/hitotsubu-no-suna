@@ -958,7 +958,7 @@ code {
 
 .world-thumbs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.65rem;
 }
 
@@ -1988,7 +1988,7 @@ code {
 }
 
 .gallery-oddities {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .gallery-oddities[hidden],
@@ -1996,10 +1996,10 @@ code {
   display: none;
 }
 
-/* Selected Library (33 Books Preview) */
+/* Selected Library (42 Books Preview) */
 .book-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.3rem;
 }
 
