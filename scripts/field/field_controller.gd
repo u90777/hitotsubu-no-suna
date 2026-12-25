@@ -137,7 +137,8 @@ func _ready() -> void:
 
 	load_map(Game.map_id, Game.player_tile)
 	call_deferred("_run_post_load_events")
-	if Game.is_horror():
+	var is_hor: bool = Game.is_horror() if Game.has_method("is_horror") else bool(Game.flags.get("horror_mode", false))
+	if is_hor:
 		_setup_horror()
 
 
@@ -937,7 +938,7 @@ func _rebuild_followers() -> void:
 
 
 func _update_player_visual() -> void:
-	var skin: String = Game.hero_skin()
+	var skin: String = Game.hero_skin() if Game.has_method("hero_skin") else ("rabbit" if bool(Game.flags.get("skin_rabbit", false)) else ("meerkat" if bool(Game.flags.get("horror_mode", false)) else "beni"))
 	var path = "res://art/characters/chr_%s_field_rage.png" % skin if Game.rage >= 50 else "res://art/characters/chr_%s_field.png" % skin
 	var tex: Texture2D = _load_tex(path)
 	player_sprite.texture = tex

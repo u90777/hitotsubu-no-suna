@@ -352,15 +352,17 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 	utagau_cough_cooldown = 0
 	ally_quote_counts.clear()
 	last_used_skill.clear()
-	auto_battle = bool(Game.settings.get("auto_battle", false)) and Game.is_auto_battle_unlocked()
-	if Game.is_horror() and get_node_or_null("HorrorOverlay") == null:
+	var auto_ok: bool = Game.is_auto_battle_unlocked() if Game.has_method("is_auto_battle_unlocked") else bool(Game.settings.get("auto_battle_unlocked", false))
+	var is_hor: bool = Game.is_horror() if Game.has_method("is_horror") else bool(Game.flags.get("horror_mode", false))
+	auto_battle = bool(Game.settings.get("auto_battle", false)) and auto_ok
+	if is_hor and get_node_or_null("HorrorOverlay") == null:
 		var hov = load("res://scripts/ui/horror_overlay.gd").new()
 		hov.name = "HorrorOverlay"
 		hov.whispers = false
 		hov.layer = layer + 1
 		add_child(hov)
 	if auto_toggle_btn != null:
-		auto_toggle_btn.visible = Game.is_auto_battle_unlocked()
+		auto_toggle_btn.visible = auto_ok
 	_auto_dispatching = false
 	auto_kanjou_total = 0
 	auto_uta_total = 0
@@ -882,7 +884,8 @@ func _refresh_auto_button() -> void:
 
 
 func _toggle_auto_battle() -> void:
-	if phase == Phase.END or not Game.is_auto_battle_unlocked():
+	var auto_ok: bool = Game.is_auto_battle_unlocked() if Game.has_method("is_auto_battle_unlocked") else bool(Game.settings.get("auto_battle_unlocked", false))
+	if phase == Phase.END or not auto_ok:
 		return
 	auto_battle = not auto_battle
 	Game.settings["auto_battle"] = auto_battle

@@ -1056,7 +1056,7 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 			else:
 				await dlg.show_message("メタいふうせん", "『スーパートロツキーピッケル』は すでに 手に入れているよ。\n（メニューの「概念」から そうび できます）")
 		elif entered == "1940":
-			var was_open: bool = Game.is_auto_battle_unlocked()
+			var was_open: bool = Game.is_auto_battle_unlocked() if Game.has_method("is_auto_battle_unlocked") else bool(Game.settings.get("auto_battle_unlocked", false))
 			Game.settings["auto_battle_unlocked"] = true
 			SaveManager.save_settings()
 			AudioManager.play_se("se_levelup")

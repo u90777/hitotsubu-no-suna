@@ -150,7 +150,8 @@ func _get_choice_sel_style() -> StyleBoxFlat:
 func _get_face_for_speaker(speaker: String) -> Texture2D:
 	var key = ""
 	if speaker == Game.hero_name or speaker == "ベニ":
-		key = "face_" + Game.hero_skin()
+		var skin_d: String = Game.hero_skin() if Game.has_method("hero_skin") else ("rabbit" if bool(Game.flags.get("skin_rabbit", false)) else ("meerkat" if bool(Game.flags.get("horror_mode", false)) else "beni"))
+		key = "face_" + skin_d
 	elif speaker == "プロレ" or speaker == "顔のない男":
 		key = "face_rou"
 	elif speaker == "なめくじ":

@@ -943,15 +943,46 @@ const JUKEBOX_TRACKS = [
 	["bgm_boss_babel", "無限迷宮：バベルの塔の番人", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
 ]
 
+func _is_bgm_heard(tid: String) -> bool:
+	if Game.has_method("has_heard_bgm"):
+		return Game.has_heard_bgm(tid)
+	if tid == "bgm_title" or tid == "bgm_hakoniwa" or tid == AudioManager.current_bgm_id:
+		return true
+	var g_heard: Variant = Game.settings.get("bgms_heard", {})
+	if g_heard is Dictionary and g_heard.has(tid):
+		return true
+	return false
+
+
+func _mark_bgm_heard_safe(tid: String, save_now: bool = false) -> void:
+	if Game.has_method("mark_bgm_heard"):
+		Game.mark_bgm_heard(tid, save_now)
+		return
+	var g_heard: Variant = Game.settings.get("bgms_heard", {})
+	var g_dict: Dictionary = g_heard if g_heard is Dictionary else {}
+	g_dict[tid] = true
+	Game.settings["bgms_heard"] = g_dict
+	if save_now and SaveManager != null:
+		SaveManager.save_settings()
+
+
+func _is_auto_battle_open() -> bool:
+	if Game.has_method("is_auto_battle_unlocked"):
+		return Game.is_auto_battle_unlocked()
+	return bool(Game.settings.get("auto_battle_unlocked", false))
+
+
 func _get_heard_jukebox_count() -> int:
 	var n: int = 0
 	for tr in JUKEBOX_TRACKS:
-		if Game.has_heard_bgm(str(tr[0])):
+		if _is_bgm_heard(str(tr[0])):
 			n += 1
 	return n
 
 
 func _render_omen_tab() -> void:
+	if AudioManager.current_bgm_id != "":
+		_mark_bgm_heard_safe(AudioManager.current_bgm_id, false)
 	var heard_total: int = _get_heard_jukebox_count()
 	if sub_mode == "jukebox":
 		cursor = clampi(cursor, 0, JUKEBOX_TRACKS.size() - 1)
@@ -963,13 +994,13 @@ func _render_omen_tab() -> void:
 			if cat != "" and cat != last_cat:
 				_add_section_header(cat)
 				last_cat = cat
-			var is_heard: bool = Game.has_heard_bgm(tid)
+			var is_heard: bool = _is_bgm_heard(tid)
 			var playing_mark = " ♪" if (is_heard and AudioManager.current_bgm_id == tid) else ""
 			var row_txt: String = ("%02d. %s%s" % [i + 1, track[1], playing_mark]) if is_heard else ("%02d. ？？？？？？" % [i + 1])
 			var ci = i
 			_add_row(row_txt, i == cursor, func():
 				cursor = ci
-				if not Game.has_heard_bgm(tid):
+				if not _is_bgm_heard(tid):
 					AudioManager.play_se("se_cancel")
 					status_msg.text = "まだ 聴いたことの ない 曲だ。冒険を 進めて 解放しよう。"
 					_refresh()
@@ -983,7 +1014,7 @@ func _render_omen_tab() -> void:
 		var cur_tr: Array = JUKEBOX_TRACKS[cursor]
 		var cur_id: String = str(cur_tr[0])
 		var cur_cat: String = str(cur_tr[2]) if cur_tr.size() >= 3 else ""
-		var cur_heard: bool = Game.has_heard_bgm(cur_id)
+		var cur_heard: bool = _is_bgm_heard(cur_id)
 		var diag: Dictionary = AudioManager.get_bgm_diagnostics()
 		var cur_src: String = str(diag.get("source", ""))
 		var fmt_label: String = "MP3" if cur_src.to_lower().ends_with(".mp3") else ("OGG" if cur_src.to_lower().ends_with(".ogg") else "なし")
@@ -1611,7 +1642,7 @@ func _render_settings_tab() -> void:
 					12:
 						Game.debug_unlock_all_zukan_and_books()
 						for tr in JUKEBOX_TRACKS:
-							Game.mark_bgm_heard(str(tr[0]), false)
+							_mark_bgm_heard_safe(str(tr[0]), false)
 						SaveManager.save_settings()
 						status_msg.text = "全本・全図鑑・全ボス再戦・おんがくしつ全曲を解放しました。"
 					13:
@@ -1632,7 +1663,7 @@ func _render_settings_tab() -> void:
 	var sc_lbl = "ぜんがめん" if sc == 0 else ("960×540" if sc == 1 else ("1280×720(HD)" if sc == 2 else "1920×1080(FHD)"))
 	var hm_lbl = "ON（敵強化・報酬1.5倍）" if bool(Game.settings.get("hard_mode", false)) else "OFF（ふつう）"
 	var ab_lbl = "ON（かんじょう・うたう自動）" if bool(Game.settings.get("auto_battle", false)) else "OFF（手動）"
-	if not Game.is_auto_battle_unlocked():
+	if not _is_auto_battle_open():
 		ab_lbl = "？？？（まだ えらべない）"
 	var tm_val = str(Game.settings.get("touch_mode", "auto"))
 	var tm_lbl = "自動（タッチ検知）" if tm_val == "auto" else ("常にON（マウスでも試用可）" if tm_val == "on" else "OFF")
@@ -1671,7 +1702,7 @@ func _render_settings_tab() -> void:
 				AudioManager.play_se("se_ok")
 				_refresh()
 			elif ci == 5:
-				if not Game.is_auto_battle_unlocked():
+				if not _is_auto_battle_open():
 					AudioManager.play_se("se_cancel")
 					return
 				Game.settings["auto_battle"] = not bool(Game.settings.get("auto_battle", false))
@@ -1883,7 +1914,7 @@ func _handle_left_right(d: int) -> void:
 			4:
 				Game.settings["hard_mode"] = not bool(Game.settings.get("hard_mode", false))
 			5:
-				if Game.is_auto_battle_unlocked():
+				if _is_auto_battle_open():
 					Game.settings["auto_battle"] = not bool(Game.settings.get("auto_battle", false))
 			6:
 				var tm_order = ["auto", "on", "off"]
