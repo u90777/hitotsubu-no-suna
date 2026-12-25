@@ -1,6 +1,6 @@
 {
-  "version": "20261225-142015",
-  "updated_at": "2026-12-25T14:20:15Z",
+  "version": "20261225-142446",
+  "updated_at": "2026-12-25T14:24:46Z",
   "files": {
     "code_patch.pck": {
       "sha256": "d9a29154db0962818145f71342e841c79e8616723b1cc6780de02c2340b27c80",
@@ -1982,69 +1982,137 @@
       "sha256": "76272c61c78802bf8f58e64982ad183f04490472754c8ea29db1c76ce498ee6f",
       "size": 197
     },
+    "audio/bgm/bgm_archetype.mp3": {
+      "sha256": "660c756e3156395d4d86de3c993ffe38091788f016d5321e71c3cf1ed611d1e3",
+      "size": 4126473
+    },
     "audio/bgm/bgm_archetype.ogg": {
       "sha256": "4ce4d1c11dd1973de156ad9e8047b869ff0d4208321d9b8b3432288d45bd83c2",
       "size": 92791
+    },
+    "audio/bgm/bgm_battle.mp3": {
+      "sha256": "c277ff9bd4e62ff9f2f5a9855fca21333aa642dbf5ebea79936ef77ec14dbb78",
+      "size": 4356843
     },
     "audio/bgm/bgm_battle.ogg": {
       "sha256": "a07d83b90b26316d7f99506a3b995f78375fb928b8c946ac11ae52720a5d67be",
       "size": 76692
     },
+    "audio/bgm/bgm_battle_ch2.mp3": {
+      "sha256": "fe95c918bdae3b4b4e8d781bb0202a65e08f24af487b6457d7d225cac6109336",
+      "size": 4212647
+    },
     "audio/bgm/bgm_battle_ch2.ogg": {
       "sha256": "b4e81d51403dc46913697ef1c503c48a5c7950a5aa0af0fc52fbbafdab47cc36",
       "size": 144831
+    },
+    "audio/bgm/bgm_battle_ch3.mp3": {
+      "sha256": "f9a5823ca7579eae57c1ecb71e2cc5f5456012857bc1bffe3cdd449737687b00",
+      "size": 4298538
     },
     "audio/bgm/bgm_battle_ch3.ogg": {
       "sha256": "8956178965ee2a36c67c7ffaaab20aaca8395155c5f697a2cbec703ff51495a4",
       "size": 144926
     },
+    "audio/bgm/bgm_battle_rim.mp3": {
+      "sha256": "96d0e34c34a28a2423bed77e1711c843390a7133b700b0a8ec66fd9fc2c041f7",
+      "size": 4378159
+    },
     "audio/bgm/bgm_battle_rim.ogg": {
       "sha256": "120d2aae917302694bdc8f6d629db0854a69efd8c424fd06edd8fde530bb6572",
       "size": 137418
+    },
+    "audio/bgm/bgm_battle_sand.mp3": {
+      "sha256": "94ca4d3582762dbc065cc2d185161ef51beb15add1198061ac6c652817e3bc9f",
+      "size": 4360605
     },
     "audio/bgm/bgm_battle_sand.ogg": {
       "sha256": "cbfdec601e4cf397e87c4c01df20a981caf027c3ad3592ce1ef88b12c2b3555b",
       "size": 159958
     },
+    "audio/bgm/bgm_battle_spectre.mp3": {
+      "sha256": "6e1aa1489e7f5b1232f53582b777c098f23d34313a71ed7930606042a3025529",
+      "size": 4315809
+    },
     "audio/bgm/bgm_battle_spectre.ogg": {
       "sha256": "e8aed32670635900a6656cc982b656a1047e0cd139934fad45a3db62b0015e46",
       "size": 141997
+    },
+    "audio/bgm/bgm_boss.mp3": {
+      "sha256": "0e8a09c1899ffdd1dbfd8606713c6749a0a15291ba9646c88aa1111cc3a8da7a",
+      "size": 4312957
     },
     "audio/bgm/bgm_boss.ogg": {
       "sha256": "f96472b28714e59005e641023344d1a7cbea4e7c72b60403b6abefc6f86d42f0",
       "size": 76291
     },
+    "audio/bgm/bgm_boss_babel.mp3": {
+      "sha256": "03410ecec6ed18b8db067965f48c79138e566fa7027f6aee31cbf9d06488199f",
+      "size": 4235844
+    },
     "audio/bgm/bgm_boss_babel.ogg": {
       "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
       "size": 4045
+    },
+    "audio/bgm/bgm_boss_belltower.mp3": {
+      "sha256": "19192e12ae275db0a59006b294c508122c10f9f7efcdfd8cda4fc724250dccd6",
+      "size": 4209229
     },
     "audio/bgm/bgm_boss_belltower.ogg": {
       "sha256": "56a0a58179d8912eec7f549ca1d9b739783d0d347a28c9f0b88d129318bc65e9",
       "size": 102215
     },
+    "audio/bgm/bgm_boss_dionysus.mp3": {
+      "sha256": "20368e51f4b8ff13d7f62a721670457b3758d468fcdad740e875239175990259",
+      "size": 3728023
+    },
     "audio/bgm/bgm_boss_dionysus.ogg": {
       "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
       "size": 4045
+    },
+    "audio/bgm/bgm_boss_greenhouse.mp3": {
+      "sha256": "430f811fb72516d89881b9b3b063c7513e65f3a23fc6bd43a3f921e7da3d56b1",
+      "size": 4265027
     },
     "audio/bgm/bgm_boss_greenhouse.ogg": {
       "sha256": "0d3f6531c01c5712a845e1ced362100fb59f32ebc45fda3b8e1b729d91cfb57d",
       "size": 92632
     },
+    "audio/bgm/bgm_boss_kanashimi.mp3": {
+      "sha256": "feecc3f2eeba3d5460d71091ecd4ae5d03438164ec06ac46f1b228bb0daf96f9",
+      "size": 3809525
+    },
     "audio/bgm/bgm_boss_kanashimi.ogg": {
       "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
       "size": 4045
+    },
+    "audio/bgm/bgm_boss_kantokukan.mp3": {
+      "sha256": "d261896839c08468862fca3cc550bb0675d87efc8f914d11b3880830c0099dbf",
+      "size": 4099171
     },
     "audio/bgm/bgm_boss_kantokukan.ogg": {
       "sha256": "04cfccb3a8a684f8727b9c46d74db582067ff5f245fcfb8ba8e8de4e412a04d2",
       "size": 84054
     },
+    "audio/bgm/bgm_boss_kinnokezume.mp3": {
+      "sha256": "915d8b269510275ad4b6e4fb1676fe49d256436babfe121257519ddc1dbb2b19",
+      "size": 4295747
+    },
     "audio/bgm/bgm_boss_kinnokezume.ogg": {
       "sha256": "2f085ae58d0471c34c294fe70361182c9c1703d5676d5f3af08991f5b27a6886",
       "size": 85446
     },
+    "audio/bgm/bgm_boss_koutei.mp3": {
+      "sha256": "f1eca6b91e80eb16868b840616bf75173ed2db82fdb4b2620b4b0c05c1ca123c",
+      "size": 3833976
+    },
     "audio/bgm/bgm_boss_koutei.ogg": {
       "sha256": "6de947faf5ef281196b90124d2d840b7f2f59bbae8e59e8bf159ed93ef519411",
       "size": 85182
+    },
+    "audio/bgm/bgm_boss_lighthouse.mp3": {
+      "sha256": "297130c6650a9c190be76bc264be4b16da0da0e2f8b16027c9eb9ee16d7f69ab",
+      "size": 4370980
     },
     "audio/bgm/bgm_boss_lighthouse.ogg": {
       "sha256": "4fbfc75b874a26ad1050285d75b9d5670aaa6774948fed91e917e48f3dcaa708",
