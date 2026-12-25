@@ -7,11 +7,40 @@ class_name EventManager
 
 var field: FieldController
 var dlg: DialogueBox
+var ubu = null  # 幕間「うぶすな」（scripts/events/ubusuna_events.gd）
+var thames = null  # 第2章「テムズ川」（scripts/events/thames_events.gd）
+var neither = null  # 第3章よりみち「天国でも地獄でもない場所」（scripts/events/neither_events.gd）
+var kara = null  # 第3章よりみち「ひびわれた殻の台所」（scripts/events/kara_events.gd）
+var kasou = null  # 第2章よりみち「火葬場」（scripts/events/kasou_events.gd）
+var babel = null  # クリア後「バベルの塔」（scripts/events/babel_events.gd）
+var genzai = null  # 第2章よりみち「原罪の落ちる川」（scripts/events/genzai_events.gd）
+
+const UbusunaEvents = preload("res://scripts/events/ubusuna_events.gd")
+const ThamesEvents = preload("res://scripts/events/thames_events.gd")
+const GenzaiEvents = preload("res://scripts/events/genzai_events.gd")
+const NeitherEvents = preload("res://scripts/events/neither_events.gd")
+const KaraEvents = preload("res://scripts/events/kara_events.gd")
+const KasouEvents = preload("res://scripts/events/kasou_events.gd")
+const BabelEvents = preload("res://scripts/events/babel_events.gd")
 
 
 func setup(p_field: FieldController, p_dlg: DialogueBox) -> void:
 	field = p_field
 	dlg = p_dlg
+	ubu = UbusunaEvents.new()
+	ubu.setup(field, dlg, self)
+	thames = ThamesEvents.new()
+	thames.setup(field, dlg, self)
+	genzai = GenzaiEvents.new()
+	genzai.setup(field, dlg, self)
+	neither = NeitherEvents.new()
+	neither.setup(field, dlg, self)
+	kara = KaraEvents.new()
+	kara.setup(field, dlg, self)
+	kasou = KasouEvents.new()
+	kasou.setup(field, dlg, self)
+	babel = BabelEvents.new()
+	babel.setup(field, dlg, self)
 
 
 # =========================================================
@@ -74,6 +103,9 @@ func run_auto_event(ev_id: String) -> void:
 			await dlg.play_lines(lines_51)
 		"ending":
 			await run_ending_sequence()
+		_:
+			if ev_id.begins_with("M-"):
+				await ubu.run_auto(ev_id)
 
 
 func run_m00_wall_bump() -> void:
@@ -97,7 +129,7 @@ func run_ending_sequence() -> void:
 	var credits = [
 		{"type": "narration", "text": "籠の中の１羽のコマドリは　天上の怒りを"},
 		{"type": "narration", "text": "一粒の砂には　世界があり"},
-		{"type": "narration", "text": "―― テスラニキせっき　さいごのページ ――\nとりは いまも 籠の なかに いて、いかりも そこに ある。"},
+		{"type": "narration", "text": "―― テスラニキせっき　さいごのページ ――\n%s" % str(Data.books.get("book_02", {}).get("pages", ["", "", "", "", "", ""])[5])},
 		{"type": "narration", "text": "ひとつぶのすな～こまどりのいかり～\nおわり"},
 	]
 	await dlg.play_lines(credits)
@@ -122,6 +154,19 @@ func run_ending_sequence() -> void:
 		get_tree().call_deferred("change_scene_to_file", "res://scenes/title/title.tscn")
 	else:
 		Game.change_to_field("m40_shore", Vector2i(42, 11))
+
+
+## 画面を 一瞬 くらくする（その あいだに マップの 物を 入れかえる）
+func _blackout(dur: float) -> void:
+	var cl = CanvasLayer.new()
+	cl.layer = 35
+	var bg = ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0, 0, 0, 1)
+	cl.add_child(bg)
+	field.add_child(cl)
+	await get_tree().create_timer(dur).timeout
+	cl.queue_free()
 
 
 func _show_cg(path: String, dur: float) -> void:
@@ -157,11 +202,21 @@ func trigger_portal(obj: Dictionary) -> void:
 	var y: int = int(obj["y"])
 	var mid = Game.map_id
 
+	if UbusunaEvents.is_ubusuna_map(mid):
+		await ubu.portal(obj)
+		return
+	if BabelEvents.is_babel(mid):
+		await babel.portal(obj, true)
+		return
+	if mid == "m00_hakoniwa" and ch == "D" and x == 3 and y == 9:
+		await babel.enter_from_hakoniwa()
+		return
+
 	match mid:
 		"m10_meadow":
 			if ch == "E" and x == 56 and y == 2:
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m11_web", Vector2i(20, 38))
+				Game.change_to_field("m13_greenhouse", Vector2i(5, 29))
 			elif ch == "E" and x == 3 and y == 18:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m12_windfarm", Vector2i(35, 45))
@@ -175,7 +230,7 @@ func trigger_portal(obj: Dictionary) -> void:
 		"m11_web":
 			if ch == "E" and x == 20 and y == 39:
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m10_meadow", Vector2i(56, 3))
+				Game.change_to_field("m12_windfarm", Vector2i(35, 15))
 			elif ch == "D" and x == 27 and y == 3:
 				if not Game.get_flag("ch1_boss_done"):
 					AudioManager.play_se("se_cancel")
@@ -184,11 +239,18 @@ func trigger_portal(obj: Dictionary) -> void:
 			if ch == "E" and x == 35 and y == 47:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m10_meadow", Vector2i(4, 18))
+			elif ch == "E" and x == 35 and y == 14:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m11_web", Vector2i(20, 38))
 			elif ch == "E" and x == 67 and y == 25:
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m13_greenhouse", Vector2i(5, 29))
+				Game.change_to_field("m14_church", Vector2i(1, 22))
 		"m13_greenhouse":
 			if ch == "E" and x == 3 and y == 29:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m10_meadow", Vector2i(56, 3))
+		"m14_church":
+			if ch == "E" and x == 0 and y == 22:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m12_windfarm", Vector2i(66, 25))
 		"m20_dovecote_1f":
@@ -214,6 +276,13 @@ func trigger_portal(obj: Dictionary) -> void:
 			elif ch == "E" and x == 25 and y == 2:
 				if not Game.get_flag("ch2_boss_done"):
 					return
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m23_thames", Vector2i(64, 42))
+		"m23_thames":
+			if ch == "E" and x == 64 and y == 43:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m20_dovecote_2f", Vector2i(25, 3))
+			elif ch == "E" and x == 6 and y == 0:
 				if await _confirm_chapter_boundary():
 					AudioManager.play_se("se_portal")
 					Game.hourglass_return_active = false
@@ -222,8 +291,18 @@ func trigger_portal(obj: Dictionary) -> void:
 			if ch == "E" and x == 33 and y == 49:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m20_dovecote_2f", Vector2i(21, 8))
+		"m25_kasou":
+			if ch == "E" and x == 0 and y == 18:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m21_hell", Vector2i(38, 20))
 		"m21_hell":
-			if ch == "^" and x == 20 and y == 1:
+			if ch == "E" and x == 39 and y == 20:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m25_kasou", Vector2i(1, 18))
+			elif ch == "E" and x == 0 and y == 21:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m24_genzai", Vector2i(26, 42))
+			elif ch == "^" and x == 20 and y == 1:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m20_dovecote_2f", Vector2i(44, 45))
 			elif ch == "D" and x == 6 and y == 32:
@@ -233,6 +312,10 @@ func trigger_portal(obj: Dictionary) -> void:
 				if Game.is_carrying_soul_lamp:
 					AudioManager.play_se("se_portal")
 					Game.change_to_field("m21_hell_under", Vector2i(4, 1))
+		"m24_genzai":
+			if ch == "E" and x == 26 and y == 43:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m21_hell", Vector2i(1, 21))
 		"m21_hell_under":
 			if ch == "^" and x == 4 and y == 0:
 				AudioManager.play_se("se_portal")
@@ -247,21 +330,35 @@ func trigger_portal(obj: Dictionary) -> void:
 					await dlg.show_message("", "門の そばの 迷子に はなしかけて みよう。")
 					return
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m31_corridor", Vector2i(2, 15))
+				Game.change_to_field("m33_observatory", Vector2i(36, 45))
 		"m31_corridor":
 			if ch == "E" and x == 1 and y == 15:
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m30_gate", Vector2i(28, 6))
-			elif ch == "E" and x == 15 and y == 12:
-				AudioManager.play_se("se_portal")
-				Game.change_to_field("m33_observatory", Vector2i(36, 45))
+				Game.change_to_field("m33_observatory", Vector2i(36, 3))
 			elif ch == "E" and x == 69 and y == 15:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m32_throne", Vector2i(1, 12))
-		"m33_observatory":
-			if ch == "E" and x == 36 and y == 47:
+		"m34_neither":
+			if ch == "E" and x == 0 and y == 20:
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m31_corridor", Vector2i(15, 13))
+				Game.change_to_field("m33_observatory", Vector2i(70, 21))
+		"m35_kara":
+			if ch == "E" and x == 63 and y == 21:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m33_observatory", Vector2i(2, 21))
+		"m33_observatory":
+			if ch == "E" and x == 1 and y == 21:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m35_kara", Vector2i(62, 21))
+			elif ch == "E" and x == 71 and y == 21:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m34_neither", Vector2i(1, 20))
+			elif ch == "E" and x == 36 and y == 47:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m30_gate", Vector2i(28, 6))
+			elif ch == "E" and x == 36 and y == 2:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m31_corridor", Vector2i(2, 15))
 		"m32_throne":
 			if ch == "E" and x == 0 and y == 12:
 				AudioManager.play_se("se_portal")
@@ -299,10 +396,20 @@ func trigger_portal(obj: Dictionary) -> void:
 			if ch == "E" and x == 20 and y == 28:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m40_shore", Vector2i(44, 3))
+			elif ch == "E" and x == 0 and y == 19:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m70_kouhaku", Vector2i(17, 20))
+			elif ch == "E" and x == 41 and y == 19:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m61_cheese", Vector2i(2, 12))
+		"m61_cheese":
+			if ch == "E" and x == 0 and y == 12:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m60_sunanosoko", Vector2i(40, 19))
 		"m70_kouhaku":
 			if ch == "E" and x == 17 and y == 22:
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m10_meadow", Vector2i(26, 20))
+				Game.change_to_field("m60_sunanosoko", Vector2i(1, 19))
 
 
 func _confirm_chapter_boundary() -> bool:
@@ -396,7 +503,7 @@ func collect_sand_grain(obj: Dictionary) -> void:
 	Game.unspent_sand_grains += 1
 	AudioManager.play_se("se_sand_get")
 	var tot = Game.get_sand_total_collected()
-	var msg = "すなつぶを ひろった！（%d／20）\nメニューの「かたち」で 仲間の ちからを のばせる。" % tot
+	var msg = ("すなつぶを ひろった！（%d／20）" % tot if tot <= 20 else "すなつぶを ひろった！（%d粒め）" % tot) + "\nメニューの「かたち」で 仲間の ちからを のばせる。"
 	if tot >= 20:
 		msg += "\nひとつの つぶの なかに、はこにわが もうひとつ みえた。"
 	await dlg.show_message("", msg)
@@ -438,6 +545,31 @@ func interact_object(obj: Dictionary) -> void:
 	var y: int = int(obj.get("y", 0))
 	var nm: String = str(obj.get("name", ""))
 
+	if UbusunaEvents.is_ubusuna_map(Game.map_id) or (Game.map_id == "m40_shore" and nm.contains("ゆりかごの舟")):
+		if await ubu.interact(obj):
+			return
+	if ThamesEvents.is_thames(Game.map_id):
+		if await thames.interact(obj):
+			return
+	if GenzaiEvents.is_genzai(Game.map_id):
+		if await genzai.interact(obj):
+			return
+	if NeitherEvents.is_neither(Game.map_id):
+		if await neither.interact(obj):
+			return
+	if KaraEvents.is_kara(Game.map_id):
+		if await kara.interact(obj):
+			return
+	if KasouEvents.is_kasou(Game.map_id):
+		if await kasou.interact(obj):
+			return
+	if BabelEvents.is_babel(Game.map_id):
+		if await babel.interact(obj):
+			return
+	if Game.map_id == "m00_hakoniwa" and str(obj.get("name", "")) == "れんが焼きの 窯":
+		await babel.kiln_npc()
+		return
+
 	match ch:
 		"S":
 			await _interact_torinosu(x, y)
@@ -468,7 +600,7 @@ func interact_object(obj: Dictionary) -> void:
 		"E", "D", "^", "v", "H", "h":
 			await trigger_portal(obj)
 		"T":
-			await dlg.show_message("", "つみあがった 道具の 山が 道を ふさいで いる。畑の ひとに はなしかけて みよう。")
+			await dlg.show_message("", "どうぐが つみあがっている。……だれかが つかう ための もの だ。\n（はたけで どうぐを つくっている ひとに きいてみよう）")
 
 
 # =========================================================
@@ -490,6 +622,8 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 	var dests: Array = Game.get_fast_travel_destinations()
 	var can_trial = _build_torinosu_trials().size() > 0
 	var opts: Array = ["やすむ・きおくする"]
+	if Game.map_id == "m80_ubusuna":
+		opts.append("うまれの鐘を ならす（朝と夜）")
 	if dests.size() > 0:
 		opts.append("べつの ばしょへ とぶ（章移動）")
 	if can_trial:
@@ -500,6 +634,11 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 	var chosen: String = str(opts[pick]) if pick >= 0 and pick < opts.size() else "やめる"
 	if chosen == "やめる":
 		return
+	if chosen.begins_with("うまれの鐘"):
+		await ubu.ring_bell()
+		await ubu.torinosu_talk()
+		await _ask_save_prompt()
+		return
 	if chosen.begins_with("べつの ばしょ"):
 		await _run_torinosu_fast_travel(dests)
 		return
@@ -507,8 +646,8 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 		await _run_torinosu_trials()
 		return
 
-	# m10 day/night toggle for S3 Wild Deer!
-	if Game.map_id == "m10_meadow":
+	# m10 day/night toggle for S3 Wild Deer! (m14: S21 flea ghost appears at night)
+	if Game.map_id == "m10_meadow" or Game.map_id == "m14_church":
 		var ans_t = await dlg.ask_choice("とりのす", "いつまで やすみますか？", ["よるまで やすむ", "あさまで やすむ", "やめる"])
 		if ans_t == 2:
 			return
@@ -521,6 +660,8 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 
 	# Check once-only Torinosu party talks (7 talks in script.md)
 	await _check_torinosu_party_talk()
+	if UbusunaEvents.is_ubusuna_map(Game.map_id):
+		await ubu.torinosu_talk()
 	await _ask_save_prompt()
 
 
@@ -581,6 +722,8 @@ func _build_torinosu_trials() -> Array:
 		{"id": "trial_observatory", "boss": "b_observatory", "name": "真・逆天の星読み師", "flag": "sub_opt_observatory_done", "biro": 260, "sand": true},
 		{"id": "trial_lighthouse", "boss": "b_lighthouse", "name": "真・果ての黒灯守", "flag": "sub_opt_lighthouse_done", "biro": 320, "sand": true},
 		{"id": "trial_sunken_choir", "boss": "b_sunken_choir", "name": "真・沈んだ聖歌隊の長", "flag": "sub_opt_sunken_choir_done", "biro": 360, "sand": true},
+		{"id": "trial_seiai", "boss": "b_seiai", "name": "真・性愛規範性", "flag": "sub_opt_church_done", "biro": 150, "sand": true},
+		{"id": "trial_sanba", "boss": "b_mk_sanba", "name": "真・福引きの産婆", "flag": "mk_boss_done", "biro": 300, "sand": true},
 	]
 	for d in defs:
 		var unlocked: bool = _has_defeated_boss(str(d["boss"]), str(d["flag"])) or bool(d.get("extra_unlock", false))
@@ -749,6 +892,14 @@ func _interact_book(x: int, y: int) -> void:
 func _interact_poem(x: int, y: int) -> void:
 	var p = Data.get_poem_at(Game.map_id, x, y)
 	if p.is_empty():
+		# 再掲の詩句（よげんのしょ の 集計には 数えない）
+		var reprints = {"m14_church:15,14": "omen_30", "m14_church:33,29": "omen_31", "m14_church:48,34": "omen_28"}
+		var rk = "%s:%d,%d" % [Game.map_id, x, y]
+		if reprints.has(rk):
+			for pl in Data.poem_lines_list:
+				if str(pl.get("id", "")) == str(reprints[rk]):
+					await dlg.show_message("詩句", "%s\n（%s）" % [str(pl["ja"]), str(pl["en"])])
+					return
 		return
 	var pid: String = str(p["id"])
 	var is_new = not Game.get_flag(pid)
@@ -774,13 +925,13 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 		return
 	if Game.map_id == "m70_kouhaku":
 		if nm.contains("紅組"):
-			var red_ans = await dlg.ask_choice("紅組のからっぽの席（０人）", "紅組の 席には、だれも いない。０人である。\n真っ赤な 椅子の まえに、使われていない マイクが ぽつんと 立っている。", ["紅組に 飛び入り参加して 歌う！", "そっとしておく"])
+			var red_ans = await dlg.ask_choice("紅組のからっぽの席（０人）", "紅組（左方）の 席には、だれも いない。０人である。\n真っ赤な 椅子の まえに、つかわれていない マイクが 一本 立っている。", ["紅組に 飛び入りして 歌う", "そっとしておく"])
 			if red_ans == 0:
 				var red_lines = [
-					{"type": "narration", "text": "%s は 紅組の マイクの前に 飛び乗り、赤い胸を 張って 声高らかに 歌いあげた！" % Game.hero_name},
-					{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "なっ……なんと！！ 紅組が ０人から １羽に 増えただと！？ わしの「無」という テーゼが 崩壊してしまうではないか！！"},
-					{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "２．０１　鳥が 紅組から 歌うことは、論理空間において 可能である。……悪くない 声だ。"},
-					{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "ええい、これもまた 歴史の狡知（こうち）か……！ 特別参加賞を やろう！"},
+					{"type": "narration", "text": "%s は 紅組の マイクの まえに 飛びのり、赤い 胸を はって 歌った。" % Game.hero_name},
+					{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "なんと！ 紅組が ０から １に なった。無が 有へと 移った――これが 生成（ヴェルデン）だ。\nわしの『大論理学』の 最初の 数ページが、いま 舞台の うえで 起きた！"},
+					{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "二・〇一　事態とは、対象（もの）の 結合である。\n……鳥と マイクが 結合した。事態は 成立した。わるくない 声だ。"},
+					{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "理性の 狡知（こうち）だな。個人が 情熱で うごくとき、理性は その うしろで 目的を とげる（『歴史哲学講義』）。\n特別参加賞を やろう！"},
 				]
 				await dlg.play_lines(red_lines)
 				var first_red = not bool(Game.get_flag("kouhaku_red_sung"))
@@ -795,13 +946,30 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 		elif nm.contains("視聴率"):
 			var r_cnt = "１羽（飛び入り）" if Game.get_flag("kouhaku_red_sung") else "０人"
 			var k_vote = str(Game.get_flag("kouhaku_kant_vote", "未投票"))
-			var g_clr = "鎮静化済み" if Game.get_flag("kouhaku_encore_done") else "客席を徘徊中"
-			await dlg.show_message("視聴率ボード", "【紅白歌合戦 リアルタイム中継】\n・世帯視聴率：0.0%（ただし絶対精神が全編視聴中）\n・紅組出場者：%s ／ 白組出場者：１人\n・審査員カントの票：%s\n・共産主義という幽霊：%s" % [r_cnt, k_vote, g_clr])
+			var g_clr = "鎮まった" if Game.get_flag("kouhaku_encore_done") else "客席を 徘徊中"
+			await dlg.show_message("中継ボード", "【紅白歌合戦 中継ボード】\n・紅組：%s ／ 白組：１人\n・判者カントへの 申し立て：%s\n・幽霊：%s" % [r_cnt, k_vote, g_clr])
+			await dlg.show_message("中継ボード", "・今夜の 視聴率：計測不能（観客 ０。ただし 絶対精神が 視聴中）\n・参考：歴代最高は 一九六三年 第十四回の 八一・四％（ビデオリサーチ調べ、関東地区）\n・参考：第一回は 一九五一年一月三日、ラジオで 放送された")
+		elif nm.contains("出典"):
+			var src_pages = [
+				"【本日の 発言の 出典】\n一　カント『判断力批判』（一七九〇）\n　　第二・八・十七・二十三〜二十九・三十三・五十三節",
+				"二　ヘーゲル『大論理学』第一巻（一八一二）「有・無・生成」\n　　『法の哲学』序文（一八二〇）\n　　『歴史哲学講義』（没後 一八三七刊）",
+				"三　ウィトゲンシュタイン『論理哲学論考』（一九二一）\n　　一、一・一、二・〇一、四・一一二、六・四二一、六・五四、七\n　　『哲学探究』（一九五三）第二十三節",
+				"四　マルクス／エンゲルス『共産党宣言』（一八四八）冒頭と 結び\n　　マルクス『ルイ・ボナパルトのブリュメール十八日』（一八五二）\n五　デリダ『マルクスの亡霊たち』（一九九三）",
+				"六　『天徳四年内裏歌合』（九六〇）／藤原清輔『袋草紙』\n〔注〕「テーゼ・アンチテーゼ・ジンテーゼ」を ヘーゲルの 用語と するのは 俗説。G・E・ミューラー「ヘーゲル伝説」（一九五八）を 参照。\n〔注〕訳文は すべて 会場の 仮訳。",
+			]
+			for sp_txt in src_pages:
+				await dlg.show_message("出典一覧（会場掲示）", sp_txt)
 		else:
-			await dlg.show_message("紅白歌合戦プログラム", "【第∞回 紅白歌合戦 プログラム】\n・総合司会：ゲオルク・ヴィルヘルム・フリードリヒ・ヘーゲル\n・紅組出場者：なし（０名）\n・白組出場者：ルートヴィヒ・ウィトゲンシュタイン（１名）\n・特別審査員：イマヌエル・カント\n※客席には ときどき「共産主義という幽霊」が 徘徊します。ご注意ください。")
+			await dlg.show_message("紅白歌合戦 番組表", "【第∞回 紅白歌合戦 番組表】\n形式：歌合（うたあわせ）。左方＝紅、右方＝白。一番ごとに 判者が 勝・負・持（じ＝引き分け）を さだめ、理由を 判詞（はんし）に しるす。")
+			await dlg.show_message("紅白歌合戦 番組表", "・総合司会：G・W・F・ヘーゲル（一七七〇〜一八三一）\n・紅組（左方）：なし（０名）\n・白組（右方）：L・ウィトゲンシュタイン（一八八九〜一九五一）\n・判者：I・カント（一七二四〜一八〇四）")
+			await dlg.show_message("紅白歌合戦 番組表", "・客席の 注意：『共産党宣言』（一八四八）の 冒頭に 出てくる 幽霊が 徘徊しています")
 		return
-	if Game.map_id in ["m12_windfarm", "m13_greenhouse", "m22_belltower", "m33_observatory", "m41_lighthouse", "m42_sunken_choir", "m43_cage_rim"]:
+	if Game.map_id in ["m12_windfarm", "m13_greenhouse", "m14_church", "m22_belltower", "m33_observatory", "m41_lighthouse", "m42_sunken_choir", "m43_cage_rim"]:
 		var sign_texts = {
+			"看板「ひがし：くずれた教会」": "『ひがし：くずれた 教会。受付 は 祭壇 にて』",
+			"看板「この さき 教会（くずれています）」": "『この さき 教会（くずれています）』\n下に ちいさく：『どこからでも お入りください。屋根も ありません。』",
+			"看板「けっこん 受付中 ／ ちいさい かた 優先」": "『けっこん 受付中 ／ ちいさい かた 優先』\n『おおきい けっこんの かたは、むこうの ブレイクへ』",
+			"看板「ちずに ない ばしょ ← こちら」": "『ちずに ない ばしょ ← こちら』",
 			"看板「風車のまわりかた」": "『風車は 風を受けるために 回るのではない。空の紙が めくれないように 回しているのだ。』",
 			"看板「羽根のかぞえかた」": "『いち、に、さん、し……五枚目は いつも どこかに 飛んでいってしまう。』",
 			"看板「かざむき注意」": "『北から 吹いた 風は、南へ 行くまえに たいてい 迷子になる。』",
@@ -831,7 +999,10 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 			"看板「いちばん高い止まり木」": "『ここに 止まると、箱庭の 蓋を 閉めた 手の ひらが 見えるらしい。』",
 			"看板「世界のへり」": "『このさき 書きかけ。足元の 白紙に ご注意ください。』",
 		}
-		await dlg.show_message(nm, str(sign_texts.get(nm, nm)))
+		var stxt: String = str(sign_texts.get(nm, nm))
+		if Game.map_id == "m33_observatory" and nm.contains("星座の記録") and not Game.get_flag("sub_sakasa_done"):
+			stxt += "\n『てっぺんの 天文学者より：うしろから よむ 人 を ぶしゅう中』"
+		await dlg.show_message(nm, stxt)
 		return
 	var s = Data.get_sign_at(Game.map_id, x, y)
 	if not s.is_empty():
@@ -842,6 +1013,9 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 
 
 func _interact_oddity(x: int, y: int, nm: String) -> void:
+	if Game.map_id == "m33_observatory" and nm.contains("裏返った") and Game.get_flag("sub_sakasa_start") and _s22_three_done() and not Game.get_flag("sub_sakasa_kago"):
+		await _s22_observe_kago()
+		return
 	if Game.map_id == "m00_hakoniwa" and nm.contains("ふうせん"):
 		var prev_ev: bool = Game.in_event
 		Game.in_event = true
@@ -871,6 +1045,16 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 				await dlg.show_message("メタいふうせん", "カチリ、と 異質な 音が 鳴り、ふうせんから 眩い 光が こぼれた！\n★ 秘蔵の概念『スーパートロツキーピッケル』（くちばし+2500・きざし+100）を 手に入れた！")
 			else:
 				await dlg.show_message("メタいふうせん", "『スーパートロツキーピッケル』は すでに 手に入れているよ。\n（メニューの「概念」から そうび できます）")
+		elif entered == "1940":
+			var was_open: bool = Game.is_auto_battle_unlocked()
+			Game.settings["auto_battle_unlocked"] = true
+			SaveManager.save_settings()
+			AudioManager.play_se("se_levelup")
+			if was_open:
+				await dlg.show_message("メタいふうせん", "おまかせ あらがいは もう ひらいているよ。\n（メニューの「ことわり」→「おまかせ あらがい」で ON／OFF）")
+			else:
+				await dlg.show_message("メタいふうせん", "ふうせんが ぱちんと はじけて、また ふくらんだ。\n★ 自動戦闘「おまかせ あらがい」が えらべるように なった！")
+				await dlg.show_message("メタいふうせん", "メニューの「ことわり」→「おまかせ あらがい」で ON に できます。\n戦闘中も 右上の ボタン（Fキー）で 切りかえられます。")
 		elif entered == "1776":
 			var next_dbg: bool = not bool(Game.settings.get("debug_mode", false))
 			Game.settings["debug_mode"] = next_dbg
@@ -1123,6 +1307,14 @@ func _interact_chest(x: int, y: int, _nm: String) -> void:
 		Game.grant_equip("eq_mugen")
 		await dlg.show_message("", "すなのつぼを あけた。概念「むげん」が はいっていた！")
 		return
+	if Game.map_id == "m35_kara" and x == 9 and y == 23:
+		Game.grant_equip("eq_amakara")
+		await dlg.show_message("", "すなのつぼを あけた。砂糖と 塩が 半分ずつ 入っていた。\n概念「あまから」を てにいれた！")
+		return
+	if Game.map_id == "m34_neither" and x == 38 and y == 9:
+		Game.grant_equip("eq_dochiramo")
+		await dlg.show_message("", "すなのつぼを あけた。天国の 予定と 地獄の 未定の あいだに、概念「どちらでもない」が はさまっていた。")
+		return
 	if Game.map_id == "m31_corridor" and x == 52 and y == 27:
 		Game.grant_equip("eq_yoru")
 		await dlg.show_message("", "すなのつぼを あけた。概念「よる」が はいっていた！")
@@ -1149,6 +1341,19 @@ func _interact_chest(x: int, y: int, _nm: String) -> void:
 		Game.birobiro += 200
 		await dlg.show_message("", "楽屋のすなのつぼを あけた。\n差し入れの「蘭州牛肉面」と びろびろ 200まい を てにいれた！")
 		return
+	if Game.map_id == "m14_church":
+		if x == 4 and y == 40:
+			Game.add_item("i_kyabetsu", 2)
+			await dlg.show_message("", "すなのつぼを あけた。きゃべつ が 2こ はいっていた。")
+			return
+		if x == 60 and y == 2:
+			Game.birobiro += 120
+			await dlg.show_message("", "すなのつぼを あけた。ピンクのびろびろ 120まい が はいっていた。")
+			return
+		if x == 39 and y == 29:
+			Game.add_item("i_soramame", 2)
+			await dlg.show_message("", "すなのつぼを あけた。そらまめ が 2こ はいっていた。")
+			return
 	var new_map_chests = {
 		"m12_windfarm:9,9": ["eq_fuusha", "まわる羽根"],
 		"m13_greenhouse:34,5": ["eq_onshitsu", "ガラスの露"],
@@ -1402,41 +1607,47 @@ func _interact_boss(_x: int, _y: int, nm: String) -> void:
 
 func _interact_new_map_optional_boss(_nm: String) -> void:
 	var specs: Dictionary = {
+		"m14_church": {
+			"boss_id": "b_seiai", "title": "性愛規範性", "flag": "sub_opt_church_done",
+			"biro": 300, "sand": 1,
+			"intro": "……像を はしへ どかした くらいで、まんなかが あくと おもったか。\nわたしは まんなか。ふたりで ひとくみ、それが ふつう。ふつうには かたちが いらない。だから しろくて しかくい。",
+			"outro": "……しかくが すこし ゆがんだ。まんなかは あいた まま。あいた ところには、だれが すわっても いい。\n（たのみごと「まんなかの しろい しかく」クリア！ びろびろ300まい・すなつぶ1粒を 手に入れた！）"
+		},
 		"m12_windfarm": {
 			"boss_id": "b_windfarm", "title": "風を紡ぐ巨車輪", "flag": "sub_opt_windfarm_done",
 			"biro": 250, "sand": 1,
 			"intro": "……ぎい、ぎい。右回りの 風ばかりでは、この丘の 時間は 擦り切れてしまう。\nわたしは 逆回転の 巨車輪。おまえの 翼が 風に 逆らえるか、ここで 試してやろう！",
-			"outro": "……見事だ、小さな鳥よ。右でも 左でもない、おまえだけの 風が 吹いている。\n（クエスト「逆回転の巨車輪」クリア！ びろびろ250まい・すなつぶ1粒を 手に入れた！）"
+			"outro": "……見事だ、小さな鳥よ。右でも 左でもない、おまえだけの 風が 吹いている。\n（たのみごと「逆回転の巨車輪」クリア！ びろびろ250まい・すなつぶ1粒を 手に入れた！）"
 		},
 		"m13_greenhouse": {
 			"boss_id": "b_greenhouse", "title": "枯れぬ温室の女王", "flag": "sub_opt_greenhouse_done",
 			"biro": 300, "sand": 1,
 			"intro": "ようこそ、枯れぬ 硝子の 庭園へ。\n血も 涙も 乾いてしまえば、もう 傷つかずに 済むのに……おまえたちも 私の 硝子花に してあげましょう。",
-			"outro": "……ああ、硝子に ひびが。けれど ひびの 隙間から 入る 風は、案外 悪くないのね。\n（クエスト「硝子の花嫁」クリア！ びろびろ300まい・すなつぶ1粒を 手に入れた！）"
+			"outro": "……ああ、硝子に ひびが。けれど ひびの 隙間から 入る 風は、案外 悪くないのね。\n（たのみごと「硝子の花嫁」クリア！ びろびろ300まい・すなつぶ1粒を 手に入れた！）"
 		},
 		"m22_belltower": {
 			"boss_id": "b_belltower", "title": "舌なき大鐘の守人", "flag": "sub_opt_belltower_done",
 			"biro": 400, "sand": 1,
 			"intro": "……鳴らぬ 鐘の 番人として、百年 ここに 立ち続けた。\n朝を 告げる 音を 奪われた この 鐘楼で、おまえの 歌が 鉄の沈黙を 破れるか、受けて立とう！",
-			"outro": "……聞こえたぞ。百年 遅れの、たしかな 朝の 鐘の 音が……。\n（クエスト「百年遅れの鐘」クリア！ びろびろ400まい・すなつぶ1粒を 手に入れた！）"
+			"outro": "……聞こえたぞ。百年 遅れの、たしかな 朝の 鐘の 音が……。\n（たのみごと「百年遅れの鐘」クリア！ びろびろ400まい・すなつぶ1粒を 手に入れた！）"
 		},
 		"m33_observatory": {
 			"boss_id": "b_observatory", "title": "逆天の星読み師", "flag": "sub_opt_observatory_done",
 			"biro": 550, "sand": 2,
 			"intro": "ふふ……十二の 星座で 割り切れる 空など、ただの 計算表に すぎない。\n暦から 弾かれた 十三番目の 星の 裁きを、その 逆さまの 目に 焼き付けてやろう！",
-			"outro": "……なんと。割り切れぬ ままでも、おまえたちは まっすぐ 空を 飛べるのか。\n（クエスト「十三番目の星」クリア！ びろびろ550まい・すなつぶ2粒を 手に入れた！）"
+			"outro": "……なんと。割り切れぬ ままでも、おまえたちは まっすぐ 空を 飛べるのか。\n（たのみごと「十三番目の星」クリア！ びろびろ550まい・すなつぶ2粒を 手に入れた！）"
 		},
 		"m41_lighthouse": {
 			"boss_id": "b_lighthouse", "title": "果ての黒灯守", "flag": "sub_opt_lighthouse_done",
 			"biro": 700, "sand": 2,
 			"intro": "……戻らぬ 船を 待ち続け、塩に 固まった この 灯台で、それでも 赤い 火だけは 消せなかった。\n格子の むこうへ 漕ぎ出すと 言うのなら、まずは わしの 一時間の 業火を 越えてみせよ！",
-			"outro": "……よい 炎を 持っておるな、赤い胸の 鳥よ。その 火なら、暗い 海も 渡り切れよう。\n（クエスト「消えぬ一時間の火」クリア！ びろびろ700まい・すなつぶ2粒を 手に入れた！）"
+			"outro": "……よい 炎を 持っておるな、赤い胸の 鳥よ。その 火なら、暗い 海も 渡り切れよう。\n（たのみごと「消えぬ一時間の火」クリア！ びろびろ700まい・すなつぶ2粒を 手に入れた！）"
 		},
 		"m42_sunken_choir": {
 			"boss_id": "b_sunken_choir", "title": "沈んだ聖歌隊の長", "flag": "sub_opt_sunken_choir_done",
 			"biro": 850, "sand": 2,
 			"intro": "……静粛に。ここは 休符だけを 歌う 水没大聖堂。\n騒がしい 怒りの 歌を 持ち込む 異端者よ、わが 珊瑚の オルガンと 沈黙の 対位法で 葬ってくれよう！",
-			"outro": "……見事な 独唱であった。休符の あとに 響く 最初の一音に、ようやく 出会えた気がする……。\n（クエスト「休符の果ての独唱」クリア！ びろびろ850まい・すなつぶ2粒を 手に入れた！）"
+			"outro": "……見事な 独唱であった。休符の あとに 響く 最初の一音に、ようやく 出会えた気がする……。\n（たのみごと「休符の果ての独唱」クリア！ びろびろ850まい・すなつぶ2粒を 手に入れた！）"
 		},
 	}
 	if not specs.has(Game.map_id):
@@ -1466,6 +1677,27 @@ func _interact_new_map_optional_boss(_nm: String) -> void:
 func _interact_npc(x: int, y: int, nm: String) -> void:
 	Game.record_npc_met(nm.split("（")[0].split("★")[0])
 	var mid = Game.map_id
+
+	# --- m14 崩れた教会（S21 ブレイク(別人)の最小結婚論） ---
+	if mid == "m14_church":
+		await _handle_s21_npc(x, y, nm)
+		return
+
+	# --- m33 S22 さかさの観測記録（うしろむきの天文学者と観測4か所） ---
+	if mid == "m33_observatory":
+		if nm.contains("うしろむき"):
+			await _handle_s22_astronomer()
+			return
+		if Game.get_flag("sub_sakasa_start") and not Game.get_flag("sub_sakasa_done"):
+			if nm.contains("レンズ磨き") and not Game.get_flag("sub_sakasa_ame"):
+				await _s22_observe_ame()
+				return
+			if nm.contains("虫飼い") and not Game.get_flag("sub_sakasa_mushi"):
+				await _s22_observe_mushi()
+				return
+			if nm.contains("消えかけの星座") and not Game.get_flag("sub_sakasa_seiza"):
+				await _s22_observe_seiza()
+				return
 
 	# --- m00 はこにわ ---
 	if mid == "m00_hakoniwa":
@@ -1515,6 +1747,11 @@ func _interact_npc(x: int, y: int, nm: String) -> void:
 				Game.set_flag("ch1_rou_joined", true)
 				field._rebuild_followers()
 				await dlg.show_message("", "プロレが むれに くわわった！\n「とぶ（C）」が つかえるように なった！")
+				# 道具の山（風車の丘への出口の囲み）が 消える
+				await dlg.show_message("プロレ", "この どうぐは もう いらない。")
+				await _blackout(0.5)
+				field.refresh_object_visibility()
+				await dlg.show_message("プロレ", "にしへ。風が ふく ほうだ。")
 				# 1-5 Tutorial battle right after Prole joins!
 				await dlg.play_section("1-5")
 				await field.start_battle(["e_hanakogane"], false, "tutorial")
@@ -1750,29 +1987,47 @@ func _interact_npc(x: int, y: int, nm: String) -> void:
 			await dlg.show_message("小さな砂時計の番人", "砂時計を ひっくり返せば、また 新しい一時間が はじまる。\nとりのすから いつでも どの世界へも 飛べるし、真・名もなき製作者の影との 再戦も できるよ。")
 		return
 
+	# --- m61 戦争と狂気の王国〜チーズ味〜 ---
+	if mid == "m61_cheese":
+		if nm in DIO_FANS or nm == "羽の生えた鶏":
+			await _dionysus_fan(nm)
+		elif nm.contains("の像"):
+			await _dionysus_statue(nm)
+		elif nm.contains("ディオニュソス"):
+			await _dionysus_kingdom()
+		return
+
 	# --- m70 紅白歌合戦会場 ---
 	if mid == "m70_kouhaku":
 		if nm.contains("ヘーゲル"):
 			Game.start_subevent("sub_kouhaku_done")
-			var ans_k = await dlg.ask_choice("司会者ヘーゲル", "諸君！ 歴史の理性が ここに 結実した。\nこれより『紅白歌合戦』を 開幕しようか？", ["開幕する（紅白歌合戦を見る）", "まだ じゅんびする"])
+			var ans_k = await dlg.ask_choice("司会者ヘーゲル", "諸君。今宵の 催しは、平安の 歌合（うたあわせ）の 形式に のっとる。\n左右に わかれ、一番ごとに 判者が 勝・負・持（じ）を さだめ、その 理由を 判詞に しるす。\n開幕しようか？", ["開幕する（紅白歌合戦を見る）", "まだ じゅんびする"])
 			if ans_k != 0:
-				await dlg.show_message("司会者ヘーゲル", "ふむ、熟慮も また 弁証法の ひと段階だ。準備ができたら 声をかけたまえ。")
+				await dlg.show_message("司会者ヘーゲル", "よかろう。ミネルヴァの ふくろうは、たそがれが きて はじめて 飛びたつ。急ぐ ことは ない。")
 				return
 			AudioManager.play_bgm("bgm_kouhaku_wittgenstein")
 			var show_lines = [
-				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "――それでは ただいまより、第∞回『紅白歌合戦』を 開幕する！！"},
-				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "まず 紅組の 出場者を 紹介しよう！\n……紅組、出場者――０人！！"},
-				{"type": "narration", "text": "赤いスポットライトが、誰も座っていない 真っ赤な椅子を 荘厳に 照らし出す。\n（パチパチパチ……と、どこからか まばらな 拍手が 聞こえた。）"},
-				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "みごとだ！ 紅組の「無（非存在）」という テーゼが、ここに 完全に 提示された！"},
-				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "続いて 白組の 出場者を 紹介しよう！\n白組、ただ一人の 出場者――ルートヴィヒ・ウィトゲンシュタイン！！"},
-				{"type": "narration", "text": "白いスポットライトの なか、ウィトゲンシュタインが マイクの前へ 歩み出る。\n圧縮された ウィーンのピアノが 鳴り響く――。"},
-				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "１．世界は、成立している ことがらの 総体である。"},
-				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "２．紅組は ０人である。したがって 紅組は 歌わない。"},
-				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "３．白組は 私ひとりである。よって 私が マイクの前に 立つ。"},
-				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "７．語りえぬものについては、沈黙しなければならない。"},
-				{"type": "narration", "text": "…………。\n会場じゅうに、極限まで 圧縮された 完璧な 沈黙が 降りた。"},
-				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "ブラボー！！ なんと 壮大な 弁証法だ！！\n紅組０人の「無」と、白組ひとりの「沈黙」が ぶつかりあい、いま 高次の 止揚（アウフヘーベン）が 成し遂げられた！"},
-				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "結果発表！！\n紅組 ０票、白組 １票（ただし 語りえぬため 保留）！！\n――これにて 本日の 紅白歌合戦は、絶対精神の もとに 閉幕とする！"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "先例を ひとつ。天徳四年（九六〇年）の 内裏歌合で、判者 藤原実頼は「恋すてふ」と「しのぶれど」の 番に 判を くだせなかった。\n村上天皇が「しのぶれど」を 口ずさんだので、右の 勝と した――と『袋草紙』は つたえる。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "判定とは、理屈だけでは きまらぬ ものだ。それを 心得た うえで、はじめよう。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "紅組（左方）、出場者――０人。"},
+				{"type": "narration", "text": "赤い スポットライトが、だれも すわっていない 赤い 椅子を 照らす。\n（どこからか、まばらな 拍手が 聞こえた）"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "白組（右方）、出場者――ルートヴィヒ・ウィトゲンシュタイン。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "さて、はじめに 訂正しておく。「テーゼ・アンチテーゼ・ジンテーゼ」は わしの 用語では ない。\nあれは フィヒテの 語り口を、のちの 解説者が わしの 体系に かぶせた 図式だ。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "わしの『大論理学』は こう はじまる。純粋な 有と 純粋な 無は、なんの 規定も もたぬ ゆえに、おなじ ものである。\nその 真理は、一方が 他方へ うつりゆく 運動――生成である。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "紅組の ０人は、無。まだ 一音も 発していない 白組も、規定なき 有に すぎぬ。\n今宵 見るべきは 勝ち負けでは なく、この 移行だ。"},
+				{"type": "narration", "text": "――一番。"},
+				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "一　世界は、成立している ことがらの 総体である。\n一・一　世界は 事実の 総体であって、ものの 総体では ない。"},
+				{"type": "dialogue", "speaker": "判者カント", "text": "判詞。一番、持（じ）。\n左は 歌わず、右は 命題を のべたに すぎぬ。どちらにも、趣味判断の 対象と なる 形式が まだ ない。"},
+				{"type": "narration", "text": "――二番。"},
+				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "四・一一二　哲学は 学説では なく、活動である。\n六・四二一　倫理と 美学は ひとつである。"},
+				{"type": "dialogue", "speaker": "判者カント", "text": "判詞。二番、判を 保留する。\n美が 倫理と ひとつで あるなら、美を 道徳から きりはなして 論じた わしの 第三批判は 何の ために あるのかね。……異論が ある ことだけ、記録に のこす。"},
+				{"type": "narration", "text": "――三番。圧縮された ウィーンの ピアノが 一度だけ 鳴った。"},
+				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "六・五四　私を 理解する 者は、私の 命題を とおり、その うえに 立ち、それを のりこえて、最後に それが 無意味だと 気づく。\n（いわば、梯子を のぼりきった あとで、それを 投げすてねば ならない）"},
+				{"type": "dialogue", "speaker": "ウィトゲンシュタイン", "text": "七　語りえぬ ものに ついては、沈黙 しなければ ならない。"},
+				{"type": "narration", "text": "…………。\n会場に、ながい 沈黙が おりた。"},
+				{"type": "dialogue", "speaker": "判者カント", "text": "判詞。三番、右の 勝。\nただし 勝ったのは 命題では なく、その あとの 沈黙だ。何の 目的も しめさぬのに、目的に かなって いるかのように 感じられる。\n目的なき 合目的性（『判断力批判』美の分析論・第三契機）である。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "結果。持 一、保留 一、右の 勝 一。\n足しあわせれば 白組の 勝ち……と 言いたいところだが、判詞は 数を 足して きまる ものでは ない。"},
+				{"type": "dialogue", "speaker": "司会者ヘーゲル", "text": "ミネルヴァの ふくろうは、たそがれが きて はじめて 飛びたつ（『法の哲学』序文）。\nこの 催しの 意味も、おわってからしか わからぬ。――閉幕とする。"},
 			]
 			await dlg.play_lines(show_lines)
 			var first_k = not bool(Game.get_flag("sub_kouhaku_done"))
@@ -1782,58 +2037,59 @@ func _interact_npc(x: int, y: int, nm: String) -> void:
 				Game.birobiro += 300
 				Game.check_achievements()
 				AudioManager.play_se("se_heal")
-				await dlg.show_message("", "【サイドクエスト「紅白歌合戦」クリア！】\n概念「語りえぬもの」と びろびろ 300まい を てにいれた！")
+				await dlg.show_message("", "【たのみごと「紅白歌合戦」 すんだ！】\n概念「語りえぬもの」と びろびろ 300まい を てにいれた！")
 			else:
-				await dlg.show_message("司会者ヘーゲル", "何度 観ても、歴史は 二度 くりかえす……いや、それは 別の男の 言葉だったな。ははは！")
+				await dlg.show_message("司会者ヘーゲル", "「ヘーゲルは どこかで、世界史上の 大事件は 二度 あらわれる と 言っている。だが 一度めは 悲劇として、二度めは 茶番として、と つけくわえるのを 忘れた」――と マルクスが 書いた（一八五二年）。\n……わしの どの 本に そう 書いたのかは、いまだに だれも 見つけて おらんのだがね。")
 		elif nm.contains("ウィトゲンシュタイン"):
 			if Game.get_flag("sub_kouhaku_done"):
-				await dlg.show_message("ウィトゲンシュタイン", "６．５４　私の 歌を 聴き終えた 者は、最後に それを 梯子のように 投げ捨てなければならない。\n……もっとも、私は ほとんど 沈黙していただけだが。")
+				await dlg.show_message("ウィトゲンシュタイン", "のちに 私は 考えを あらためた。『哲学探究』第二十三節で、言語ゲームの 例として「輪唱を うたう」を あげた。\n歌合戦も ひとつの 言語ゲームだ。規則は、うたう ことの なかに しか ない。……今夜の 私の 沈黙も、その ひとつの 手だ。")
 			else:
-				await dlg.show_message("ウィトゲンシュタイン", "１．白組は 私ひとりである。\n１．１　紅組は ０人である。\n２．司会の ヘーゲルに 話しかければ、開会する。\n７．それ以上は、沈黙する。")
+				await dlg.show_message("ウィトゲンシュタイン", "白組は 私 ひとり。紅組は ０人。開会は、司会の ヘーゲルに 言いたまえ。\n……兄の パウルは 戦争で 右腕を うしなったが、左手だけで ラヴェルの 協奏曲を 弾いた。ひとりでも、合戦には なる。")
 		elif nm.contains("カント"):
-			var k_ans = await dlg.ask_choice("審査員カント", "諸君、私は 特別審査員の カントだ。\n無関心な 美的判断力によって 審査せねばならぬが……君は どちらに 票を 投じるかね？", ["白組（ウィトゲンシュタイン）に 投票", "紅組（０人）に 投票", "棄権して 沈黙する"])
+			var k_ans = await dlg.ask_choice("判者カント", "私は 今宵の 判者、カントだ。\nひとつ 断っておく。趣味判断は 多数決では ない。それでも 君の 判断を 聞いておこう。君は どちらを 美しいと 思うかね？", ["白組（ウィトゲンシュタイン）", "紅組（０人）", "判断を 保留する"])
 			var first_v = str(Game.get_flag("kouhaku_kant_vote", "")) == ""
 			if k_ans == 0:
 				Game.set_flag("kouhaku_kant_vote", "白組")
-				await dlg.show_message("審査員カント", "なるほど、白組か！ 沈黙のうちに 崇高（サブライム）を 見出したわけだな。定言命法に かなった 判断だ。")
+				await dlg.show_message("判者カント", "白組か。ただし 注意したまえ。百人が ほめても、それで 美しいと 証明された ことには ならぬ（第三十三節）。\n君の 判断は、君 自身の 快に もとづきながら、なお 万人の 同意を 要求する。主観的な 普遍性だ（第八節）。")
 			elif k_ans == 1:
 				Game.set_flag("kouhaku_kant_vote", "紅組（０人）")
-				await dlg.show_message("審査員カント", "ほう、紅組（０人）に 投票するとは！ 経験に 先立つ ア・プリオリな 歌を 聴いたのだな。じつに 興味深い。")
+				await dlg.show_message("判者カント", "紅組（０人）か。形の ない ものに こころが 動いたなら、それは 美では なく 崇高に ちかい。\n崇高は 対象の なかでは なく、われわれの こころの なかに ある（第二十三〜二十九節）。")
 			else:
-				Game.set_flag("kouhaku_kant_vote", "沈黙（棄権）")
-				await dlg.show_message("審査員カント", "判断を 保留するか。物自体としての 歌合戦は、ついに 認識しえぬと いうことだな。")
+				Game.set_flag("kouhaku_kant_vote", "保留")
+				await dlg.show_message("判者カント", "保留か。それも 判断だ。\nついでに 言えば、音楽は こころを もっとも つよく 動かすが、教養への 寄与は 芸術の なかで もっとも ひくく、しかも 聞きたくない 隣人にまで 聞こえてしまう、と 私は 書いた（第五十三節）。")
 			if first_v:
 				Game.birobiro += 100
 				Game.add_item("i_soramame", 1, "medium")
-				await dlg.show_message("", "審査員参加の お礼に びろびろ 100まい と そらまめ（中）を もらった！")
+				await dlg.show_message("", "判者への 協力の お礼に びろびろ 100まい と そらまめ（中）を もらった！")
 		elif nm.contains("赤い外套"):
 			if Game.get_flag("kouhaku_encore_done"):
-				await dlg.show_message("赤い外套の客", "……みごとだ。幽霊たちは しばらく 客席の すみで おとなしく 歌を 聴くことに するよ。")
+				await dlg.show_message("赤い外套の客", "「プロレタリアは、この 革命に おいて 鎖の ほかに 失う ものは 何も ない」（『共産党宣言』結び）。\n……今夜は、客席の 鎖だけ はずしておいたよ。")
 			else:
-				var g_ans = await dlg.ask_choice("赤い外套の客", "「ひとつの 幽霊が、この 紅白歌合戦会場を 徘徊している……」\n赤い外套の 客が 立ち上がり、背後に 三つの 影が 浮かび上がった！", ["特別アンコール戦に 挑む！", "あとにする"])
+				await dlg.show_message("赤い外套の客", "「ひとつの 幽霊が ヨーロッパを 徘徊している――共産主義という 幽霊が」（『共産党宣言』一八四八年 冒頭）。\nデリダは 一九九三年、これを 憑在論（ひょうざいろん）の 問題として 読みなおした。もう いないのに、いなくならない もの。")
+				var g_ans = await dlg.ask_choice("赤い外套の客", "赤い外套の 客の 背後に、三つの 影が 浮かびあがった。", ["特別アンコール戦に 挑む", "あとにする"])
 				if g_ans == 0:
 					var res_g = await field.start_battle(["e_kyousan_yuurei", "e_kyousan_yuurei", "e_kyousan_yuurei"], true, "")
 					if res_g.get("result") == "victory":
 						Game.set_flag("kouhaku_encore_done", true)
 						Game.birobiro += 300
 						Game.add_item("i_tomato", 2, "large")
-						await dlg.show_message("司会者ヘーゲル", "おおっ！ 乱入した 幽霊たちを みごとに 止揚したな！\n特別ボーナス：びろびろ 300まい と トマト（大）×2 を 進呈しよう！")
+						await dlg.show_message("司会者ヘーゲル", "止揚（アウフヘーベン）とは、否定し、保存し、高める ことだ。君は 幽霊を 消したのでは ない。保存したのだ。\n特別賞：びろびろ 300まい と トマト（大）×2 を 進呈しよう！")
 		elif nm.contains("梯子"):
 			if Game.get_flag("kouhaku_ladder_done"):
-				await dlg.show_message("舞台袖の梯子", "梯子は もう 投げ捨てられ、きれいな 跡だけが 残っている。")
+				await dlg.show_message("舞台袖の梯子", "梯子は もう 投げすてられ、床に その 跡だけが のこっている。")
 			else:
-				var l_ans = await dlg.ask_choice("舞台袖の梯子", "木製の 梯子が 舞台袖に 立てかけてある。\n『登り終えたあとで、この梯子を 投げ捨てなければならない』と 貼紙がある。", ["登って 梯子を 投げ捨てる", "やめておく"])
+				var l_ans = await dlg.ask_choice("舞台袖の梯子", "木の 梯子が 舞台袖に 立てかけてある。貼り紙：\n『六・五四　……いわば、梯子を のぼりきった あとで、それを 投げすてねば ならない。彼は これらの 命題を のりこえねば ならない。そうすれば 世界を 正しく 見るだろう』", ["のぼって 梯子を 投げすてる", "やめておく"])
 				if l_ans == 0:
 					Game.set_flag("kouhaku_ladder_done", true)
 					Game.unspent_sand_grains += 1
 					AudioManager.play_se("se_sand_get")
-					await dlg.show_message("", "梯子を 登りきって 投げ捨てると、足元から 澄んだ 音が した！\n隠されていた すなつぶ を 1粒 てにいれた！")
+					await dlg.show_message("", "梯子を のぼりきって 投げすてると、足もとで すんだ 音が した。\n隠されていた すなつぶ を 1粒 てにいれた！")
 		elif nm.contains("まんじゅう"):
-			var m_ans = await dlg.ask_choice("紅白まんじゅう売り", "いらっしゃい！ 紅組が ０人だから、赤い まんじゅうが 余っちゃってね。\nよかったら ひとくち 食べていくかい？（無料・いのち全回復）", ["いただく", "またあとで"])
+			var m_ans = await dlg.ask_choice("紅白まんじゅう売り", "いらっしゃい。紅組が ０人だから、赤い まんじゅうが 余っちゃってね。\nひとくち どうだい？（無料・いのち全回復）", ["いただく", "またあとで"])
 			if m_ans == 0:
 				Game.heal_party_full(false)
 				AudioManager.play_se("se_heal")
-				await dlg.show_message("紅白まんじゅう売り", "はいどうぞ！ 紅白まんじゅうで むれ ぜんいんの いのちが 全回復したよ。\nそれにしても、ウィトゲンシュタインさん ひとりで 紅白やるなんて すごい度胸だよねえ。")
+				await dlg.show_message("紅白まんじゅう売り", "はいどうぞ。むれ ぜんいんの いのちが 全回復したよ。\n紅白は もともと 祝いの 色でね。紅白に わかれて 競う ならわしは 源平の 旗の 色から きた、と よく 言われる。……ほんとうの ところは、学者さんに きいとくれ。")
 		return
 
 	# --- 新設7マップ（各章4マップ拡張）の住人たち ---
@@ -2108,3 +2364,595 @@ func _handle_reverse_hourglass() -> void:
 		Game.hourglass_return_active = true
 		Game.mohemohe_shift += 1
 		Game.change_to_field(dests[pick][0], dests[pick][1])
+
+
+# =========================================================
+# S21「ブレイク(別人)の最小結婚論」（m14 崩れた教会・あらがい なし・正解 なし）
+# BGM は とめない。判子の 音だけ 効果音で かさねる。
+# =========================================================
+const S21_CARDS = ["いっしょに すむ けんり", "びょういんで あう けんり", "なまえを のこす けんり", "さいごを みとる けんり", "ひみつを あずける けんり"]
+const S21_NOBODY = "だれにも わたさない"
+const S21_STATUE_STEPS = [31, 33, 35, 38, 40]
+
+
+func _s21_targets() -> Array:
+	return ["土くれ", "牛", "小石", "小川", "かかしA", "かかしB", "ノミの幽霊", "野原 ぜんぶ", "むれの 仲間 ぜんいん", "%s 自身" % Game.hero_name, S21_NOBODY]
+
+
+func _s21_stamp() -> void:
+	if ResourceLoader.exists("res://audio/se/se_stamp.ogg") or FileAccess.file_exists("user://se/se_stamp.ogg"):
+		AudioManager.play_se("se_stamp")
+	else:
+		AudioManager.play_se("se_pot_open")
+
+
+func _s21_heard_all() -> bool:
+	return Game.get_flag("sub_kekkon_clod") and Game.get_flag("sub_kekkon_pebble") and Game.get_flag("sub_kekkon_kakashi") and Game.get_flag("sub_kekkon_flea")
+
+
+func s21_remaining_names() -> String:
+	var rest: Array = []
+	if not Game.get_flag("sub_kekkon_clod"):
+		rest.append("南西の 土くれ")
+	if not Game.get_flag("sub_kekkon_pebble"):
+		rest.append("北東の 小川の 小石")
+	if not Game.get_flag("sub_kekkon_kakashi"):
+		rest.append("東の ふたりの かかし")
+	if not Game.get_flag("sub_kekkon_flea"):
+		rest.append("夜の 鐘楼の ノミの幽霊")
+	return "、".join(rest)
+
+
+func _s21_after_hearing() -> void:
+	if _s21_heard_all():
+		await dlg.show_message("", "（聞きとりが ぜんぶ おわった。祭壇の まどぐちへ もどろう。）")
+	else:
+		await dlg.show_message("", "（のこりの 聞きとり：%s）" % s21_remaining_names())
+
+
+func _handle_s21_npc(x: int, y: int, nm: String) -> void:
+	var started: bool = bool(Game.get_flag("sub_kekkon_start"))
+	var done: bool = bool(Game.get_flag("sub_kekkon_done"))
+	if nm.contains("ブレイク"):
+		await _s21_window()
+		return
+	if nm.contains("像"):
+		await _s21_statue(x, y)
+		return
+	if nm.contains("土くれ"):
+		if started and not Game.get_flag("sub_kekkon_clod"):
+			await dlg.show_message("土くれ", "わたしが ささえて いるのは、わたしを ふむ 牛。ふまれると、牛の あしが すこし やすまる。")
+			await dlg.show_message("土くれ", "牛は わたしを ささえて いない。それで いい。……かたほう だけの けっこん って、とどけ られる？")
+			await dlg.ask_choice("", "", ["▶ うなずく", "▶ 空を みる"])
+			await dlg.show_message("土くれ", "よかった。かたほう だけ でも、すこしは かたち に なるんだね。")
+			Game.set_flag("sub_kekkon_clod", true)
+			await _s21_after_hearing()
+		elif done:
+			await dlg.show_message("土くれ", "（土くれは、牛の いた 方を 向いている。）")
+		else:
+			await dlg.play_lines([{"type": "stage", "text": "牛の 足あとの くぼみに、土くれが すっぽり はまっている。教会の 方を 向いて いる"}])
+		return
+	if nm.contains("小石"):
+		if started and not Game.get_flag("sub_kekkon_pebble"):
+			await dlg.show_message("小石", "ほしい けんり は ひとつ だけだ。なまえを のこす けんり。小川が わたしの 上を とおった ことを、だれかが おぼえて いて ほしい。")
+			await dlg.show_message("小石", "いっしょに すむ のは ごめんだ。小川は うるさい。")
+			Game.set_flag("sub_kekkon_pebble", true)
+			await _s21_after_hearing()
+		elif done:
+			await dlg.show_message("小石", "（小石は、小川の 方を 向いている。小川は あいかわらず うるさい。）")
+		else:
+			await dlg.show_message("小石", "（小川の ふちの 小石。水に みがかれて、教会の 方を 向いて ひかっている。）")
+		return
+	if nm.contains("かかし"):
+		if started and not Game.get_flag("sub_kekkon_kakashi"):
+			await dlg.play_lines([
+				{"type": "stage", "text": "背中あわせの 二体の かかし。どちらも 帽子が おなじ 方に かたむいて いる"},
+				{"type": "say", "speaker": "かかしA", "text": "四十年 となりに 立っている。"},
+				{"type": "say", "speaker": "かかしB", "text": "こい では ない。"},
+				{"type": "say", "speaker": "かかしA", "text": "こい では ない。だから あの像の 前では、わたしたちは『ただの ともだち』と よばれる。"},
+				{"type": "say", "speaker": "かかしB", "text": "どちらかが たおれたら、もう 片方が みとりたい。それだけ。"},
+			])
+			Game.set_flag("sub_kekkon_kakashi", true)
+			await _s21_after_hearing()
+		elif done:
+			await dlg.show_message("かかし", "帽子の かたむきが、すこし ずれた。")
+		else:
+			await dlg.show_message("かかしA", "（背中あわせの 二体の かかし。どちらも だまって、教会の 方を 向いている。）")
+		return
+	if nm.contains("ノミ"):
+		if started and not Game.get_flag("sub_kekkon_flea"):
+			await dlg.play_lines([
+				{"type": "stage", "text": "青い 光の 中、ひとの かたちを した 大きな ノミ が、さかずき を もって 立っている"},
+				{"type": "say", "speaker": "ノミの幽霊", "text": "だれも ささえて いませんよ。わたしは のむ ほう ですから。"},
+				{"type": "say", "speaker": "ノミの幽霊", "text": "でも、だれかの さいご には いつも いた。血を のみに いった ついでに。……それを ささえ と いって いいなら、わたしは この野原 ぜんぶと けっこん していた ことに なる。"},
+			])
+			if Game.has_party_member("koorogi"):
+				await dlg.show_message("なめくじ", "それは けっこん じゃなくて、なぞ だ。")
+			Game.set_flag("sub_kekkon_flea", true)
+			await _s21_after_hearing()
+		else:
+			await dlg.show_message("ノミの幽霊", "（さかずきの 中は からっぽだ。ノミの幽霊は、鐘の ない 鐘楼で ひとりで のんでいる。）")
+		return
+	await dlg.show_message(nm, "（だまって こちらを 見ている。）")
+
+
+func _s21_window() -> void:
+	var sp = "第二のブレイク"
+	if Game.get_flag("sub_kekkon_done"):
+		var after_lines = [
+			"つぎの かた。……だれも 来ない。最小 ですから。",
+			"むこうの ブレイクの 本も 読みました。いい 本です。ただ、つづりが ちがう。",
+		]
+		var n = int(Game.get_flag("sub_kekkon_after_n", 0))
+		Game.set_flag("sub_kekkon_after_n", n + 1)
+		await dlg.show_message(sp, after_lines[n % after_lines.size()])
+		var a = await dlg.ask_choice(sp, "おひかえ を ごらんに なりますか。", ["おひかえを みる", "やめる"])
+		if a == 0:
+			await dlg.show_message("おひかえ", str(Game.get_flag("sub_kekkon_cards", "だれにも わたさない。受理。それも ひとつの かたち です。")))
+		return
+	if not Game.get_flag("sub_kekkon_start"):
+		await dlg.play_lines([
+			{"type": "stage", "text": "屋根の ない 教会。祭壇の 上に 机。「受付」の 札。机の 向こうで、ひとが 紙に 判子を おしている。ぽん。ぽん。"},
+			{"type": "say", "speaker": sp, "text": "つぎの かた。……とり ですね。どうぞ。"},
+			{"type": "say", "speaker": sp, "text": "先に いっておくと、わたしは 虎や 砂つぶの 詩を 書いた ブレイク では ありません。つづりが ひともじ ちがう。L ではなく K。よく まちがわれる。"},
+			{"type": "say", "speaker": sp, "text": "わたしは いま『最小結婚論』を 書いています。けっこんを なくす 本 では ない。ちいさく する 本です。"},
+			{"type": "say", "speaker": sp, "text": "けっこん という 箱には、いろいろな けんり が つめこまれている。いっしょに すむ けんり。びょういんで あう けんり。なまえを のこす けんり。……それを ぜんぶ、こいびと 一人に まとめて わたす きまり に なっている。"},
+			{"type": "say", "speaker": sp, "text": "ばらばらに すれば いい。だれにでも、なんにんにでも、ひとつずつ。"},
+		])
+		var c = await dlg.ask_choice("", "", ["▶ うなずく", "▶ くびを かしげる"])
+		if c == 1:
+			await dlg.show_message(sp, "なぜ 鳥に たのむか？　……この 野原で、ふたり ひと組 でない ものを いちばん 多く 見ているのが、空を とぶ ものだからです。")
+		await dlg.play_lines([
+			{"type": "say", "speaker": sp, "text": "この 野原の ものたちに 聞いてきて ください。だれが、だれを、ささえているか。こいびと で なくても かまわない。というより、こいびと で ない ほうが 書類が おもしろい。"},
+			{"type": "stage", "text": "ブレイクが 5まいの 木の ふだ を わたす。それぞれに 字が 焼きつけて ある"},
+		])
+		await dlg.show_message("", "「けんりの ふだ」5まいを 受けとった。\n（%s）" % "／".join(S21_CARDS))
+		if Game.has_party_member("rou"):
+			await dlg.show_message("プロレ", "けんり を、くばれる のか。……はたけ では、くばられる のは しごと だけ だった。")
+		Game.set_flag("sub_kekkon_start", true)
+		Game.start_subevent("sub_kekkon_done")
+		await dlg.show_message("", "（聞きとり：%s）" % s21_remaining_names())
+		return
+	if not _s21_heard_all():
+		await dlg.show_message(sp, "聞きとりが まだ です。のこりは %s。ノミの幽霊は 夜にしか 出ません。とりのすで 夜に できます。" % s21_remaining_names())
+		return
+	if not Game.get_flag("sub_kekkon_form"):
+		await _s21_cards()
+		return
+	if not Game.get_flag("sub_kekkon_vow"):
+		await _s21_vow()
+		return
+	if not Game.get_flag("sub_kekkon_statue"):
+		await dlg.show_message(sp, "のこりは あの像です。こわさなくて いい。まんなか から、ひがしの はしへ どけるだけ。")
+		return
+	await _s21_finish()
+
+
+func _s21_card_line(card: String, tgts: Array) -> String:
+	if tgts.size() == 1 and str(tgts[0]) == S21_NOBODY:
+		return "「%s」は だれにも わたさない。受理。それも ひとつの かたち です。" % card
+	var names: String = " と ".join(tgts)
+	var line: String = ("%s に、%s。受理。" % [names, card]) if tgts.size() == 1 else ("%s、%s。受理。" % [names, card])
+	if card == "さいごを みとる けんり" and tgts.has("かかしA") and tgts.has("かかしB"):
+		line += "……四十年 おまたせ しました。"
+	if tgts.has("ノミの幽霊") and tgts.has("野原 ぜんぶ"):
+		line += "前例が ない。けっこう。"
+	if tgts.size() == 1 and str(tgts[0]).ends_with("自身"):
+		line += "いちばん ちいさい。"
+	if tgts.has("小石") and tgts.has("小川") and card != "なまえを のこす けんり":
+		line += "……小川は うるさい そうですが。"
+	return line
+
+
+func _s21_cards() -> void:
+	var sp = "第二のブレイク"
+	await dlg.show_message(sp, "では 記入を。ふだを 一まいずつ、わたしたい ものに わたして ください。何人に わたしても いい。だれにも わたさなくても いい。")
+	var targets: Array = _s21_targets()
+	var remaining: Array = S21_CARDS.duplicate()
+	var given: Dictionary = {}
+	while remaining.size() > 0:
+		var opts: Array = []
+		for cd in remaining:
+			opts.append("ふだ「%s」" % cd)
+		opts.append("これで 出す")
+		var pick = await dlg.ask_choice(sp, "どの ふだを わたしますか。（のこり %d まい）" % remaining.size(), opts)
+		if pick < 0 or pick >= remaining.size():
+			break
+		var card: String = str(remaining[pick])
+		var tgts: Array = []
+		while true:
+			var topts: Array = []
+			for t in targets:
+				topts.append(("✓ " if tgts.has(t) else "　") + str(t))
+			topts.append("この ふだは これで きめる" if tgts.size() > 0 else "もどる")
+			var now_txt = ("\nいま：%s" % "、".join(tgts)) if tgts.size() > 0 else ""
+			var tp = await dlg.ask_choice(sp, "「%s」を だれに？（何人でも。もう一度 えらぶと とりけし）%s" % [card, now_txt], topts)
+			if tp < 0 or tp >= targets.size():
+				break
+			var who: String = str(targets[tp])
+			if who == S21_NOBODY:
+				tgts = [S21_NOBODY]
+				_s21_stamp()
+				break
+			if tgts.has(who):
+				tgts.erase(who)
+			else:
+				tgts.erase(S21_NOBODY)
+				tgts.append(who)
+				_s21_stamp()
+		if tgts.size() == 0:
+			continue
+		given[card] = tgts
+		remaining.erase(card)
+	var lines: Array = []
+	for cd in S21_CARDS:
+		if given.has(cd):
+			lines.append(_s21_card_line(cd, given[cd]))
+	if lines.is_empty():
+		lines.append("だれにも わたさない。受理。それも ひとつの かたち です。")
+	var record: String = "\n".join(lines)
+	Game.set_flag("sub_kekkon_cards", record)
+	for ln in lines:
+		_s21_stamp()
+		await dlg.show_message(sp, ln)
+	await dlg.show_message(sp, "ふたり ひと組 で ない ものが、こんなに ある。書類に すると、よく みえる。")
+	Game.set_flag("sub_kekkon_form", true)
+	await _s21_vow()
+
+
+func _s21_vow() -> void:
+	var sp = "第二のブレイク"
+	await dlg.play_lines([
+		{"type": "say", "speaker": sp, "text": "さいごに ちかいの ことば。……この 様式の ままでは 受けつけられ ません。"},
+		{"type": "stage", "text": "紙には 印刷で「えいえんに あいする ことを ちかいます」"},
+		{"type": "say", "speaker": sp, "text": "あいは、きめて おこせる もの では ない。あした あいして いるか どうかは、あしたの あなたにも わからない。わからない ことは、ちかえ ない。"},
+		{"type": "say", "speaker": sp, "text": "ちかえる のは、する こと だけ です。えらんで ください。"},
+	])
+	var vows = ["みまもる", "いっしょに たべる", "なまえを おぼえておく", "さむいとき よりそう"]
+	var v = await dlg.ask_choice("", "", ["▶ みまもる", "▶ いっしょに たべる", "▶ なまえを おぼえておく", "▶ さむいとき よりそう"])
+	v = clampi(v, 0, vows.size() - 1)
+	_s21_stamp()
+	await dlg.show_message(sp, "『%s ことを ちかいます』。……受理。これなら、あしたも まもれる。" % vows[v])
+	Game.set_flag("sub_kekkon_vow_text", vows[v])
+	Game.set_flag("sub_kekkon_vow", true)
+	await dlg.play_lines([
+		{"type": "say", "speaker": sp, "text": "のこりは あれです。"},
+		{"type": "stage", "text": "教会の まんなかの 恋人たちの像。野原の ものたちが みんな、そちらを 向いて 立っている"},
+		{"type": "say", "speaker": sp, "text": "こわさなくて いい。あれも ひとつの かたち だから。まんなか から どけるだけ。"},
+	])
+
+
+func _s21_statue(x: int, y: int) -> void:
+	if await genzai.offer_to_statue():
+		return
+	if Game.get_flag("sub_kekkon_statue"):
+		await dlg.show_message("恋人たちの像", "はしっこ の 像。冠が ひとつ 足もとに 落ちている。")
+		return
+	if not Game.get_flag("sub_kekkon_vow"):
+		await dlg.show_message("恋人たちの像", "（冠を かぶった 二人が だきあう 石像。野原の ものたちが みんな、こちらを 向いている。）")
+		return
+	var cur = Vector2i(int(floor(field.player_pos.x / 16.0)), int(floor(field.player_pos.y / 16.0)))
+	if cur.x >= x or cur.y != y:
+		await dlg.show_message("", "（ひがしの はしへ おすには、像の にしがわに まわろう。）")
+		return
+	var a = await dlg.ask_choice("恋人たちの像", "（像は おもい。けれど、ゆかは すべりそうだ。）", ["▶ くちばしで おす", "▶ やめる"])
+	if a != 0:
+		return
+	var n = int(Game.get_flag("sub_kekkon_push", 0)) + 1
+	Game.set_flag("sub_kekkon_push", n)
+	AudioManager.play_se("se_box_push")
+	if n < S21_STATUE_STEPS.size() - 1:
+		field.refresh_object_visibility()
+		await dlg.show_message("", "（ずるずる……像が すこし ひがしへ すべった。）")
+		return
+	Game.set_flag("sub_kekkon_statue", true)
+	field.refresh_object_visibility()
+	await dlg.play_lines([
+		{"type": "stage", "text": "像は ずるずると 東の 壁ぎわまで すべって 止まる。冠が ひとつ 落ちる"},
+		{"type": "stage", "text": "像が はしに よると、野原の ものたちが 一体ずつ、ばらばらの 方を 向く。土くれは 牛の いた 方を。小石は 小川を。かかしは おたがいの 背中を"},
+	])
+	if Game.has_party_member("rou"):
+		await dlg.show_message("プロレ", "あの像を どかした。……こわすのでは なく。")
+	await dlg.show_message("", "（祭壇の まどぐちへ もどろう。）")
+
+
+func _s21_finish() -> void:
+	var sp = "第二のブレイク"
+	await dlg.play_lines([
+		{"type": "say", "speaker": sp, "text": "とどけを 出します。"},
+		{"type": "stage", "text": "ブレイクが 紙を まるめて、祭壇の 裏の 壁の すきまに さしこむ。紙は むこう側へ 落ちていき、しばらくして 砂の 音が する"},
+		{"type": "say", "speaker": sp, "text": "……うけとる 役所は ありません。この 世界は、ひとつの かごの 中 だから。"},
+		{"type": "say", "speaker": sp, "text": "それでも 書いた。書いた ことは、うけとられ なくても 変わらない。"},
+	])
+	var c = await dlg.ask_choice("", "", ["▶ うなずく", "▶ 壁の すきまを のぞく"])
+	if c == 1:
+		await dlg.play_lines([{"type": "stage", "text": "すきまの 向こうは まっくら。いちど だけ、みっつの目 が まばたきする。どちらも なにも いわない"}])
+		Game.record_three_eyes("s21_gap", Vector2(0.5, 0.3), 1.0)
+	await dlg.show_message(sp, "むこうの ブレイクは 天国と 地獄を けっこん させた。大きい けっこんは、世界を ひとつに しようと する。……わたしは けっこんを ちいさく した。ちいさく すると、ほかの つながりが みえる。それだけ です。")
+	if Game.has_party_member("rou"):
+		await dlg.show_message("プロレ", "……はたけ には、まどぐち が なかった。")
+	if Game.has_party_member("koorogi"):
+		await dlg.show_message("なめくじ", "ぼくは コオロギ と コオロギ じゃない もの の あいだに いる。とどけ は どっちに 出せば いい。")
+		_s21_stamp()
+		await dlg.show_message(sp, "両方に。受理。")
+	if Game.has_party_member("kami"):
+		await dlg.show_message("神", "わたしが さいしょに つくった けっこんは、ふたり ひと組 でした。……そう つくる しか、しらなかった。")
+	await dlg.show_message(sp, "おひかえ を どうぞ。")
+	Game.grant_equip("eq_itawari")
+	Game.set_flag("sub_kekkon_done", true)
+	AudioManager.play_se("se_levelup")
+	field.refresh_object_visibility()
+	await dlg.show_message("", "概念「いたわり」を 手に入れた！\n祭壇の にしの 机に、本『最小結婚論』が おかれた。")
+	Game.check_achievements()
+
+
+# =========================================================
+# S22「さかさの 観測記録」（m33 まばたきの天文台・任意・あらがい なし）
+# =========================================================
+func _s22_flip(on: bool) -> void:
+	if field != null and field.has_method("set_world_flipped"):
+		field.set_world_flipped(on)
+	if on:
+		AudioManager.play_se("se_gaze_on")
+
+
+func s22_remaining_names() -> String:
+	var rest: Array = []
+	if not Game.get_flag("sub_sakasa_ame"):
+		rest.append("西の レンズ磨き")
+	if not Game.get_flag("sub_sakasa_mushi"):
+		rest.append("東の 星図を食べる虫飼い")
+	if not Game.get_flag("sub_sakasa_seiza"):
+		rest.append("まんなかの ひがしの 消えかけの星座")
+	return "、".join(rest)
+
+
+func _s22_three_done() -> bool:
+	return Game.get_flag("sub_sakasa_ame") and Game.get_flag("sub_sakasa_mushi") and Game.get_flag("sub_sakasa_seiza")
+
+
+func _s22_after_observe() -> void:
+	if _s22_three_done():
+		await dlg.show_message("", "（3つ のぞいた。さいごは、東の「裏返った望遠鏡の筒」だ。）")
+	else:
+		await dlg.show_message("", "（まだ のぞいていない：%s）" % s22_remaining_names())
+
+
+func _handle_s22_astronomer() -> void:
+	var sp = "うしろむきの天文学者"
+	if Game.get_flag("sub_sakasa_done"):
+		await dlg.show_message(sp, "きみが いま きたみちは、うしろから よむと これから ゆく みちだ。")
+		return
+	if not Game.get_flag("sub_sakasa_start"):
+		await dlg.play_lines([
+			{"type": "stage", "text": "大きな 望遠鏡の 接眼部に、天文学者が 後頭部を おしつけて 立っている。目は こちらを むいている"},
+			{"type": "say", "speaker": sp, "text": "やあ。きみの うしろに いる そらを みていた。"},
+			{"type": "say", "speaker": sp, "text": "この せかいの きまりは、まえから よむと うそに なる。ものは おちる。いきものは うまれる。ほしは きえる。かごは とじこめる。……ぜんぶ、だれかの つごうで まえから かかれた 文だ。"},
+			{"type": "say", "speaker": sp, "text": "うしろから よむと、ほんとうに なる。これを かして あげよう。よっつ のぞいてきて。"},
+		])
+		var c = await dlg.ask_choice("", "", ["▶ うなずく", "▶ うしろを ふりかえる"])
+		if c == 1:
+			await dlg.show_message(sp, "そう、そっちだ。……いや、もう ちがう。ふりかえると、うしろは また うしろに にげる。")
+		Game.add_item("i_sakasa_lens", 1)
+		Game.set_flag("sub_sakasa_start", true)
+		Game.start_subevent("sub_sakasa_done")
+		await dlg.show_message("", "「さかさの 接眼レンズ」を あずかった。")
+		if Game.has_party_member("kami"):
+			await dlg.show_message("神", "……わたしの つくった きまりを、うしろから。こわい ような、まちどおしい ような。")
+		await dlg.show_message("", "（のぞく ところ：%s、そして さいごに 東の 裏返った望遠鏡の筒）" % s22_remaining_names())
+		return
+	if not Game.get_flag("sub_sakasa_kago"):
+		if _s22_three_done():
+			await dlg.show_message(sp, "さいごは、東の うらがえった つつ だ。")
+		else:
+			await dlg.show_message(sp, "まだ のぞいていないのは、%s だ。" % s22_remaining_names())
+		return
+	await dlg.show_message(sp, "よんで きたね。おちる ものは そらへ かえり、ずが ほしを よび、おわりは はじまりで、かごは 鳥の なかに も あった。")
+	await dlg.show_message(sp, "これで きまりは かわらない。かわるのは、きまりを よむ きみの ほうだ。……レンズは かえしてもらう。かわりに、これを。")
+	if Game.has_party_member("kami"):
+		await dlg.show_message("神", "わたしは、まえから しか かけなかった。")
+	Game.remove_item("i_sakasa_lens", 1)
+	Game.grant_equip("eq_uragaeshi")
+	Game.set_flag("sub_sakasa_done", true)
+	AudioManager.play_se("se_levelup")
+	await dlg.show_message("", "概念「うらがえし」を 手に入れた！\n（さかさの 接眼レンズは かえした）")
+	Game.check_achievements()
+
+
+func _s22_ask_peek(sp: String) -> bool:
+	var a = await dlg.ask_choice(sp, "（さかさの 接眼レンズで のぞきますか？）", ["▶ レンズで のぞく", "▶ やめる"])
+	return a == 0
+
+
+func _s22_observe_ame() -> void:
+	var sp = "レンズ磨き"
+	await dlg.show_message(sp, "レンズを みがくと、しずくが おちる。いつも したへ。あたりまえだろう。")
+	if not await _s22_ask_peek(sp):
+		return
+	_s22_flip(true)
+	await dlg.play_lines([{"type": "stage", "text": "画面が さかさに なる。しずくは ゆかを はなれ、ゆっくり うえへ おちていく。天井の くらやみに すいこまれて、どこかで だれかの なみだに なる"}])
+	while true:
+		var c = await dlg.ask_choice("", "", ["▶ うえに くちばしを むける", "▶ したに くちばしを むける"])
+		if c == 0:
+			await dlg.play_lines([{"type": "stage", "text": "しずくを ひとつぶ うけとめる。しょっぱい"}])
+			break
+		await dlg.play_lines([{"type": "stage", "text": "なにも おちてこない。しずくは もう うえだ"}])
+	_s22_flip(false)
+	await dlg.show_message(sp, "いま、きみの くちばしに しずくが ついている。どこから きたんだい。")
+	Game.set_flag("sub_sakasa_ame", true)
+	await _s22_after_observe()
+
+
+func _s22_observe_mushi() -> void:
+	var sp = "星図を食べる虫飼い"
+	await dlg.show_message(sp, "この むしは 星図を たべる。たべた ぶんだけ、そらから ほしが へる。こまった むしだ。")
+	if not await _s22_ask_peek(sp):
+		return
+	_s22_flip(true)
+	await dlg.play_lines([{"type": "stage", "text": "さかさの 画面。むしは たべていない。口から 星図を はきだしている。はきだされた 星図の うえに、あとから ほしが ひとつずつ ともる"}])
+	await dlg.ask_choice("", "", ["▶ 星図を ひろう", "▶ むしを なでる"])
+	_s22_flip(false)
+	await dlg.show_message(sp, "……ほしが さきで、ずが あとだと おもっていた。ずが さきで、ほしが あとなら、この むしは そらを つくっている。")
+	Game.set_flag("sub_sakasa_mushi", true)
+	await _s22_after_observe()
+
+
+func _s22_observe_seiza() -> void:
+	var sp = "消えかけの星座"
+	await dlg.show_message(sp, "……もうすぐ きえます。みていて くれますか。")
+	if not await _s22_ask_peek(sp):
+		return
+	_s22_flip(true)
+	await dlg.play_lines([{"type": "stage", "text": "さかさの 画面では、星座は きえていくのではなく、いま ひとつずつ ともりはじめている"}])
+	var stars = ["ほしが ひとつ ともった。", "ほしが ふたつに なった。", "ほしが みっつ。線で つながりはじめる。"]
+	for i in range(3):
+		await dlg.ask_choice("", "", ["▶ まつ"])
+		AudioManager.play_se("se_sand_get")
+		await dlg.play_lines([{"type": "stage", "text": stars[i]}])
+	_s22_flip(false)
+	await dlg.show_message(sp, "まえから みれば おわり。うしろから みれば はじまり。……どちらでも いいんです。みていて くれたら。")
+	Game.set_flag("sub_sakasa_seiza", true)
+	await _s22_after_observe()
+
+
+func _s22_observe_kago() -> void:
+	await dlg.play_lines([{"type": "stage", "text": "筒の なかは ふだん まっくら。いまは とおくに、ちいさな かごが みえる"}])
+	if not await _s22_ask_peek("裏返った望遠鏡の筒"):
+		return
+	_s22_flip(true)
+	await dlg.play_lines([{"type": "stage", "text": "さかさの 画面。かごの なかに、むねの あかい 鳥が いる――のではない。むねの あかい 鳥の なかに、かごが ある。こころの あたりに、ちいさな こうしが ならんでいる"}])
+	var c = await dlg.ask_choice("", "", ["▶ みつめる", "▶ めを そらす"])
+	if c == 0:
+		await dlg.play_lines([{"type": "stage", "text": "こうしの すきまから、いかりが ちらっと みえる。それは かごの なかでも あかい"}])
+	else:
+		await dlg.play_lines([{"type": "stage", "text": "そらした さきにも、おなじ かごが うつっている"}])
+	_s22_flip(false)
+	if Game.has_party_member("rou"):
+		await dlg.show_message("プロレ", "……そとの かごを こわしても、なかの かごは のこる。")
+	if Game.has_party_member("koorogi"):
+		await dlg.show_message("なめくじ", "なぞ。とじこめているのは どっち。……どっちも。")
+	Game.set_flag("sub_sakasa_kago", true)
+	await dlg.show_message("", "（てっぺんの うしろむきの天文学者に しらせよう。）")
+
+
+# ソフィスト・ディオニュソス（m61）：話しおえると 強制の あらがい。この世界で いちばん つよい。
+func _dionysus_kingdom() -> void:
+	if Game.get_flag("dio_kingdom_done"):
+		return
+	var sp := "ソフィスト・ディオニュソス"
+	var pre: Array = [
+		{"type": "dialogue", "speaker": sp, "text": "ようこそ、戦争と狂気の王国へ。チーズ味だ。理由は無い。理由が無いことが、この王国の唯一の法である。"},
+		{"type": "dialogue", "speaker": sp, "text": "この砂粒の世界を造ったのは、ヤルダバオト。ヤルダバオトを下書きしたのは、名もなき製作者。"},
+		{"type": "dialogue", "speaker": sp, "text": "そして、その名もなき製作者を造ったのが――この私だ。作り主の作り主の作り主。"},
+		{"type": "dialogue", "speaker": sp, "text": "つまり私が、このゲームを作った張本人である。"},
+	]
+	if Game.has_party_member("rou"):
+		pre.append({"type": "dialogue", "speaker": "プロレ", "text": "……げーむ？ おれの はたけも、おれの どうぐも か。"})
+	pre.append_array([
+		{"type": "dialogue", "speaker": sp, "text": "そう、ゲームだ。ある晩、私は安物の白ワインを片手に思った。『イカれたゲーム作ったら、おもろいやろな』と。"},
+		{"type": "dialogue", "speaker": sp, "text": "コマドリが籠の中で怒り、労働者がブルースを歌い、なめくじがコオロギを名乗り、神が迷子になる。……おもろいやろ？"},
+	])
+	if Game.has_party_member("koorogi"):
+		pre.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり。おれは コオロギだ。だれが かいたって、コオロギだ。"})
+	if Game.has_party_member("kami"):
+		pre.append({"type": "dialogue", "speaker": "神", "text": "わたしが まいごに なったのも、あなたが そう かいたから ですか。"})
+	pre.append_array([
+		{"type": "dialogue", "speaker": sp, "text": "左様。だが案ずるな。書いた者が笑っていても、書かれた者の怒りは本物だ。作用反作用を聞いたことあるだろう。"},
+		{"type": "dialogue", "speaker": sp, "text": "運命は回転する。さあ、作り主の作り主の作り主を、殴ってみたまえ。"},
+		{"type": "stage", "text": "紫の 空が ぐにゃりと まがり、チーズの においが 濃くなった"},
+	])
+	await dlg.play_lines(pre)
+	var res = await field.start_battle(["b_dionysus"], true, "")
+	if res.get("result") != "victory":
+		return
+	Game.set_flag("dio_kingdom_done", true)
+	field.refresh_object_visibility()
+	var post: Array = [
+		{"type": "dialogue", "speaker": sp, "text": "……見事だ。"},
+		{"type": "dialogue", "speaker": sp, "text": "だがな私が存在しなくても世界は回る"},
+		{"type": "stage", "text": "ソフィスト・ディオニュソスは、チーズの においだけを のこして きえた"},
+		{"type": "narration", "text": "むれ ぜんいんの こころの なかに、ソフィスト・ディオニュソスが やどった。\n（いろいろ の「かたち」を みてみよう）"},
+	]
+	await dlg.play_lines(post)
+	Game.check_achievements()
+	if SaveManager:
+		SaveManager.save_autosave()
+
+
+# 戦争と狂気の王国の 信者たち（ありえない 角度から ソフィスト・ディオニュソスを 擁護する）
+const DIO_FANS: Dictionary = {
+	"アポローンを名乗るゴリラ": "dio_fan_apollon",
+	"たばこの吸い殻": "dio_fan_tabako",
+	"概念としての中華": "dio_fan_chuuka",
+}
+
+func _dionysus_fan(nm: String) -> void:
+	var chicken := "羽の生えた鶏"
+	var all_before: bool = DIO_FANS.values().all(func(f): return bool(Game.get_flag(f)))
+	if nm == chicken:
+		if all_before:
+			await _dio_chicken_prophecy()
+		else:
+			await dlg.play_lines([
+				{"type": "stage", "text": "羽の 生えた 鶏が いる。まるで 鶏には ふつう 羽が 生えていない かのように、りっぱな 羽が 生えている"},
+				{"type": "dialogue", "speaker": chicken, "text": "コケ。わたしは 信者では ない。ただ ここに いるだけだ。……信者たちの 話を ぜんぶ 聞いたら、また 来なさい。"},
+			])
+		return
+	var lines: Array = []
+	match nm:
+		"アポローンを名乗るゴリラ":
+			lines = [
+				{"type": "stage", "text": "月桂冠を かぶった ゴリラが、金の 竪琴を 胸に かかえている"},
+				{"type": "dialogue", "speaker": nm, "text": "わたしは アポローン。光と 秩序と 調和の 神だ。見てのとおり ゴリラだが、それは 秩序の 問題では ない。"},
+				{"type": "dialogue", "speaker": nm, "text": "ニーチェは わたしと ディオニュソスを 対に した。理性と 陶酔。……だが ほんとうは、秩序とは ソフィスト・ディオニュソスが 散らかす ための 棚に すぎない。わたしは 棚だ。"},
+				{"type": "dialogue", "speaker": nm, "text": "毎朝 わたしが 胸を たたくのは、ドラミングでは ない。ソフィスト・ディオニュソスへの 拍手だ。手が 速すぎて、胸を たたいている ように 見えるだけだ。"},
+				{"type": "dialogue", "speaker": nm, "text": "バナナは 黄色い。ソフィスト・ディオニュソスは 黄色く ない。この 差こそが、彼の 偉大さの 証明である。"},
+			]
+		"たばこの吸い殻":
+			lines = [
+				{"type": "stage", "text": "紫の 床で、たばこの 吸い殻が 一本、ちいさく くすぶっている"},
+				{"type": "dialogue", "speaker": nm, "text": "……おれは 吸い殻。だが ソフィスト・ディオニュソスさまは、おれを 一度も 吸わなかった。"},
+				{"type": "dialogue", "speaker": nm, "text": "吸われずに、吸い殻に なった。原因の ない 結果。これより 尊い 奇跡が あるか。おれは その 奇跡の 証拠として、ここで けむりを 出している。"},
+				{"type": "dialogue", "speaker": nm, "text": "健康に 悪い ものは、ソフィスト・ディオニュソスさまの 前では 健康に 悪くない。正確には、健康の ほうが あの方に とって 体に 悪い。"},
+				{"type": "dialogue", "speaker": nm, "text": "灰皿は 宇宙の 縮図だ。そして あの方は 灰皿を 使わない。……わかるか。宇宙の ほうが、あの方の 灰皿なんだ。"},
+			]
+		"概念としての中華":
+			lines = [
+				{"type": "stage", "text": "回る 円卓の ような ものが、点線の 輪の なかで 浮いている。料理でも 国でも ない。中華という 概念が、ここに ある"},
+				{"type": "dialogue", "speaker": nm, "text": "わたしは 中華。料理では ない。土地でも ない。円卓が 回るのは、わたしが そう 考えているからだ。"},
+				{"type": "dialogue", "speaker": nm, "text": "ソフィスト・ディオニュソスは、円卓の まんなかの 大皿だ。だれが 回しても、かならず 全員の まえを 通る。だから 全員に、彼を 取りわける 権利と 義務が ある。"},
+				{"type": "dialogue", "speaker": nm, "text": "冷やし中華は、夏に はじまる。ソフィスト・ディオニュソスは、季節に 関係なく もう はじまっている。この 一点で、彼は 冷やし中華を こえている。"},
+				{"type": "dialogue", "speaker": nm, "text": "酢豚の パイナップルを ゆるさない 者も、ソフィスト・ディオニュソスを ゆるさない 者も、わたしは ゆるす。わたしは 概念だから、ゆるす ほか ない。"},
+			]
+	if Game.get_flag("dio_kingdom_done"):
+		lines.append({"type": "dialogue", "speaker": nm, "text": "……あの方が いなくても、世界は 回っている。だが それを 回しているのは、あの方の いない ことだ。"})
+	await dlg.play_lines(lines)
+	Game.set_flag(str(DIO_FANS[nm]), true)
+	var all_after: bool = DIO_FANS.values().all(func(f): return bool(Game.get_flag(f)))
+	if all_after and not all_before:
+		await _dio_chicken_prophecy()
+
+
+func _dio_chicken_prophecy() -> void:
+	var chicken := "羽の生えた鶏"
+	await dlg.play_lines([
+		{"type": "stage", "text": "そばに いた 羽の 生えた 鶏が、首を かしげた。まるで 鶏に 羽が 生えていない かのように、その 羽が ひろがる"},
+		{"type": "dialogue", "speaker": chicken, "text": "わたしは 信者では ない。だが 言っておこう。"},
+		{"type": "dialogue", "speaker": chicken, "text": "空飛ぶディオニュソスが 空を 飛ぶ日は 近い。"},
+	])
+
+
+func _dionysus_statue(nm: String) -> void:
+	var done: bool = Game.get_flag("dio_kingdom_done")
+	if nm.contains("西"):
+		await dlg.show_message("ソフィスト・ディオニュソスの像", "（台座に こう ほってある）\n『ソフィスト・ディオニュソス。作。ソフィスト・ディオニュソス。寄贈。ソフィスト・ディオニュソス。』")
+		if done:
+			await dlg.show_message("", "（像の くちもとが、すこし わらって いるように みえる。きのせい かもしれない）")
+	elif nm.contains("東"):
+		await dlg.show_message("ソフィスト・ディオニュソスの像", "（像は 白ワインの グラスを かかげている。グラスの なかは からっぽ。からっぽの グラスにも、ちゃんと 重さが ある）")
+		if Game.has_party_member("koorogi"):
+			await dlg.show_message("なめくじ", "ちり。なぞを ひとつ。「からっぽなのに、のめる もの は なにか」。……りくつだ")
+	else:
+		await dlg.show_message("ソフィスト・ディオニュソスの像", "（像は ゆっくり 回転している。だれも 回していない。作用反作用を 聞いたこと あるだろう、と 台座に 書いてある）")
+		if done:
+			await dlg.show_message("", "（主が いなくなっても、像は 回りつづけている）")

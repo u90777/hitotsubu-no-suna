@@ -539,6 +539,283 @@
         ],
         "weight": 15
       }
+    ],
+    "m14_church": [
+      {
+        "enemies": [
+          "e_wind_vane",
+          "e_gust_scarecrow"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_gear_crow",
+          "e_gear_crow"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_gust_scarecrow",
+          "e_gear_crow"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_wind_vane",
+          "e_wind_vane"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_gear_crow",
+          "e_buyo"
+        ],
+        "weight": 12
+      }
+    ],
+    "m81_tokoyoru": [
+      {
+        "enemies": [
+          "e_mk_mezamashi",
+          "e_mk_ubugi"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_mk_hone_kounotori",
+          "e_mk_shirotama"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_mk_hankogani",
+          "e_mk_shirotama"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_mk_heso_denwa",
+          "e_mk_ubugi"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_mk_shirotama",
+          "e_mk_shirotama",
+          "e_mk_shirotama"
+        ],
+        "weight": 12
+      },
+      {
+        "enemies": [
+          "e_mk_hone_kounotori",
+          "e_mk_mezamashi",
+          "e_mk_hankogani"
+        ],
+        "weight": 10
+      }
+    ],
+    "m23_thames": [
+      {
+        "enemies": [
+          "e_cage_sparrow",
+          "e_tremble_egg"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_yominotama",
+          "e_nikuya"
+        ],
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_cinder_hound",
+          "e_cage_sparrow"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_hebiimori",
+          "e_yominotama"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_tremble_egg",
+          "e_tremble_egg"
+        ],
+        "weight": 12
+      }
+    ],
+    "m24_genzai": [
+      {
+        "enemies": [
+          "e_cinder_hound",
+          "e_iron_leech"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_cinder_hound",
+          "e_cinder_hound"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_iron_leech",
+          "e_nikuya"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_nikuya",
+          "e_cinder_hound"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_iron_leech",
+          "e_hebiimori"
+        ],
+        "weight": 12
+      }
+    ],
+    "m34_neither": [
+      {
+        "enemies": [
+          "e_star_lens",
+          "e_astrolabe_jelly"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_eclipse_moth",
+          "e_astrolabe_jelly"
+        ],
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_star_lens",
+          "e_eclipse_moth"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_astrolabe_jelly",
+          "e_astrolabe_jelly"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_eclipse_moth",
+          "e_utagauhoshi"
+        ],
+        "weight": 12
+      }
+    ],
+    "m35_kara": [
+      {
+        "enemies": [
+          "e_kara_hashi",
+          "e_karaga"
+        ],
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_satou_hei",
+          "e_kara_hashi"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_ganen_hei",
+          "e_kara_hashi"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_satou_hei",
+          "e_ganen_hei"
+        ],
+        "weight": 14
+      },
+      {
+        "enemies": [
+          "e_tomato_an",
+          "e_karaga"
+        ],
+        "weight": 14
+      },
+      {
+        "enemies": [
+          "e_tomato_an",
+          "e_tomato_an",
+          "e_karaga"
+        ],
+        "weight": 8
+      }
+    ],
+    "m25_kasou": [
+      {
+        "enemies": [
+          "e_kotsutsubo",
+          "e_mofuku_karasu"
+        ],
+        "weight": 26
+      },
+      {
+        "enemies": [
+          "e_kemuri_hitogata",
+          "e_kotsutsubo"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_mofuku_karasu",
+          "e_mofuku_karasu"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kemuri_hitogata",
+          "e_cinder_hound"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kotsutsubo",
+          "e_kemuri_hitogata",
+          "e_mofuku_karasu"
+        ],
+        "weight": 16
+      }
     ]
   }
 }

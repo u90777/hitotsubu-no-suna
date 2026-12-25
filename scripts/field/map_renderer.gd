@@ -39,16 +39,27 @@ func setup(mid: String) -> void:
 
 func _tileset_prefix(mid: String) -> String:
 	if mid.begins_with("m00") or mid.begins_with("m50"): return "m00"
-	if mid.begins_with("m10") or mid.begins_with("m12"): return "m10"
+	if mid.begins_with("m10") or mid.begins_with("m12") or mid.begins_with("m14"): return "m10"
 	if mid.begins_with("m11") or mid.begins_with("m13"): return "m11"
+	if mid.begins_with("m90"): return "m90" if Data.has_tex("res://art/tiles/tile_m90.png") else "m21"
+	if mid.begins_with("m25"): return "m25" if Data.has_tex("res://art/tiles/tile_m25.png") else "m21"
+	if mid.begins_with("m35"): return "m35" if Data.has_tex("res://art/tiles/tile_m35.png") else "m31"
+	if mid.begins_with("m34"): return "m34" if Data.has_tex("res://art/tiles/tile_m34.png") else "m31"
+	if mid.begins_with("m24"): return "m24" if Data.has_tex("res://art/tiles/tile_m24.png") else "m21"
+	if mid.begins_with("m23"): return "m23" if Data.has_tex("res://art/tiles/tile_m23.png") else "m20"
 	if mid.begins_with("m20") or mid.begins_with("m22"): return "m20"
 	if mid.begins_with("m21"): return "m21"
 	if mid.begins_with("m30"): return "m30"
 	if mid.begins_with("m31") or mid.begins_with("m33"): return "m31"
 	if mid.begins_with("m32"): return "m32"
 	if mid.begins_with("m40") or mid.begins_with("m41") or mid.begins_with("m42") or mid.begins_with("m43"): return "m40"
+	if mid.begins_with("m61"): return "m61"
 	if mid.begins_with("m60"): return "m60"
 	if mid.begins_with("m70"): return "m70"
+	# 幕間うぶすな：専用タイル（tile_m80〜m82）ができるまでは 近い章の タイルを 使う
+	if mid.begins_with("m80"): return "m80" if Data.has_tex("res://art/tiles/tile_m80.png") else "m30"
+	if mid.begins_with("m81"): return "m81" if Data.has_tex("res://art/tiles/tile_m81.png") else "m21"
+	if mid.begins_with("m82"): return "m82" if Data.has_tex("res://art/tiles/tile_m82.png") else "m32"
 	return "m10"
 
 
@@ -75,8 +86,28 @@ func _draw() -> void:
 		draw_rect(Rect2(35 * TILE, 0, (map_w - 35) * TILE, map_h * TILE), Color(0.05, 0.05, 0.12))
 	elif map_id == "m60_sunanosoko":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.04, 0.04, 0.11))
+	elif map_id == "m90_babel":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.20, 0.14, 0.10))
+	elif map_id == "m25_kasou":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.09, 0.08, 0.08))
+	elif map_id == "m35_kara":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.93, 0.89, 0.80))
+	elif map_id == "m34_neither":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.42, 0.38, 0.41))
+	elif map_id == "m24_genzai":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.16, 0.03, 0.03))
+	elif map_id == "m23_thames":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.03, 0.03, 0.04))
+	elif map_id == "m61_cheese":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.20, 0.05, 0.26))
 	elif map_id == "m70_kouhaku":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.14, 0.04, 0.07))
+	elif map_id == "m80_ubusuna":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.05, 0.05, 0.12) if Game.is_night else Color(0.93, 0.90, 0.84))
+	elif map_id == "m81_tokoyoru":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.05, 0.05, 0.12))
+	elif map_id == "m82_kujibiki":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.11, 0.08, 0.06))
 	else:
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), bg_col)
 
@@ -94,7 +125,7 @@ func _draw() -> void:
 			var mod = Color.WHITE
 			if map_id == "m31_corridor" and x >= 35:
 				mod = Color(0.68, 0.70, 0.92)
-			if ch == "+" and doubt_active:
+			if ch == "+" and doubt_active and map_id == "m31_corridor":
 				# Vanished translucent bridge!
 				draw_rect(dst, Color(0.45, 0.65, 0.85, 0.14), false, 1.0)
 				continue
@@ -102,9 +133,27 @@ func _draw() -> void:
 				if not gaze_active:
 					continue
 				mod = Color(1.0, 0.92, 0.6, 0.85)
-			if ch == "w" and tide_is_low:
+			if ch == "w" and tide_is_low and map_id == "m40_shore":
 				# Dry exposed beach sand when tide is low
 				src = Rect2(4 * TILE, 0, TILE, TILE)
+			if ch == "A" or ch == "N":
+				# うぶすな：A＝朝だけ開く格子戸、N＝夜だけ目をあける柵
+				var open_now: bool = (not Game.is_night) if ch == "A" else Game.is_night
+				if open_now:
+					draw_texture_rect_region(tileset_tex, dst, src, mod)
+					var lc = Color(1.0, 0.98, 0.9, 0.55) if ch == "A" else Color(0.95, 0.85, 0.45, 0.6)
+					draw_line(dst.position + Vector2(1, 1), dst.position + Vector2(1, 15), lc, 1.0)
+					draw_line(dst.position + Vector2(15, 1), dst.position + Vector2(15, 15), lc, 1.0)
+				else:
+					draw_texture_rect_region(tileset_tex, dst, Rect2(1 * TILE, 0, TILE, TILE), Color(0.75, 0.72, 0.8))
+					var cc = Color(0.35, 0.3, 0.28, 0.9) if ch == "A" else Color(0.55, 0.5, 0.65, 0.9)
+					for sy in [3, 7, 11]:
+						draw_line(dst.position + Vector2(2, sy), dst.position + Vector2(14, sy), cc, 1.0)
+					if ch == "N":
+						# 目をつぶった 顔
+						draw_line(dst.position + Vector2(5, 13), dst.position + Vector2(7, 13), cc, 1.0)
+						draw_line(dst.position + Vector2(9, 13), dst.position + Vector2(11, 13), cc, 1.0)
+				continue
 			draw_texture_rect_region(tileset_tex, dst, src, mod)
 
 	# m00 diorama subtle frame + invisible wall hint; m50 visible cage + sky crack
@@ -136,6 +185,7 @@ func _tile_index_for_char(ch: String) -> int:
 	match ch:
 		"#": return 1
 		"~": return 2
+		"r": return 2
 		"=": return 3
 		"%": return 4
 		":": return 5

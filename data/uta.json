@@ -1357,5 +1357,28 @@
     "style": "sanbika",
     "lore": "どうかこの小さな世界を、このまま愛させてほしい",
     "stat": "spr"
+  },
+  {
+    "id": "u_tanjoubi",
+    "owner": "koorogi",
+    "name": "たんじょうびの羽音",
+    "genre": "誕生歌（バースデーソング）",
+    "kind": "heal",
+    "element": "flower",
+    "power": 70,
+    "crit": 0,
+    "target": "all_allies",
+    "cost_joy": 1,
+    "cost_woe": 1,
+    "extra": {
+      "gain_joy": 1,
+      "regen_ratio": 0.08,
+      "turns": 3
+    },
+    "learn": "幕間うぶすな（mk_done）",
+    "desc": "むれ全体を回復し、よろこびの糸+1。3ひとまばたきのあいだ毎ターン少し回復",
+    "style": "habune",
+    "lore": "きょうから わたしは コオロギ。おめでとう、わたし",
+    "stat": "spr"
   }
 ]

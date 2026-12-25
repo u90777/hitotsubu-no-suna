@@ -17,6 +17,11 @@ var _stream_cache: Dictionary = {}
 var _bgm_file_index: Dictionary = {} # lower_key ("bgm_title.mp3") -> exact path
 
 
+# 幕間うぶすな：Gemini の曲・効果音が とどくまでの 代わり
+const SE_FALLBACK: Dictionary = {
+	"se_ubusuna_bell": "se_save", "se_cradle_rock": "se_box_push", "se_garapon": "se_pot_open", "se_stamp": "se_ok",
+}
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	bgm_player = AudioStreamPlayer.new()
@@ -141,23 +146,34 @@ func _load_ogg(path: String) -> AudioStream:
 
 func _load_bgm_stream(asset_id: String) -> AudioStream:
 	var aid_low: String = asset_id.to_lower()
-	# Priority: user://bgm (.mp3 -> .ogg) -> res://audio/bgm (.mp3 -> .ogg -> .wav)
+	# 優先: mp3（user → res）→ ogg（user → res）→ wav。
+	# 「データこうしん」で user://bgm に 入った 無音の 仮ファイル（1秒ほど）が、
+	# あとから 置いた 本物の 曲より 先に 選ばれないように、仮ファイルは あとまわしに する。
 	var lookup_order: Array = [
 		["user", "%s.mp3" % aid_low, "user://bgm/%s.mp3" % asset_id],
-		["user", "%s.ogg" % aid_low, "user://bgm/%s.ogg" % asset_id],
 		["res", "%s.mp3" % aid_low, "res://audio/bgm/%s.mp3" % asset_id],
+		["user", "%s.ogg" % aid_low, "user://bgm/%s.ogg" % asset_id],
 		["res", "%s.ogg" % aid_low, "res://audio/bgm/%s.ogg" % asset_id],
 		["res", "%s.wav" % aid_low, "res://audio/bgm/%s.wav" % asset_id],
 	]
+	var placeholder: AudioStream = null
+	var placeholder_path: String = ""
 	for item in lookup_order:
 		var idx_key: String = "%s:%s" % [item[0], item[1]]
 		var target_path: String = str(_bgm_file_index.get(idx_key, item[2]))
 		var s = _load_audio(target_path)
-		if s != null:
-			current_bgm_source = target_path
-			return s
-	current_bgm_source = ""
-	return null
+		if s == null:
+			continue
+		if s.get_length() > 0.0 and s.get_length() < 2.0:
+			# 無音の 仮ファイル。ほかに 本物が なければ これを 使う
+			if placeholder == null:
+				placeholder = s
+				placeholder_path = target_path
+			continue
+		current_bgm_source = target_path
+		return s
+	current_bgm_source = placeholder_path
+	return placeholder
 
 
 func play_bgm(asset_id: String, loop: bool = true) -> void:
@@ -200,6 +216,8 @@ func play_se_varied(asset_id: String, pitch_var: float = 0.06, vol_mult: float =
 	var user_se: String = "user://se/%s.ogg" % asset_id
 	var path: String = user_se if FileAccess.file_exists(user_se) else ("res://audio/se/%s.ogg" % asset_id)
 	var stream = _load_audio(path)
+	if stream == null and SE_FALLBACK.has(asset_id):
+		stream = _load_audio("res://audio/se/%s.ogg" % str(SE_FALLBACK[asset_id]))
 	if stream == null:
 		return
 	var target: AudioStreamPlayer = se_players[0]
@@ -241,6 +259,8 @@ func get_bgm_for_map(map_id: String) -> String:
 			return "bgm_m12_windfarm"
 		"m13_greenhouse":
 			return "bgm_m13_greenhouse"
+		"m14_church":
+			return "bgm_m14_church"
 		"m20_dovecote_1f":
 			return "bgm_ch2"
 		"m20_dovecote_2f":
@@ -273,5 +293,25 @@ func get_bgm_for_map(map_id: String) -> String:
 			return "bgm_ch5_sand"
 		"m70_kouhaku":
 			return "bgm_kouhaku_wittgenstein"
+		"m61_cheese":
+			return "bgm_m61_cheese"
+		"m23_thames":
+			return "bgm_m23_thames"
+		"m24_genzai":
+			return "bgm_m24_genzai"
+		"m25_kasou":
+			return "bgm_m25_kasou"
+		"m90_babel":
+			return "bgm_m90_babel"
+		"m34_neither":
+			return "bgm_m34_neither"
+		"m35_kara":
+			return "bgm_m35_kara"
+		"m80_ubusuna":
+			return "bgm_m80_night" if Game.is_night else "bgm_m80_morning"
+		"m81_tokoyoru":
+			return "bgm_m81_tokoyoru"
+		"m82_kujibiki":
+			return "bgm_m82_kujibiki"
 		_:
 			return "bgm_ch1"

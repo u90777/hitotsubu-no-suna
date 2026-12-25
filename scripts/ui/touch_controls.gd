@@ -112,7 +112,7 @@ func _update_skill_buttons() -> void:
 	if dpad_container != null:
 		dpad_container.visible = use_dpad
 	if btn_pad_toggle != null:
-		btn_pad_toggle.text = "ぷにこんへ" if use_dpad else "矢印ボタン"
+		btn_pad_toggle.text = "じゆうないどう" if use_dpad else "たくさんのやじるし"
 	if idle_hint_lbl != null and not stick_active:
 		idle_hint_lbl.visible = not use_dpad
 
@@ -132,7 +132,7 @@ func _build_ui() -> void:
 
 	# Subtle bottom-left idle hint
 	idle_hint_lbl = Label.new()
-	idle_hint_lbl.text = "ぷにこん：画面をドラッグで移動／タップで調べる"
+	idle_hint_lbl.text = "じゆうないどう：がめんを なぞって うごく／タップで しらべる"
 	idle_hint_lbl.position = Vector2(12, 340)
 	idle_hint_lbl.add_theme_font_size_override("font_size", 9)
 	idle_hint_lbl.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78, 0.55))
@@ -160,9 +160,13 @@ func _build_ui() -> void:
 	}
 
 	# Mode switch button (bottom-left corner above pad)
-	btn_pad_toggle = _make_orb_btn("矢印ボタン", Vector2(12, 184), Vector2(68, 24), "", Color(0.16, 0.18, 0.28, 0.68), Color(0.76, 0.80, 0.94, 0.80))
+	btn_pad_toggle = _make_orb_btn("たくさんのやじるし", Vector2(12, 184), Vector2(110, 24), "", Color(0.16, 0.18, 0.28, 0.68), Color(0.76, 0.80, 0.94, 0.80))
 	btn_pad_toggle.pressed.connect(func():
 		use_dpad = not use_dpad
+		# じゆうないどう に もどしたら 走りは OFF（もう一度 やじるしに しても 歩きから）
+		var bd: Button = dpad_buttons.get("dash")
+		if bd != null:
+			bd.set_pressed_no_signal(false)
 		_force_release_all()
 		AudioManager.play_se("se_cursor")
 		_update_skill_buttons()
@@ -170,7 +174,7 @@ func _build_ui() -> void:
 
 	# Translucent rounded action orbs (bottom-right)
 	btn_ok = _make_orb_btn("しらべる", Vector2(546, 280), Vector2(78, 56), "ok", Color(0.68, 0.24, 0.26, 0.72), Color(0.98, 0.84, 0.58, 0.92))
-	btn_cancel = _make_orb_btn("メニュー", Vector2(474, 294), Vector2(64, 42), "cancel", Color(0.18, 0.20, 0.30, 0.68), Color(0.76, 0.78, 0.90, 0.85))
+	btn_cancel = _make_orb_btn("いろいろ", Vector2(474, 294), Vector2(64, 42), "cancel", Color(0.18, 0.20, 0.30, 0.68), Color(0.76, 0.78, 0.90, 0.85))
 	btn_jump = _make_orb_btn("とぶ", Vector2(554, 228), Vector2(66, 42), "jump", Color(0.22, 0.42, 0.36, 0.70), Color(0.72, 0.96, 0.86, 0.88))
 	btn_gaze = _make_orb_btn("まなざし", Vector2(478, 236), Vector2(68, 42), "", Color(0.32, 0.22, 0.48, 0.72), Color(0.86, 0.76, 0.98, 0.90))
 	btn_gaze.pressed.connect(func():
@@ -178,7 +182,7 @@ func _build_ui() -> void:
 			Game.active_field.toggle_touch_gaze()
 			_update_skill_buttons()
 	)
-	btn_map = _make_orb_btn("地図", Vector2(574, 186), Vector2(48, 34), "", Color(0.24, 0.30, 0.42, 0.70), Color(0.74, 0.90, 0.98, 0.86))
+	btn_map = _make_orb_btn("すなのめ", Vector2(558, 186), Vector2(64, 34), "", Color(0.24, 0.30, 0.42, 0.70), Color(0.74, 0.90, 0.98, 0.86))
 	btn_map.pressed.connect(func():
 		_force_release_all()
 		if Game.active_field != null and Game.active_field.get("minimap_overlay") != null:
@@ -211,8 +215,15 @@ func _make_dpad_btn(lbl: String, pos: Vector2, action_name: String) -> Button:
 	sb_p.bg_color = Color(0.45, 0.30, 0.24, 0.88)
 	b.add_theme_stylebox_override("pressed", sb_p)
 	b.add_theme_stylebox_override("hover", sb)
-	b.button_down.connect(func(): _set_dir(action_name, true))
-	b.button_up.connect(func(): _set_dir(action_name, false))
+	if action_name == "dash":
+		# 走るボタンは 切りかえ式：1回 押すと 走りつづけ、もう一度 押すと 歩きに もどる。
+		# 走っているあいだは 押しこんだ色のまま。メニューや会話を ひらいても OFF に しない
+		b.toggle_mode = true
+		b.add_theme_stylebox_override("hover_pressed", sb_p)
+		b.toggled.connect(func(on: bool): _set_dir(action_name, on))
+	else:
+		b.button_down.connect(func(): _set_dir(action_name, true))
+		b.button_up.connect(func(): _set_dir(action_name, false))
 	dpad_container.add_child(b)
 	return b
 

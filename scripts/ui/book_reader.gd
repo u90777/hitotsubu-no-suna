@@ -19,6 +19,11 @@ var title_lbl: Label
 var author_lbl: Label
 var body_lbl: Label
 var page_lbl: Label
+var body_scroll: ScrollContainer
+var more_lbl: Label
+var _blink_t: float = 0.0
+var _touch_start: Vector2 = Vector2.ZERO
+var _touch_down: bool = false
 
 
 func _ready() -> void:
@@ -63,11 +68,26 @@ func _build_ui() -> void:
 	var sep = HSeparator.new()
 	vbox.add_child(sep)
 
+	# 長い ページ（四体 など）は ページの 中を ↑↓ で スクロールする
+	body_scroll = ScrollContainer.new()
+	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body_scroll.custom_minimum_size = Vector2(420, 120)
+	vbox.add_child(body_scroll)
+
 	body_lbl = Label.new()
-	body_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body_lbl.add_theme_font_size_override("font_size", 12)
-	vbox.add_child(body_lbl)
+	body_scroll.add_child(body_lbl)
+
+	more_lbl = Label.new()
+	more_lbl.text = "▼"
+	more_lbl.add_theme_font_size_override("font_size", 12)
+	more_lbl.add_theme_color_override("font_color", Color(0.98, 0.88, 0.62))
+	more_lbl.position = Vector2(96 + 448 - 26, 36 + 288 - 70)
+	more_lbl.visible = false
+	pivot.add_child(more_lbl)
 
 	page_lbl = Label.new()
 	page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -192,13 +212,32 @@ func _render_page() -> void:
 		body_lbl.text = Game.format_text(str(p.get("text", "")))
 	else:
 		body_lbl.text = Game.format_text(str(p))
-	page_lbl.text = "%d / %d ページ  （Z/Enter：つぎへ　←：まえへ　X/Esc：とじる）" % [page_idx + 1, pages.size()]
+	if body_scroll != null:
+		body_scroll.scroll_vertical = 0
+	page_lbl.text = "%d / %d ページ  （Z/Enter：つぎへ　←：まえへ　↑↓：スクロール　X/Esc：とじる）" % [page_idx + 1, pages.size()]
+
+
+func _scroll_max() -> int:
+	if body_scroll == null:
+		return 0
+	var bar: VScrollBar = body_scroll.get_v_scroll_bar()
+	return maxi(0, int(bar.max_value - bar.page))
 
 
 func _process(delta: float) -> void:
+	# ページの いちばん下まで 来ていないときは ▼ を 点滅
+	_blink_t += delta
+	if more_lbl != null and body_scroll != null:
+		var not_end: bool = body_scroll.scroll_vertical < _scroll_max() - 2
+		more_lbl.visible = not_end and fmod(_blink_t, 0.9) < 0.6
 	if _open_guard > 0.0:
 		_open_guard -= delta
 		return
+	if body_scroll != null:
+		if Input.is_action_pressed("move_down"):
+			body_scroll.scroll_vertical = mini(_scroll_max(), body_scroll.scroll_vertical + int(ceil(220.0 * delta)))
+		elif Input.is_action_pressed("move_up"):
+			body_scroll.scroll_vertical = maxi(0, body_scroll.scroll_vertical - int(ceil(220.0 * delta)))
 	if Input.is_action_just_pressed("ok") or Input.is_action_just_pressed("move_right"):
 		if page_idx + 1 < pages.size():
 			AudioManager.play_se("se_tab")
@@ -220,9 +259,22 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if _open_guard > 0.0:
 		return
+	# 上下に ドラッグすると スクロール。指を はなした ときに ほとんど うごいて いなければ ページを めくる
 	if event is InputEventScreenTouch and event.pressed:
-		# Do NOT advance page if tapping on the bottom navigation buttons (◀ まえへ / ▶ つぎへ / × とじる)
-		if body_lbl != null and not body_lbl.get_global_rect().has_point(event.position):
+		_touch_down = body_scroll != null and body_scroll.get_global_rect().has_point(event.position)
+		_touch_start = event.position
+		return
+	if event is InputEventScreenDrag and _touch_down and body_scroll != null:
+		var dy: float = event.relative.y
+		if absf(pivot.rotation_degrees - 180.0) < 1.0:
+			dy = -dy
+		body_scroll.scroll_vertical = clampi(body_scroll.scroll_vertical - int(dy), 0, _scroll_max())
+		return
+	if event is InputEventScreenTouch and not event.pressed:
+		if not _touch_down:
+			return
+		_touch_down = false
+		if event.position.distance_to(_touch_start) > 12.0:
 			return
 		if page_idx + 1 < pages.size():
 			AudioManager.play_se("se_tab")

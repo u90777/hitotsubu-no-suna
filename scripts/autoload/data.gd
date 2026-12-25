@@ -347,17 +347,17 @@ func _verify_counts() -> bool:
 	var checks = {
 		"characters": [characters.size(), 4],
 		"kanjou": [kanjou.size(), 47],
-		"uta": [uta.size(), 63],
-		"enemies": [enemies.size(), 68],
-		"items": [items.size(), 39],
-		"equipment": [equipment.size(), 43],
-		"statuses": [statuses.size(), 7],
-		"poem_lines": [poem_lines.size(), 108],
-		"nonsense_signs": [nonsense_signs.size(), 38],
-		"subevents": [subevents.size(), 18],
-		"maps": [maps.size(), 21],
-		"books": [books.size(), 33],
-		"oddities": [oddities.size(), 40],
+		"uta": [uta.size(), 64],
+		"enemies": [enemies.size(), 102],
+		"items": [items.size(), 47],
+		"equipment": [equipment.size(), 58],
+		"statuses": [statuses.size(), 8],
+		"poem_lines": [poem_lines.size(), 120],
+		"nonsense_signs": [nonsense_signs.size(), 45],
+		"subevents": [subevents.size(), 23],
+		"maps": [maps.size(), 31],
+		"books": [books.size(), 42],
+		"oddities": [oddities.size(), 52],
 		"treadmills": [treadmills.get("machines", []).size(), 3],
 	}
 	var all_ok = true
@@ -406,7 +406,12 @@ func get_base_stat(char_id: String, stat_name: String, lv: int) -> int:
 	return int(floor(b + g * float(lv - 1)))
 
 
+const BabelEvents = preload("res://scripts/events/babel_events.gd")
+
+
 func get_map_data(map_id: String) -> Dictionary:
+	if map_id == "m90_babel":
+		return BabelEvents.map_data()
 	if map_id == "m50_hakoniwa_end":
 		return maps.get("m00_hakoniwa", {})
 	return maps.get(map_id, {})
@@ -447,6 +452,8 @@ func get_treadmill_at(map_id: String, x: int, y: int) -> Dictionary:
 
 
 func get_encounter_table(map_id: String) -> Array:
+	if map_id == "m90_babel":
+		return BabelEvents.encounter_table()
 	if map_id == "m20_dovecote_1f" or map_id == "m20_dovecote_2f":
 		return encounters.get("m20_dovecote", [])
 	return encounters.get(map_id, [])
@@ -521,6 +528,8 @@ func get_zukan_enemies() -> Array:
 	var out: Array = []
 	for e in enemies_list:
 		if e.has("zukan_id"):
+			continue
+		if (e.get("tags", []) as Array).has("no_zukan"):
 			continue
 		out.append(e)
 	return out

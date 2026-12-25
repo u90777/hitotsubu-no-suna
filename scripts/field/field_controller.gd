@@ -6,6 +6,44 @@ class_name FieldController
 ## encounters, interactions, battle overlay, menu overlay, and HUD.
 
 const TILE = 16
+const UbusunaEvents = preload("res://scripts/events/ubusuna_events.gd")
+const ThamesEvents = preload("res://scripts/events/thames_events.gd")
+const GenzaiEvents = preload("res://scripts/events/genzai_events.gd")
+const NeitherEvents = preload("res://scripts/events/neither_events.gd")
+const KaraEvents = preload("res://scripts/events/kara_events.gd")
+const KasouEvents = preload("res://scripts/events/kasou_events.gd")
+const BabelEvents = preload("res://scripts/events/babel_events.gd")
+
+# 住人・置き物の専用の絵（名前にふくまれる語 → 絵）。上から順に見るので、くわしい語を先に書く。
+const OWN_NPC_ART: Array = [
+	["アポローンを名乗るゴリラ", "npc_gorilla_apollon"], ["たばこの吸い殻", "npc_cigarette_butt"], ["概念としての中華", "npc_chuuka_concept"], ["羽の生えた鶏", "npc_winged_chicken"],
+	["眠る魂たち", "npc_sleeping_souls"], ["眠る魂", "npc_sleeping_soul"], ["消えかけの星座", "npc_fading_constellation"],
+	["鐘撞き鳥", "npc_bell_bird"], ["カモメ", "npc_gull"], ["格子を数える鳥", "npc_bar_bird"],
+	["振り子の鳩", "npc_dove_pendulum"], ["鳩4092", "npc_dove_number"], ["耳をふさぐ鳩", "npc_dove_ears"],
+	["子羊とナイフ", "npc_lamb_knife"], ["しおれた造花", "npc_wilted_flower"], ["蟻の行列", "npc_ant_line"],
+	["盲目の天文学者", "npc_blind_astronomer"], ["うしろむきの天文学者", "npc_back_astronomer"],
+	["紙飛行機", "npc_plane_child"], ["楽譜を拾う", "npc_score_child"], ["灯台守", "npc_keeper_shadow"],
+	["濡れた指揮者", "npc_wet_conductor"], ["糸くず", "npc_lint_picker"], ["レンズ磨き", "npc_lens_polisher"],
+	["霧吹き", "npc_mister"], ["羽の収集家", "npc_feather_collector"], ["手紙売り", "npc_letter_seller"],
+	["歯車職人", "npc_gearsmith"], ["空の修理屋", "npc_sky_mender"], ["風車番", "npc_mill_elder"],
+	["小さな砂時計の番人", "npc_hourglass_keeper"], ["オルガン弾き", "npc_organist"], ["温室の庭師", "npc_gardener"],
+	["ブレイク", "npc_blake2"], ["ノミの幽霊", "npc_flea_ghost"], ["ふたりの かかし", "npc_scarecrow_pair"],
+	["梯子", "obj_ladder"],
+]
+const OWN_ITEM_ART: Array = [
+	["あかい ゆりかご", "obj_cradle_red"], ["しろい ゆりかご", "obj_cradle_white"], ["ゆりかご", "obj_cradle_empty"],
+	["手紙", "obj_letter"], ["ぬけがら", "obj_cricket_shell"], ["剣の柄", "obj_sword_hilt"],
+]
+
+
+func _own_art(table: Array, nm: String) -> Texture2D:
+	for row in table:
+		if nm.contains(str(row[0])):
+			var path := "res://art/npcs/%s.png" % str(row[1])
+			if Data.has_tex(path):
+				return _load_tex(path)
+	return null
+
 const WALK_SPEED = 80.0
 const DASH_MULT = 1.6
 
@@ -99,6 +137,8 @@ func _ready() -> void:
 
 	load_map(Game.map_id, Game.player_tile)
 	call_deferred("_run_post_load_events")
+	if Game.is_horror():
+		_setup_horror()
 
 
 func _exit_tree() -> void:
@@ -264,14 +304,19 @@ func _build_hud() -> void:
 	# Achievement toast
 	toast_panel = PanelContainer.new()
 	toast_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	toast_panel.offset_left = -250
+	toast_panel.offset_left = -320
 	toast_panel.offset_right = -8
+	# 長い しらせ（まなざし など）は 左と 下へ のびて 折りかえす（画面の 右に はみ出さない）
+	toast_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	toast_panel.grow_vertical = Control.GROW_DIRECTION_END
 	toast_panel.offset_top = 48
 	toast_panel.offset_bottom = 80
 	toast_panel.visible = false
 	hud_layer.add_child(toast_panel)
 
 	toast_label = Label.new()
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_label.custom_minimum_size = Vector2(300, 0)
 	toast_label.add_theme_font_size_override("font_size", 11)
 	toast_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
 	toast_panel.add_child(toast_label)
@@ -286,12 +331,21 @@ func _build_hud() -> void:
 	_init_ambient_particles()
 
 
+## S22: のぞいている あいだだけ フィールドを 上下 さかさに する（会話の窓は さかさに しない）
+func set_world_flipped(on: bool) -> void:
+	if camera == null:
+		return
+	camera.ignore_rotation = not on
+	camera.rotation = PI if on else 0.0
+
+
 func _load_tex(path: String) -> Texture2D:
 	return Data.load_tex(path)
 
 
 func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	Game.release_all_movement_inputs()
+	set_world_flipped(false)
 	Game.map_id = mid
 	map_renderer.setup(mid)
 	if boss_sanctuary_fx != null and boss_sanctuary_fx.has_method("setup"):
@@ -319,6 +373,13 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 		camera.limit_top = -10000
 		camera.limit_bottom = 10000
 		camera.position = Vector2(map_renderer.map_w * TILE * 0.5, map_renderer.map_h * TILE * 0.5)
+	elif mid == "m90_babel":
+		# バベルの塔：迷路の はしが 左上の むれの いのち表示などに かくれないよう、カメラを 端で 止めない
+		camera.zoom = Vector2(2.0, 2.0)
+		camera.limit_left = -10000
+		camera.limit_right = 10000
+		camera.limit_top = -10000
+		camera.limit_bottom = 10000
 	elif mid == "m21_hell_under" or mid == "m21_hell_cockpit":
 		camera.zoom = Vector2(2.0, 2.0)
 		camera.limit_left = -10000
@@ -417,6 +478,26 @@ func _rebuild_map_objects() -> void:
 			map_objects.append({"ch": "i", "x": fpos.x, "y": fpos.y, "name": "ひばりの羽%d" % (idx + 1), "feather_idx": idx, "sprite": fsp})
 
 	refresh_object_visibility()
+	if event_manager != null and event_manager.thames != null:
+		if ThamesEvents.is_thames(Game.map_id):
+			event_manager.thames.on_map_built(map_objects)
+		else:
+			event_manager.thames.hearses.clear()
+	if event_manager != null and event_manager.kasou != null:
+		if KasouEvents.is_kasou(Game.map_id):
+			event_manager.kasou.on_map_built()
+		else:
+			event_manager.kasou.clear()
+	if event_manager != null and event_manager.babel != null:
+		if BabelEvents.is_babel(Game.map_id):
+			event_manager.babel.on_map_built()
+		else:
+			event_manager.babel.clear()
+	if event_manager != null and event_manager.genzai != null:
+		if GenzaiEvents.is_genzai(Game.map_id):
+			event_manager.genzai.on_map_built()
+		else:
+			event_manager.genzai.clear()
 
 
 func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
@@ -425,7 +506,9 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 		"y": return _load_tex("res://art/npcs/npc_snake_shop.png")
 		"b": return _load_tex("res://art/npcs/obj_book.png")
 		"c": return _load_tex("res://art/npcs/obj_pot.png")
-		"k": return _load_tex("res://art/npcs/obj_sign.png")
+		"k":
+			if BabelEvents.is_babel(Game.map_id): return _load_tex("res://art/npcs/obj_babel_tablet.png")
+			return _load_tex("res://art/npcs/obj_sign.png")
 		"n":
 			var o = Data.get_oddity_at(Game.map_id, x, y)
 			if o.is_empty():
@@ -462,6 +545,8 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				"ふうせん": "obj_balloon",
 				"メタいふうせん": "obj_balloon",
 			}
+			if nm.contains("夜の側の姿見"):
+				return _load_tex("res://art/oddities/odd_night_mirror.png")
 			if custom_odd_map.has(nm):
 				return _load_tex("res://art/oddities/%s.png" % str(custom_odd_map[nm]))
 			return _load_tex("res://art/npcs/obj_oddity.png")
@@ -473,11 +558,37 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 		"T": return _load_tex("res://art/npcs/obj_tools.png")
 		"G": return _load_tex("res://art/npcs/obj_gate.png")
 		"H", "h", "D", "E", "^", "v":
+			if BabelEvents.is_babel(Game.map_id):
+				var bpt: String = BabelEvents.texture_for(ch, nm)
+				if bpt != "": return _load_tex(bpt)
+			if ch == "D" and nm.contains("バベルの塔"):
+				return _load_tex("res://art/npcs/obj_babel_gate.png")
 			return _load_tex("res://art/npcs/obj_portal.png")
 		"i":
 			if nm.contains("灯"): return _load_tex("res://art/npcs/obj_lamp.png")
+			var own_i := _own_art(OWN_ITEM_ART, nm)
+			if own_i != null: return own_i
 			return _load_tex("res://art/npcs/obj_crumb.png")
 		"B":
+			if BabelEvents.is_babel(Game.map_id):
+				var bbt: String = BabelEvents.texture_for(ch, nm)
+				if bbt != "": return _load_tex(bbt)
+			if KasouEvents.is_kasou(Game.map_id):
+				var ksb: String = KasouEvents.texture_for(ch, nm)
+				if ksb != "": return _load_tex(ksb)
+			if KaraEvents.is_kara(Game.map_id):
+				var kbt: String = KaraEvents.texture_for(ch, nm)
+				if kbt != "": return _load_tex(kbt)
+			if GenzaiEvents.is_genzai(Game.map_id):
+				var gbt: String = GenzaiEvents.texture_for(ch, nm)
+				if gbt != "": return _load_tex(gbt)
+			if ThamesEvents.is_thames(Game.map_id):
+				var tbt: String = ThamesEvents.texture_for(ch, nm)
+				if tbt != "": return _load_tex(tbt)
+			if UbusunaEvents.is_ubusuna_map(Game.map_id):
+				var ubt: String = UbusunaEvents.boss_texture_for(nm)
+				if ubt != "": return _load_tex(ubt)
+			if nm.contains("性愛規範性"): return _load_tex("res://art/enemies/ene_b_seiai.png")
 			if nm.contains("監督官"): return _load_tex("res://art/enemies/ene_b_kantokukan.png")
 			if nm.contains("皇帝"): return _load_tex("res://art/enemies/ene_b_koutei.png")
 			if nm.contains("疑う者"): return _load_tex("res://art/enemies/ene_b_utagau.png")
@@ -492,6 +603,31 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if nm.contains("聖歌隊の長"): return _load_tex("res://art/enemies/ene_b_sunken_choir.png")
 			return _load_tex("res://art/npcs/npc_generic.png")
 		"@":
+			if nm == "れんが焼きの 窯":
+				return _load_tex("res://art/npcs/obj_brick_kiln.png")
+			if BabelEvents.is_babel(Game.map_id):
+				var bat: String = BabelEvents.texture_for(ch, nm)
+				if bat != "": return _load_tex(bat)
+			if KasouEvents.is_kasou(Game.map_id):
+				var ksn: String = KasouEvents.texture_for(ch, nm)
+				if ksn != "": return _load_tex(ksn)
+			if KaraEvents.is_kara(Game.map_id):
+				var knt: String = KaraEvents.texture_for(ch, nm)
+				if knt != "": return _load_tex(knt)
+			if NeitherEvents.is_neither(Game.map_id):
+				var nnt: String = NeitherEvents.texture_for(ch, nm)
+				if nnt != "": return _load_tex(nnt)
+			if GenzaiEvents.is_genzai(Game.map_id):
+				var gnt: String = GenzaiEvents.texture_for(ch, nm)
+				if gnt != "": return _load_tex(gnt)
+			if ThamesEvents.is_thames(Game.map_id):
+				var tnt: String = ThamesEvents.texture_for(ch, nm)
+				if tnt != "": return _load_tex(tnt)
+			if UbusunaEvents.is_ubusuna_map(Game.map_id) or (Game.map_id == "m40_shore" and nm.contains("ゆりかごの舟")):
+				var ubn: String = UbusunaEvents.texture_for(nm)
+				if ubn != "": return _load_tex(ubn)
+			var own_n := _own_art(OWN_NPC_ART, nm)
+			if own_n != null: return own_n
 			# Special Party Character Pre-Join Sprites!
 			if nm.contains("プロレ"): return _load_tex("res://art/npcs/npc_party_rou.png")
 			if nm.contains("迷子"): return _load_tex("res://art/npcs/npc_party_kami_child.png")
@@ -534,6 +670,9 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if nm.contains("太陽"): return _load_tex("res://art/npcs/npc_moon.png" if Game.is_night else "res://art/npcs/npc_sun.png")
 			if nm.contains("羊") or nm.contains("子羊"): return _load_tex("res://art/npcs/npc_lamb.png")
 			if nm.contains("かかし"): return _load_tex("res://art/npcs/npc_scarecrow.png")
+			if nm.contains("恋人たちの像"): return _load_tex("res://art/npcs/npc_statue_lovers.png")
+			if nm.contains("土くれ"): return _load_tex("res://art/npcs/npc_clod.png")
+			if nm.contains("小石"): return _load_tex("res://art/npcs/npc_pebble.png")
 			if nm.contains("花の中") or nm.contains("造花"): return _load_tex("res://art/npcs/npc_flowers_face.png")
 			if nm.contains("小鳥") or nm.contains("鐘撞き鳥") or nm.contains("数える鳥") or nm.contains("カモメ"): return _load_tex("res://art/npcs/npc_bird.png")
 			if nm.contains("毛虫"): return _load_tex("res://art/npcs/npc_caterpillar.png")
@@ -660,6 +799,30 @@ func refresh_object_visibility() -> void:
 			if ch == "@" and nm.contains("番人"):
 				vis = Game.get_flag("post_archetype_done")
 				solid = vis
+		elif Game.map_id == "m61_cheese":
+			if ch == "k" and nm.begins_with("ここに ソフィスト"):
+				vis = bool(Game.get_flag("dio_kingdom_done"))
+				solid = vis
+			if ch == "@" and nm == "ソフィスト・ディオニュソス" and Game.get_flag("dio_kingdom_done"):
+				vis = false
+				solid = false
+		elif Game.map_id == "m14_church":
+			if ch == "B":
+				vis = bool(Game.get_flag("sub_kekkon_done")) and not bool(Game.get_flag("sub_opt_church_done"))
+				solid = vis
+			if ch == "@" and nm.contains("ノミ"):
+				vis = Game.is_night
+				solid = vis
+			if ch == "b" and x == 24 and y == 14:
+				vis = Game.get_flag("sub_kekkon_done")
+				solid = vis
+			if ch == "@" and nm.contains("恋人たちの像"):
+				var steps: Array = [31, 33, 35, 38, 40]
+				var si: int = clampi(int(Game.get_flag("sub_kekkon_push", 0)), 0, steps.size() - 1)
+				if Game.get_flag("sub_kekkon_statue"):
+					si = steps.size() - 1
+				obj["x"] = steps[si]
+				sp.position = Vector2(int(steps[si]) * TILE + 8, y * TILE + 8)
 		elif Game.map_id == "m12_windfarm" and ch == "B" and Game.get_flag("sub_opt_windfarm_done"):
 			vis = false
 			solid = false
@@ -679,6 +842,54 @@ func refresh_object_visibility() -> void:
 			vis = false
 			solid = false
 
+		# バベルの塔（m90）と はこにわの 入口
+		if BabelEvents.is_babel(Game.map_id):
+			var bbv: Array = BabelEvents.visibility_for(ch, nm, x, y)
+			if bbv.size() == 2:
+				vis = bool(bbv[0])
+				solid = bool(bbv[1])
+		if Game.map_id == "m00_hakoniwa" and ch == "D" and nm.contains("バベルの塔"):
+			vis = BabelEvents.is_open()
+			solid = false
+		if Game.map_id == "m00_hakoniwa" and nm == "れんが焼きの 窯":
+			vis = BabelEvents.is_open()
+			solid = vis
+
+		# 火葬場（m25）
+		if KasouEvents.is_kasou(Game.map_id):
+			var ksv: Array = KasouEvents.visibility_for(ch, nm)
+			if ksv.size() == 2:
+				vis = bool(ksv[0])
+				solid = bool(ksv[1])
+
+		# ひびわれた殻の台所（m35）
+		if KaraEvents.is_kara(Game.map_id):
+			var krv: Array = KaraEvents.visibility_for(ch, nm)
+			if krv.size() == 2:
+				vis = bool(krv[0])
+				solid = bool(krv[1])
+
+		# 原罪の落ちる川（m24）
+		if GenzaiEvents.is_genzai(Game.map_id):
+			var gzv: Array = GenzaiEvents.visibility_for(ch, nm)
+			if gzv.size() == 2:
+				vis = bool(gzv[0])
+				solid = bool(gzv[1])
+
+		# テムズ川（m23）
+		if ThamesEvents.is_thames(Game.map_id):
+			var thv: Array = ThamesEvents.visibility_for(ch, nm)
+			if thv.size() == 2:
+				vis = bool(thv[0])
+				solid = bool(thv[1])
+
+		# 幕間うぶすな（m40 の舟・m80〜m82）
+		if Game.map_id == "m40_shore" or UbusunaEvents.is_ubusuna_map(Game.map_id):
+			var ubv: Array = UbusunaEvents.visibility_for(Game.map_id, ch, nm, x, y, sp)
+			if ubv.size() == 2:
+				vis = bool(ubv[0])
+				solid = bool(ubv[1])
+
 		# Collected sand grains, babes, chests
 		if ch == "s":
 			if Game.get_flag("sand_%s_%d_%d" % [Game.map_id, x, y]):
@@ -688,6 +899,8 @@ func refresh_object_visibility() -> void:
 			if Game.get_flag(bflag):
 				vis = false
 		if ch == "c":
+			if BabelEvents.is_babel(Game.map_id) and BabelEvents.chest_opened(x, y):
+				sp.texture = _load_tex("res://art/npcs/obj_pot_open.png")
 			if Game.get_flag("chest_%s_%d_%d" % [Game.map_id, x, y]):
 				sp.texture = _load_tex("res://art/npcs/obj_pot_open.png")
 
@@ -724,7 +937,8 @@ func _rebuild_followers() -> void:
 
 
 func _update_player_visual() -> void:
-	var path = "res://art/characters/chr_beni_field_rage.png" if Game.rage >= 50 else "res://art/characters/chr_beni_field.png"
+	var skin: String = Game.hero_skin()
+	var path = "res://art/characters/chr_%s_field_rage.png" % skin if Game.rage >= 50 else "res://art/characters/chr_%s_field.png" % skin
 	var tex: Texture2D = _load_tex(path)
 	player_sprite.texture = tex
 	player_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -799,9 +1013,68 @@ func _run_post_load_events() -> void:
 		await event_manager.run_auto_event("5-1")
 	elif Game.map_id == "m50_hakoniwa_end":
 		await event_manager.run_ending_sequence()
+	elif UbusunaEvents.is_ubusuna_map(Game.map_id):
+		await event_manager.ubu.on_map_loaded()
+
+
+# =========================================================
+# ホラーモード（名前「ミヤ」）
+# 画面の 暗がり・赤・ささやき と、列の いちばん うしろに ときどき つく 黒い かげ
+# =========================================================
+var _horror_shadow: Sprite2D = null
+var _horror_shadow_t: float = 0.0
+var _horror_shadow_next: float = 20.0
+
+func _setup_horror() -> void:
+	var ov = load("res://scripts/ui/horror_overlay.gd").new()
+	ov.layer = 9
+	add_child(ov)
+	_horror_shadow = Sprite2D.new()
+	_horror_shadow.centered = true
+	_horror_shadow.region_enabled = true
+	_horror_shadow.modulate = Color(0, 0, 0, 0)
+	actors_layer.add_child(_horror_shadow)
+	_horror_shadow_next = randf_range(12.0, 25.0)
+
+
+func _horror_process(delta: float) -> void:
+	if _horror_shadow == null or player_sprite == null:
+		return
+	var idx: int = clampi(Game.party.size() * 14 + 10, 0, trail.size() - 1)
+	if trail.is_empty():
+		return
+	if _horror_shadow_t > 0.0:
+		_horror_shadow_t -= delta
+		var sample: Dictionary = trail[idx]
+		var tex: Texture2D = player_sprite.texture
+		_horror_shadow.texture = tex
+		_horror_shadow.region_rect = Rect2(player_sprite.region_rect.position.x, int(sample["dir"]) * player_sprite.region_rect.size.y, player_sprite.region_rect.size.x, player_sprite.region_rect.size.y)
+		_horror_shadow.scale = player_sprite.scale * 1.08
+		_horror_shadow.position = sample["pos"] + Vector2(0, -2.0)
+		var a: float = minf(1.0, _horror_shadow_t) * (0.55 + 0.25 * sin(Time.get_ticks_msec() * 0.03))
+		_horror_shadow.modulate = Color(0.02, 0.0, 0.0, a)
+		if _horror_shadow_t <= 0.0:
+			_horror_shadow.modulate.a = 0.0
+	elif not (Game.in_battle or Game.in_event or Game.in_menu):
+		_horror_shadow_next -= delta
+		if _horror_shadow_next <= 0.0:
+			_horror_shadow_next = randf_range(25.0, 60.0)
+			_horror_shadow_t = randf_range(3.0, 6.0)
 
 
 func _process(delta: float) -> void:
+	if _horror_shadow != null:
+		_horror_process(delta)
+	if _world_crown_msg_pending:
+		_show_world_crown_msg_when_idle()
+	if event_manager != null and event_manager.thames != null and ThamesEvents.is_thames(Game.map_id):
+		event_manager.thames.process(delta)
+	if event_manager != null and event_manager.kasou != null and KasouEvents.is_kasou(Game.map_id):
+		event_manager.kasou.process(delta)
+	if event_manager != null and event_manager.babel != null and BabelEvents.is_babel(Game.map_id):
+		event_manager.babel.process(delta)
+	if event_manager != null and event_manager.genzai != null and GenzaiEvents.is_genzai(Game.map_id):
+		event_manager.genzai.process(delta)
 	if _portal_cooldown > 0.0:
 		_portal_cooldown -= delta
 	if _warp_input_lock > 0.0:
@@ -874,6 +1147,8 @@ func _process(delta: float) -> void:
 	var is_moving_now: bool = false
 	var is_dash_now: bool = false
 	var dir_vec = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if BabelEvents.mirror_now():
+		dir_vec.x = -dir_vec.x  # バベルの塔「鏡文字の階」：左右が 逆
 	if dir_vec.length() > 0.15:
 		dir_vec = dir_vec.normalized()
 		if abs(dir_vec.x) > abs(dir_vec.y):
@@ -958,11 +1233,13 @@ func _is_tile_passable(tx: int, ty: int) -> bool:
 	var ch = map_renderer.get_char_at(tx, ty)
 	if ch in ["#", "~", " ", "g"]:
 		return false
-	if ch == "w" and not tide_is_low:
+	if ch == "w" and not tide_is_low and Game.map_id == "m40_shore":
 		return false
-	if ch == "+" and Game.party_has_status("doubt"):
+	if ch == "+" and Game.map_id == "m31_corridor" and Game.party_has_status("doubt"):
 		return false
 	if ch == "?" and not gaze_active:
+		return false
+	if (ch == "A" or ch == "N") and not UbusunaEvents.tile_passable(ch):
 		return false
 	if push_boxes.has(Vector2i(tx, ty)):
 		return false
@@ -987,6 +1264,13 @@ func _on_bump(tile: Vector2i, push_dir: Vector2i) -> void:
 	# Helpful hint if bumping m30_gate north barrier before talking to Kami (迷子)
 	if Game.map_id == "m30_gate" and tile.y < 10 and not Game.get_flag("ch3_kami_joined"):
 		show_toast("門の すぐ右にいる「迷子」に はなしかけよう")
+	# うぶすな：朝だけ／夜だけの 通り道
+	if Game.map_id == "m80_ubusuna":
+		var bch = map_renderer.get_char_at(tile.x, tile.y)
+		if bch == "A" and Game.is_night:
+			show_toast("あさの 通り道は、よるは 鎧戸が しまっている（とりのすの「うまれの鐘」で 朝に）")
+		elif bch == "N" and not Game.is_night:
+			show_toast("よるの 通り道の 柵は、あさは ねむっている（とりのすの「うまれの鐘」で 夜に）")
 	# Push wooden crate in m20
 	if push_boxes.has(tile) and push_dir != Vector2i.ZERO:
 		var dest = tile + push_dir
@@ -1048,6 +1332,15 @@ func _on_entered_tile(tile: Vector2i) -> void:
 			if hit:
 				event_manager.trigger_tile_event(obj)
 				return
+
+	# テムズ川：橋（わたるべからず）・川（はじめて 入ったとき）
+	if ThamesEvents.is_thames(Game.map_id) and event_manager.thames.on_entered_tile(tile):
+		return
+
+	# 幕間うぶすな：m40 の舟に はじめて 近づいたとき
+	if UbusunaEvents.should_call_boat(tile):
+		event_manager.ubu.call_boat()
+		return
 
 	# 2. Auto-collect sand grains 's', tear babes 'm', and portals
 	for obj in map_objects:
@@ -1156,6 +1449,9 @@ func _update_gimmicks(delta: float) -> void:
 	elif Game.map_id == "m00_hakoniwa" and Game.is_night:
 		darkness_overlay.visible = true
 		darkness_overlay.color = Color(0.04, 0.05, 0.16, 0.36)
+	elif Game.map_id == "m81_tokoyoru" or (Game.map_id == "m80_ubusuna" and Game.is_night):
+		darkness_overlay.visible = true
+		darkness_overlay.color = Color(0.04, 0.05, 0.16, 0.44)
 	else:
 		darkness_overlay.visible = false
 
@@ -1255,9 +1551,23 @@ func start_battle(enemy_ids: Array, is_boss: bool = false, special_mode: String 
 	_active_battle.queue_free()
 	_active_battle = null
 	Game.in_battle = false
-	if outcome.get("result", "") == "defeat" and special_mode != "trial_boss":
+	if outcome.get("result", "") == "defeat" and BabelEvents.is_babel(Game.map_id):
+		# バベルの塔では ゲームオーバーに しない（はこにわへ 落ちて もどる）
+		event_manager.babel.on_defeat()
+		return outcome
+	if outcome.get("result", "") == "defeat" and special_mode != "trial_boss" and special_mode != "lose_ok":
 		get_tree().call_deferred("change_scene_to_file", "res://scenes/ui/gameover.tscn")
 		return outcome
+	if outcome.get("result", "") == "victory" and BabelEvents.is_babel(Game.map_id):
+		event_manager.babel.after_victory()
+	elif outcome.get("result", "") == "victory" and BabelEvents.is_open() and special_mode != "trial_boss":
+		# 塔が ひらいたあとは、塔の 外の 戦いでも ときどき 刻印れんがを ひろう
+		var mx_lv := 1
+		for m in Game.party:
+			mx_lv = maxi(mx_lv, int(m.get("lv", 1)))
+		var bmsg: String = Game.BRICKS.roll_drop(mx_lv, 0.4 if is_boss else 0.05, 1 if is_boss else 0)
+		if bmsg != "":
+			show_toast(bmsg)
 	if outcome.get("result", "") == "final_victory":
 		Game.set_flag("final_done", true)
 		Game.change_to_field("m50_hakoniwa_end", Vector2i(9, 6), "ending")
@@ -1483,7 +1793,10 @@ func show_toast(msg: String) -> void:
 		return
 	toast_label.text = msg
 	toast_panel.visible = true
-	toast_timer = 2.6
+	# 高さは 文に あわせて のばす（前の しらせの 高さを のこさない）
+	toast_panel.offset_bottom = toast_panel.offset_top + 32
+	toast_panel.reset_size()
+	toast_timer = clampf(2.6 + float(msg.length() - 24) * 0.05, 2.6, 4.0)
 
 
 func _show_area_banner(mid: String) -> void:
@@ -1532,19 +1845,16 @@ func _show_area_banner(mid: String) -> void:
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", 12)
 	lbl.add_theme_color_override("font_color", Color(0.97, 0.94, 0.84))
-	lbl.text = "❧  %s  ❦" % nm
+	lbl.text = "◇  %s  ◇" % nm
 	vb_b.add_child(lbl)
 
 	panel.modulate.a = 0.0
 	hud_layer.add_child(panel)
-	var tw = create_tween()
+	var tw = panel.create_tween()
 	tw.tween_property(panel, "modulate:a", 1.0, 0.35)
 	tw.tween_interval(1.65)
 	tw.tween_property(panel, "modulate:a", 0.0, 0.55)
-	tw.tween_callback(func():
-		if is_instance_valid(panel):
-			panel.queue_free()
-	)
+	tw.tween_callback(panel.queue_free)
 
 
 func _update_gimmick_label() -> void:
@@ -1552,7 +1862,7 @@ func _update_gimmick_label() -> void:
 		return
 	var g_parts: Array = []
 	if _near_uncollected:
-		g_parts.append("✦ ちかくに ひかりの気配")
+		g_parts.append("☆ ちかくに ひかりの気配")
 	if Game.win_streak >= 2:
 		g_parts.append("★ %d連勝" % Game.win_streak)
 	if Game.map_id == "m21_hell" and Game.is_carrying_soul_lamp:
@@ -1870,27 +2180,27 @@ func _collect_lucky_spot(sp: Dictionary) -> void:
 	var roll = randi_range(1, 100)
 	if roll <= 10:
 		Game.unspent_sand_grains += 1
-		show_toast("✦ ひかりのすなだまり！ なんと『すなつぶ』を 1つぶ みつけた！")
+		show_toast("☆ ひかりのすなだまり！ なんと『すなつぶ』を 1つぶ みつけた！")
 	elif roll <= 42:
 		var bonus_b = randi_range(20, 45) + Game.chapter * 12
 		Game.birobiro += bonus_b
-		show_toast("✦ ひかりのすなだまり！ %d びろびろを ひろった！" % bonus_b)
+		show_toast("☆ ひかりのすなだまり！ %d びろびろを ひろった！" % bonus_b)
 	elif roll <= 66:
 		var vegs = ["i_kyuuri", "i_tomato", "i_nasu", "i_ninjin", "i_daikon"]
 		var vid: String = vegs[randi() % vegs.size()]
 		var sz_r = randi_range(1, 100)
 		var sz = "small" if sz_r <= 45 else ("medium" if sz_r <= 82 else "large")
 		Game.add_item(vid, 1, sz)
-		show_toast("✦ ひかりのすなだまり！ %s を みつけた！" % Game.get_item_display_name(Game.item_key(vid, sz)))
+		show_toast("☆ ひかりのすなだまり！ %s を みつけた！" % Game.get_item_display_name(Game.item_key(vid, sz)))
 	elif roll <= 84:
 		Game.next_battle_bonus_joy += 2
-		show_toast("✦ ひかりのすなだまり！ つぎの戦闘で よろこびの糸+2 の祝福！")
+		show_toast("☆ ひかりのすなだまり！ つぎの戦闘で よろこびの糸+2 の祝福！")
 	else:
 		for m in Game.party:
 			var st = Game.get_member_stats(m)
 			var heal = maxi(1, int(round(float(st["max_hp"]) * 0.20)))
 			m["hp"] = mini(int(st["max_hp"]), int(m["hp"]) + heal)
-		show_toast("✦ あたたかい砂の風！ みんなのHPが 20% かいふくした！")
+		show_toast("☆ あたたかい砂の風！ みんなのHPが 20% かいふくした！")
 	Game.state_changed.emit()
 
 
@@ -2004,12 +2314,12 @@ func _trigger_gaze_radar() -> void:
 			best_item = it
 	if best_item.is_empty():
 		if int(info["total"]) > 0:
-			show_toast("✦ まなざし：この地の 収集物は すべて 見つかったようだ。")
+			show_toast("☆ まなざし：この地の 収集物は すべて 見つかったようだ。")
 		return
 	var bt: Vector2i = best_item["tile"]
 	var dir_s = _compass_dir_jp(float(bt.x - cur_t.x), float(bt.y - cur_t.y))
 	var steps_n = maxi(1, int(round(best_d)))
-	show_toast("✦ まなざし：%sのほう（約%d歩）に まだ見ぬ『%s』の気配……" % [dir_s, steps_n, str(best_item["label"])])
+	show_toast("☆ まなざし：%sのほう（約%d歩）に まだ見ぬ『%s』の気配……" % [dir_s, steps_n, str(best_item["label"])])
 
 
 func _spawn_guide_butterfly(mid: String, spawn_tile: Vector2i) -> void:
@@ -2108,7 +2418,7 @@ func _update_guide_butterfly(delta: float) -> void:
 				_spawn_glint_spark(bpos + Vector2(randf_range(-5, 5), randf_range(-5, 5)))
 			nd.queue_free()
 			_guide_butterfly.clear()
-			show_toast("✦ みちびきの蝶が どこかを 指し示して 消えた……")
+			show_toast("☆ みちびきの蝶が どこかを 指し示して 消えた……")
 
 
 func toggle_touch_gaze() -> void:
@@ -2138,6 +2448,21 @@ func _get_world_collect_progress() -> Dictionary:
 	if total_all > 0:
 		pct = int(floor(float(got_all) * 100.0 / float(total_all)))
 	return {"got": got_all, "total": total_all, "pct": pct}
+
+
+var _world_crown_msg_pending: bool = false
+var _world_crown_msg_showing: bool = false
+
+
+func _show_world_crown_msg_when_idle() -> void:
+	if not _world_crown_msg_pending or _world_crown_msg_showing or dialogue_box == null:
+		return
+	if Game.in_event or Game.in_battle or dialogue_box._active:
+		return
+	_world_crown_msg_pending = false
+	_world_crown_msg_showing = true
+	await dialogue_box.show_message("スナノヨの記憶", "【★ 全マップ 100% 完全制覇！！】\n一粒の砂のすみずみまで歩いた こまどりへ、信じられないほど豪華な至宝が贈られた！\n\n★ 最強概念『ひとつぶの王冠（世界のすべて）』（HP+999 / 全能力+777 / はやさ+300 / きざし+200 / 必中 / うた+50% / 開幕糸+3,+3 / びろびろ2倍）\n★ すなつぶ +30　★ 50,000 びろびろ　★ 大きな野菜セット各3個　★ 全員完全回復！")
+	_world_crown_msg_showing = false
 
 
 func _check_map_clear_reward() -> void:
@@ -2194,9 +2519,75 @@ func _check_map_clear_reward() -> void:
 			Game.add_item(vid, 3, "large")
 		Game.heal_party_full()
 		AudioManager.play_se("se_levelup")
-		show_toast("👑 全マップ100%制覇！！ 至宝『ひとつぶの王冠（世界のすべて）』＋すなつぶ+30＋50,000びろびろ＋大野菜セット獲得！！")
-		if dialogue_box != null and not Game.in_event and not Game.in_battle:
-			dialogue_box.show_message("スナノヨの記憶", "【👑 全マップ 100% 完全制覇！！】\n一粒の砂のすみずみまで歩いた こまどりへ、信じられないほど豪華な至宝が贈られた！\n\n★ 最強概念『ひとつぶの王冠（世界のすべて）』（HP+999 / 全能力+777 / はやさ+300 / きざし+200 / 必中 / うた+50% / 開幕糸+3,+3 / びろびろ2倍）\n★ すなつぶ +30　★ 50,000 びろびろ　★ 大きな野菜セット各3個　★ 全員完全回復！")
+		show_toast("★ 全マップ100%制覇！！ 至宝『ひとつぶの王冠（世界のすべて）』＋すなつぶ+30＋50,000びろびろ＋大野菜セット獲得！！")
+		# 知らせは いまの 会話が おわってから 出す（会話の とちゅうに かさねると うごけなくなる）
+		_world_crown_msg_pending = true
 
 
 
+
+
+# プレイヤーを 同じ マップの べつの マスへ うつす（テムズ川の 橋で まけたとき など）
+func warp_player_to(tile: Vector2i) -> void:
+	player_pos = Vector2(tile.x * TILE + 8, tile.y * TILE + 8)
+	last_tile = tile
+	Game.player_tile = tile
+	trail.clear()
+	for i in range(60):
+		trail.append({"pos": player_pos, "dir": player_dir})
+	if player_sprite != null:
+		player_sprite.position = player_pos
+	_update_follower_sprites()
+	camera.position = player_pos
+
+
+# 画面の まんなかに 大きな 文字を 出す（Z／タップで とじる）
+func show_big_text(text: String) -> void:
+	var prev_ev: bool = Game.in_event
+	Game.in_event = true
+	Game.release_all_movement_inputs()
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.0)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(dim)
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	lbl.add_theme_font_size_override("font_size", 34)
+	lbl.add_theme_color_override("font_color", Color(0.98, 0.95, 0.92))
+	lbl.add_theme_color_override("font_outline_color", Color(0.25, 0.02, 0.06))
+	lbl.add_theme_constant_override("outline_size", 8)
+	lbl.modulate = Color(1, 1, 1, 0)
+	layer.add_child(lbl)
+	var tw := create_tween()
+	tw.tween_property(dim, "color", Color(0, 0, 0, 0.72), 0.8)
+	tw.parallel().tween_property(lbl, "modulate", Color(1, 1, 1, 1), 1.2)
+	await tw.finished
+	var tapped := [false]
+	dim.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			tapped[0] = true
+		elif ev is InputEventScreenTouch and ev.pressed:
+			tapped[0] = true
+	)
+	var t := 0.0
+	while is_inside_tree():
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if t > 1.0 and (Input.is_action_just_pressed("ok") or tapped[0]):
+			break
+		if t > 8.0:
+			break
+	var tw2 := create_tween()
+	tw2.tween_property(layer.get_child(0), "color", Color(0, 0, 0, 0.0), 0.5)
+	tw2.parallel().tween_property(lbl, "modulate", Color(1, 1, 1, 0), 0.5)
+	await tw2.finished
+	layer.queue_free()
+	Game.in_event = prev_ev

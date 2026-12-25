@@ -15,6 +15,8 @@ var _status_lbl: Label
 var _open_guard: float = 0.25
 var _emitted: bool = false
 var _last_touch_ms: int = 0
+var _last_tap_ms: int = -1000
+var _last_tap_pos: Vector2 = Vector2(-999, -999)
 var _hit_buttons: Array = [] # [{btn: Button, key: String}]
 
 
@@ -70,7 +72,7 @@ func _build_ui() -> void:
 	root.add_child(center)
 
 	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(304, 312)
+	panel.custom_minimum_size = Vector2(330, 300)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb = StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.07, 0.11, 0.96)
@@ -103,7 +105,7 @@ func _build_ui() -> void:
 
 	var b_x = Button.new()
 	b_x.text = "×"
-	b_x.custom_minimum_size = Vector2(28, 24)
+	b_x.custom_minimum_size = Vector2(40, 30)
 	b_x.add_theme_font_size_override("font_size", 12)
 	b_x.add_theme_color_override("font_color", Color(1.0, 0.78, 0.72))
 	_reg_btn(b_x, "CLOSE")
@@ -117,8 +119,8 @@ func _build_ui() -> void:
 
 	var grid = GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(grid)
@@ -127,8 +129,8 @@ func _build_ui() -> void:
 	for k in keys:
 		var b = Button.new()
 		b.text = k
-		b.custom_minimum_size = Vector2(80, 38)
-		b.add_theme_font_size_override("font_size", 14)
+		b.custom_minimum_size = Vector2(92, 46)
+		b.add_theme_font_size_override("font_size", 16)
 		if k == "決定":
 			b.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
 		elif k == "消す":
@@ -137,20 +139,12 @@ func _build_ui() -> void:
 		grid.add_child(b)
 
 	_status_lbl = Label.new()
-	_status_lbl.text = "数字ボタンをタップして 4桁を入力"
+	_status_lbl.text = "数字を 4つ えらんで「決定」（右上の × で とじる）"
 	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_lbl.add_theme_font_size_override("font_size", 10)
 	_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.74, 0.82))
 	vb.add_child(_status_lbl)
 
-	var b_cancel = Button.new()
-	b_cancel.text = "× とじる（もどる）"
-	b_cancel.custom_minimum_size = Vector2(160, 32)
-	b_cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b_cancel.add_theme_font_size_override("font_size", 11)
-	b_cancel.add_theme_color_override("font_color", Color(1.0, 0.84, 0.76))
-	_reg_btn(b_cancel, "CLOSE")
-	vb.add_child(b_cancel)
 
 
 func _refresh_display() -> void:
@@ -199,6 +193,12 @@ func _on_key(kv: String) -> void:
 func _handle_pointer_tap(pos: Vector2) -> void:
 	if _open_guard > 0.0 or _emitted:
 		return
+	# スマホでは 1回の タップが「タッチ」と「まねた マウス」の 2つで とどく。同じ 場所の 2つめは すてる
+	var now: int = Time.get_ticks_msec()
+	if now - _last_tap_ms < 180 and pos.distance_to(_last_tap_pos) < 24.0:
+		return
+	_last_tap_ms = now
+	_last_tap_pos = pos
 	for entry in _hit_buttons:
 		var b: Button = entry["btn"]
 		if b != null and is_instance_valid(b) and b.is_visible_in_tree():
@@ -230,7 +230,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		get_viewport().set_input_as_handled()
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			if (Time.get_ticks_msec() - _last_touch_ms) > 260:
+			# タッチから まねて つくられた マウスは すてる（タッチの ほうで うけとる）
+			if event.device == InputEvent.DEVICE_ID_EMULATION:
+				return
+			if (Time.get_ticks_msec() - _last_touch_ms) > 400:
 				_handle_pointer_tap(event.position)
 		return
 	if _open_guard > 0.0:

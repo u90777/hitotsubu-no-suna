@@ -14,7 +14,7 @@ class_name MainMenu
 
 signal closed
 
-const TABS = ["かたち", "わざ", "たべもの", "概念", "むれ", "クエスト", "よげんのしょ", "ずかん", "きおく", "ことわり", "おわる"]
+const TABS = ["かたち", "わざ", "たべもの", "概念", "むれ", "たのみごと", "よげんのしょ", "ずかん", "きおく", "ことわり", "おわる"]
 const ZUKAN_SUBS = ["ぞうぶつろく", "じゅうにんろく", "わざのしょ", "やおやの帳面", "ほんだな", "ふしぎ図鑑", "やりこみ達成率"]
 
 var tab_idx: int = 0
@@ -332,7 +332,7 @@ func _render_status_tab() -> void:
 	for eid in m.get("equips", []):
 		eq_names.append(str(Data.equipment.get(eid, {}).get("name", eid)))
 	right_label.text = "%s（%s）\nゆうかんさ：%d　いたみ：%s\nいのち：%d / %d\nくちばし：%d　はね：%d\nこころ：%d　つばさ：%d　きざし：%d%s\n概念：%s\nとくせい：%s%s" % [
-		Game.get_member_display_name(cid), str(cdata.get("species", "")),
+		Game.get_member_display_name(cid), "ソフィスト・ディオニュソス" if Game.get_flag("dio_kingdom_done") else str(cdata.get("species", "")),
 		m["lv"], exp_txt,
 		m["hp"], st["max_hp"], st["atk"], st["def"], st["spr"], st["spd"], st["luk"],
 		rage_ln,
@@ -340,6 +340,20 @@ func _render_status_tab() -> void:
 		str(cdata.get("trait", "")),
 		"\n（Z で すなつぶを つかう）" if Game.unspent_sand_grains > 0 else ""
 	]
+	# 刻印れんが（つけている れんが）
+	var BR = load("res://scripts/systems/bricks.gd")
+	var bk: Dictionary = BR.worn_brick(cid)
+	if not bk.is_empty():
+		var al: Array = []
+		for a in bk.get("aff", []):
+			al.append(BR.fmt_affix(bk, a, false))
+		var btxt: String = "\nれんが：%s %s（Lv%d・つよさ %d）\n　%s" % [BR.RARITIES[int(bk["r"])]["stars"], BR.display_name(bk), int(bk["ilvl"]), BR.score(bk), "、".join(al)]
+		var ml: Array = BR.mei_lines(str(bk.get("mei", "")))
+		if not ml.is_empty():
+			btxt += "\n　" + str(ml[0]) + "：" + "／".join(ml.slice(1).map(func(x): return str(x).trim_prefix("・")))
+		right_label.text += btxt
+	elif Game.get_flag("brick_found_total", 0):
+		right_label.text += "\nれんが：なし（れんが焼きの 窯で つけられる）"
 
 
 func _apply_sand_grain(stat_k: String) -> void:
@@ -398,10 +412,15 @@ func _render_items_tab() -> void:
 			var st = Game.get_member_stats(m)
 			var ci = i
 			_add_row("%s（いのち %d/%d）" % [Game.get_member_display_name(m["id"]), m["hp"], st["max_hp"]], i == cursor, func():
-				cursor = ci
+				# タッチ・クリックは 1回目で えらぶだけ。えらんでいる なかま を もう一度 押すと つかう
+				if cursor != ci:
+					cursor = ci
+					AudioManager.play_se("se_cursor")
+					_refresh()
+					return
 				_use_field_item(pending_item_key, ci)
 			)
-		right_label.text = "%s を だれに つかいますか？" % Game.get_item_display_name(pending_item_key)
+		right_label.text = "%s を だれに つかいますか？%s" % [Game.get_item_display_name(pending_item_key), _two_tap_note()]
 		return
 
 	var keys = Game.items.keys()
@@ -415,16 +434,33 @@ func _render_items_tab() -> void:
 		var k: String = keys[i]
 		var ci = i
 		_add_row("%s ×%d" % [Game.get_item_display_name(k), int(Game.items[k])], i == cursor, func():
-			cursor = ci
+			# タッチ・クリックは 1回目で えらぶだけ（説明を 見る）。えらんでいる 行を もう一度 押すと つかう
+			if cursor != ci:
+				cursor = ci
+				AudioManager.play_se("se_cursor")
+				_refresh()
+				return
 			_try_activate_item(k)
 		)
 	var p = Game.parse_item_key(keys[cursor])
-	right_label.text = "%s\n\n%s" % [Game.get_item_display_name(keys[cursor]), Data.get_item_size_desc(p["id"], p["size"])]
+	right_label.text = "%s\n\n%s%s" % [Game.get_item_display_name(keys[cursor]), Data.get_item_size_desc(p["id"], p["size"]), _two_tap_note()]
+
+
+func _two_tap_note() -> String:
+	var tc = get_tree().root.find_child("TouchControls", true, false)
+	var touch_on: bool = DisplayServer.is_touchscreen_available()
+	if tc is CanvasLayer:
+		touch_on = touch_on or (tc as CanvasLayer).visible
+	return "\n\n（もういちど タップで つかう）" if touch_on else ""
 
 
 func _try_activate_item(key: String) -> void:
 	var p = Game.parse_item_key(key)
 	var it: Dictionary = Data.items.get(p["id"], {})
+	if p["id"] == "i_sophist_dionysus":
+		AudioManager.play_se("se_cancel")
+		status_msg.text = "ソフィスト・ディオニュソスは つかえない。ソフィスト・ディオニュソスだから。"
+		return
 	if it.get("kind", "") == "key":
 		AudioManager.play_se("se_cancel")
 		status_msg.text = "これは ここでは つかえない。"
@@ -681,11 +717,21 @@ func _get_sidequest_guide(sid: String) -> String:
 		"sub_shusendo": return "終章『天の岸辺』の南東の端にいる強敵「守銭奴のふくろ」に話しかけて倒そう。"
 		"sub_hibari": return "終章『天の岸辺』で「傷ついたひばり」に話しかけたあと、引き潮の浜に落ちている「ひばりの羽」を3枚集めて渡そう。"
 		"sub_kouhaku": return "とりのすの「べつの ばしょへ とぶ」から『特別会場：紅白歌合戦会場』へ行き、ステージ中央の「司会者ヘーゲル」に話しかけて紅白歌合戦を最後まで見届けよう。"
+		"mk_ubusuna": return "終章『天の岸辺』の 南の 波打ちぎわに、ゆりかごの舟が 流れついている（終章 4-1 のあと）。舟に のって うぶすなの町へ。広場の 書記に 話を きき、あさの ふだ と よるの ふだ を あつめて、北の くじびき堂へ のぼろう。"
+		"sub_torikae": return "うぶすなの町の 東の回廊（朝）で あまいよろこびの子に 話しかけ、はんこの 紙を 夜の 西の路地の ふしあわせの子へ わたし、かわりの 紙を 朝に もってかえろう。"
+		"sub_kazoeru": return "うぶすなの町の 広場で、ゆりかごを かぞえる おばあさんに 朝と 夜の 両方で 話しかけよう。"
+		"sub_kekkon": return "風車の丘の 東、くずれた教会の 祭壇の まどぐちで、べつの ブレイクに 話しかけよう。"
+		"sub_sakasa": return "天文台の てっぺんで、望遠鏡を うしろ向きに のぞいている 天文学者に 話しかけよう。"
 		"sub_opt_windfarm": return "第1章『風車の丘』の南東の奥（64,37）にいる任意ボス「風を紡ぐ巨車輪」に挑み、打ち倒そう。（限定敵「さかまき風車鳥」も出現）"
 		"sub_opt_greenhouse": return "第1章『ガラスの温室』の中央南（38,32）にいる任意ボス「枯れぬ温室の女王」に挑み、打ち倒そう。（限定敵「硝子花のかげろう」も出現）"
 		"sub_opt_belltower": return "第2章『さびた鐘楼』の南東（40,40）にいる任意ボス「舌なき大鐘の守人」に挑み、打ち倒そう。（限定敵「さび鐘のしろがね蛾」も出現）"
 		"sub_opt_observatory": return "第3章『まばたきの天文台』の西回廊（9,29）にいる任意ボス「逆天の星読み師」に挑み、打ち倒そう。（限定敵「十三番目の星くず」も出現）"
 		"sub_opt_lighthouse": return "終章『果ての灯台』の東の岩場（59,26）にいる任意ボス「果ての黒灯守」に挑み、打ち倒そう。（限定敵「塩かぶりの灯火魚」も出現）"
+		"sub_ai": return "第2章『テムズ川』の 南の 部屋に 立つ「慈愛」に 話しかけ、川を 歩いて わたって 北の 岸に あらわれる「制度」を たおそう。（橋は わたるべからず）"
+		"sub_opt_kara": return "第3章『まばたきの天文台』の 西の ひびわれから『ひびわれた殻の台所』へ。年老いた料理番に 話を きき、のぞき穴の ひびを 三つ のぞいたら、湖の まんなか（32,21）の「天球をいためる鍋」を 打ち倒し、料理番の もとへ もどろう。"
+		"sub_opt_kasou": return "第2章『地獄の底』の 東の 煙の 道から『火葬場』へ。炉の 廊下を ぬけ、いちばん 奥の 煙突の 根もと（44,22）に しゃがむ「かなしみ」を 打ち倒そう。"
+		"sub_opt_genzai": return "第2章『地獄の底』の 西の 裂けめから『原罪の落ちる川』へ。滝の そば（33,11）に いる 任意ボス「みゃくうつもの」を しらべて、打ち倒そう。"
+		"sub_opt_church": return "崩れた教会で たのみごと「ブレイク(別人)の最小結婚論」を おえたあと、像が あった まんなか（31,21）に あらわれる 任意ボス「性愛規範性」に 挑み、打ち倒そう。"
 		"sub_opt_sunken_choir": return "終章『沈んだ聖歌隊の島』の西の浅瀬（14,31）にいる任意ボス「沈んだ聖歌隊の長」に挑み、打ち倒そう。（限定敵「水没聖歌のうみうし」も出現）"
 		_: return "各地の住民に話しかけて手がかりを探そう。"
 
@@ -715,10 +761,15 @@ func _render_quests_tab() -> void:
 		{"id": "sub_opt_belltower", "name": "百年遅れの鐘", "chapter": "第2章", "map": "さびた鐘楼", "flag": "sub_opt_belltower_done", "reward": "びろびろ400＋すなつぶ1粒"},
 		{"id": "sub_opt_observatory", "name": "十三番目の星", "chapter": "第3章", "map": "まばたきの天文台", "flag": "sub_opt_observatory_done", "reward": "びろびろ550＋すなつぶ2粒"},
 		{"id": "sub_opt_lighthouse", "name": "消えぬ一時間の火", "chapter": "終章", "map": "果ての灯台", "flag": "sub_opt_lighthouse_done", "reward": "びろびろ700＋すなつぶ2粒"},
+		{"id": "sub_opt_church", "name": "まんなかの しろい しかく", "chapter": "第1章", "map": "崩れた教会", "flag": "sub_opt_church_done", "reward": "びろびろ300＋すなつぶ1粒"},
+		{"id": "sub_opt_kara", "name": "西紅柿炒鶏蛋の 秘密", "chapter": "第3章", "map": "ひびわれた殻の台所", "flag": "sub_opt_kara_done", "reward": "びろびろ500＋すなつぶ1粒＋概念「殻」"},
+		{"id": "sub_opt_kasou", "name": "かなしみ", "chapter": "第2章", "map": "火葬場", "flag": "sub_opt_kasou_done", "reward": "びろびろ400＋すなつぶ1粒＋概念「灰」"},
+		{"id": "sub_opt_genzai", "name": "みゃくうつもの", "chapter": "第2章", "map": "原罪の落ちる川", "flag": "sub_opt_genzai_done", "reward": "びろびろ400＋すなつぶ1粒"},
 		{"id": "sub_opt_sunken_choir", "name": "休符の果ての独唱", "chapter": "終章", "map": "沈んだ聖歌隊の島", "flag": "sub_opt_sunken_choir_done", "reward": "びろびろ850＋すなつぶ2粒"},
 	]
 	for oq in opt_quests:
 		qlist.append(oq)
+	qlist.append({"id": "mk_ubusuna", "name": "幕間 うぶすな", "chapter": "幕間（終章 4-1 のあと）", "map": "うぶすなの町（天の岸辺の ゆりかごの舟から）", "flag": "mk_done", "reward": "概念「あまいよろこび」＋なめくじの うた「たんじょうびの羽音」"})
 	var cleared_cnt = 0
 	for q in qlist:
 		if Game.get_flag(str(q["flag"])):
@@ -740,11 +791,11 @@ func _render_quests_tab() -> void:
 	var cur_done: bool = Game.get_flag(cur_fl)
 	var cur_started: bool = Game.active_subevents.has(cur_fl)
 	var state_txt = "★ クリア済み" if cur_done else ("▶ 進行中（未クリア）" if cur_started else "・ 未クリア")
-	var txt = "【サイドクエスト進捗：%d／%d】\n\n■ %s\n状態：%s\n章：%s　場所：%s\nほうしゅう：%s\n" % [
+	var txt = "【たのみごと：%d／%d】\n\n■ %s\n状態：%s\n章：%s　場所：%s\nほうしゅう：%s\n" % [
 		cleared_cnt, qlist.size(), cur_q["name"], state_txt, cur_q["chapter"], cur_q["map"], cur_q["reward"]
 	]
 	if cur_done:
-		txt += "\nこのサイドクエストは すでに クリア済み です。"
+		txt += "\nこの たのみごと は もう すんでいる。"
 	else:
 		txt += "\n【クリアするために やること】\n%s" % _get_sidequest_guide(str(cur_q["id"]))
 	right_label.text = txt
@@ -759,12 +810,23 @@ const JUKEBOX_TRACKS = [
 	["bgm_ch1_web", "第1章：糸の作業場"],
 	["bgm_m12_windfarm", "第1章：風車の丘"],
 	["bgm_m13_greenhouse", "第1章：ガラスの温室"],
+	["bgm_m14_church", "第1章：崩れた教会"],
 	["bgm_ch2", "第2章：ふるえる鳩舎 1階"],
 	["bgm_m20_dovecote_2f", "第2章：ふるえる鳩舎 2階"],
 	["bgm_ch2_hell", "第2章：地獄の底"],
 	["bgm_m21_hell_under", "第2章：地獄の地下闘鶏場"],
 	["bgm_m21_hell_cockpit", "第2章：地獄の操縦室"],
 	["bgm_m22_belltower", "第2章：さびた鐘楼"],
+	["bgm_m23_thames", "第2章：テムズ川"],
+	["bgm_m24_genzai", "第2章：原罪の落ちる川"],
+	["bgm_boss_myakuutsu", "ボス：みゃくうつもの"],
+	["bgm_m25_kasou", "第2章：火葬場"],
+	["bgm_boss_kanashimi", "ボス：かなしみ"],
+	["bgm_m90_babel", "クリア後：バベルの塔"],
+	["bgm_boss_babel", "ボス：バベルの塔の 番人"],
+	["bgm_m34_neither", "第3章：天国でも地獄でもない場所"],
+	["bgm_m35_kara", "第3章：ひびわれた殻の台所"],
+	["bgm_boss_tenkyu_nabe", "ボス：天球をいためる鍋"],
 	["bgm_ch3", "第3章：天国の門"],
 	["bgm_ch3_corridor", "第3章：またたく回廊"],
 	["bgm_m32_throne", "第3章：玉座の間"],
@@ -773,6 +835,10 @@ const JUKEBOX_TRACKS = [
 	["bgm_m41_lighthouse", "終章：果ての灯台"],
 	["bgm_m42_sunken_choir", "終章：沈んだ聖歌隊の島"],
 	["bgm_ch4_rim", "終章：鳥籠のふち"],
+	["bgm_m80_morning", "幕間：うぶすなの町（朝）"],
+	["bgm_m80_night", "幕間：うぶすなの町（夜）"],
+	["bgm_m81_tokoyoru", "幕間：とこよるの根"],
+	["bgm_m82_kujibiki", "幕間：くじびき堂"],
 	["bgm_ch5_sand", "外伝：砂粒のなかの世界"],
 	["bgm_kouhaku_wittgenstein", "特別：圧縮されたウィトゲンシュタイン"],
 	["bgm_battle", "戦闘（第1章）：あらがい"],
@@ -796,6 +862,12 @@ const JUKEBOX_TRACKS = [
 	["bgm_boss_observatory", "任意ボス：逆天の星読み師"],
 	["bgm_boss_lighthouse", "任意ボス：果ての黒灯守"],
 	["bgm_boss_sunken_choir", "任意ボス：沈んだ聖歌隊の長"],
+	["bgm_boss_nemuraseya", "幕間 中ボス：ねむらせ屋"],
+	["bgm_boss_sanba", "幕間ボス：福引きの産婆"],
+	["bgm_boss_seiai", "任意ボス：性愛規範性"],
+	["bgm_m61_cheese", "戦争と狂気の王国〜チーズ味〜"],
+	["bgm_boss_dionysus", "ソフィスト・ディオニュソス"],
+	["bgm_boss_seido", "たのみごと「愛」：制度"],
 	["bgm_gameover", "ねむりのとき（ゲームオーバー）"],
 ]
 
@@ -853,9 +925,9 @@ func _render_omen_tab() -> void:
 		right_label.text = "\n".join(lines)
 	elif cursor == 2:
 		var comp_s = Game.get_completion_summary()
-		right_label.text = "なみだのみどりご：%d／12\nすなつぶ：%d粒（20粒で実績）\n意味のない看板：%d／38\n概念：%d／%d\nほんだな：%d／%d\nサイドクエスト：%d／%d" % [
+		right_label.text = "なみだのみどりご：%d／12\nすなつぶ：%d粒（20粒で実績）\n意味のない看板：%d／%d\n概念：%d／%d\nほんだな：%d／%d\nたのみごと：%d／%d" % [
 			Game.get_babe_count(), Game.get_sand_total_collected(),
-			Game.get_sign_count(), Game.get_owned_equips().size(), Data.equipment_list.size(),
+			Game.get_sign_count(), Data.nonsense_signs_list.size(), Game.get_owned_equips().size(), Data.equipment_list.size(),
 			Game.get_book_count(), Data.books_list.size(),
 			int(comp_s["subs"]), int(comp_s.get("subs_max", 25))
 		]
@@ -1012,7 +1084,7 @@ func _render_zukan_tab() -> void:
 				{"cat": "oddities", "name": "ふしぎ図鑑（奇物）", "cur": int(comp["oddities"]), "max": int(comp.get("oddities_max", 40))},
 				{"cat": "equips", "name": "概念（装備）", "cur": int(comp["equips"]), "max": int(comp["equips_max"])},
 				{"cat": "signs", "name": "意味のない看板", "cur": sign_cur, "max": sign_max},
-				{"cat": "subs", "name": "サイドクエスト", "cur": int(comp["subs"]), "max": int(comp.get("subs_max", 25))},
+				{"cat": "subs", "name": "たのみごと", "cur": int(comp["subs"]), "max": int(comp.get("subs_max", 25))},
 				{"cat": "trials", "name": "とりのすの試練（真ボス・連戦）", "cur": int(comp["trials"]), "max": int(comp.get("trials_max", 15))},
 			]
 			cursor = clampi(cursor, 0, cat_defs.size() - 1)
@@ -1037,8 +1109,11 @@ func _render_zukan_tab() -> void:
 			if str(sel_cd["cat"]) == "summary":
 				var hm_txt = "ON（敵強化・報酬1.5倍）" if bool(Game.settings.get("hard_mode", false)) else "OFF（ふつう）"
 				var ng_txt = "%d周目" % (Game.ng_plus_cycle + 1)
-				right_label.text = "【スナノヨ やりこみ記録】\n総合達成率：%.1f%%\n周回：%s\nてごわいせかい：%s\n\n■ 90%%達成・残り場所ガイド\n各項目を 9割（90%%）以上 集めると、その項目を選んだときに 残りの未収集アイテムの 正確な場所・座標が すべて表示されます！\n\n■ とりのすの試練\nとりのす から 全14体の真ボスや「四つの手の連戦」に 挑めます。" % [
-					float(comp["pct"]), ng_txt, hm_txt
+				right_label.text = "【スナノヨ やりこみ記録】\n総合達成率：%.1f%%\n周回：%s\nてごわいせかい：%s\nバベルの塔 最高到達：%s\n　ひろった ことば（のべ）：%d　名を きざんだ 階：%d　見た 窓：%d\n　つくった 文：%d種　鏡の こまどりに 勝った：%d回\n刻印れんが：ひろった数 %d　いちばんの つよさ %d　バベル級 %dこ\n\n■ 90%%達成・残り場所ガイド\n各項目を 9割（90%%）以上 集めると、その項目を選んだときに 残りの未収集アイテムの 正確な場所・座標が すべて表示されます！\n\n■ とりのすの試練\nとりのす から 全14体の真ボスや「四つの手の連戦」に 挑めます。" % [
+					float(comp["pct"]), ng_txt, hm_txt, ("%d階（番人 %d体 撃破）" % [int(Game.get_flag("babel_best", 0)), int(Game.get_flag("babel_bosses_beaten", 0))]) if int(Game.get_flag("babel_best", 0)) > 0 else "まだ のぼっていない",
+					int(Game.get_flag("babel_words_total", 0)), (Game.get_flag("babel_names", []) as Array).size(), (Game.get_flag("babel_windows", {}) as Dictionary).size(),
+					(Game.get_flag("babel_sentences_made", {}) as Dictionary).size(), int(Game.get_flag("babel_mirror_won", 0)),
+					int(Game.get_flag("brick_found_total", 0)), int(Game.get_flag("brick_best_score", 0)), int(Game.get_flag("brick_babel_found", 0))
 				]
 			else:
 				var sc_cur: int = int(sel_cd["cur"])
@@ -1214,6 +1289,8 @@ func _render_settings_tab() -> void:
 	var sc_lbl = "ぜんがめん" if sc == 0 else ("960×540" if sc == 1 else ("1280×720(HD)" if sc == 2 else "1920×1080(FHD)"))
 	var hm_lbl = "ON（敵強化・報酬1.5倍）" if bool(Game.settings.get("hard_mode", false)) else "OFF（ふつう）"
 	var ab_lbl = "ON（かんじょう・うたう自動）" if bool(Game.settings.get("auto_battle", false)) else "OFF（手動）"
+	if not Game.is_auto_battle_unlocked():
+		ab_lbl = "？？？（まだ えらべない）"
 	var tm_val = str(Game.settings.get("touch_mode", "auto"))
 	var tm_lbl = "自動（タッチ検知）" if tm_val == "auto" else ("常にON（マウスでも試用可）" if tm_val == "on" else "OFF")
 	var bm_val = str(Game.settings.get("battle_bgm_mode", "battle"))
@@ -1228,7 +1305,7 @@ func _render_settings_tab() -> void:
 		"がめんの おおきさ：%s" % sc_lbl,
 		"てごわい せかい：%s" % hm_lbl,
 		"おまかせ あらがい：%s" % ab_lbl,
-		"ぷにこん操作：%s" % tm_lbl,
+		"じゆうないどう：%s" % tm_lbl,
 		"戦闘時のBGM：%s" % bm_lbl,
 		"戦闘スピード：%s" % bs_lbl,
 		"じどうダッシュ：%s" % ad_lbl,
@@ -1251,6 +1328,9 @@ func _render_settings_tab() -> void:
 				AudioManager.play_se("se_ok")
 				_refresh()
 			elif ci == 5:
+				if not Game.is_auto_battle_unlocked():
+					AudioManager.play_se("se_cancel")
+					return
 				Game.settings["auto_battle"] = not bool(Game.settings.get("auto_battle", false))
 				SaveManager.save_settings()
 				AudioManager.play_se("se_ok")
@@ -1291,7 +1371,7 @@ func _render_settings_tab() -> void:
 	if sub_mode == "rebind":
 		right_label.text = "あたらしい キーを おして ください……\n（Enter と Esc は いつでも つかえます）"
 	else:
-		right_label.text = "←→ で あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、Shiftを押さなくても（Androidでも）常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘、「てごわい せかい」ONで敵強化＆報酬1.5倍。"
+		right_label.text = "←→ で あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、Shiftを押さなくても（Androidでも）常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘（ひらきかたは ひみつ）、「てごわい せかい」ONで敵強化＆報酬1.5倍。"
 
 
 func _start_rebind(row_i: int) -> void:
@@ -1460,7 +1540,8 @@ func _handle_left_right(d: int) -> void:
 			4:
 				Game.settings["hard_mode"] = not bool(Game.settings.get("hard_mode", false))
 			5:
-				Game.settings["auto_battle"] = not bool(Game.settings.get("auto_battle", false))
+				if Game.is_auto_battle_unlocked():
+					Game.settings["auto_battle"] = not bool(Game.settings.get("auto_battle", false))
 			6:
 				var tm_order = ["auto", "on", "off"]
 				var t_idx = tm_order.find(str(Game.settings.get("touch_mode", "auto")))

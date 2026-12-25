@@ -1251,8 +1251,8 @@
     },
     {
       "id": "omen_105",
-      "en": "An empty chair dressed all in red / Sings louder than the speeches said.",
-      "ja": "真っ赤な空席のゼロ人の歌は／どんな雄弁な演説よりも大きく響く",
+      "en": "Ein Gespenst geht um in Europa – das Gespenst des Kommunismus.",
+      "ja": "ひとつの幽霊がヨーロッパを徘徊している――共産主義という幽霊が。（マルクス／エンゲルス『共産党宣言』一八四八年、冒頭）",
       "map": "m70_kouhaku",
       "example_place": "特別会場：紅白歌合戦会場",
       "pos": [
@@ -1263,8 +1263,8 @@
     },
     {
       "id": "omen_106",
-      "en": "He who climbs the ladder high / Must cast it down to touch the sky.",
-      "ja": "論理の梯子を登りきった者は／空に触れるためにそれを投げ捨てねばならない",
+      "en": "Er muß sozusagen die Leiter wegwerfen, nachdem er auf ihr hinaufgestiegen ist.",
+      "ja": "いわば、梯子をのぼりきったあとで、それを投げすてねばならない。（ウィトゲンシュタイン『論理哲学論考』六・五四）",
       "map": "m70_kouhaku",
       "example_place": "特別会場：紅白歌合戦会場",
       "pos": [
@@ -1275,8 +1275,8 @@
     },
     {
       "id": "omen_107",
-      "en": "A spectre wandering the hall / Unlocks the chains of one and all.",
-      "ja": "会場を徘徊するひとつの幽霊は／客席のすべての鎖を静かに外す",
+      "en": "Die Eule der Minerva beginnt erst mit der einbrechenden Dämmerung ihren Flug.",
+      "ja": "ミネルヴァのふくろうは、たそがれがやってきてはじめて飛びたつ。（ヘーゲル『法の哲学』序文、一八二〇年）",
       "map": "m70_kouhaku",
       "example_place": "特別会場：紅白歌合戦会場",
       "pos": [
@@ -1287,8 +1287,8 @@
     },
     {
       "id": "omen_108",
-      "en": "Whereof the gilded throat must cease / There blooms the silent white-team peace.",
-      "ja": "語りえぬものの前で喉が閉じるとき／白組の静かな沈黙に花が咲く",
+      "en": "Wovon man nicht sprechen kann, darüber muß man schweigen.",
+      "ja": "語りえぬものについては、沈黙しなければならない。（ウィトゲンシュタイン『論理哲学論考』七）",
       "map": "m70_kouhaku",
       "example_place": "特別会場：紅白歌合戦会場",
       "pos": [
@@ -1296,6 +1296,150 @@
         15
       ],
       "slot": "詩句4"
+    },
+    {
+      "id": "omen_109",
+      "en": "I wander thro' each charter'd street, / Near where the charter'd Thames does flow.",
+      "ja": "特許状に かこわれた 通りを ひとつずつ さまよう／特許状に かこわれた テムズの ながれの そばを",
+      "map": "m23_thames",
+      "example_place": "第2章：テムズ川",
+      "pos": [
+        26,
+        2
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_110",
+      "en": "In every voice: in every ban, / The mind-forg'd manacles I hear",
+      "ja": "あらゆる 声に、あらゆる 禁令に／こころが きたえた 手かせの 音を 聞く",
+      "map": "m23_thames",
+      "example_place": "第2章：テムズ川",
+      "pos": [
+        52,
+        30
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_111",
+      "en": "Blasts the new-born Infants tear / And blights with plagues the Marriage hearse",
+      "ja": "生まれたばかりの 子の 涙を 吹きちらし／結婚の霊柩車を 疫病で 枯らす",
+      "map": "m23_thames",
+      "example_place": "第2章：テムズ川",
+      "pos": [
+        22,
+        41
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_112",
+      "en": "And it grew both day and night, / Till it bore an apple bright.",
+      "ja": "木は 昼も 夜も 育ちつづけ／やがて かがやく りんごを 実らせた",
+      "map": "m24_genzai",
+      "example_place": "第2章：原罪の落ちる川",
+      "pos": [
+        14,
+        22
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_113",
+      "en": "In the morning glad I see / My foe outstretched beneath the tree.",
+      "ja": "朝、わたしは よろこんで 見る／敵が 木の下に 横たわって いるのを",
+      "map": "m24_genzai",
+      "example_place": "第2章：原罪の落ちる川",
+      "pos": [
+        44,
+        37
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_114",
+      "en": "Without Contraries is no progression.",
+      "ja": "相反する ものが なければ、すすむ ことは ない",
+      "map": "m34_neither",
+      "example_place": "第3章：天国でも地獄でもない場所",
+      "pos": [
+        3,
+        25
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_115",
+      "en": "The road of excess leads to the palace of wisdom.",
+      "ja": "過剰の 道は、知恵の 宮殿へと 通じる",
+      "map": "m34_neither",
+      "example_place": "第3章：天国でも地獄でもない場所",
+      "pos": [
+        39,
+        14
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_116",
+      "en": "Opposition is true Friendship.",
+      "ja": "対立こそが、まことの 友情で ある",
+      "map": "m34_neither",
+      "example_place": "第3章：天国でも地獄でもない場所",
+      "pos": [
+        53,
+        17
+      ],
+      "slot": "詩句3"
+    },
+    {
+      "id": "omen_117",
+      "en": "What is now proved was once only imagin'd.",
+      "ja": "いま 証されている ことは、かつて 想像されただけの ものだった",
+      "map": "m35_kara",
+      "example_place": "第3章：ひびわれた殻の台所",
+      "pos": [
+        36,
+        8
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_118",
+      "en": "The bird a nest, the spider a web, man friendship.",
+      "ja": "鳥には 巣を、蜘蛛には 網を、人には 友情を",
+      "map": "m35_kara",
+      "example_place": "第3章：ひびわれた殻の台所",
+      "pos": [
+        30,
+        37
+      ],
+      "slot": "詩句2"
+    },
+    {
+      "id": "omen_119",
+      "en": "So your chimneys I sweep & in soot I sleep.",
+      "ja": "だから ぼくは きみの 煙突を 掃除して、すすの なかで 眠る",
+      "map": "m25_kasou",
+      "example_place": "第2章：火葬場",
+      "pos": [
+        22,
+        6
+      ],
+      "slot": "詩句1"
+    },
+    {
+      "id": "omen_120",
+      "en": "And he open'd the coffins & set them all free.",
+      "ja": "天使は 棺を ひらき、みんなを 自由に した",
+      "map": "m25_kasou",
+      "example_place": "第2章：火葬場",
+      "pos": [
+        2,
+        30
+      ],
+      "slot": "詩句2"
     }
   ]
 }

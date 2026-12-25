@@ -28,6 +28,10 @@ var _body_label: Label
 var _next_arrow: Label
 var _choice_panel: PanelContainer
 var _choice_vbox: VBoxContainer
+var _choice_scroll: ScrollContainer
+const CHOICE_MAX_H: float = 236.0  # 360 −12（上の よゆう）−112（会話の 窓）
+const CHOICE_MAX_W: float = 360.0
+const CHOICE_MIN_W: float = 216.0
 var _choice_buttons: Array[Button] = []
 
 var _face_cache: Dictionary = {}
@@ -107,12 +111,20 @@ func _build_ui() -> void:
 	_choice_panel.offset_right = -24
 	_choice_panel.offset_top = -200
 	_choice_panel.offset_bottom = -112
+	# はばや たかさが たりないときは 左と 上へ のびる（画面の 下や 右に はみ出さない）
+	_choice_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_choice_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_choice_panel.visible = false
 	add_child(_choice_panel)
 
+	_choice_scroll = ScrollContainer.new()
+	_choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choice_panel.add_child(_choice_scroll)
+
 	_choice_vbox = VBoxContainer.new()
+	_choice_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choice_vbox.add_theme_constant_override("separation", 4)
-	_choice_panel.add_child(_choice_vbox)
+	_choice_scroll.add_child(_choice_vbox)
 
 
 var _arrow_t: float = 0.0
@@ -138,7 +150,7 @@ func _get_choice_sel_style() -> StyleBoxFlat:
 func _get_face_for_speaker(speaker: String) -> Texture2D:
 	var key = ""
 	if speaker == Game.hero_name or speaker == "ベニ":
-		key = "face_beni"
+		key = "face_" + Game.hero_skin()
 	elif speaker == "プロレ" or speaker == "顔のない男":
 		key = "face_rou"
 	elif speaker == "なめくじ":
@@ -238,6 +250,38 @@ func _refresh_choices() -> void:
 			btn.remove_theme_stylebox_override("normal")
 			btn.remove_theme_color_override("font_color")
 			btn.modulate = Color(0.84, 0.84, 0.90)
+	if _choice_index >= 0 and _choice_index < _choice_buttons.size():
+		_ensure_choice_visible.call_deferred(_choice_buttons[_choice_index])
+
+
+func _ensure_choice_visible(btn: Control) -> void:
+	if _choice_scroll != null and is_instance_valid(btn) and btn.is_inside_tree():
+		_choice_scroll.ensure_control_visible(btn)
+
+
+## えらびものの 窓の 大きさを 中身に あわせ、画面（640×360）の 内側に おさめる
+func _layout_choice_panel(labels: Array) -> void:
+	var n: int = labels.size()
+	var font: Font = ThemeDB.fallback_font
+	var fsize: int = 16
+	if _choice_buttons.size() > 0:
+		font = _choice_buttons[0].get_theme_font("font")
+		fsize = _choice_buttons[0].get_theme_font_size("font_size")
+	var w: float = CHOICE_MIN_W
+	for l in labels:
+		if font != null:
+			w = maxf(w, font.get_string_size("▶ " + str(l), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + 40.0)
+	w = minf(w, CHOICE_MAX_W)
+	var content_h: float = float(n) * 26.0 + float(maxi(0, n - 1)) * 4.0 + 14.0
+	var h: float = minf(content_h, CHOICE_MAX_H)
+	_choice_scroll.custom_minimum_size = Vector2(w - 14.0, h - 14.0)
+	for b in _choice_buttons:
+		(b as Button).custom_minimum_size = Vector2(w - 30.0, 26)
+	_choice_panel.offset_right = -24
+	_choice_panel.offset_bottom = -112
+	_choice_panel.offset_left = -24 - w
+	_choice_panel.offset_top = -112 - h
+	_choice_panel.reset_size()
 
 
 func show_message(speaker: String, text: String, portrait_path: String = "") -> void:
@@ -249,6 +293,8 @@ func show_narration(text: String) -> void:
 
 
 func ask_choice(prompt_speaker: String, prompt_text: String, options: Array) -> int:
+	while _active and is_inside_tree():
+		await get_tree().process_frame
 	var prev_in_event = Game.in_event
 	Game.in_event = true
 	visible = true
@@ -300,6 +346,8 @@ func _run_choice(labels: Array) -> int:
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.custom_minimum_size = Vector2(180, 26)
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		var captured = i
 		btn.pressed.connect(func():
 			if _in_choice:
@@ -312,6 +360,8 @@ func _run_choice(labels: Array) -> int:
 		)
 		_choice_vbox.add_child(btn)
 		_choice_buttons.append(btn)
+	_layout_choice_panel(labels)
+	_choice_scroll.scroll_vertical = 0
 	_choice_panel.visible = true
 	_refresh_choices()
 	await get_tree().process_frame
@@ -323,6 +373,9 @@ func _run_choice(labels: Array) -> int:
 
 
 func play_lines(lines: Array) -> void:
+	# ほかの 会話が まだ 出ているときは、おわるまで まつ（かさなると Game.in_event が もどらず うごけなくなる）
+	while _active and is_inside_tree():
+		await get_tree().process_frame
 	var prev_in_event = Game.in_event
 	Game.in_event = true
 	visible = true
@@ -386,15 +439,70 @@ func _display_single(entry: Dictionary) -> void:
 	_narration_label.visible = false
 	_panel.visible = true
 	_next_arrow.visible = false
-	_set_box_content(spk, ("（" + txt + "）") if is_stage else txt, is_stage, cport)
-	_full_text = _body_label.text
+	_set_box_content(spk, "", is_stage, cport)
 	_body_label.visible_characters = 0
-	_shown_chars = 0.0
-	_typing = true
 	await get_tree().process_frame
-	_waiting_input = true
-	while _waiting_input and is_inside_tree():
+	# 窓に おさまらない 長い 文は、文の 切れめで ページに わけて 順に 出す
+	var pages: Array = _paginate(txt, is_stage)
+	for page in pages:
+		var body: String = ("（" + str(page) + "）") if is_stage else str(page)
+		_body_label.text = body
+		_full_text = body
+		_body_label.visible_characters = 0
+		_shown_chars = 0.0
+		_next_arrow.visible = false
+		_typing = true
 		await get_tree().process_frame
+		_waiting_input = true
+		while _waiting_input and is_inside_tree():
+			await get_tree().process_frame
+		if not is_inside_tree():
+			return
+
+
+const MAX_BODY_LINES := 4
+
+
+func _measure_lines(body: String, is_stage: bool) -> int:
+	var t: String = ("（" + body + "）") if is_stage else body
+	var font: Font = _body_label.get_theme_font("font")
+	var fs: int = _body_label.get_theme_font_size("font_size")
+	var n: int = 0
+	for part in t.split("\n"):
+		var para := TextParagraph.new()
+		para.add_string(part if part != "" else " ", font, fs)
+		para.width = _body_label.size.x
+		para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		n += maxi(1, para.get_line_count())
+	return n
+
+
+func _paginate(txt: String, is_stage: bool) -> Array:
+	if _body_label.size.x < 40.0 or _measure_lines(txt, is_stage) <= MAX_BODY_LINES:
+		return [txt]
+	# 文の 切れめ（改行・句点など）で こまかく わける
+	var units: Array = []
+	var cur := ""
+	for i in txt.length():
+		var ch: String = txt[i]
+		cur += ch
+		if ch == "\n" or ch == "。" or ch == "！" or ch == "？" or ch == "」" or ch == "』":
+			units.append(cur)
+			cur = ""
+	if cur != "":
+		units.append(cur)
+	var pages: Array = []
+	var page := ""
+	for u in units:
+		var cand: String = page + str(u)
+		if page != "" and _measure_lines(cand.strip_edges(false, true), is_stage) > MAX_BODY_LINES:
+			pages.append(page.strip_edges(false, true))
+			page = str(u).lstrip(" \n")
+		else:
+			page = cand
+	if page.strip_edges() != "":
+		pages.append(page.strip_edges(false, true))
+	return pages if not pages.is_empty() else [txt]
 
 
 func play_section(section_id: String, start_idx: int = 0, end_idx: int = -1) -> void:

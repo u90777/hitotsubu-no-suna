@@ -152,7 +152,46 @@ func _confirm_start() -> void:
 	if chosen == "":
 		chosen = "ベニ"
 	Game.new_game(chosen)
+	Game.apply_name_secrets(chosen)
+	if Game.is_horror():
+		await _horror_intro()
 	Game.change_to_field("m00_hakoniwa", Vector2i(9, 6), "0-1")
+
+
+# ホラーモードの はじまり：画面が 暗転し、赤い 文字が にじむ
+func _horror_intro() -> void:
+	AudioManager.stop_bgm()
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	add_child(cl)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 1)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(bg)
+	var lb := Label.new()
+	lb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lb.add_theme_font_size_override("font_size", 20)
+	lb.add_theme_color_override("font_color", Color(0.8, 0.05, 0.05))
+	cl.add_child(lb)
+	var lines := ["……ミヤ。", "やっと きてくれた。", "ずっと、まってたよ。"]
+	for ln in lines:
+		lb.text = ln
+		lb.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(lb, "modulate:a", 1.0, 0.5)
+		await get_tree().create_timer(1.4).timeout
+		# 文字が ふるえて きえる
+		for k in 6:
+			lb.position = Vector2(randf_range(-3, 3), randf_range(-2, 2))
+			lb.modulate.a = 1.0 if k % 2 == 0 else 0.3
+			await get_tree().create_timer(0.05).timeout
+		lb.position = Vector2.ZERO
+		lb.modulate.a = 0.0
+		await get_tree().create_timer(0.35).timeout
+	AudioManager.play_se_varied("se_cancel", 0.0, 0.8)
+	await get_tree().create_timer(0.6).timeout
 
 
 func _input(event: InputEvent) -> void:

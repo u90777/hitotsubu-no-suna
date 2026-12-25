@@ -68,7 +68,8 @@
     "m10_meadow",
     "m20_dovecote",
     "m30_gate",
-    "m40_shore"
+    "m40_shore",
+    "m80_ubusuna"
   ],
   "currency_name": "びろびろ",
   "foreign_by_chapter": {
@@ -120,5 +121,8 @@
   "hebinameji_line": {
     "when": "蛇舐めをはじめて見たあと、どこかのやおやで一度だけ",
     "line": "……いとこが、おせわに なって います"
-  }
+  },
+  "ubusuna_extra": [
+    "i_mk_ubuyu"
+  ]
 }

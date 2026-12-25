@@ -57,8 +57,34 @@ func _apply_patched_theme() -> void:
 
 
 func _enter_tree() -> void:
+	# アプリ本体（zip・APK）のほうが 前に ダウンロードした 更新より 新しいときは、
+	# 古い 更新データを 消してから 起動する（古い データが 新しい 中身を 上書きしないように）
+	_discard_stale_cache()
 	# Mount any previously downloaded code_patch.pck BEFORE scenes load
 	_mount_code_patch()
+
+
+func _discard_stale_cache() -> void:
+	var bundled_ver: String = str(_load_manifest_dict(BUNDLED_MANIFEST).get("version", ""))
+	var cached: Dictionary = _load_manifest_dict(CACHE_MANIFEST)
+	var cached_ver: String = str(cached.get("version", ""))
+	var has_pck: bool = FileAccess.file_exists(CODE_PATCH_DEST)
+	if cached.is_empty() and not has_pck:
+		return
+	if cached_ver != "" and bundled_ver != "" and cached_ver >= bundled_ver:
+		return
+	# 前に ダウンロードした ファイルだけを 消す（自分で 入れた BGM などは 残す）
+	var c_files: Variant = cached.get("files", {})
+	if c_files is Dictionary:
+		for rel in c_files.keys():
+			var dest: String = _dest_for_rel(str(rel))
+			if dest != "" and FileAccess.file_exists(dest):
+				DirAccess.remove_absolute(dest)
+	if has_pck:
+		DirAccess.remove_absolute(CODE_PATCH_DEST)
+	if FileAccess.file_exists(CACHE_MANIFEST):
+		DirAccess.remove_absolute(CACHE_MANIFEST)
+	print("UpdateManager: 古い更新データ（%s）を消しました。本体（%s）で起動します。" % [cached_ver, bundled_ver])
 
 
 func _ready() -> void:

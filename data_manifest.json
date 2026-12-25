@@ -1,98 +1,102 @@
 {
-  "version": "20261219-173921",
-  "updated_at": "2026-12-19T17:39:21Z",
+  "version": "20261225-140749",
+  "updated_at": "2026-12-25T14:07:49Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "384491f30270b4fda428b78697a0a9a68b0c8939939068b1164e0bfb860d81a9",
-      "size": 620928
+      "sha256": "d9a29154db0962818145f71342e841c79e8616723b1cc6780de02c2340b27c80",
+      "size": 973616
     },
     "data/battle_constants.json": {
       "sha256": "4b3e83eebe517904f70ddc73aba7f35c5472883281b554358827c21677edab89",
       "size": 2211
     },
     "data/books.json": {
-      "sha256": "c8b26cd32b414ac67889d211af6e70dc999c216f1d132b837a0568761fd3654b",
-      "size": 146650
+      "sha256": "610ad6f20d89fc3cfbca80d52c6b1f041f88fbd9ccbcfb8706e0c8721dc2177f",
+      "size": 185875
     },
     "data/characters.json": {
       "sha256": "a50c4c1bb4c4b7168d81025bc9ea92463d87a8071aaa9426a903cb967c488e37",
       "size": 3335
     },
     "data/dialogue.json": {
-      "sha256": "14341cfbd9ecbadfa19b75987f59eda94765311adfc6dda385b440b379499f7c",
-      "size": 189551
+      "sha256": "ee36b0d2a90353b542f3f34f0cb079414eee069f8be9ebf14f463598b3206a39",
+      "size": 217472
     },
     "data/elements.json": {
       "sha256": "882d448f524eed7799d0ff689193033cc6be61d7899c40f6042e4f6a87255789",
       "size": 1819
     },
     "data/encounters.json": {
-      "sha256": "24af9342e0e7adc50bfeaf7c7dff1f8b206c9d8e107a07dc705e59addbe0bdad",
-      "size": 9393
+      "sha256": "5ef707f7a335315905ab4225f5a4367dd9a21a8923301a06c779bef44646bb7a",
+      "size": 14218
     },
     "data/enemies.json": {
-      "sha256": "4e0c2ef881227b528b40e6323ae4933f948f0ca8a00bfe63e7525de2642f49a3",
-      "size": 56992
+      "sha256": "0b57992567a0fa40b81b9466f618b1bf8fd94d87dea301002e33657a9eecdc9c",
+      "size": 87266
     },
     "data/enemy_skill_rules.json": {
       "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",
       "size": 312
     },
     "data/equipment.json": {
-      "sha256": "31e4ba9d0933f825bc28e28f37d1026490c40a5a90a3762fe576fbca7ab125ce",
-      "size": 20153
+      "sha256": "b7dcd3c7b000887831cb8f280c6f220350b22677d9efbbbce4fa88f719c59dc4",
+      "size": 26822
     },
     "data/growth.json": {
       "sha256": "70b575b60a71da96eace5984935f27194d4fed0b35e6012d8d6e5730c3a7ab3a",
       "size": 8951
     },
     "data/items.json": {
-      "sha256": "ac5b62b01cb298007115cdc5b8a69f517494a15192e98d1b907e7fb50513e4d7",
-      "size": 21569
+      "sha256": "00f5e8db7a89ffb7675b692004f00963842fbbd79a664dc4e6aa3e3b3b784424",
+      "size": 24405
     },
     "data/kanjou.json": {
       "sha256": "75ea4c950f8f1f2445f9b10f3f7c3b35a12c900c0261d68643a6112fea4a5b1e",
       "size": 22551
     },
     "data/maps.json": {
-      "sha256": "c48f4263e49c5f69397cb32666a5367d103cca460db86e4fc529d2a24c4332cc",
-      "size": 151098
+      "sha256": "231d87ff42a13e6f61f1f4e8062f1ee66d4fa673e3db4b571854c4318d8cf0d6",
+      "size": 217269
     },
     "data/nonsense_signs.json": {
-      "sha256": "cc45dd936feceb7d0a5454c54118c171fbf74c47a14bab017ff5909c83f4dfd3",
-      "size": 10020
+      "sha256": "e47872a1d59948af2d0d36c18284ce5cf3c63709efee3e66450b053a57ed1307",
+      "size": 11008
     },
     "data/oddities.json": {
-      "sha256": "00264215c579316e96bae1639f5fcd64544e8c7259e44fa857670870f1299b9e",
-      "size": 128381
+      "sha256": "91325dd1fdb50b66c0f34a1734c67d19fd20ddafb27d96e83a5c43f8f80a731c",
+      "size": 141458
     },
     "data/poem_lines.json": {
-      "sha256": "c4aeacd5ded407612546de4ce0735f60e6f421451ee3ebd593e32102933620f3",
-      "size": 40449
+      "sha256": "275169dcee146d044866d30328593bf92611f7398d5a93bc51d9daeba44b4fa7",
+      "size": 45008
     },
     "data/shop.json": {
-      "sha256": "5f5e0de54ac797bef8fd171a010fa7a42ead965bfc73fd61e7053bb380df4e17",
-      "size": 2843
+      "sha256": "07aae314d27852ca8911e1220ac2f985c86f0ad08f5e5bd457aec83605114ce5",
+      "size": 2906
     },
     "data/skill_rules.json": {
       "sha256": "b54ad1396626dbaed461c669714dca9a51b669d977a75c17db30368d1deef7b3",
       "size": 3284
     },
     "data/statuses.json": {
-      "sha256": "d7e96c1e76de141066581bd587f585f27b44de53beafcfa326ed892814a71f2f",
-      "size": 1721
+      "sha256": "cb5014b3b24f34164765cd1869302760b7de99c5f4ea48a2bf853d603b21647b",
+      "size": 1969
     },
     "data/subevents.json": {
-      "sha256": "4391f7263df43e22dbde5b4e7a9d1053a624f1c0749d0ac8b6f0ca11636204a2",
-      "size": 9846
+      "sha256": "ace61592f25a614b40d76971546aca04b44f64d09d5c7ec883523c24ccab944e",
+      "size": 12794
     },
     "data/treadmills.json": {
       "sha256": "4d6834d889fabd36a6c689856f996837f42ccb63ef9c8f65171862ed6730884f",
       "size": 785
     },
     "data/uta.json": {
-      "sha256": "ab6eda5ffe1abc9aafb02f66a90549522f75f07018f4306432d4e61f9efb8667",
-      "size": 32336
+      "sha256": "94d7251c1e018ceab39089c8fdb75d36c0dd339ae10e1565366c4c157fce5135",
+      "size": 33019
+    },
+    "art/backgrounds/bg_battle_babel.png": {
+      "sha256": "e0c4c560b5e9a7953035937cae4d1c8ac56a6bfb1aa16c97c76c3ad11ca26252",
+      "size": 11727
     },
     "art/backgrounds/bg_battle_ch1.png": {
       "sha256": "0e4b59a3c2d62d51895631a4576634a152fecbe2c78509be69cd01605ff122cf",
@@ -114,9 +118,33 @@
       "sha256": "2d46d33d0caaae2fd5aa3987a633dfe1ea1d13075ec8978bfdae7a29b0ba8f13",
       "size": 181866
     },
+    "art/backgrounds/bg_battle_genzai.png": {
+      "sha256": "6ede7cd2b7bb775b0e5841d67c934ea46c39b0eb7cdff2756354213d6342a470",
+      "size": 10446
+    },
+    "art/backgrounds/bg_battle_kara.png": {
+      "sha256": "ad634befe84a57beb9e63b6314dedd9c75298fdb5d752424fa0753587ca22208",
+      "size": 17345
+    },
+    "art/backgrounds/bg_battle_kasou.png": {
+      "sha256": "b23bfade576a360b170da980fe653b9842be9a40fb737ca27b4f64c978084a8a",
+      "size": 16065
+    },
     "art/backgrounds/bg_battle_kouhaku.png": {
       "sha256": "b11d5342820fc1414c1498088f2b1b83576687a286f596b114dde38c708c9cef",
       "size": 114636
+    },
+    "art/backgrounds/bg_battle_neither.png": {
+      "sha256": "4924c7a322f8d5cf704376d3c4e928a592f8d548f3845a99354d22873e8de1af",
+      "size": 25017
+    },
+    "art/backgrounds/bg_battle_thames.png": {
+      "sha256": "a0a0e007d07fd301c4a79afcd976037e97c0ea694c0c0380cdaa61e77b9c250a",
+      "size": 10383
+    },
+    "art/backgrounds/bg_battle_ubusuna.png": {
+      "sha256": "62f63091eeb8d7d886073a6bf4190e94358fa893a28477222a93949bd252609b",
+      "size": 48349
     },
     "art/backgrounds/bg_title_beni_hourglass.jpg": {
       "sha256": "83e8fdd9dcc9c1e209681884220332df97ac77186d9aa91c577ab635cd47a8ff",
@@ -166,6 +194,22 @@
       "sha256": "afcc98990ca07b4474188b3563c92ade028037b971fd74514cd42cda3b978eb3",
       "size": 1868
     },
+    "art/characters/chr_meerkat_field.png": {
+      "sha256": "c4aa36470ed48d5d69831ff8a3536b7ceda19f1b8208fb6d56b8d635cc985434",
+      "size": 43894
+    },
+    "art/characters/chr_meerkat_field_rage.png": {
+      "sha256": "8f44fd9a14398a865d23852fa9af49ea93a11bcc63659109c2699a3696239b38",
+      "size": 50157
+    },
+    "art/characters/chr_rabbit_field.png": {
+      "sha256": "fc9ec13161bbea03ca83e1f9dd6cb04aa4fb3cb3d9db1d2d8f6bba2f9413c57b",
+      "size": 37797
+    },
+    "art/characters/chr_rabbit_field_rage.png": {
+      "sha256": "d8b2d134d8f6229d2998863d10c7e307fec1887e48823a27e302b1774d420a03",
+      "size": 48259
+    },
     "art/characters/chr_rou_field.png": {
       "sha256": "b178ccc3d1e7f36d6a90e41773f6fceacf51cc464de413dcafb3766bc0e438b9",
       "size": 3096
@@ -182,6 +226,14 @@
       "sha256": "3c8f1b1281bbd52f971cdf2238ad4a263e68fce063df2ef4b2d38f37a61be9df",
       "size": 9443
     },
+    "art/characters/face_meerkat.png": {
+      "sha256": "9b95ad08dd757b92aea376cd092bcaac3783c1ac19a3f6351cb9a1a6ef97a157",
+      "size": 62508
+    },
+    "art/characters/face_rabbit.png": {
+      "sha256": "6737be81c0c88e9378c3c6ed14570004eae9727c69887f217ec5e43db0b872c0",
+      "size": 27111
+    },
     "art/characters/face_rou.png": {
       "sha256": "b41d6aba332d476f31b18170812987ea6f42ce5b66a2e5095c44191a01f28af6",
       "size": 7595
@@ -190,13 +242,37 @@
       "sha256": "376c6d49b48b8fb688bd50d33a17241bea5ee8dcfafc450ba36b38b3cbe0fb72",
       "size": 14860
     },
+    "art/enemies/ene_b_babel_balal.png": {
+      "sha256": "e6b8d99924b7945cd9c698208d21c5702b4b03f7902507218c293375a206c169",
+      "size": 56708
+    },
+    "art/enemies/ene_b_babel_koe.png": {
+      "sha256": "c5f1e09b4d7c7cd962b6425ee655c5a4ae548c202d0ea31649bec24d7baddecf",
+      "size": 43021
+    },
+    "art/enemies/ene_b_babel_nimrod.png": {
+      "sha256": "b1dc1610f316b4c95c383f4fc5f6009eec59f26e6a7ef5138dba98365a763e83",
+      "size": 44975
+    },
+    "art/enemies/ene_b_babel_ziggurat.png": {
+      "sha256": "575f6c7a1b03daf1b479cfc6158abdbebfbc4c7532bcd036991a8d3a761f92b7",
+      "size": 47847
+    },
     "art/enemies/ene_b_belltower.png": {
       "sha256": "109210bca70c8170d8909557ad5b0332432abfb587c54587e82eb1e9dcf609a7",
       "size": 9933
     },
+    "art/enemies/ene_b_dionysus.png": {
+      "sha256": "fbe55ad251129e31111f242072cd96f66d22e1bfeacfbc8b37c23e3d0e6e8421",
+      "size": 56580
+    },
     "art/enemies/ene_b_greenhouse.png": {
       "sha256": "8d520802b91214b82294abe5cc74f868c4f3e769e1a56c0612439b4af703780c",
       "size": 12701
+    },
+    "art/enemies/ene_b_kanashimi.png": {
+      "sha256": "99dd9e8e378538e58d8192cc3be4c57d687e6c77846f1cb320b30b2a471dc4d2",
+      "size": 55033
     },
     "art/enemies/ene_b_kantokukan.png": {
       "sha256": "6d0303ce2b408ca7b3497b3fabb138c3266b731e8086a4f81dc7e1ec34200f0a",
@@ -214,9 +290,29 @@
       "sha256": "abea1321c309a72a56d1b758776792363735148469a3ddb3301341391c296f99",
       "size": 10094
     },
+    "art/enemies/ene_b_mk_nemuraseya.png": {
+      "sha256": "6d86a0f3479e5e76e64987c4ce0ce59f6deff20306f284f75dbb03d9ec9f9530",
+      "size": 85549
+    },
+    "art/enemies/ene_b_mk_sanba.png": {
+      "sha256": "24f9266b1eee0ae3f6f7795d199e0c759720beebb33b8320a547f690f5168262",
+      "size": 55673
+    },
+    "art/enemies/ene_b_myakuutsu.png": {
+      "sha256": "529680b1ba5780c1ed6c4745d995dd2f1ab5d95eb060ac2c9ce4db03ef82deef",
+      "size": 86146
+    },
     "art/enemies/ene_b_observatory.png": {
       "sha256": "f68383e85639d2b9b71b356151347599cbbe0d4d5331217a918d60c1d2be04bb",
       "size": 13138
+    },
+    "art/enemies/ene_b_seiai.png": {
+      "sha256": "2cdbae4aaa63d80f9adbd62a95c2c0f1dae4493ec7c0e027f1c7131da52347b2",
+      "size": 854
+    },
+    "art/enemies/ene_b_seido.png": {
+      "sha256": "d04dfebfeefe4b00ff69635f5badf0fcbef88d7fa63d53c214643fc60cfec089",
+      "size": 65704
     },
     "art/enemies/ene_b_shusendo.png": {
       "sha256": "79c4ac84f5134c2880b8bb19dfcf44d38a23cf4e75752bacdaf53e1ffcd58a81",
@@ -229,6 +325,10 @@
     "art/enemies/ene_b_tenbin.png": {
       "sha256": "598f146e44847c0c92ad9190e8463cb53232a37db24c1e6deca030627b46e42a",
       "size": 18696
+    },
+    "art/enemies/ene_b_tenkyu_nabe.png": {
+      "sha256": "49a4002f92e18cdeed64d3682c35f18ab243bb5049e9b9ecef2fdef2c291ee4d",
+      "size": 52380
     },
     "art/enemies/ene_b_utagau.png": {
       "sha256": "cae5fd94049d59dc263b877470074d659339770326d05d522e630f397bd143a6",
@@ -245,6 +345,30 @@
     "art/enemies/ene_e_astrolabe_jelly.png": {
       "sha256": "b0d54dd57e7d8071884ba5fd6d9f5a373a6f3a39577bdee39b59aaf0cf9362bc",
       "size": 9533
+    },
+    "art/enemies/ene_e_babel_hashigo.png": {
+      "sha256": "6ace1dc2c6980db41724cb5673b9a93370fa04508e1bfe1b9c802d55911f8ba4",
+      "size": 15834
+    },
+    "art/enemies/ene_e_babel_ougon.png": {
+      "sha256": "421e8ddb7a3e1ba6ca94ed13ec214c38021e29e4e2ec9ca86d215041850ea750",
+      "size": 1063
+    },
+    "art/enemies/ene_e_babel_renga.png": {
+      "sha256": "9cb3df6605d6253ac3c60d21407e7a50c3ede10a53c8016c9fd64bcef75ccf8a",
+      "size": 17119
+    },
+    "art/enemies/ene_e_babel_sekkou.png": {
+      "sha256": "9592b0a83111422d752ae93d1239b21943bdf722b383aae0b748f57323f17796",
+      "size": 18650
+    },
+    "art/enemies/ene_e_babel_shita.png": {
+      "sha256": "e0f1108d3abcdcbf6d4474f465b9794d678d398528f0d33044a44c2374a55f5a",
+      "size": 10283
+    },
+    "art/enemies/ene_e_babel_tar.png": {
+      "sha256": "5b03406407bf65209a1bca731861148d85e68a6695b9558cd5240876a0cb86f9",
+      "size": 17831
     },
     "art/enemies/ene_e_bell_moth.png": {
       "sha256": "74d8e07fde0f0027941182d54534cde90f646d78a0524b8fc512024a16124c39",
@@ -298,6 +422,10 @@
       "sha256": "8a52350f26ca886a1777c5728bfe9d03321390f640c132b7ab10c8927ff0bc23",
       "size": 41705
     },
+    "art/enemies/ene_e_ganen_hei.png": {
+      "sha256": "252f13f3bf49912786cf4e960adfe8227af50027f662b18c981ff669bb36bc22",
+      "size": 24134
+    },
     "art/enemies/ene_e_garasutori.png": {
       "sha256": "76aa37dd694484cca121b309b3b88cc2cbf37c2f80a3ddf8fe1569ab978d556d",
       "size": 8896
@@ -342,9 +470,25 @@
       "sha256": "58190941f911c9b3d3beaab6bef45977699084b9dcd00c14fcdfe29bc5ff1aa8",
       "size": 41276
     },
+    "art/enemies/ene_e_kara_hashi.png": {
+      "sha256": "61ce0aefa21b79e0d30dfc910fe9151d138205d2865bb7be0bc78c42e631309a",
+      "size": 17017
+    },
+    "art/enemies/ene_e_karaga.png": {
+      "sha256": "d47132fb8a65a409a5b8543abc3a482f3d8de9b89626e2bb8f10bc61c97b6b08",
+      "size": 28217
+    },
+    "art/enemies/ene_e_kemuri_hitogata.png": {
+      "sha256": "fea99e52b4a6870706d0d66a4d47894d021b83661883ea77b72cd5afd41c5dd9",
+      "size": 21225
+    },
     "art/enemies/ene_e_keyhole_wasp.png": {
       "sha256": "f9af93bbbceaf9cf18e107b705155d48e9de48062d4da20c9a6f8b3dcc457392",
       "size": 7652
+    },
+    "art/enemies/ene_e_kotsutsubo.png": {
+      "sha256": "0db2ec38991ad7e9fece0d7a9e47d18f566f9b2674280b77533c1cddf81ae1d2",
+      "size": 18927
     },
     "art/enemies/ene_e_koumori.png": {
       "sha256": "06badd59e592247984fd7742f2aa602ce649d320bc743917a980f5e43e5c2b87",
@@ -357,6 +501,34 @@
     "art/enemies/ene_e_mitsubachi.png": {
       "sha256": "c39e924cc68dc2ccfe5d53ca828587e508ec7b07afa0f6effc8241ac033242b4",
       "size": 30952
+    },
+    "art/enemies/ene_e_mk_hankogani.png": {
+      "sha256": "4385a85e412122fa295e3fe3b6e6c32567fb5529df0a3f05a3e0bde5f6488772",
+      "size": 25745
+    },
+    "art/enemies/ene_e_mk_heso_denwa.png": {
+      "sha256": "ba067942a1c37fdce454e5f54577cff2692d9da5d9d961c3c4dfd934ce6d0d83",
+      "size": 17768
+    },
+    "art/enemies/ene_e_mk_hone_kounotori.png": {
+      "sha256": "a6f276dbc8d64f719c05144d1e5188307beb0722eec8b99dbe36bb7303268bf3",
+      "size": 18200
+    },
+    "art/enemies/ene_e_mk_mezamashi.png": {
+      "sha256": "9598a50c4089b91498b3042cf76627b8dd1cdb83e8c7ecc32f6e311ae0a41477",
+      "size": 26697
+    },
+    "art/enemies/ene_e_mk_shirotama.png": {
+      "sha256": "f0ff9c3776060d7c265993abf78e822902829b83a5ec78cd1873dd548c272a9a",
+      "size": 28782
+    },
+    "art/enemies/ene_e_mk_ubugi.png": {
+      "sha256": "8b6fcbcccc2a1b99621a01d9a94122dc621e67a5f4402c74e5b7b69752c5cee6",
+      "size": 23938
+    },
+    "art/enemies/ene_e_mofuku_karasu.png": {
+      "sha256": "347af70df230d9ad19c22bc050c12c1fa268efe03a06b3a4db18838878b8643e",
+      "size": 18518
     },
     "art/enemies/ene_e_monogatarikui.png": {
       "sha256": "3744ab8f6e69a8eae57e6b641661239051c416e402d37a62acee67888c563432",
@@ -377,6 +549,10 @@
     "art/enemies/ene_e_pendulum_owl.png": {
       "sha256": "951ba0d6e238cb8ea4438d143e022954f96acf82650139a147c1453895e32f95",
       "size": 8658
+    },
+    "art/enemies/ene_e_reikyusha.png": {
+      "sha256": "fef745a042ae79397c7490059554f07b7400032575885bbb5e04801ace4e74c9",
+      "size": 27055
     },
     "art/enemies/ene_e_rim_bar.png": {
       "sha256": "48c37590bf8757fe80b5d9089588399996e982293a7676342ce6ce7947a4524a",
@@ -410,6 +586,10 @@
       "sha256": "b7d2b72e698916b7854ada7fcd53cafe5e883f88ab231f5da92e39119252931c",
       "size": 6405
     },
+    "art/enemies/ene_e_satou_hei.png": {
+      "sha256": "f194fa3af6bbc468c1c117871dafe593d2ee2fb83ace84fb70912d53f456d37a",
+      "size": 27417
+    },
     "art/enemies/ene_e_spindle_spider.png": {
       "sha256": "0293a0da332dc0e36a9128b6586e95142bcec4672010b612d495fb4f15f66a2c",
       "size": 7759
@@ -430,6 +610,10 @@
       "sha256": "bba69aad1cbffc4c6fa324197a91570c244e6ede3c767a5f6e48d1058ecdffa9",
       "size": 7971
     },
+    "art/enemies/ene_e_tomato_an.png": {
+      "sha256": "f2d7acfe5c9ba01f704250b711afe3ae7c6a16fabd971d280936555b1d1b43b7",
+      "size": 26192
+    },
     "art/enemies/ene_e_tremble_egg.png": {
       "sha256": "0ec09fcda38414a3f29880c867587c922efcc1ccf233bc7d7456fe54178b98da",
       "size": 5835
@@ -441,6 +625,10 @@
     "art/enemies/ene_e_wanpaku.png": {
       "sha256": "90ff7daba758a6c3dc1bb4b39203a4934d8f486c6cb2e3a6585ab4a230468ddc",
       "size": 28377
+    },
+    "art/enemies/ene_e_wataru.png": {
+      "sha256": "820f3551f6d9c425f936d65bd3beb39feba4a9e800a97a3597a46f41399baf9b",
+      "size": 30469
     },
     "art/enemies/ene_e_wax_tulip.png": {
       "sha256": "f7f158b98308c16a808c0632517b82b486df6a3dc21e03614abae8a566580ec0",
@@ -702,6 +890,14 @@
       "sha256": "34ff504849f18ebcf852eb9ca1fe299493dcfc264de725509a66ff70602687b1",
       "size": 203
     },
+    "art/npcs/npc_abacus_granny.png": {
+      "sha256": "bd0f8c4068b16f10b0be3b3051e717a3e6ba173e39632b81bd4737bf9c73faf1",
+      "size": 636
+    },
+    "art/npcs/npc_ant_line.png": {
+      "sha256": "61635bd8b9902c9e5fc566eb5a266103a56a6d4c7871c8a7deea0753b970e776",
+      "size": 208
+    },
     "art/npcs/npc_ant_surveyor.png": {
       "sha256": "994da0b8e62baf233c5a7bfe65b09504dff3217f9d6a65b8424495d655497ed2",
       "size": 148
@@ -714,17 +910,77 @@
       "sha256": "7a9abfa9a28752e06c68ce68cf10de5a5d22752a3540808d17f2e2ce26ac4f85",
       "size": 201
     },
+    "art/npcs/npc_babel_carver.png": {
+      "sha256": "aeab5b9e9bbfaa568a778ed0a81c9517f390acd72e6187e5fea0d5b04c3dc1b1",
+      "size": 658
+    },
+    "art/npcs/npc_babel_changer.png": {
+      "sha256": "b2fd4eb64dc466277244dc56d39d11f3371627d2f5e7bde4b5de8fd3975da702",
+      "size": 767
+    },
+    "art/npcs/npc_babel_descender.png": {
+      "sha256": "3bdb3b6c01fa45d33f5be3698168f57a0bdcd875bce5a3279a8005a7da8504da",
+      "size": 602
+    },
+    "art/npcs/npc_babel_gambler.png": {
+      "sha256": "b5950c2945d2bb5ac66c110aa5fb4af7daf9b958e3f3f1e43a87c510f1b74ea5",
+      "size": 846
+    },
+    "art/npcs/npc_babel_ghost.png": {
+      "sha256": "56c84bbdc5b907a2767f4acb4f0aff840769c6909a0a6cb866fe0437722fd424",
+      "size": 577
+    },
+    "art/npcs/npc_babel_mason.png": {
+      "sha256": "7d19b68df4fe25197060f5c6b050b0d9792066a68d714a3195d3cfaf983c2935",
+      "size": 684
+    },
+    "art/npcs/npc_babel_mirror_robin.png": {
+      "sha256": "0ab24944485a2743be9ebbcea8c7caad04bb74093f940fd2ada09afda288e5c2",
+      "size": 3488
+    },
+    "art/npcs/npc_babel_namer.png": {
+      "sha256": "dc526eb147c2baab9567e1ccd51951ba88ec3c70a64d1529ab81b555656dbd2f",
+      "size": 604
+    },
+    "art/npcs/npc_babel_postman.png": {
+      "sha256": "1e7d2b5bcc755afcf11428fc7caaf4a2fb749edbc9d1b9d38ec990c752ee2d81",
+      "size": 669
+    },
+    "art/npcs/npc_back_astronomer.png": {
+      "sha256": "bee8ebbc8a775a0b5b5c8a1f02c50dd2cd9f00b453ebd1f4ae051bac096db857",
+      "size": 554
+    },
     "art/npcs/npc_baker.png": {
       "sha256": "3884e790f60b9985ad2e18e6a32e51ff785fe76d1a359ad3dce5cf5d7928e18b",
       "size": 725
+    },
+    "art/npcs/npc_bar_bird.png": {
+      "sha256": "699d655f92abad5c2222a10dbb64824eca7a6709b6244892cf49041b726aaa9b",
+      "size": 335
+    },
+    "art/npcs/npc_bath_keeper.png": {
+      "sha256": "4d8757b8a8524674df76ce19aa868a9f2bab2b6770c58681dbc917d4765a8975",
+      "size": 548
     },
     "art/npcs/npc_beggar.png": {
       "sha256": "9ffeaea08eb1323bb58c9bf318286b4b39d832939f49ab5c34f57f55a865c205",
       "size": 622
     },
+    "art/npcs/npc_bell_bird.png": {
+      "sha256": "7d62a559c67d936faa61ddfe2a1d3babb8d1328c4c6f65036726de6dfbb5f027",
+      "size": 309
+    },
     "art/npcs/npc_bird.png": {
       "sha256": "3c4a1efc5b4b2cb7f6676a16c49dd0048a254fb1b15342b74e858339cf9c8563",
       "size": 179
+    },
+    "art/npcs/npc_blake2.png": {
+      "sha256": "3ad63b3b5a9c3dc97477d374d4f8a654c9988c3b3e6dffad53d163087ea61425",
+      "size": 549
+    },
+    "art/npcs/npc_blind_astronomer.png": {
+      "sha256": "1083db3961ada5144ac5559cb275acd15195ca0e2de996153eac8cba12ca9866",
+      "size": 575
     },
     "art/npcs/npc_brain.png": {
       "sha256": "8de1257c9fac0f1b73905b1325539818efb4eebff385b28f7e5fb021b72ac28f",
@@ -750,6 +1006,26 @@
       "sha256": "27da52c2b90467e571f81f38c6a5b416228c70c74fd78bcd57383309f1a7760f",
       "size": 950
     },
+    "art/npcs/npc_chuuka_concept.png": {
+      "sha256": "b839feee483262e1d12246cc26729125e164fa618d2fc48ff726170d8dd89d56",
+      "size": 635
+    },
+    "art/npcs/npc_cigarette_butt.png": {
+      "sha256": "9e65341ae22f6aadf7a4f38860a6dbe57fcda3a1496a8a3a7dfe0e3fd85db060",
+      "size": 321
+    },
+    "art/npcs/npc_clap_ghost.png": {
+      "sha256": "45f6f6dcf3c8d0cf6befcaf9a7ad345e09e48d679f6444856e20ab4a9bd7ed33",
+      "size": 420
+    },
+    "art/npcs/npc_clod.png": {
+      "sha256": "b584b60d2f882a292589e2081bc1aebe866c942814e97b3c40ebf23962750f73",
+      "size": 209
+    },
+    "art/npcs/npc_cradle_boat.png": {
+      "sha256": "626be19feffa904c901b0bc2a3f91f9ebdd3a20a26d6fbd3eacdfeb329c469ee",
+      "size": 404
+    },
     "art/npcs/npc_crownmaker.png": {
       "sha256": "71b3af5d285a2c16363a7b3bbb39eb293b6e00d3240b4cdd933dfa46ebede9f3",
       "size": 627
@@ -774,17 +1050,65 @@
       "sha256": "9561ef18c41173a6c6bef153bad1d36daefe76a1c08de5881806ba757deeded3",
       "size": 160
     },
+    "art/npcs/npc_dove_ears.png": {
+      "sha256": "bbc86e47a163d24595997a7fd6cbee68af97df7c2d77e2ca394dca6a19633f4e",
+      "size": 299
+    },
+    "art/npcs/npc_dove_number.png": {
+      "sha256": "64260dbc2f843e9d3f38c371c1559f9b9841d24ec5ef5769ed511af53368765a",
+      "size": 302
+    },
+    "art/npcs/npc_dove_pendulum.png": {
+      "sha256": "a2cff1e6980f8478f1076f34a35c95effc20f3e84164c1db89d0ec54dffb393d",
+      "size": 325
+    },
     "art/npcs/npc_eagle_surveyor.png": {
       "sha256": "7318467c708177405b534a9d2a411c4eae304819f32ab17b9ff2409c49241d81",
       "size": 178
+    },
+    "art/npcs/npc_endless_night_child.png": {
+      "sha256": "741aee25a315ce3064b65432f6891eb25e8129914df7a347bc3abb45a49218fe",
+      "size": 463
+    },
+    "art/npcs/npc_fading_constellation.png": {
+      "sha256": "8f688e4c5f4c640975051cd3d0ee22411318d20098ccc30d717c2fbc42c0349d",
+      "size": 219
+    },
+    "art/npcs/npc_feather_collector.png": {
+      "sha256": "67720891cd9a45c287df05d37cddc0b9c8503b0381511022f159aa8c4d15af74",
+      "size": 665
+    },
+    "art/npcs/npc_ferry_ghost.png": {
+      "sha256": "132b48b2c6118a32cf4ca864ce3cc98c5eff7c0fb7129a5be185988a1f6024b0",
+      "size": 286
+    },
+    "art/npcs/npc_ferryman.png": {
+      "sha256": "66f728aa4f73cbbfd0e9213102131687d6668ccc5a3483ab0733c32404772951",
+      "size": 551
+    },
+    "art/npcs/npc_flea_ghost.png": {
+      "sha256": "f6b5a6b4a9ffe996c530d6ac0c8e98e17b60cc0c55eec7774fe18e63f963ff82",
+      "size": 246
     },
     "art/npcs/npc_flowers_face.png": {
       "sha256": "2b3620a7b23dee98ecc88ab18139219c3922a01ea47559fb8c7dc66ab3552ffe",
       "size": 215
     },
+    "art/npcs/npc_forgiven_man.png": {
+      "sha256": "863911dba2ec7a9315da4f61f42a103692a53a82aa771df8bb58a11d3b150a67",
+      "size": 550
+    },
     "art/npcs/npc_frog_phone.png": {
       "sha256": "775e332129df7b886a0a631257818e0617625513716448496ff9ead32afe980a",
       "size": 506
+    },
+    "art/npcs/npc_gardener.png": {
+      "sha256": "21fbdb3fb6bde5537446cb25bc90168dfdac46bb86e9361268cf6cb7207a5bf6",
+      "size": 687
+    },
+    "art/npcs/npc_gearsmith.png": {
+      "sha256": "34c52c6f4cec742ffe14bc103fdf7edc6c57839ccaa2c63f342606d167c65c2c",
+      "size": 690
     },
     "art/npcs/npc_generic.png": {
       "sha256": "ce5f54ff6ae128334069428d04603de1b5019be26f5396c3831c7ca9c48b6022",
@@ -794,9 +1118,25 @@
       "sha256": "3504bef53d0cfa9c214defb5a3159c91a88ca2b7428618afe57953cdfbaa1cf9",
       "size": 459
     },
+    "art/npcs/npc_gorilla_apollon.png": {
+      "sha256": "87a11f21f02f3f20d1535d96387cc04ed19f8b786c00199e4cc610c6a005a264",
+      "size": 651
+    },
+    "art/npcs/npc_gull.png": {
+      "sha256": "965b59be0af9e7d79f41592857c675406fa1742b578e9e35c5f801b571f95ebf",
+      "size": 307
+    },
+    "art/npcs/npc_halfhalo_oni.png": {
+      "sha256": "5546e6a0986030e1bbebc4e141a4e3e4a6cdbdc3361d0c01ca71d840c5613e20",
+      "size": 660
+    },
     "art/npcs/npc_hare.png": {
       "sha256": "28cc4235b531066ffb9ebf62c40644f5b7824a01d9cc4b79d8dedda5ba2634cb",
       "size": 189
+    },
+    "art/npcs/npc_hearse.png": {
+      "sha256": "1e21f22079de6cc35ad432a4eadd07818a88c1f14ab5a1aa818e509196b30cd2",
+      "size": 408
     },
     "art/npcs/npc_hegel.png": {
       "sha256": "50848d93ce3442df963c0b7955e97a4d74c370a192d71fb0249a4ac610ef1687",
@@ -810,29 +1150,113 @@
       "sha256": "96c66f270adbc6d75264af607333f6986f15b9f4a5e75929bdf3d6436c61f539",
       "size": 187
     },
+    "art/npcs/npc_hourglass_keeper.png": {
+      "sha256": "fb0dd6d471b968fbdaf626a025f53fbe7eef07614a8ad244580f19600f35d107",
+      "size": 631
+    },
+    "art/npcs/npc_jiai.png": {
+      "sha256": "c4ac341241ede96a326e9274aee4ed3cf831de58c76237f450b047c9ab313ff8",
+      "size": 451
+    },
+    "art/npcs/npc_judge_waited.png": {
+      "sha256": "e19b602bfa82ed0adc655e3987d8d4068b2667e941c7d0ac3c9b3b7a33e423f5",
+      "size": 527
+    },
     "art/npcs/npc_kant.png": {
       "sha256": "ca0edb484b2060c434c815298dc006531de3cad42e335bc97b4cbb089f3a1755",
       "size": 514
+    },
+    "art/npcs/npc_kasou_flower_child.png": {
+      "sha256": "f9e6cdc06d5bd12c7ac93a2cdca7a7f9ab022cc3b9c17f64ab90d0043cead837",
+      "size": 567
+    },
+    "art/npcs/npc_kasou_furnace_keeper.png": {
+      "sha256": "862d452843e91884d05686763c9417d4e641d1e14dce9ebe8f8c49466b633044",
+      "size": 622
+    },
+    "art/npcs/npc_kasou_kotsuage.png": {
+      "sha256": "4462fa179fff680e368e11e923f87c9729679118d8ed1e1a973500a2d5445f61",
+      "size": 570
+    },
+    "art/npcs/npc_kasou_moshu.png": {
+      "sha256": "025dee2c3c099cf10f98121d52e713f082bf5069b8987fa6280aa93230082982",
+      "size": 528
+    },
+    "art/npcs/npc_kasou_portrait_old.png": {
+      "sha256": "fe1764c6dfeddd51b6d15889f1c774547c9bf1dcb3cc275c6ad0df8c795a74a5",
+      "size": 507
+    },
+    "art/npcs/npc_kasou_reception.png": {
+      "sha256": "02e9c5a4db7c17a70c0b9ea2f7851863a98aa543e460518704c3655be3b869d4",
+      "size": 533
+    },
+    "art/npcs/npc_kasou_smoke_woman.png": {
+      "sha256": "bc3626e694cb8ff732a478cf54114354334f7dd6149714a5316c3ffc3975d246",
+      "size": 554
+    },
+    "art/npcs/npc_keeper_shadow.png": {
+      "sha256": "94ce104d2b2fdbb0f8937aac33cd8d61156e0a40dd5fe48384dcdacb67a9496b",
+      "size": 520
     },
     "art/npcs/npc_knife.png": {
       "sha256": "3e76f9ea0c1a8cf0bcb0085466a30d857fb5988035a7a77d5808aca427839a5b",
       "size": 152
     },
+    "art/npcs/npc_kurumi.png": {
+      "sha256": "f7d99d7ff8d8f7603bae3cb0bc89fcb3be02f814330ae8a8f495fe7a38cdac2a",
+      "size": 280
+    },
     "art/npcs/npc_lamb.png": {
       "sha256": "9e0c2f935684dbdb0ab4c31632d8f0021d46b503169a3d590dc47b9e160fd8e5",
       "size": 138
+    },
+    "art/npcs/npc_lamb_knife.png": {
+      "sha256": "0c813428aeeac11f62c1aed6d4ce99c95a43bddf13a4550ff0e66e6effee8b8c",
+      "size": 237
     },
     "art/npcs/npc_lark.png": {
       "sha256": "87f53e72043efaa9d3ea3d89be2c18101503585a8bd08baeb489331ee5be32f9",
       "size": 184
     },
+    "art/npcs/npc_lens_polisher.png": {
+      "sha256": "a0cbe80b84dc0a4d9f7b8d6ec6a9a1bfd3ecae2c41f856a33d953b1ff95e7d65",
+      "size": 637
+    },
+    "art/npcs/npc_letter_seller.png": {
+      "sha256": "b9d5594c7f733646bdd384ae2185fa109d87cabb7631efee5d8b6df45ecbba6b",
+      "size": 649
+    },
+    "art/npcs/npc_lint_picker.png": {
+      "sha256": "10b1bbc16054a532138df3847617d82a5238c0c2e89407c325ec6efcb623453d",
+      "size": 651
+    },
     "art/npcs/npc_manju_vendor.png": {
       "sha256": "2d3128062ae1d35d0b5aac7b8a3b0ccb4fa4db87d2475c2b8851bcc087719666",
       "size": 543
     },
+    "art/npcs/npc_maybe_cloud.png": {
+      "sha256": "b02a74bce7c2c623b74a7083fd20e95368f6bd5e2c09f41313abc25a834be1f2",
+      "size": 321
+    },
+    "art/npcs/npc_medium_flame.png": {
+      "sha256": "61aff514334e7cc329cd28370797cd9a8917c7432bd329654fdc65c5c2040d52",
+      "size": 301
+    },
+    "art/npcs/npc_mill_elder.png": {
+      "sha256": "f474d5eedd07fa383f1168f778f84c1bde836c65747c3326dd553c1a6d40af90",
+      "size": 673
+    },
     "art/npcs/npc_mirror_child.png": {
       "sha256": "c5a55d152993909bd1b7ff9c8da8ebb1416bc64d6648e2237bf0cc3cf55fb6fb",
       "size": 538
+    },
+    "art/npcs/npc_misery_child.png": {
+      "sha256": "fba1c01a872e523fb37070b51c57d7da84d0ad123716496f0b2c5a2ea0f78c9d",
+      "size": 535
+    },
+    "art/npcs/npc_mister.png": {
+      "sha256": "9572612014b7e4453dbc44abfa594ec3fc37c7b623dc44beaa42fe34510cb5c2",
+      "size": 582
     },
     "art/npcs/npc_mocker.png": {
       "sha256": "aca6e25cdd4c4c85ec088aaea5ce1dd5e58ba833453b222cb0102d2ead1660af",
@@ -841,6 +1265,22 @@
     "art/npcs/npc_moon.png": {
       "sha256": "4510cd6f64cfc2e1d30a6fe2d274ad5ba1dbeb0c710cb243df44f7d0823a0a4a",
       "size": 191
+    },
+    "art/npcs/npc_neither_dog.png": {
+      "sha256": "d7a68f5f9a53768db705610e145aacc1e85d6db17a6f6c750f9f8535dcf27df2",
+      "size": 399
+    },
+    "art/npcs/npc_night_midwife.png": {
+      "sha256": "bc07116982c2fc6f3b1e55744fd7020b00d769c944581adfd123c4ea02c18cfd",
+      "size": 635
+    },
+    "art/npcs/npc_old_cook.png": {
+      "sha256": "83e6d5ee783f21c1c796bc3e75e66e2f154a8e4092ff7ab885ca8842c0748eec",
+      "size": 642
+    },
+    "art/npcs/npc_organist.png": {
+      "sha256": "dde4e6c27ab8f4a8ea6ba23eea739dea802d240621e89a8d6110b9a0d14fdcbf",
+      "size": 544
     },
     "art/npcs/npc_owl.png": {
       "sha256": "fe0cba3def3aa664700876b4daacb0f04ab6394d478429113c1d89326a2a72e5",
@@ -858,6 +1298,18 @@
       "sha256": "b2cb55e5cd89cb50da5a09da636350424aec4c9723d068ea61a1100479239693",
       "size": 718
     },
+    "art/npcs/npc_pebble.png": {
+      "sha256": "b1ffa6cd0b879de9d39e646edc78b09019a2592823f98056ca16bda6da552568",
+      "size": 186
+    },
+    "art/npcs/npc_plane_child.png": {
+      "sha256": "88a90677f52275bf67b4f51fcae15c887f65a2d1b94b10323acad2c92a1151be",
+      "size": 587
+    },
+    "art/npcs/npc_praised_woman.png": {
+      "sha256": "1e33c92130ec71696788edc4acf46b9c5a22d1fa289152439122f5ac5aa4da42",
+      "size": 623
+    },
     "art/npcs/npc_red_guest.png": {
       "sha256": "c6da0d227c48c74906672a00c33975230c4063f96a30a1c55f6caf2c6e6e376a",
       "size": 490
@@ -870,9 +1322,29 @@
       "sha256": "3ead2b324009640cae42dc3d491ee07541a84f3ab598f9ba37e0e6d23a9512b6",
       "size": 487
     },
+    "art/npcs/npc_salt_chief.png": {
+      "sha256": "fcf7b0ee11d537cc7c567fe754aa34e75eef9021d1e88847645bcdeac01c4488",
+      "size": 655
+    },
+    "art/npcs/npc_salt_guard.png": {
+      "sha256": "39ffc248293ea758818acfce9085d3ab82c244c539debc566311ae91acfa80b1",
+      "size": 635
+    },
     "art/npcs/npc_scarecrow.png": {
       "sha256": "8bd638fde043c0a1a1eba8f1e153c4d904c8ef1ea3692a3f76f4c6e1fe411494",
       "size": 150
+    },
+    "art/npcs/npc_scarecrow_pair.png": {
+      "sha256": "6bbe2be4c84dcf7e3495f31403d362dad4d1aa51f6f35cac7fbef0cb7c1ae575",
+      "size": 241
+    },
+    "art/npcs/npc_score_child.png": {
+      "sha256": "19bf5c18ff4d1180cf9098843ba71adbcd52d74c1c4094267df1a59e03ad2f03",
+      "size": 599
+    },
+    "art/npcs/npc_scribe_heron.png": {
+      "sha256": "a0e20faef5edbbc9ea6e8c32b9e87e01abed90cb49d54392902373699314349e",
+      "size": 627
     },
     "art/npcs/npc_sheep.png": {
       "sha256": "097f7a0fed1fe0838f8d6b4613e5cdd29543d7d8ed9be7d91f2484257a1b3e15",
@@ -882,9 +1354,25 @@
       "sha256": "e84eb5a110da07f504690dae61bd6895e841d9b9387bf9ab4ff4576f47fe2f18",
       "size": 461
     },
+    "art/npcs/npc_sky_mender.png": {
+      "sha256": "18fad368bb7e52da470371240dc7326bde7d35d9138efd021ab82bbcbf303423",
+      "size": 614
+    },
     "art/npcs/npc_sky_watcher.png": {
       "sha256": "0820885aa142cc622d12feedab3e427dd5a4366721d39e4dd1c478e79e239d49",
       "size": 505
+    },
+    "art/npcs/npc_sleeping_soul.png": {
+      "sha256": "729d04de9beabfe6e226772902dcca0658bb15857cd448bc59a2840de899e084",
+      "size": 586
+    },
+    "art/npcs/npc_sleeping_souls.png": {
+      "sha256": "f2d1f8a7be91e65b2f2589ad400654a410805720724f77c8ce1e48858ced27f8",
+      "size": 631
+    },
+    "art/npcs/npc_small_midwife.png": {
+      "sha256": "2baf11d742e2f0a8a85d8a1934a3c053a86167afa32b048831a7f17a8e008dd2",
+      "size": 636
     },
     "art/npcs/npc_snake_shop.png": {
       "sha256": "e27660a395afa01f1655b570c1a0ec83da7eb7d2ff4e8a54f1e291dfc1336efb",
@@ -938,13 +1426,41 @@
       "sha256": "e6b027279a30da7272566cef300aa69ecc95a054b2675db75c54d948fbcc747a",
       "size": 688
     },
+    "art/npcs/npc_spoon.png": {
+      "sha256": "f971197017a3f9e72f38f1d6a7f13cb470fa635f897db64e67839ffb8008b257",
+      "size": 297
+    },
     "art/npcs/npc_star_bugkeeper.png": {
       "sha256": "22a90c989f725bcce2517e0cd3abdaa5d84ced7c3fb93e475cca4501809af779",
       "size": 498
     },
+    "art/npcs/npc_statue_lovers.png": {
+      "sha256": "4e89bef80062227c0a94a67e9ca0a5392dee2bfd984dee776e004a4f8dad24b2",
+      "size": 363
+    },
     "art/npcs/npc_sun.png": {
       "sha256": "f9f4bf9356bad144cbabd5eee182d2d8d29261f78d22b6df88f3f32324acc3f7",
       "size": 172
+    },
+    "art/npcs/npc_sweet_child.png": {
+      "sha256": "d9b32499241017ddcffbb44553f056a6a56f3f041de3b3daa7e970f3c6250420",
+      "size": 640
+    },
+    "art/npcs/npc_sweet_elder.png": {
+      "sha256": "70cde2aa34a86a9cf43a1af9faf2874a2916eac950f0ccb6233670f4b1475a63",
+      "size": 643
+    },
+    "art/npcs/npc_ticket_angel.png": {
+      "sha256": "0e14f87238da3ea3ce5bd57bd77eb221f9ab6cdb962f7c6455da72a969f864a5",
+      "size": 632
+    },
+    "art/npcs/npc_translator.png": {
+      "sha256": "bcb1b99fa717c9eb5a07e15e25109dfd1a0fcd976ba4566bd4bd209e7743e8fa",
+      "size": 647
+    },
+    "art/npcs/npc_umbrella_stork.png": {
+      "sha256": "ce9fdeabe9b0b191b22b8acaf15ee3a0e1e59e1343dd27296ff89e0443cee300",
+      "size": 577
     },
     "art/npcs/npc_underfloor.png": {
       "sha256": "2d44cd6eb5d7a6322d2f248b90d03de457f13123c5ba574ba069dee6b6cf4265",
@@ -954,6 +1470,14 @@
       "sha256": "cf8fb1b6c2ac11a07da3a0018e1d136717280521dd069eb11dc2e6bf1a9389dd",
       "size": 460
     },
+    "art/npcs/npc_wet_conductor.png": {
+      "sha256": "57fe05c687797c6ac476c4bcfba574951d6a09d1b697ece1494feae98d94b85e",
+      "size": 616
+    },
+    "art/npcs/npc_wilted_flower.png": {
+      "sha256": "b7ff0acb7f70ae614f6bdb735bf03e4bc6270e61a3f4d105c6e05f7c97c48137",
+      "size": 268
+    },
     "art/npcs/npc_wind_bagger.png": {
       "sha256": "2a544f4b8b3fe2aed7ba4c13d099ad3454cdb904c17e61af0027358847eff20c",
       "size": 513
@@ -961,6 +1485,10 @@
     "art/npcs/npc_window.png": {
       "sha256": "d1f924f30c98dc4e47e490f99e132e42f1fe7a8baf3d5dd898178b7720baceaf",
       "size": 298
+    },
+    "art/npcs/npc_winged_chicken.png": {
+      "sha256": "a046417ffdb49fa203744b40398de675b06996db0ec1c3456f7486bd6a87a4e3",
+      "size": 651
     },
     "art/npcs/npc_wittgenstein.png": {
       "sha256": "ead5eb3965aca639a91e33163ec864cced0d8541c9672452f6b06ac1bf3156dd",
@@ -970,6 +1498,34 @@
       "sha256": "94d4f4fb3feceacc77995b278b35ace63eadc275c584f4046d282d3b5f77c52e",
       "size": 232
     },
+    "art/npcs/obj_apple_tree.png": {
+      "sha256": "fa882c99854992e646a0ab148e5be1c02c7fd9fc86dd95b6076c5103e1e0d0fa",
+      "size": 745
+    },
+    "art/npcs/obj_babel_down.png": {
+      "sha256": "92825cc34740c54b63bcd6fdb802f9f4989d5d2f1c361fc64e5e4f19e3b1aab8",
+      "size": 201
+    },
+    "art/npcs/obj_babel_gate.png": {
+      "sha256": "34c982437cb717dde0fd73432fc37a8bf1046baaa5925b13b717973b96f81a6c",
+      "size": 250
+    },
+    "art/npcs/obj_babel_landing.png": {
+      "sha256": "5fbb7d2ebd6a9651acf81958307bf51d2d15e46f1c2f312b1fca6372dbdda91b",
+      "size": 218
+    },
+    "art/npcs/obj_babel_stairs.png": {
+      "sha256": "922bbbcdd0755b85d9c07181e4b10a0749cca3b05942b8690cc113572a39b954",
+      "size": 213
+    },
+    "art/npcs/obj_babel_tablet.png": {
+      "sha256": "d978c3d2b47830de32739523f627d4e9f6d73c559472a849a4e0c88ac42628b7",
+      "size": 221
+    },
+    "art/npcs/obj_babel_window.png": {
+      "sha256": "234f92d7be59eca63a19a46069bca39e639a09690d376f07d405cbfec467d342",
+      "size": 281
+    },
     "art/npcs/obj_book.png": {
       "sha256": "efd11ef1aee3e8abf683f01f1d9539246c474f783602b2c824ebcffeeb7c16e0",
       "size": 123
@@ -977,6 +1533,34 @@
     "art/npcs/obj_box.png": {
       "sha256": "960797a5ed0ca22e81c1068b84970c53a61f9f8f11cb6a9080ec17c91d1fd4eb",
       "size": 199
+    },
+    "art/npcs/obj_brick_altar.png": {
+      "sha256": "fe6615c1938850734563518147591a1a4ff5d97ad7e5db87c753f00174ad54a4",
+      "size": 231
+    },
+    "art/npcs/obj_brick_kiln.png": {
+      "sha256": "d4de87fa62e6b26990a5c1084d518f3ff281f83244cae75ae34f5b8ff3d5f3af",
+      "size": 366
+    },
+    "art/npcs/obj_brick_pile.png": {
+      "sha256": "cbdfa0dd4854d2db1ffeee96162ffd8e59bc72fbb3b787607edcd9313bee8ee8",
+      "size": 258
+    },
+    "art/npcs/obj_cradle_empty.png": {
+      "sha256": "2ab5e99d7672a490f5e0dc7e3ae3adf67e2c7d6297a22cc262f4307bd0fee721",
+      "size": 220
+    },
+    "art/npcs/obj_cradle_red.png": {
+      "sha256": "1d0d83a43238cee2acc7eefe31454ee9d610112d1d5d01a11e46f49087d4ea1a",
+      "size": 278
+    },
+    "art/npcs/obj_cradle_white.png": {
+      "sha256": "a2218c52c67f17e0b790e79bcd62708b86787b35acd199eadd4f63a69fa8c866",
+      "size": 240
+    },
+    "art/npcs/obj_cricket_shell.png": {
+      "sha256": "190edff707d654541e6ff43de6f2597432a9e90ef7efb27d264bf555fab12f19",
+      "size": 238
     },
     "art/npcs/obj_crumb.png": {
       "sha256": "59623d219e178f40d01536fb9069642cb6f4722a6b20fc21bee9b3592dc9ec78",
@@ -990,9 +1574,37 @@
       "sha256": "2da2d667f249be61c6355e794a38360943920be5c96d290df0924a6e4db00578",
       "size": 127
     },
+    "art/npcs/obj_genzai_splash.png": {
+      "sha256": "3bfa0e27d7a3da0dba24a23eec438e53781d022ffa371a87df8f5b36636b0f8a",
+      "size": 340
+    },
+    "art/npcs/obj_gold_brick.png": {
+      "sha256": "2ee3d4ce90aa89522d0e063e69a9ac466c8fc983d60ee8779f14d8cd5797bcef",
+      "size": 223
+    },
+    "art/npcs/obj_kamado.png": {
+      "sha256": "b7120fbaf7607276bfcecf008ac626f844e356a43565656522974dafcdf42418",
+      "size": 475
+    },
+    "art/npcs/obj_kara_peep.png": {
+      "sha256": "9a473b89f2a19f4aea3e1cad2337ca290255038cc3174ecff7f6167880e9dfa3",
+      "size": 356
+    },
+    "art/npcs/obj_ladder.png": {
+      "sha256": "153a6e4b417d105d27ef43a82aa63deced2260c972e9f6b8e64e1fde7c61dbdc",
+      "size": 149
+    },
     "art/npcs/obj_lamp.png": {
       "sha256": "56571bb9888c228630b91f844ebedee7056814de078404d2ebf764dd5f3516f0",
       "size": 162
+    },
+    "art/npcs/obj_letter.png": {
+      "sha256": "098d8726c7d9fdaad7705796d20503990e108dd75d24bec6945f0be264052868",
+      "size": 198
+    },
+    "art/npcs/obj_nabe_note.png": {
+      "sha256": "44f6459e7e56f3327286004317f37cc4a0d0af2d5c3a05048de6c502c78c1ede",
+      "size": 185
     },
     "art/npcs/obj_oddity.png": {
       "sha256": "28dd93edc7a3ea5c952edee9ec859904d37648093b25faae4c5e4b074495133b",
@@ -1022,6 +1634,10 @@
       "sha256": "222bf2b58689b2cff7274510393b2e9e75112721a53c8fe0eac74cbc2c4f618f",
       "size": 154
     },
+    "art/npcs/obj_sword_hilt.png": {
+      "sha256": "e1bbf3c3050fb02ddbd2f184f214b41a65ab326956d713b8ce16fe950181981b",
+      "size": 241
+    },
     "art/npcs/obj_tools.png": {
       "sha256": "c9be269c46002498580b19e5e74b347c0d1997878be84db2826ca0b6a38b0f32",
       "size": 212
@@ -1033,6 +1649,10 @@
     "art/npcs/obj_treadmill.png": {
       "sha256": "f5dbf69ffbc6313ac57a26d018d656960711231fb738e60d3ee956b7551c77f4",
       "size": 147
+    },
+    "art/npcs/obj_updown_stairs.png": {
+      "sha256": "e354683f8f90d597a32874af0c42e8d76c19c689fc7d9b8778a51a3fc945df92",
+      "size": 380
     },
     "art/oddities/obj_balloon.png": {
       "sha256": "4e441b9c40a24886e3603761b2bce3ab3abccac217a2212d3ec2149577262769",
@@ -1113,6 +1733,10 @@
     "art/oddities/odd_19.png": {
       "sha256": "d41e57324b9d6ae228d093576b35a4063c82fba19d2340ebfbe88ffa1bfb2a62",
       "size": 10770
+    },
+    "art/oddities/odd_night_mirror.png": {
+      "sha256": "4a413fefbafce7992f31e6bb02e9b7d3ed7c225deac9bd7d131e04d683098855",
+      "size": 4880
     },
     "art/oddities/odd_x01.png": {
       "sha256": "08c66142daca4dc3ed404f0dafc9b93b7929f3e63611385e80f5037ab8083961",
@@ -1198,6 +1822,54 @@
       "sha256": "3706b9e86ec2af29a90124bd2114c8e45bfe7a11123f1858347fa5508a22492f",
       "size": 1555
     },
+    "art/oddities/odd_x22.png": {
+      "sha256": "cb7873aa5c551acf15eb612c2634ac3ee05015680493d4faaba0e99f39a7f90e",
+      "size": 444
+    },
+    "art/oddities/odd_x23.png": {
+      "sha256": "3512328214d9d340180fc5c34871b953db41df4f5ef700f45747b79e82a91eeb",
+      "size": 2916
+    },
+    "art/oddities/odd_x24.png": {
+      "sha256": "ac98e4c5b95ea352e6a3af4ec93dac286161ffecb590f1eaf5157de37b92ff14",
+      "size": 3702
+    },
+    "art/oddities/odd_x25.png": {
+      "sha256": "9812e3fe3970d20bca276de5121173246b769e17ddf15b2b1d99ce12bdf52760",
+      "size": 5540
+    },
+    "art/oddities/odd_x26.png": {
+      "sha256": "5da78fc7c19b33ccd2ec8dc22568dda726afd77ff193af4edb74ef4a3ce4d72f",
+      "size": 4460
+    },
+    "art/oddities/odd_x27.png": {
+      "sha256": "d6b1f3338273bab58d7b56196c1f1a90b80b3734441ff8cf818b1f0bbac11237",
+      "size": 3205
+    },
+    "art/oddities/odd_x28.png": {
+      "sha256": "90aecd27cedecccbfb67a0028b6fca08d4d152f99792bfaa1409464925b791a3",
+      "size": 4556
+    },
+    "art/oddities/odd_x29.png": {
+      "sha256": "a987daa1e27db95c7936a07e49e339add09a571f65116d693d0150ee96e66945",
+      "size": 3475
+    },
+    "art/oddities/odd_x30.png": {
+      "sha256": "c2ae530cf4b95c2a4a1e8c6cf816d64c014a0d06445ffd765f7d0caafd5914e4",
+      "size": 3097
+    },
+    "art/oddities/odd_x31.png": {
+      "sha256": "a79aa17313aad805be4131b8cad64b73afeeaa00b0a2ad3df374179dba29ed41",
+      "size": 3576
+    },
+    "art/oddities/odd_x32.png": {
+      "sha256": "91e169b4fdb47356375e405202cede95b21aabebeae0021b21a255cca4970514",
+      "size": 3108
+    },
+    "art/oddities/odd_x33.png": {
+      "sha256": "f10a120ad84d6c64ff804c6ea103166aa1066de820ee21c93c8c303ab339274d",
+      "size": 3880
+    },
     "art/tiles/tile_m00.png": {
       "sha256": "2191c7c4bf0c92ebe815a3bb061e7248e486fff0059cb9cd4aa957f32b0656f2",
       "size": 572
@@ -1218,6 +1890,18 @@
       "sha256": "ba7e6763c1d0e00cda11fc6df5ff8408df00ff73fdf48736d479ac11916a1f5e",
       "size": 569
     },
+    "art/tiles/tile_m23.png": {
+      "sha256": "520e19554469f1af8c9482d20d48245195de15d935d6703a8a5e774f86378374",
+      "size": 713
+    },
+    "art/tiles/tile_m24.png": {
+      "sha256": "1962ded606a94502825187898ed6fca9eeb49ee1d71c70b7bb6e45b47419a3c1",
+      "size": 653
+    },
+    "art/tiles/tile_m25.png": {
+      "sha256": "bd3fc23d72dbd0170f40feb5b301ce4fec57dd7ce79e550fc882bf30041d6d42",
+      "size": 735
+    },
     "art/tiles/tile_m30.png": {
       "sha256": "a99b673ca440bee39f9bb2772555f53f67eda41d064195e1ff555bc442c617a7",
       "size": 570
@@ -1230,6 +1914,14 @@
       "sha256": "d7f8cbb66788ae5ba6fe1e8a34e6c4a68f08d7ac1e483303c7337cb439cf2f07",
       "size": 570
     },
+    "art/tiles/tile_m34.png": {
+      "sha256": "b634810987fe57ba86f66087118cc637278d9477fde91c6dd4dc6eb8ada08623",
+      "size": 576
+    },
+    "art/tiles/tile_m35.png": {
+      "sha256": "1a3444af42169e4509820f7aac1ac1b4fc53b2d5a3daa8d8b7edd757af39bd7a",
+      "size": 1048
+    },
     "art/tiles/tile_m40.png": {
       "sha256": "48f0e2aac0ec31e9b4e60fa8a28dab5086c2f19897678dc80d540383644fcefe",
       "size": 572
@@ -1238,9 +1930,33 @@
       "sha256": "f6980aa1f68a0d32c4bc99f4ab516cc7591ae11fbdf3a514a2e03995054c7ea1",
       "size": 1568
     },
+    "art/tiles/tile_m61.png": {
+      "sha256": "ce81dbe0ce6e6db2fc8aef48870a8f92054d883d37bef625de559c76cabc8826",
+      "size": 771
+    },
     "art/tiles/tile_m70.png": {
       "sha256": "c527a3dd78fb7ff6a0f20e679d2c6121e2965fcd0bdcfad8a4312a96cf2a99e0",
       "size": 496
+    },
+    "art/tiles/tile_m80.png": {
+      "sha256": "7a25807b81353a2d7182dfad4145ab87cba8f03be38b5b6928125169c0f40a62",
+      "size": 615
+    },
+    "art/tiles/tile_m81.png": {
+      "sha256": "2159e5d599687c6b842048cc48004eceddea2a799ab50a740859be1408fd2417",
+      "size": 664
+    },
+    "art/tiles/tile_m82.png": {
+      "sha256": "ad0a9f4b24c1a115d9f8bda9cc2eaa8eb952069f6a2468c1750a6c9e33ea45b9",
+      "size": 593
+    },
+    "art/tiles/tile_m90.png": {
+      "sha256": "e381108ef31245d00113b62483a5f46a56316c03f763fd2a13cb1d8919d9187a",
+      "size": 382
+    },
+    "art/ui/logo_tk.png": {
+      "sha256": "8efca5d940346b5d432f4510dc853d75f157bde04fc5dc38ba58cc1810999ee9",
+      "size": 50386
     },
     "art/ui/ui_elem_flower.png": {
       "sha256": "e3705feb6afe3e7303a3d92f74d55a6c14b264c07ecc533a057597c07a303261",
@@ -1298,13 +2014,25 @@
       "sha256": "f96472b28714e59005e641023344d1a7cbea4e7c72b60403b6abefc6f86d42f0",
       "size": 76291
     },
+    "audio/bgm/bgm_boss_babel.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
     "audio/bgm/bgm_boss_belltower.ogg": {
       "sha256": "56a0a58179d8912eec7f549ca1d9b739783d0d347a28c9f0b88d129318bc65e9",
       "size": 102215
     },
+    "audio/bgm/bgm_boss_dionysus.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
     "audio/bgm/bgm_boss_greenhouse.ogg": {
       "sha256": "0d3f6531c01c5712a845e1ced362100fb59f32ebc45fda3b8e1b729d91cfb57d",
       "size": 92632
+    },
+    "audio/bgm/bgm_boss_kanashimi.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
     },
     "audio/bgm/bgm_boss_kantokukan.ogg": {
       "sha256": "04cfccb3a8a684f8727b9c46d74db582067ff5f245fcfb8ba8e8de4e412a04d2",
@@ -1322,9 +2050,29 @@
       "sha256": "4fbfc75b874a26ad1050285d75b9d5670aaa6774948fed91e917e48f3dcaa708",
       "size": 94842
     },
+    "audio/bgm/bgm_boss_myakuutsu.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
+    "audio/bgm/bgm_boss_nemuraseya.ogg": {
+      "sha256": "c565f77e49ff40925842371e9ce25107fe14189775e45882b7ca2281f0157237",
+      "size": 4045
+    },
     "audio/bgm/bgm_boss_observatory.ogg": {
       "sha256": "d52f6b1ee2e0d28882aa6fc526f4c83033c1f7ee78d03aaa775c2813a6c1226c",
       "size": 98953
+    },
+    "audio/bgm/bgm_boss_sanba.ogg": {
+      "sha256": "732972e2fa290042fefc2dcd7e6abea3e65e15ff6456005cd2132dd00af728d9",
+      "size": 4045
+    },
+    "audio/bgm/bgm_boss_seiai.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
+    "audio/bgm/bgm_boss_seido.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
     },
     "audio/bgm/bgm_boss_shusendo.ogg": {
       "sha256": "f921d72a4b955ad7cb279902fee295974fc00d15bdbd8390e302786e92f6f104",
@@ -1337,6 +2085,10 @@
     "audio/bgm/bgm_boss_tenbin.ogg": {
       "sha256": "11a221539bf5f1b122bf6f52f8c377ea13eec8a9fe211871d123176cba2e07f5",
       "size": 80928
+    },
+    "audio/bgm/bgm_boss_tenkyu_nabe.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
     },
     "audio/bgm/bgm_boss_windfarm.ogg": {
       "sha256": "d1bd91b5066eeb720762651ec883df02c5f4d0c1a35fe5302c165caa3c915686",
@@ -1398,6 +2150,10 @@
       "sha256": "975e50e00eb0f7bec81f921d09bddfb229b6517e81ee4951d965fe12d3e2ad86",
       "size": 119770
     },
+    "audio/bgm/bgm_m14_church.ogg": {
+      "sha256": "1c99f8acff0a204ffd2082a0897381baa1ed7f24929b68316138bf7ca2dd62b1",
+      "size": 4045
+    },
     "audio/bgm/bgm_m20_dovecote_2f.ogg": {
       "sha256": "82e92af01613b97f5db236d28c9a80dcaebaaa373a7510bac1358ceae13ea883",
       "size": 107015
@@ -1414,6 +2170,18 @@
       "sha256": "9dbbc7f9ddc7b580fa501a3d9ccb0e918693fb0184058915519a29715f2c07c3",
       "size": 120620
     },
+    "audio/bgm/bgm_m23_thames.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m24_genzai.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m25_kasou.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
     "audio/bgm/bgm_m32_throne.ogg": {
       "sha256": "2a40cff01cdf0952e9e50f9a5c5487baeb00142ed63d5fc4adaf1d4651e4b73d",
       "size": 167082
@@ -1421,6 +2189,14 @@
     "audio/bgm/bgm_m33_observatory.ogg": {
       "sha256": "2f8454a37eb9e3642612f0dd9b757061e5a4b9afdb70f1ad2d449d7ab8448112",
       "size": 122196
+    },
+    "audio/bgm/bgm_m34_neither.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m35_kara.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
     },
     "audio/bgm/bgm_m41_lighthouse.ogg": {
       "sha256": "9d958e5ca377560c6399b15ae5ae1b71b374ce4b4e503be24c3fc3693c619bb4",
@@ -1433,6 +2209,30 @@
     "audio/bgm/bgm_m50_hakoniwa_end.ogg": {
       "sha256": "7f9e3a462e3ecd66522322d3acd7149176e2ffa37d7a664655d00fd7022e7259",
       "size": 148262
+    },
+    "audio/bgm/bgm_m61_cheese.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m80_morning.ogg": {
+      "sha256": "487c787ce15edeb3f1b4f69f0dc0bbfc9bfb2f8c6b6f20b9920a8ba8323388fb",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m80_night.ogg": {
+      "sha256": "5e85ec4a51d67a1f37d88d156df9dacf5d0aef442e9160ad1afd053d8ec2453b",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m81_tokoyoru.ogg": {
+      "sha256": "6d41037945026f3751efdaf199a822ff4c4d9f8938da88f351277d5b4a7ab2bd",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m82_kujibiki.ogg": {
+      "sha256": "ad6740c41b576c54d4f670111e3216c4b9fa791a4f3fe3db70854fd74deb0111",
+      "size": 4045
+    },
+    "audio/bgm/bgm_m90_babel.ogg": {
+      "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
+      "size": 4045
     },
     "audio/bgm/bgm_title.ogg": {
       "sha256": "7e2f15ab150ccaefa280d16b883077a37914e840ccdbf4d5f4eb7beaa748752b",

@@ -155,6 +155,10 @@ func open_shop(p_dlg: DialogueBox) -> void:
 		stock.append({"id": str(vid), "is_foreign": false})
 	for fid in Data.shop.get("foreign_by_chapter", {}).get(ch_key, []):
 		stock.append({"id": str(fid), "is_foreign": true})
+	# 幕間うぶすなの やおや：うぶゆの しずく も うる
+	if Game.map_id == "m80_ubusuna":
+		for uid in Data.shop.get("ubusuna_extra", []):
+			stock.append({"id": str(uid), "is_foreign": true})
 	cursor = 0
 	size_idx = 1
 	msg_lbl.text = "ガラガラヘビ「いらっしゃい。とぐろの うえから えらびな。」"

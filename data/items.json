@@ -767,5 +767,97 @@
       ],
       "rate": 0.14
     }
+  },
+  {
+    "id": "i_sakasa_lens",
+    "name": "さかさの 接眼レンズ",
+    "kind": "key",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "うしろむきの天文学者から あずかった レンズ。せかいの きまりを うしろから よむ（S22 の あいだ だけ）",
+    "category": "key"
+  },
+  {
+    "id": "i_mk_ubuyu",
+    "name": "うぶゆの しずく",
+    "kind": "consumable",
+    "category": "foreign",
+    "effect": "heal_ratio_all",
+    "value": 0.35,
+    "cure": "all",
+    "price": 70,
+    "max_stack": 3,
+    "desc": "生まれたての子を洗う湯のひとしずく。むれ全員のいのちを35%回復し、やまいを治す",
+    "after_line": "あたたかい。だれかが さいしょに ふれた おゆの においが した。",
+    "field": true,
+    "dropped_by": null
+  },
+  {
+    "id": "i_mk_asa_fuda",
+    "name": "あさの ふだ",
+    "kind": "key",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "こうのとりから もらった 札。くじびき堂の 門に さしこむ",
+    "category": "key"
+  },
+  {
+    "id": "i_mk_yoru_fuda",
+    "name": "よるの ふだ",
+    "kind": "key",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "終わりなき夜の子どもから もらった 札。くじびき堂の 門に さしこむ",
+    "category": "key"
+  },
+  {
+    "id": "i_mk_amai_kami",
+    "name": "あまいよろこびの 紙",
+    "kind": "key",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "あまいよろこびの子の はんこの 紙。よるの 路地の 子へ わたす",
+    "category": "key"
+  },
+  {
+    "id": "i_mk_fushi_kami",
+    "name": "ふしあわせの 紙",
+    "kind": "key",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "ふしあわせの子の はんこの 紙。ちょっと しめっている",
+    "category": "key"
+  },
+  {
+    "id": "i_sophist_dionysus",
+    "name": "ソフィスト・ディオニュソス",
+    "kind": "key",
+    "category": "enemy_drop",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "ソフィスト・ディオニュソス。つかえない。ソフィスト・ディオニュソスは、つかう ものでは なく、ソフィスト・ディオニュソスで ある ものだから。",
+    "after_line": "",
+    "dropped_by": {
+      "enemy": "b_dionysus",
+      "rate": 1.0
+    }
+  },
+  {
+    "id": "i_genzai_moto",
+    "name": "原罪の基",
+    "kind": "key",
+    "category": "key",
+    "effect": "none",
+    "value": null,
+    "price": 0,
+    "desc": "原罪の滝から すくった 赤い 水。びんの なかで、まだ 落ちつづけている。つかえない。どこかに かける ものらしい。",
+    "after_line": "",
+    "dropped_by": null
   }
 ]

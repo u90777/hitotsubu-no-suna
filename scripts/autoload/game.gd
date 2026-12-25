@@ -1,8 +1,13 @@
 extends Node
 
+const BRICKS = preload("res://scripts/systems/bricks.gd")
+
 ## Autoload: Game
 ## Holds all runtime game state, party stats/equipment/skills, flags, inventory,
 ## encyclopedia progress, settings, input bindings, and scene transitions.
+
+const UbusunaEvents = preload("res://scripts/events/ubusuna_events.gd")
+const ThamesEvents = preload("res://scripts/events/thames_events.gd")
 
 signal state_changed
 signal input_device_changed(device: String)
@@ -70,7 +75,8 @@ var settings: Dictionary = {
 	"text_speed": 1, # 0=おそい, 1=ふつう, 2=はやい
 	"window_scale": 2, # 1, 2, 3, 0=全画面
 	"hard_mode": false, # てごわい せかい（敵強化＆報酬UP）
-	"auto_battle": false, # おまかせ あらがい（自動戦闘 ON/OFF）
+	"auto_battle": false, # おまかせ あらがい（自動戦闘 ON/OFF）。ふうせんの あいことば 1940 で ひらくまで 使えない
+	"auto_battle_unlocked": false,
 	"battle_speed": 1, # 戦闘スピード (1=ふつう, 2=2倍速)
 	"auto_dash": false, # じどうダッシュ (常時かけあし ON/OFF)
 	"touch_mode": "auto", # ぷにこんタッチ操作 ("auto" / "on" / "off")
@@ -312,6 +318,37 @@ func new_game(chosen_name: String = "ベニ") -> void:
 	state_changed.emit()
 
 
+# 名前の かくし要素（ユーザー指定 2026-12-24）
+# 「テスラニキ」… 主人公が 耳の 青い 肌色の うさぎに なる
+# 「ミヤ」……… ホラーモード
+const SECRET_RABBIT_NAMES := ["テスラニキ"]
+const SECRET_HORROR_NAMES := ["ミヤ", "みや"]
+
+func apply_name_secrets(nm: String) -> void:
+	var n := nm.strip_edges()
+	if SECRET_RABBIT_NAMES.has(n):
+		flags["skin_rabbit"] = true
+	if SECRET_HORROR_NAMES.has(n):
+		flags["horror_mode"] = true
+
+
+func is_rabbit() -> bool:
+	return bool(flags.get("skin_rabbit", false))
+
+
+func is_horror() -> bool:
+	return bool(flags.get("horror_mode", false))
+
+
+# 主人公の 絵の 種類：beni（ふつう）／rabbit（テスラニキ）／meerkat（ミヤ）
+func hero_skin() -> String:
+	if is_rabbit():
+		return "rabbit"
+	if is_horror():
+		return "meerkat"
+	return "beni"
+
+
 func new_game_plus(chosen_name: String = "ベニ") -> void:
 	new_game(chosen_name)
 	var meta: Dictionary = SaveManager.load_clear_meta() if SaveManager else {}
@@ -428,6 +465,13 @@ func get_effective_equip_effects(member: Dictionary) -> Dictionary:
 		var mult: int = 2 if has_gainen else 1
 		for _i in range(mult):
 			_apply_single_equip_effect(combined, eff, cid)
+	# 刻印れんが（ハクスラ要素、scripts/systems/bricks.gd）
+	var bk: Dictionary = BRICKS.worn_effect(cid)
+	if not bk.is_empty():
+		_apply_single_equip_effect(combined, bk, cid)
+		for k in bk:
+			if str(k).begins_with("mei_"):
+				combined[k] = bk[k]
 	return combined
 
 
@@ -575,6 +619,8 @@ func get_member_uta(char_id: String) -> Array:
 		elif u["id"] == "u_canon" and get_flag("sub_hane_done"):
 			out.append(u)
 		elif u["id"] == "u_hallelujah" and get_flag("sub_maigo_done"):
+			out.append(u)
+		elif u["id"] == "u_tanjoubi" and get_flag("mk_done"):
 			out.append(u)
 	return out
 
@@ -825,8 +871,15 @@ func record_three_eyes(scene_key: String, pos_norm: Vector2 = Vector2(0.72, 0.22
 	check_achievements()
 
 
+## おまかせ あらがい（自動戦闘）は、はこにわの ふうせんに 1940 と 入れたときだけ 選べる
+func is_auto_battle_unlocked() -> bool:
+	return bool(settings.get("auto_battle_unlocked", false))
+
+
 func is_zukan_enemies_complete() -> bool:
 	for e in Data.get_zukan_enemies():
+		if (e.get("tags", []) as Array).has("babel"):
+			continue  # バベルの塔の 敵は クリア後の ものなので 数えない
 		if not zukan_enemies_defeated.has(e["id"]):
 			return false
 	return true
@@ -840,17 +893,19 @@ func get_all_shirushi_defs() -> Array:
 		{"id": "cockpit", "name": "朝をおそれぬ者", "cond": "闘鶏場ランク2で勝つ", "line": "けづめを はずした とき、あさは こわく ない。"},
 		{"id": "shusendo", "name": "袋をひらいた者", "cond": "守銭奴のふくろを倒す", "line": "きんかは みな、すなに かえった。"},
 		{"id": "all_skills", "name": "すべての声を持つ者", "cond": "技110をすべて覚える", "line": "すべての かんじょうと うたが、むれの なかに ある。"},
-		{"id": "all_sand", "name": "砂をかぞえた者", "cond": "すなつぶ20粒", "line": "ひとつの つぶの なかに、もうひとつの はこにわが みえた。"},
+		{"id": "all_sand", "name": "砂をかぞえた者", "cond": "すなつぶを20粒 ひろう", "line": "ひとつの つぶの なかに、もうひとつの はこにわが みえた。"},
 		{"id": "all_babes", "name": "涙をあつめた者", "cond": "みどりご12体", "line": "ながされた なみだは、えいえんの なかで ねむる。"},
 		{"id": "all_poems", "name": "予兆を読みとおした者", "cond": "詩句108連", "line": "ばらばらだった ことばが、ひとつの うたに なった。"},
 		{"id": "all_npcs", "name": "名を知る者", "cond": "住人41人", "line": "すなのよの だれもが、いちぎょうの しだった。"},
 		{"id": "all_enemies", "name": "被造物を見つめた者", "cond": "ぞうぶつろくをすべて埋める", "line": "つぎめを みれば、だれが つくったか わかる。"},
-		{"id": "all_subs", "name": "寄り道の王", "cond": "サブイベント18をすべて終える", "line": "まわりみち だけが、じぶんの みちだった。"},
+		{"id": "all_subs", "name": "寄り道の王", "cond": "たのみごと（サブイベント）を18 おえる", "line": "まわりみち だけが、じぶんの みちだった。"},
 		{"id": "no_veg", "name": "一粒も食べぬ者", "cond": "野菜を一度も食べずにヤルダバオトの前に立つ", "line": "なにひとつ くちに せず、はてまで とんだ。"},
 		{"id": "all_eyes", "name": "みっつの目を数えた者", "cond": "みっつの目をすべての場面で見る", "line": "みつめる ものは、みつめかえされる。"},
-		{"id": "all_books", "name": "よむ者", "cond": "本31冊をすべて読む", "line": "かかれた ことは みな、どこかで きいた ことが ある。"},
+		{"id": "all_books", "name": "よむ者", "cond": "本%d冊をすべて読む" % Data.books_list.size(), "line": "かかれた ことは みな、どこかで きいた ことが ある。"},
 		{"id": "all_equips", "name": "概念を ぜんぶ もった者", "cond": "概念39種をすべて集める", "line": "かたちの ない ものを、すべて てに いれた。"},
 		{"id": "archetype", "name": "砂粒を越えた者", "cond": "名もなき製作者の影を倒す", "line": "下書きの 外へ、とりは じぶんの 羽で とんだ。"},
+		{"id": "mk_kuji", "name": "くじを ひかなかった者", "cond": "幕間「うぶすな」を さいごまで みる", "line": "しろい たまは、だれにも よめなかった。"},
+		{"id": "mk_asayoru", "name": "あさごと よるごと", "cond": "「とりかえっこ」と「ゆりかごを かぞえる」を おえる", "line": "あさにも よるにも、だれかが うまれた。"},
 	]
 
 
@@ -873,6 +928,8 @@ func check_achievements() -> void:
 		"all_books": get_book_count() >= Data.books_list.size(),
 		"all_equips": get_owned_equips().size() >= 39,
 		"archetype": get_flag("post_archetype_done"),
+		"mk_kuji": get_flag("mk_done"),
+		"mk_asayoru": get_flag("sub_torikae_done") and get_flag("sub_kazoeru_done"),
 	}
 	for d in get_all_shirushi_defs():
 		var sid: String = d["id"]
@@ -892,6 +949,8 @@ func roll_next_encounter_steps() -> void:
 	for m in party:
 		var eff = get_effective_equip_effects(m)
 		mult *= float(eff["encounter_steps_mult"])
+	if map_id == "m90_babel":
+		mult *= load("res://scripts/events/babel_events.gd").mod("enc_steps")
 	steps_until_encounter = maxi(8, int(round(float(base_steps) * mult)))
 
 
@@ -903,6 +962,18 @@ func can_encounter_on(mid: String, tile: Vector2i) -> bool:
 	if mid == "m10_meadow" and not get_flag("ch1_rou_joined"):
 		return false
 	if mid == "m20_dovecote_1f" and not get_flag("ch2_koorogi_joined"):
+		return false
+	# 幕間うぶすな：とこよるの根の 南西の間（終わりなき夜の子ども）は 出ない
+	if mid == "m81_tokoyoru" and tile.x <= 9 and tile.y >= 20:
+		return false
+	# m25: 火葬場の 待合室の なかは 出ない
+	if mid == "m25_kasou" and tile.x >= 11 and tile.x <= 19 and tile.y >= 10 and tile.y <= 26:
+		return false
+	# m35: 料理番の 台所の なかは 出ない
+	if mid == "m35_kara" and tile.x >= 50 and tile.x <= 61 and tile.y >= 13 and tile.y <= 20:
+		return false
+	# m14: no encounters inside the ruined church walls
+	if mid == "m14_church" and tile.x >= 22 and tile.x <= 41 and tile.y >= 12 and tile.y <= 31:
 		return false
 	if Data.get_encounter_table(mid).is_empty():
 		return false
@@ -930,6 +1001,11 @@ func get_party_ask_hint() -> Dictionary:
 			break
 	if text == "":
 		text = "すなのよの さきへ すすめ。"
+	# S21・S22: その マップに いる あいだは、たのみごとの 段階に あわせて 答える
+	var sub_h: Dictionary = _get_local_sub_hint()
+	if not sub_h.is_empty():
+		speaker = str(sub_h["speaker"])
+		text = str(sub_h["text"])
 	# Substitute crumb count if in ch3_crumbs
 	var crumbs: int = get_item_count("i_pankuzu")
 	text = text.replace("○", str(crumbs))
@@ -943,7 +1019,35 @@ func get_party_ask_hint() -> Dictionary:
 	return {"speaker": speaker, "text": format_text(text)}
 
 
+func _get_local_sub_hint() -> Dictionary:
+	var em = get_tree().root.find_child("EventManager", true, false)
+	if map_id == "m14_church" and not get_flag("sub_kekkon_done"):
+		var sp: String = "プロレ" if has_party_member("rou") else "語り"
+		if not get_flag("sub_kekkon_start"):
+			return {"speaker": sp, "text": "教会に まどぐち が ある。……教会に？"}
+		var heard: bool = get_flag("sub_kekkon_clod") and get_flag("sub_kekkon_pebble") and get_flag("sub_kekkon_kakashi") and get_flag("sub_kekkon_flea")
+		if not heard:
+			var rest: String = em.s21_remaining_names() if em != null and em.has_method("s21_remaining_names") else "のこりの もの"
+			return {"speaker": sp, "text": "まだ 聞いていないのは %s だ。" % rest}
+		if not get_flag("sub_kekkon_vow"):
+			return {"speaker": sp, "text": "まどぐちへ。紙を かく 番だ。"}
+		if not get_flag("sub_kekkon_statue"):
+			return {"speaker": sp, "text": "あの像を どかすらしい。……こわすのでは なく。"}
+		return {"speaker": sp, "text": "まどぐちへ。とどけを 出す 番だ。"}
+	if map_id == "m33_observatory" and get_flag("sub_sakasa_start") and not get_flag("sub_sakasa_done"):
+		var sp2: String = "神" if has_party_member("kami") else "語り"
+		if get_flag("sub_sakasa_kago"):
+			return {"speaker": sp2, "text": "てっぺんへ。"}
+		if get_flag("sub_sakasa_ame") and get_flag("sub_sakasa_mushi") and get_flag("sub_sakasa_seiza"):
+			return {"speaker": sp2, "text": "さいごは、うらがえった つつ です。"}
+		var rest2: String = em.s22_remaining_names() if em != null and em.has_method("s22_remaining_names") else "のこりの ところ"
+		return {"speaker": sp2, "text": "まだ のぞいていないのは %s です。" % rest2}
+	return {}
+
+
 func _get_current_story_hint_key() -> String:
+	if map_id in ["m80_ubusuna", "m81_tokoyoru", "m82_kujibiki"]:
+		return UbusunaEvents.hint_key()
 	if not get_flag("prologue_done"):
 		return "序章"
 	if chapter <= 1:
@@ -953,7 +1057,11 @@ func _get_current_story_hint_key() -> String:
 			return "第1章・監督官のあと"
 		if map_id == "m11_web":
 			return "第1章・作業場の中"
+		if map_id == "m12_windfarm":
+			return "第1章・風車の丘"
 		return "第1章・作業場へ"
+	if map_id == "m23_thames" and chapter <= 2:
+		return "第2章・テムズ川"
 	if chapter == 2:
 		if not get_flag("ch2_koorogi_joined"):
 			return "第2章・なめくじに会う前"
@@ -971,6 +1079,8 @@ func _get_current_story_hint_key() -> String:
 			return "第3章・疑う者のあと"
 		if map_id == "m32_throne":
 			return "第3章・玉座の前"
+		if map_id == "m30_gate" or map_id == "m33_observatory":
+			return "第3章・天文台"
 		return "第3章・回廊"
 	if chapter >= 5 or map_id == "m60_sunanosoko" or get_flag("game_cleared") or get_flag("final_done"):
 		if get_flag("post_archetype_done"):
@@ -994,6 +1104,8 @@ func get_cage_rim_defeated_count() -> int:
 
 
 func get_short_objective() -> String:
+	if map_id in ["m80_ubusuna", "m81_tokoyoru", "m82_kujibiki"]:
+		return UbusunaEvents.short_objective()
 	match _get_current_story_hint_key():
 		"序章":
 			if not get_flag("m00_bumped_wall"):
@@ -1002,7 +1114,8 @@ func get_short_objective() -> String:
 				return "とりのすで やすむ"
 			return "中央の すみへ もどる"
 		"第1章・プロレに会う前": return "草原で プロレと 出会う"
-		"第1章・作業場へ": return "草原の北東「糸の作業場」へ"
+		"第1章・作業場へ": return "草原の西「風車の丘」を とおり、丘の北の「糸の作業場」へ"
+		"第1章・風車の丘": return "風車の丘の まんなかの 北の はしから「糸の作業場」へ"
 		"第1章・作業場の中": return "最奥の「監督官」を たおす"
 		"第1章・監督官のあと": return "草原中央の「砂時計」から2章へ"
 		"第2章・なめくじに会う前": return "鳩舎1階で なめくじを さがす"
@@ -1011,9 +1124,11 @@ func get_short_objective() -> String:
 				return "鳩舎2階の 中央広間を とおる"
 			return "2階南東の らせん階段から 地獄へ"
 		"第2章・地獄の底": return "地獄の奥で「月桂冠の皇帝」を たおす"
-		"第2章・皇帝のあと": return "鳩舎2階の 最北「天窓」から3章へ"
+		"第2章・皇帝のあと": return "鳩舎2階の 最北「天窓」から テムズ川へ"
+		"第2章・テムズ川": return ThamesEvents.short_objective()
 		"第3章・パンくず集め": return "町のパンくずを3つ集め 犬に渡す(%d/3)" % get_item_count("i_pankuzu")
 		"第3章・神に会う前": return "門のすぐ右の「迷子」に はなしかける"
+		"第3章・天文台": return "門の奥の「まばたきの天文台」を とおり、てっぺんの はしごから「またたく回廊」へ"
 		"第3章・回廊": return "東の「またたく回廊」を ぬける"
 		"第3章・玉座の前": return "玉座で「疑う者」を たおす"
 		"第3章・疑う者のあと": return "玉座の北の 出口から 終章へ"
@@ -1037,7 +1152,7 @@ func get_story_journal_entries() -> Array:
 		"body": "ガラスの蓋と 紙の草で できた小さな「はこにわ」に 閉じ込められていた コマドリの %s。\n夜のとりのすで 眠ったあと、外から聞こえた声に 導かれ、蓋のすき間から 外の世界『スナノヨ』へ 飛び出した。\n――この世界の空が 赤く怒っているのは、籠に閉じ込められた コマドリ自身の「いかり」が 天に映っているからだ。" % hero_name
 	})
 	if chapter >= 1 or get_flag("prologue_done"):
-		var ch1_b = "草原に出た %s は、誰のためかも 分からない道具を 作り続ける労働者「プロレ」と 出会った。\n北東の『糸の作業場』では、住人たちが「空が落ちないように」と 終わりのない労働を 強いられている。" % hero_name
+		var ch1_b = "草原に出た %s は、誰のためかも 分からない道具を 作り続ける労働者「プロレ」と 出会った。\n風車の丘の北の『糸の作業場』では、住人たちが「空が落ちないように」と 終わりのない労働を 強いられている。" % hero_name
 		if get_flag("ch1_boss_done"):
 			ch1_b += "\n【解決】鞭を持つ監督官を 倒し、偽りの空を 縫い留めていた糸が ほどけ始めた。草原中央の砂時計が 開き、次の世界・鳩舎への 道がつながった。"
 		else:
@@ -1061,7 +1176,7 @@ func get_story_journal_entries() -> Array:
 		if get_flag("ch3_boss_done"):
 			ch3_b += "\n【解決】太陽も月も 消し去ろうとしていた「疑う者」を 打ち倒した。倒れ際に 残された問い――「では、この籠を作ったのは 誰だ？」その答えを求め、玉座の北から 終章『天の岸辺』へ。"
 		else:
-			ch3_b += "\n【いま】迷子（神）を仲間にし、東の『またたく回廊』を まなざし（V）で 切り抜け、奥の玉座にいる「疑う者」を 倒そう。"
+			ch3_b += "\n【いま】迷子（神）を仲間にし、『まばたきの天文台』を ぬけて『またたく回廊』を まなざし（V）で 切り抜け、奥の玉座にいる「疑う者」を 倒そう。"
 		list.append({"title": "第3章：天国の門 と 疑いの玉座", "body": ch3_b})
 	if chapter >= 4:
 		var ch4_b = "世界の果て『天の岸辺』には、地上のすべての 鳴き声が 波となって 打ち寄せている。\nここで 傷ついたひばり から、空も海も まるごと一つの「鳥籠」であり、それを作ったのは 偽の造物主『ヤルダバオト』であると 知らされる。"
@@ -1096,10 +1211,16 @@ func get_fast_travel_destinations() -> Array:
 		{"map": "m11_web", "ch": 1, "pos": Vector2i(20, 36), "label": "第1章：糸の作業場"},
 		{"map": "m12_windfarm", "ch": 1, "pos": Vector2i(35, 45), "label": "第1章：風車の丘"},
 		{"map": "m13_greenhouse", "ch": 1, "pos": Vector2i(5, 29), "label": "第1章：ガラスの温室"},
+		{"map": "m14_church", "ch": 1, "pos": Vector2i(28, 36), "label": "第1章：崩れた教会"},
 		{"map": "m20_dovecote_1f", "ch": 2, "pos": Vector2i(6, 44), "label": "第2章：ふるえる鳩舎 1階"},
 		{"map": "m20_dovecote_2f", "ch": 2, "pos": Vector2i(25, 9), "label": "第2章：ふるえる鳩舎 2階"},
 		{"map": "m21_hell", "ch": 2, "pos": Vector2i(20, 4), "label": "第2章：地獄の底"},
 		{"map": "m22_belltower", "ch": 2, "pos": Vector2i(33, 47), "label": "第2章：さびた鐘楼"},
+		{"map": "m23_thames", "ch": 2, "pos": Vector2i(64, 42), "label": "第2章：テムズ川"},
+		{"map": "m24_genzai", "ch": 2, "pos": Vector2i(26, 42), "label": "第2章：原罪の落ちる川"},
+		{"map": "m25_kasou", "ch": 2, "pos": Vector2i(1, 18), "label": "第2章：火葬場"},
+		{"map": "m34_neither", "ch": 3, "pos": Vector2i(1, 20), "label": "第3章：天国でも地獄でもない場所"},
+		{"map": "m35_kara", "ch": 3, "pos": Vector2i(62, 21), "label": "第3章：ひびわれた殻の台所"},
 		{"map": "m30_gate", "ch": 3, "pos": Vector2i(20, 14), "label": "第3章：天国の門"},
 		{"map": "m31_corridor", "ch": 3, "pos": Vector2i(4, 15), "label": "第3章：またたく回廊"},
 		{"map": "m32_throne", "ch": 3, "pos": Vector2i(3, 12), "label": "第3章：疑いの玉座"},
@@ -1109,20 +1230,18 @@ func get_fast_travel_destinations() -> Array:
 		{"map": "m42_sunken_choir", "ch": 4, "pos": Vector2i(6, 25), "label": "終章：沈んだ聖歌隊の島"},
 		{"map": "m43_cage_rim", "ch": 4, "pos": Vector2i(7, 24), "label": "終章：鳥籠のふち"},
 		{"map": "m60_sunanosoko", "ch": 5, "pos": Vector2i(20, 26), "label": "外伝：砂粒のなかの世界"},
+		{"map": "m61_cheese", "ch": 5, "pos": Vector2i(3, 12), "label": "外伝：戦争と狂気の王国〜チーズ味〜"},
+		{"map": "m80_ubusuna", "ch": 4, "pos": Vector2i(20, 27), "label": "幕間：うぶすなの町"},
+		{"map": "m81_tokoyoru", "ch": 4, "pos": Vector2i(34, 8), "label": "幕間：とこよるの根"},
 		{"map": "m70_kouhaku", "ch": 0, "pos": Vector2i(17, 20), "label": "特別会場：紅白歌合戦会場"},
 	]
-	var post_unlocked = get_flag("final_done") or get_flag("game_cleared") or visited_maps.has("m60_sunanosoko") or (SaveManager != null and SaveManager.has_cleared_game())
+	# 2026-12-20: only maps the player has actually visited
 	var res: Array = []
 	for item in catalog:
 		var mid: String = item["map"]
-		var req_ch: int = int(item["ch"])
 		if mid == map_id:
 			continue
-		if mid == "m60_sunanosoko":
-			if post_unlocked:
-				res.append(item)
-			continue
-		if req_ch <= chapter or visited_maps.has(mid):
+		if visited_maps.has(mid):
 			res.append(item)
 	return res
 
@@ -1145,7 +1264,7 @@ func get_trial_cleared_count() -> int:
 		"trial_kantokukan", "trial_koutei", "trial_utagau", "trial_yaldabaoth",
 		"trial_kinnokezume", "trial_shusendo", "trial_tenbin", "trial_archetype",
 		"trial_windfarm", "trial_greenhouse", "trial_belltower", "trial_observatory",
-		"trial_lighthouse", "trial_sunken_choir", "trial_boss_rush"
+		"trial_lighthouse", "trial_sunken_choir", "trial_boss_rush", "trial_sanba", "trial_seiai"
 	]:
 		if get_flag(tid):
 			n += 1
@@ -1162,19 +1281,20 @@ func get_completion_summary() -> Dictionary:
 	var odds = get_oddity_found_count()
 	var odds_max = Data.oddities_list.size()
 	var eqs = get_owned_equips().size()
-	var subs = get_subevent_done_count() + (1 if get_flag("sub_kouhaku_done") else 0)
-	for ofl in ["sub_opt_windfarm_done", "sub_opt_greenhouse_done", "sub_opt_belltower_done", "sub_opt_observatory_done", "sub_opt_lighthouse_done", "sub_opt_sunken_choir_done"]:
+	var subs = get_subevent_done_count() + (1 if get_flag("sub_kouhaku_done") else 0) + (1 if get_flag("mk_done") else 0)
+	for ofl in ["sub_opt_church_done", "sub_opt_windfarm_done", "sub_opt_greenhouse_done", "sub_opt_belltower_done", "sub_opt_observatory_done", "sub_opt_lighthouse_done", "sub_opt_sunken_choir_done", "sub_opt_genzai_done", "sub_opt_kara_done", "sub_opt_kasou_done"]:
 		if get_flag(ofl):
 			subs += 1
 	var trials = get_trial_cleared_count()
-	var trials_max = 15
+	var trials_max = 17
 	var total_got = babes + poems + books + en_def + odds + eqs + subs + trials
-	var total_max = 12 + Data.poem_lines_list.size() + books_max + en_max + odds_max + Data.equipment_list.size() + 25 + trials_max
+	var subs_max: int = Data.subevents_list.size() + 1 + 10 + 1  # subevents.json ＋ 紅白 ＋ 任意ボス10 ＋ 幕間うぶすな
+	var total_max = 12 + Data.poem_lines_list.size() + books_max + en_max + odds_max + Data.equipment_list.size() + subs_max + trials_max
 	var pct = (float(total_got) / float(maxi(1, total_max))) * 100.0
 	return {
 		"babes": babes, "poems": poems, "books": books, "books_max": books_max, "enemies": en_def, "enemies_max": en_max,
 		"oddities": odds, "oddities_max": odds_max, "equips": eqs, "equips_max": Data.equipment_list.size(),
-		"subs": subs, "subs_max": 25, "trials": trials, "trials_max": trials_max, "pct": pct
+		"subs": subs, "subs_max": subs_max, "trials": trials, "trials_max": trials_max, "pct": pct
 	}
 
 
@@ -1586,12 +1706,16 @@ func get_remaining_hints(category: String) -> Array:
 			if not bool(get_flag("sub_kouhaku_done")):
 				out.append("・紅白歌合戦 → とりのすワープ『特別会場：紅白歌合戦会場』")
 			var opt_bosses: Array = [
+				["sub_opt_church_done", "性愛規範性", "崩れた教会 (31, 21)・最小結婚論のあと"],
 				["sub_opt_windfarm_done", "風を紡ぐ巨車輪", "風車の丘 (64, 37)"],
 				["sub_opt_greenhouse_done", "枯れぬ温室の女王", "ガラスの温室 (38, 32)"],
 				["sub_opt_belltower_done", "舌なき大鐘の守人", "さびた鐘楼 (40, 40)"],
 				["sub_opt_observatory_done", "逆天の星読み師", "まばたきの天文台 (9, 29)"],
 				["sub_opt_lighthouse_done", "果ての黒灯守", "果ての灯台 (59, 26)"],
 				["sub_opt_sunken_choir_done", "沈んだ聖歌隊の長", "沈んだ聖歌隊の島 (14, 31)"],
+				["sub_opt_genzai_done", "みゃくうつもの", "原罪の落ちる川 (33, 11)"],
+				["sub_opt_kasou_done", "かなしみ", "火葬場 (44, 22)"],
+				["sub_opt_kara_done", "天球をいためる鍋", "ひびわれた殻の台所 (32, 21)"],
 			]
 			for ob in opt_bosses:
 				if not bool(get_flag(str(ob[0]))):
@@ -1606,6 +1730,7 @@ func get_remaining_hints(category: String) -> Array:
 				["trial_belltower", "真・舌なき大鐘の守人"], ["trial_observatory", "真・逆天の星読み師"],
 				["trial_lighthouse", "真・果ての黒灯守"], ["trial_sunken_choir", "真・沈んだ聖歌隊の長"],
 				["trial_boss_rush", "四つの手の連戦（ボスラッシュ）"],
+				["trial_sanba", "真・福引きの産婆"], ["trial_seiai", "真・性愛規範性"],
 			]
 			for td in tr_defs:
 				if not bool(get_flag(str(td[0]))):

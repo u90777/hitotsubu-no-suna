@@ -167,6 +167,8 @@ func load_settings() -> void:
 					Game.settings["keybinds"][bk] = int(parsed[k][bk])
 			else:
 				Game.settings[k] = parsed[k]
+	if not bool(Game.settings.get("auto_battle_unlocked", false)):
+		Game.settings["auto_battle"] = false
 
 
 func get_map_display_name(mid: String) -> String:
@@ -176,6 +178,7 @@ func get_map_display_name(mid: String) -> String:
 		"m11_web": return "糸の作業場"
 		"m12_windfarm": return "風車の丘"
 		"m13_greenhouse": return "ガラスの温室"
+		"m14_church": return "崩れた教会"
 		"m20_dovecote_1f": return "ふるえる鳩舎 1階"
 		"m20_dovecote_2f": return "ふるえる鳩舎 2階"
 		"m21_hell": return "地獄の底"
@@ -192,7 +195,17 @@ func get_map_display_name(mid: String) -> String:
 		"m43_cage_rim": return "鳥籠のふち"
 		"m50_hakoniwa_end": return "はこにわ（終）"
 		"m60_sunanosoko": return "砂粒のなかの世界"
+		"m23_thames": return "テムズ川"
+		"m24_genzai": return "原罪の落ちる川"
+		"m25_kasou": return "火葬場"
+		"m90_babel": return load("res://scripts/events/babel_events.gd").display_name()
+		"m34_neither": return "天国でも地獄でもない場所"
+		"m35_kara": return "ひびわれた殻の台所"
+		"m61_cheese": return "戦争と狂気の王国〜チーズ味〜"
 		"m70_kouhaku": return "紅白歌合戦会場"
+		"m80_ubusuna": return "うぶすなの町"
+		"m81_tokoyoru": return "とこよるの根"
+		"m82_kujibiki": return "くじびき堂"
 		_: return mid
 
 

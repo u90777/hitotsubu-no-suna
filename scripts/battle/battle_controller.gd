@@ -9,6 +9,11 @@ signal battle_finished(outcome: Dictionary)
 
 enum Phase { START, INPUT, ORDER, ACT, ROUND_END, END }
 
+const MK_ENEMY_ART: Dictionary = {
+	"e_mk_hone_kounotori": "e_garasutori", "e_mk_shirotama": "e_astrolabe_jelly", "e_mk_ubugi": "e_kyousan_yuurei",
+	"e_mk_hankogani": "e_foghorn_crab", "e_mk_mezamashi": "e_pendulum_owl", "e_mk_heso_denwa": "e_clapper_bat",
+	"b_mk_nemuraseya": "e_pendulum_owl", "b_mk_sanba": "b_shusendo",
+}
 var phase: int = Phase.START
 var is_boss_battle: bool = false
 var special_mode: String = "" # "", "tutorial", "tendo_event", "toukei_r1", "toukei_r2"
@@ -347,7 +352,15 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 	utagau_cough_cooldown = 0
 	ally_quote_counts.clear()
 	last_used_skill.clear()
-	auto_battle = bool(Game.settings.get("auto_battle", false))
+	auto_battle = bool(Game.settings.get("auto_battle", false)) and Game.is_auto_battle_unlocked()
+	if Game.is_horror() and get_node_or_null("HorrorOverlay") == null:
+		var hov = load("res://scripts/ui/horror_overlay.gd").new()
+		hov.name = "HorrorOverlay"
+		hov.whispers = false
+		hov.layer = layer + 1
+		add_child(hov)
+	if auto_toggle_btn != null:
+		auto_toggle_btn.visible = Game.is_auto_battle_unlocked()
 	_auto_dispatching = false
 	auto_kanjou_total = 0
 	auto_uta_total = 0
@@ -359,6 +372,20 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_kouhaku.png")
 	elif Game.map_id == "m60_sunanosoko" or enemy_ids.has("b_archetype") or enemy_ids.has("b_tenbin"):
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_ch5.png")
+	elif Game.map_id == "m90_babel" and Data.has_tex("res://art/backgrounds/bg_battle_babel.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_babel.png")
+	elif Game.map_id == "m25_kasou" and Data.has_tex("res://art/backgrounds/bg_battle_kasou.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_kasou.png")
+	elif Game.map_id == "m35_kara" and Data.has_tex("res://art/backgrounds/bg_battle_kara.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_kara.png")
+	elif Game.map_id == "m34_neither" and Data.has_tex("res://art/backgrounds/bg_battle_neither.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_neither.png")
+	elif Game.map_id == "m24_genzai" and Data.has_tex("res://art/backgrounds/bg_battle_genzai.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_genzai.png")
+	elif Game.map_id == "m23_thames" and Data.has_tex("res://art/backgrounds/bg_battle_thames.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_thames.png")
+	elif Game.map_id in ["m80_ubusuna", "m81_tokoyoru", "m82_kujibiki"] and Data.has_tex("res://art/backgrounds/bg_battle_ubusuna.png"):
+		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_ubusuna.png")
 	else:
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_ch%d.png" % bg_ch)
 	var bbgm_mode: String = str(Game.settings.get("battle_bgm_mode", "battle"))
@@ -372,6 +399,24 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 			AudioManager.play_bgm("bgm_yaldabaoth")
 		elif enemy_ids.has("b_shusendo"):
 			AudioManager.play_bgm("bgm_boss_shusendo")
+		elif enemy_ids.has("b_mk_sanba"):
+			AudioManager.play_bgm("bgm_boss_sanba")
+		elif enemy_ids.has("b_myakuutsu"):
+			AudioManager.play_bgm("bgm_boss_myakuutsu")
+		elif Game.map_id == "m90_babel":
+			AudioManager.play_bgm("bgm_boss_babel")
+		elif enemy_ids.has("b_kanashimi"):
+			AudioManager.play_bgm("bgm_boss_kanashimi")
+		elif enemy_ids.has("b_tenkyu_nabe"):
+			AudioManager.play_bgm("bgm_boss_tenkyu_nabe")
+		elif enemy_ids.has("b_seido"):
+			AudioManager.play_bgm("bgm_boss_seido")
+		elif enemy_ids.has("b_dionysus"):
+			AudioManager.play_bgm("bgm_boss_dionysus")
+		elif enemy_ids.has("b_seiai"):
+			AudioManager.play_bgm("bgm_boss_seiai")
+		elif enemy_ids.has("b_mk_nemuraseya"):
+			AudioManager.play_bgm("bgm_boss_nemuraseya")
 		elif enemy_ids.has("b_utagau"):
 			AudioManager.play_bgm("bgm_utagau")
 		elif enemy_ids.has("b_kinnokezume"):
@@ -428,6 +473,9 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 		var eff: Dictionary = st["equip_effects"]
 		joy_threads += int(eff["start_joy"])
 		woe_threads += int(eff["start_woe"])
+		if m == Game.party[0] and Game.has_party_set_bonus("yorugoto_asagoto"):
+			joy_threads += 1
+			woe_threads += 1
 		var cur_hp: int = int(m["hp"])
 		if float(eff["battle_start_hp_cost_ratio"]) > 0.0 and cur_hp > 1:
 			var cost = maxi(1, int(round(float(st["max_hp"]) * float(eff["battle_start_hp_cost_ratio"]))))
@@ -494,9 +542,26 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 	var is_hard = bool(Game.settings.get("hard_mode", false))
 	var hp_mult = 1.65 if is_trial else (1.45 if is_hard else 1.0)
 	var stat_mult = 1.25 if is_trial else (1.20 if is_hard else 1.0)
+	var reward_mult: float = 1.0
+	var babel_lv: int = -1
+	if Game.map_id == "m90_babel":
+		# バベルの塔：階に あわせて 強さと ほうびを かえる
+		var bsc: Array = load("res://scripts/events/babel_events.gd").scale_for(ed)
+		hp_mult *= float(bsc[0])
+		stat_mult *= float(bsc[1])
+		reward_mult = float(bsc[2])
+		babel_lv = int(bsc[3])
+	var babel_prefix: String = ""
+	if Game.map_id == "m90_babel" and not (ed.get("tags", []) as Array).has("boss"):
+		# 上の 階ほど、敵が 変異して 出てくる
+		var af: Array = load("res://scripts/events/babel_events.gd").affix_for("%s/%d/%d/%s/%d" % [str(Game.get_flag("babel_seed", 1)), int(Game.get_flag("babel_floor", 1)), Game.step_count, eid, enemies.size()])
+		babel_prefix = str(af[0])
+		hp_mult *= float(af[1])
+		stat_mult *= float(af[2])
+		reward_mult *= float(af[3])
 	var max_hp = maxi(1, int(round(float(ed.get("hp", 30)) * hp_mult)))
 	var hp = maxi(1, int(floor(float(max_hp) / 2.0))) if weakened else max_hp
-	var ename = ("真・" if is_trial else "") + str(ed.get("name", eid))
+	var ename = ("真・" if is_trial else "") + babel_prefix + str(ed.get("name", eid))
 	enemies.append({
 		"id": eid,
 		"name": ename,
@@ -509,7 +574,8 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 		"spd": int(ed.get("spd", 8)) + (3 if is_trial else 0),
 		"luk": int(ed.get("luk", 5)),
 		"element": str(ed.get("element", "none")),
-		"lv": int(ed.get("lv", 1)) + (4 if is_trial else 0),
+		"lv": babel_lv if babel_lv > 0 else int(ed.get("lv", 1)) + (4 if is_trial else 0),
+		"reward_mult": reward_mult,
 		"tags": ed.get("tags", []).duplicate(),
 		"statuses": [],
 		"buffs": {},
@@ -533,7 +599,11 @@ func _rebuild_battle_visuals() -> void:
 		enemy_row.add_child(box)
 
 		var tex_r = TextureRect.new()
-		var tex = _load_tex("res://art/enemies/ene_%s.png" % e["id"])
+		var tex_path: String = "res://art/enemies/ene_%s.png" % e["id"]
+		if not Data.has_tex(tex_path) and MK_ENEMY_ART.has(str(e["id"])):
+			# 幕間うぶすなの 敵：専用の絵が できるまでは 似た 絵で 代用
+			tex_path = "res://art/enemies/ene_%s.png" % str(MK_ENEMY_ART[str(e["id"])])
+		var tex = _load_tex(tex_path)
 		tex_r.texture = tex
 		tex_r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		var is_final: bool = e["tags"].has("final")
@@ -723,6 +793,24 @@ func _begin_sequence() -> void:
 	else:
 		await _show_log("%s たちが あらわれた。" % enemies[0]["name"])
 	_try_party_quote("あらがいの はじめ")
+	# 刻印れんがの 銘：盾（はじめの まもり）・槍（先制の 一撃）
+	for al in allies:
+		if al["hp"] <= 0:
+			continue
+		if int(al["eff"].get("mei_start_guard", 0)) > 0:
+			al["mei_guard_turns"] = int(al["eff"]["mei_start_guard"])
+		var fs: float = float(al["eff"].get("mei_first_strike", 0.0))
+		if fs > 0.0:
+			var fl: Array = []
+			for t in int(al["eff"].get("mei_first_strike_n", 1)):
+				for e in enemies:
+					if e["hp"] <= 0 or e["tags"].has("final"):
+						continue
+					var fd: int = maxi(1, int(round(float(_eff_stat(al, "atk")) * fs - float(_eff_stat(e, "def")) * 0.5)))
+					e["hp"] = maxi(1, e["hp"] - fd)
+					fl.append("%s に %d" % [e["name"], fd])
+			if not fl.is_empty():
+				await _show_log("%s の 槍が さきに とどいた！ %s" % [al["name"], "、".join(fl)])
 	if special_mode == "tendo_event":
 		# Chapter 2 scripted Tendo event: Beni hits 100 rage immediately!
 		Game.rage = 100
@@ -794,7 +882,7 @@ func _refresh_auto_button() -> void:
 
 
 func _toggle_auto_battle() -> void:
-	if phase == Phase.END:
+	if phase == Phase.END or not Game.is_auto_battle_unlocked():
 		return
 	auto_battle = not auto_battle
 	Game.settings["auto_battle"] = auto_battle
@@ -1205,6 +1293,8 @@ func _choose_auto_action_for(member_idx: int, plan: Dictionary) -> Dictionary:
 					score += 10.0
 				if _has_status(a, "doubt") and sk["id"] != "u_koorogi":
 					score -= 48.0
+				if _has_status(a, "nazuke"):
+					score -= 500.0
 			else:
 				if balance_bias < 0:
 					score += minf(88.0, float(-balance_bias) * 24.0)
@@ -1802,6 +1892,10 @@ func _select_sub(idx: int) -> void:
 			_rebuild_cmd_menu()
 		return
 
+
+
+
+
 	var grp: String = str(pending_group_list[idx])
 	pending_skill_list.clear()
 	if pending_cmd_type == "kanjou":
@@ -2080,6 +2174,10 @@ func _perform_ally_action(a: Dictionary, act: Dictionary) -> bool:
 func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool) -> void:
 	var extra: Dictionary = sk.get("extra", {})
 	if is_uta:
+		# 幕間うぶすな：なづけ（名前が「なにか」になって うたが でない）
+		if _has_status(a, "nazuke"):
+			await _show_log("%s は なまえを とられて「なにか」に なっている。うたが でない！" % a["name"])
+			return
 		# Check doubt 50% misfire
 		if _has_status(a, "doubt") and randf() < 0.5:
 			await _show_log("%s は うたがいに とらわれ、%s が でなかった！" % [a["name"], sk["name"]])
@@ -2265,6 +2363,7 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 			var hit_ei = enemies.find(e)
 			if hit_ei >= 0:
 				_enemy_hit_timers[hit_ei] = 0.24
+			_mei_on_hit(a, e, hit_res, msgs)
 			# Counter if Questioner is waiting for answer
 			if e["counter_turns"] > 0 and e["hp"] > 0:
 				var cdmg = maxi(1, int(round(float(e["atk"]) * 0.9)))
@@ -2316,6 +2415,88 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 		await _show_log("%s は もういちど うごける きざし！" % a["name"])
 
 
+# 刻印れんがの 銘：当てたときの 特別な 効果（こだま・いなずま・波・すう・さいふ・ばなな）
+func _mei_on_hit(a: Dictionary, e: Dictionary, hit_res: Dictionary, msgs: Array) -> void:
+	var eff: Dictionary = a["eff"]
+	var dmg: int = int(hit_res.get("dmg", 0))
+	if dmg <= 0:
+		return
+	if e["hp"] <= 0:
+		# たおした とき：骨・王冠・さいごの牙
+		var kh: float = float(eff.get("mei_kill_heal", 0.0))
+		if kh > 0.0 and a["hp"] > 0:
+			var hl0: int = maxi(1, int(round(float(a["max_hp"]) * kh)))
+			a["hp"] = mini(a["max_hp"], a["hp"] + hl0)
+			msgs.append("%s は 骨を かじって いのちを %d とりもどした。" % [a["name"], hl0])
+		if int(eff.get("mei_kill_thread", 0)) > 0:
+			_add_threads(1, 1 if eff.get("mei_kill_thread_both", false) else 0)
+			msgs.append("王冠が かがやいた。糸が ふえた！")
+		if eff.get("mei_kill_haste", false):
+			a["double_action_next"] = true
+			msgs.append("%s は とどめの いきおいで もう一度 うごける！" % a["name"])
+	if hit_res.get("crit", false) and float(eff.get("mei_crit_drain", 0.0)) > 0.0 and a["hp"] > 0:
+		var cd: int = maxi(1, int(round(float(a["max_hp"]) * float(eff["mei_crit_drain"]))))
+		a["hp"] = mini(a["max_hp"], a["hp"] + cd)
+		msgs.append("星の 月あかり。%s は いのちを %d すった。" % [a["name"], cd])
+	var hs: float = float(eff.get("mei_haste", 0.0))
+	if hs > 0.0 and randf() < hs and not a.get("double_action_next", false):
+		a["double_action_next"] = true
+		msgs.append("%s は もう一度 うごける！" % a["name"])
+	var stc: float = float(eff.get("mei_status_c", 0.0))
+	if stc > 0.0 and e["hp"] > 0 and str(eff.get("mei_status", "")) != "" and randf() < stc:
+		if _inflict_status(e, str(eff["mei_status"])):
+			msgs.append("%s は %s に なった！" % [e["name"], str(Data.statuses.get(eff["mei_status"], {}).get("name", eff["mei_status"]))])
+	var ech: float = float(eff.get("mei_echo", 0.0))
+	if ech > 0.0:
+		var n := 0
+		while n < 6 and e["hp"] > 0 and randf() < (ech if n == 0 else ech * 0.7):
+			var d2: int = maxi(1, int(round(float(dmg) * float(eff.get("mei_echo_r", 0.4)))))
+			e["hp"] = maxi(0, e["hp"] - d2)
+			msgs.append("こだま%s！ %s に %d！" % ["" if n == 0 else "×%d" % (n + 1), e["name"], d2])
+			n += 1
+			if not eff.get("mei_echo_chain", false):
+				break
+	var bch: float = float(eff.get("mei_bolt", 0.0))
+	if bch > 0.0 and (randf() < bch or (hit_res.get("crit", false) and eff.get("mei_bolt_on_crit", false))):
+		var bd: int = maxi(1, int(round(float(dmg) * float(eff.get("mei_bolt_r", 0.6)) * Data.get_element_mult("heaven", e["element"]))))
+		var tgts: Array = [e]
+		if eff.get("mei_bolt_chain", false):
+			tgts = enemies.filter(func(x): return x["hp"] > 0)
+		for t in tgts:
+			t["hp"] = maxi(0, t["hp"] - bd)
+			msgs.append("天の いなずま！ %s に %d！" % [t["name"], bd])
+	var sch: float = float(eff.get("mei_splash", 0.0))
+	if sch > 0.0 and randf() < sch:
+		var others: Array = enemies.filter(func(x): return x != e and x["hp"] > 0)
+		if not eff.get("mei_splash_all", false) and others.size() > 1:
+			others = [others[randi() % others.size()]]
+		for t in others:
+			var sd: int = maxi(1, int(round(float(dmg) * float(eff.get("mei_splash_r", 0.35)))))
+			t["hp"] = maxi(0, t["hp"] - sd)
+			msgs.append("波が %s に とどいた！ %d！" % [t["name"], sd])
+	var dr: float = float(eff.get("mei_drain", 0.0))
+	if dr > 0.0 and a["hp"] > 0:
+		var hl: int = maxi(1, int(round(float(dmg) * dr)))
+		a["hp"] = mini(a["max_hp"], a["hp"] + hl)
+		msgs.append("%s は いのちを %d すった。" % [a["name"], hl])
+	var gch: float = float(eff.get("mei_gold", 0.0))
+	if gch > 0.0 and randf() < gch:
+		var amt: int = maxi(1, int(round(float(randi_range(3, 8) + int(e.get("lv", 1))) * float(eff.get("mei_gold_mult", 1.0)))))
+		Game.birobiro += amt
+		msgs.append("さいふが ひらいた。びろびろを %dまい ぬすんだ！" % amt)
+	var sl: float = float(eff.get("mei_slip", 0.0))
+	if sl > 0.0 and e["hp"] > 0 and not e["tags"].has("final") and randf() < sl:
+		e["mei_slip"] = int(eff.get("mei_slip_n", 1))
+		e["mei_slip_msg"] = str(eff.get("mei_slip_msg", "すべって ころんでいる"))
+		msgs.append("%s は %s！" % [e["name"], "こごえた" if eff.has("mei_slip_msg") else "ばななで すべった"])
+		if eff.get("mei_slip_gold", false):
+			var g2: int = randi_range(5, 12) + int(e.get("lv", 1))
+			Game.birobiro += g2
+			msgs.append("すべった 敵の ポケットから びろびろが %dまい おちた。" % g2)
+		if eff.get("mei_slip_poison", false):
+			_inflict_status(e, "poison")
+
+
 func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta: bool, consumed_rage: int) -> Dictionary:
 	var extra: Dictionary = sk.get("extra", {})
 	var eff: Dictionary = a["eff"]
@@ -2337,6 +2518,8 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 		if a["gaze_crit_bonus"] and not is_uta:
 			cr += 20.0
 		cr += float(eff.get("crit_add", 0))
+		if Game.map_id == "m90_babel":
+			cr += load("res://scripts/events/babel_events.gd").mod("crit_add")
 		if a["id"] == "beni":
 			cr += float(int(floor(float(Game.rage) / 10.0)))
 			if a["tendo_turns"] > 0:
@@ -2355,6 +2538,8 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 		e_mult = maxf(1.0, e_mult)
 	var r_val: float = 1.0 if eff.get("no_variance", false) else randf_range(float(Data.battle_constants.get("rand_min", 0.9)), float(Data.battle_constants.get("rand_max", 1.1)))
 	var c_mult: float = float(Data.battle_constants.get("crit_mult", 1.75)) if crit else 1.0
+	if crit:
+		c_mult += float(eff.get("mei_blade", 0.0))  # 刻印れんがの 銘「刃」
 	var def_ign: float = float(Data.battle_constants.get("crit_def_ignore", 0.5)) if crit else 1.0
 	var w_mult: float = float(Data.battle_constants.get("weave_bonus", {}).get("song_power_mult", 1.1)) if (is_uta and _is_woven()) else 1.0
 
@@ -2410,6 +2595,26 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 	# Questioner (b_utagau) halves everything except Namekuji's u_koorogi!
 	if e["id"] == "b_utagau" and sk["id"] != "u_koorogi":
 		b_mult *= 0.5
+
+	# 刻印れんがの 銘：涙（いのち半分以下）・牙（とどめ）・こごえ／状態の 敵への ついげき
+	if float(eff.get("mei_low_hp", 0.0)) > 0.0 and a["hp"] * 2 <= a["max_hp"]:
+		b_mult *= 1.0 + float(eff["mei_low_hp"])
+	if float(eff.get("mei_exec", 0.0)) > 0.0 and e["hp"] * 10 <= e["max_hp"] * 3:
+		b_mult *= 1.0 + float(eff["mei_exec"])
+	if float(eff.get("mei_vs_slip", 0.0)) > 0.0 and int(e.get("mei_slip", 0)) > 0:
+		b_mult *= 1.0 + float(eff["mei_vs_slip"])
+	var vss = eff.get("mei_vs_status", {})
+	if vss is Dictionary:
+		for sid in vss:
+			if _has_status(e, str(sid)):
+				b_mult *= 1.0 + float(vss[sid])
+
+	# バベルの塔：階の 方言と ひろった ことば
+	if Game.map_id == "m90_babel":
+		var BB = load("res://scripts/events/babel_events.gd")
+		b_mult *= BB.mod("uta" if is_uta else "kanjou")
+		if e["tags"].has("boss"):
+			b_mult *= BB.mod("boss_dmg")
 
 	var h_mult: float = 1.0
 	if round_harmony_chain == 2:
@@ -2495,8 +2700,11 @@ func _perform_item(a: Dictionary, key: String, target_idx: int) -> void:
 			for al in allies:
 				if al["hp"] > 0:
 					al["hp"] = mini(al["max_hp"], al["hp"] + int(round(float(al["max_hp"]) * float(val) * item_mult)))
-					_cure_statuses(al, ["poison"])
-			msgs.append("むれ ぜんいんの いのちが もどり、どくが ぬけた！")
+					if str(it.get("cure", "")) == "all":
+						_cure_statuses(al, "all")
+					else:
+						_cure_statuses(al, ["poison"])
+			msgs.append("むれ ぜんいんの いのちが もどり、やまいが ぬけた！" if str(it.get("cure", "")) == "all" else "むれ ぜんいんの いのちが もどり、どくが ぬけた！")
 			AudioManager.play_se("se_heal")
 		"revive":
 			if ta["hp"] <= 0:
@@ -2628,6 +2836,26 @@ func _choose_enemy_skill(e: Dictionary) -> String:
 
 
 func _perform_enemy_action(e: Dictionary) -> bool:
+	# バベルの塔「にげる 黄金れんが」：3ターン目に にげる
+	if e["id"] == "e_babel_ougon" and round_num >= 3:
+		e["hp"] = 0
+		Game.set_flag("babel_goblin_fled", true)
+		await _show_log("%s は れんがの すきまへ にげだした！" % e["name"])
+		return false
+	# 刻印れんがの 銘「ばなな」：すべって 行動を とばす
+	if int(e.get("mei_slip", 0)) > 0:
+		e["mei_slip"] = int(e["mei_slip"]) - 1
+		await _show_log("%s は %s！" % [e["name"], str(e.get("mei_slip_msg", "すべって ころんでいる"))])
+		return false
+	# テムズ川：結婚の霊柩車は こうげき しない／わたるべからず は いのちが へらない
+	if e["id"] == "e_reikyusha":
+		await _show_log("%s は しずかに はしりつづけている。" % e["name"])
+		return false
+	if e["id"] == "e_wataru":
+		e["hp"] = e["max_hp"]
+	if str(e["id"]).begins_with("e_mk_") or str(e["id"]).begins_with("b_mk_"):
+		await _mk_enemy_turn(e)
+		return false
 	var sk_str: String = e["next_skill"] if e["next_skill"] != "" else _choose_enemy_skill(e)
 	var rules = Data.enemy_skill_rules
 	var coughed = false
@@ -2716,6 +2944,14 @@ func _apply_enemy_damage(e: Dictionary, targets: Array, power: float, sk_str: St
 		var raw_d = (float(_eff_stat(e, "atk")) * (power / 100.0) * 2.0 - def_v) * randf_range(0.9, 1.1) * dmg_mult
 		if al["guarding"]:
 			raw_d *= float(Data.battle_constants.get("guard_damage_mult", 0.5))
+		if Game.map_id == "m90_babel":
+			raw_d *= load("res://scripts/events/babel_events.gd").mod("taken")
+		# 刻印れんがの 銘：砂時計・嘘の鏡
+		if round_num <= int(al["eff"].get("mei_hourglass", 0)):
+			raw_d *= 0.5
+		raw_d *= float(al["eff"].get("mei_taken", 1.0))
+		if int(al.get("mei_guard_turns", 0)) > 0:
+			raw_d /= 1.5
 		var dmg = maxi(1, int(round(raw_d)))
 		var prev_hp: int = al["hp"]
 		al["hp"] = maxi(0, al["hp"] - dmg)
@@ -2724,8 +2960,19 @@ func _apply_enemy_damage(e: Dictionary, targets: Array, power: float, sk_str: St
 			al["endured"] = true
 			al["hp"] = 1
 			msgs.append("%s は なみだの ちからで いのち1で たえた！" % al["name"])
+			if al["eff"].get("mei_full_on_endure", false):
+				al["hp"] = al["max_hp"]
+				msgs.append("夜の 卵が われて、%s の いのちが 全回復した！" % al["name"])
+			if al["eff"].get("mei_endure_guard", false):
+				al["mei_guard_turns"] = 3
+				msgs.append("砂の 殻が %s を つつんだ！（3ターン まもり+50%%）" % al["name"])
 		else:
 			msgs.append("%s に %d の いたで！" % [al["name"], dmg])
+		var refl: float = float(al["eff"].get("mei_reflect", 0.0))
+		if refl > 0.0 and e["hp"] > 0:
+			var rd: int = maxi(1, int(round(float(dmg) * refl)))
+			e["hp"] = maxi(0, e["hp"] - rd)
+			msgs.append("鏡が はねかえした！ %s に %d！" % [e["name"], rd])
 		AudioManager.play_se("se_hit")
 		var al_idx = allies.find(al)
 		if al_idx >= 0 and al_idx < ally_cards.size():
@@ -2790,11 +3037,17 @@ func _process_round_end() -> void:
 				al["hp"] = mini(al["max_hp"], al["hp"] + maxi(1, int(round(float(al["max_hp"]) * 0.05))))
 		notes.append("ひばりの うたごえが むれの いのちを いやす。")
 
+	var team_reg: float = 0.0
+	for al0 in allies:
+		if al0["hp"] > 0:
+			team_reg += float(al0["eff"].get("mei_team_regen", 0.0))
 	for al in allies:
 		if al["hp"] <= 0:
 			continue
+		if int(al.get("mei_guard_turns", 0)) > 0:
+			al["mei_guard_turns"] = int(al["mei_guard_turns"]) - 1
 		# Concept / song regen
-		var reg = float(al["eff"].get("regen_ratio", 0.0)) + (float(al["regen_ratio"]) if al["regen_turns"] > 0 else 0.0)
+		var reg = float(al["eff"].get("regen_ratio", 0.0)) + (float(al["regen_ratio"]) if al["regen_turns"] > 0 else 0.0) + team_reg
 		if reg > 0.0:
 			al["hp"] = mini(al["max_hp"], al["hp"] + maxi(1, int(round(float(al["max_hp"]) * reg))))
 		if al["regen_turns"] > 0: al["regen_turns"] -= 1
@@ -3015,8 +3268,8 @@ func _handle_victory() -> void:
 		var ed: Dictionary = e["data"]
 		var z_id: String = str(ed.get("zukan_id", e["id"]))
 		Game.zukan_enemies_defeated[z_id] = true
-		total_exp += int(ed.get("exp", 0))
-		total_biro += int(ed.get("birobiro", 0))
+		total_exp += int(round(float(ed.get("exp", 0)) * float(e.get("reward_mult", 1.0))))
+		total_biro += int(round(float(ed.get("birobiro", 0)) * float(e.get("reward_mult", 1.0))))
 		# S6 Knife handle drop from にくやのかげ
 		if e["id"] == "e_nikuya" and Game.get_flag("s6_started") and not Game.get_flag("s6_has_handle"):
 			Game.set_flag("s6_has_handle", true)
@@ -3183,3 +3436,230 @@ func _show_log(txt: String) -> void:
 		spd_div = 1.9 if battle_speed >= 2 else 1.0
 		max_wait = (0.78 if auto_battle else 1.8) / spd_div
 	_waiting_ok = false
+
+# =========================================================
+# 幕間うぶすな の 敵（e_mk_* / b_mk_*）
+# =========================================================
+func _mk_alive_allies() -> Array:
+	var out: Array = []
+	for al in allies:
+		if al["hp"] > 0:
+			out.append(al)
+	return out
+
+
+func _mk_lowest_ally() -> Dictionary:
+	var best: Dictionary = {}
+	for al in allies:
+		if al["hp"] > 0 and (best.is_empty() or float(al["hp"]) / float(al["max_hp"]) < float(best["hp"]) / float(best["max_hp"])):
+			best = al
+	return best
+
+
+func _mk_status_roll(targets: Array, sid: String, chance: float, label: String) -> void:
+	var msgs: Array = []
+	for al in targets:
+		if al["hp"] <= 0:
+			continue
+		var ch: float = chance
+		if al["eff"].get("status_weak", {}).has(sid):
+			ch *= float(al["eff"]["status_weak"][sid])
+		if randf() < ch and _inflict_status(al, sid):
+			msgs.append("%s は %s に なった！" % [al["name"], label])
+	if msgs.size() > 0:
+		await _show_log("\n".join(msgs))
+
+
+func _mk_hit(e: Dictionary, targets: Array, power: float, sk_name: String) -> void:
+	var tg: Array = []
+	for t in targets:
+		if not t.is_empty() and t["hp"] > 0:
+			tg.append(t)
+	if tg.is_empty():
+		return
+	await _apply_enemy_damage(e, tg, power, sk_name)
+
+
+func _mk_enemy_turn(e: Dictionary) -> void:
+	var rules = Data.enemy_skill_rules
+	var p_single: float = float(rules.get("single_skill_power", 120))
+	var p_all: float = float(rules.get("all_skill_power", 80))
+	var p_big: float = float(rules.get("big_skill_power", 150))
+	var p_status: float = float(rules.get("status_skill_power", 60))
+	e["mk_turn"] = int(e.get("mk_turn", 0)) + 1
+	var alive: Array = _mk_alive_allies()
+	if alive.is_empty():
+		return
+	match str(e["id"]):
+		"e_mk_hone_kounotori":
+			var low = _mk_lowest_ally()
+			if randf() < 0.5:
+				await _mk_hit(e, [low], p_single, "つつきおとす")
+			else:
+				await _mk_hit(e, [low], p_status, "はこびさる")
+				await _mk_status_roll([low], "cage", 0.30, "かご")
+		"e_mk_shirotama":
+			if int(e["mk_turn"]) % 3 == 0:
+				await _show_log("%s の はずれ。……なにも おこらない。" % e["name"])
+			elif randf() < 0.5:
+				await _mk_hit(e, [alive[randi() % alive.size()]], p_single * 0.9, "あたり")
+			else:
+				var lucky: Dictionary = alive[randi() % alive.size()]
+				var hv = maxi(1, int(round(float(lucky["max_hp"]) * 0.08)))
+				lucky["hp"] = mini(lucky["max_hp"], lucky["hp"] + hv)
+				await _show_log("%s の あたり！ ……%s の いのちが %d もどった。" % [e["name"], lucky["name"], hv])
+		"e_mk_ubugi":
+			var caged: Array = []
+			for al in alive:
+				if _has_status(al, "cage"):
+					caged.append(al)
+			if caged.is_empty() and e["hp"] < e["max_hp"] and randf() < 0.3:
+				var hv2 = maxi(1, int(round(float(e["max_hp"]) * 0.1)))
+				e["hp"] = mini(e["max_hp"], e["hp"] + hv2)
+				await _show_log("%s は じぶんを あたためた。いのちが %d もどった。" % [e["name"], hv2])
+			else:
+				var tgt: Dictionary = caged[randi() % caged.size()] if not caged.is_empty() else alive[randi() % alive.size()]
+				await _mk_hit(e, [tgt], p_status, "くるむ")
+				await _mk_status_roll([tgt], "cage", 0.40, "かご")
+		"e_mk_hankogani":
+			var pool: Array = []
+			for al in alive:
+				if str(al["id"]) != str(e.get("mk_last", "")):
+					pool.append(al)
+			if pool.is_empty():
+				pool = alive
+			var tg2: Dictionary = pool[randi() % pool.size()]
+			e["mk_last"] = str(tg2["id"])
+			if randf() < 0.5:
+				AudioManager.play_se("se_stamp")
+				await _mk_hit(e, [tg2], p_status, "ふしあわせを おす")
+				_add_threads(0, 1)
+				await _show_log("はんこが おされた。かなしみの糸が 1本 ふえた。")
+			else:
+				await _mk_hit(e, [tg2], p_single, "はさむ")
+		"e_mk_mezamashi":
+			var sleeping = alive.any(func(al): return _has_status(al, "sleep"))
+			if sleeping and bool(e.get("mk_slept", false)):
+				e["mk_slept"] = false
+				await _mk_hit(e, alive, p_all * 0.5, "ベルを ならす")
+			else:
+				e["mk_slept"] = true
+				await _show_log("%s は ひつじを かぞえはじめた……。ひつじが いっぴき……ひつじが いっぴき……" % e["name"])
+				await _mk_status_roll(alive, "sleep", 0.35, "ねむり")
+		"e_mk_heso_denwa":
+			if int(e.get("mk_call_turns", 0)) > 0 and str(e.get("mk_call_target", "")) != "":
+				e["mk_call_turns"] = int(e["mk_call_turns"]) - 1
+				for al in alive:
+					if str(al["id"]) == str(e["mk_call_target"]):
+						var cd = maxi(1, int(round(float(al["max_hp"]) * 0.04)))
+						al["hp"] = maxi(1, al["hp"] - cd)
+						await _show_log("ながでんわは まだ つづいている。%s に %d の いたで。" % [al["name"], cd])
+			if e["hp"] * 2 < e["max_hp"] and not bool(e.get("mk_called", false)) and enemies.size() < 4:
+				e["mk_called"] = true
+				var spawn_id: String = ["e_mk_hone_kounotori", "e_mk_shirotama", "e_mk_ubugi", "e_mk_hankogani", "e_mk_mezamashi"][randi() % 5]
+				_spawn_enemy(spawn_id, false)
+				_rebuild_battle_visuals()
+				await _show_log("%s の よびだし。……もしもし。%s が きた！" % [e["name"], Data.enemies[spawn_id]["name"]])
+			else:
+				var tg3: Dictionary = alive[randi() % alive.size()]
+				await _mk_hit(e, [tg3], p_status * 1.1, "ながでんわ")
+				e["mk_call_turns"] = 2
+				e["mk_call_target"] = str(tg3["id"])
+		"b_mk_nemuraseya":
+			var sleepers: Array = []
+			for al in alive:
+				if _has_status(al, "sleep"):
+					sleepers.append(al)
+			if int(e["mk_turn"]) == 1:
+				await _show_log("%s の こもりうた。ねむれ ねむれ……" % e["name"])
+				await _mk_status_roll(alive, "sleep", 0.45, "ねむり")
+			elif not sleepers.is_empty():
+				await _mk_hit(e, [sleepers[randi() % sleepers.size()]], p_big * 1.3, "まくらを おしつける")
+			else:
+				var r = randf()
+				if r < 0.3:
+					await _show_log("%s の こもりうた。ねむれ ねむれ……" % e["name"])
+					await _mk_status_roll(alive, "sleep", 0.45, "ねむり")
+				elif r < 0.75:
+					await _mk_hit(e, [alive[randi() % alive.size()]], p_single, "まくらを おしつける")
+				else:
+					for al in alive:
+						al["buffs"]["spd"] = {"val": -0.2, "turns": 2}
+					await _show_log("%s は よるを のばした。むれの つばさが おもく なった。" % e["name"])
+		"b_mk_sanba":
+			await _mk_sanba_turn(e, p_all, p_big, p_status)
+		_:
+			await _mk_hit(e, [alive[randi() % alive.size()]], p_single, "体当たり")
+
+
+func _mk_sanba_turn(e: Dictionary, p_all: float, p_big: float, p_status: float) -> void:
+	if int(e["mk_turn"]) == 1:
+		for al in allies:
+			if str(al["id"]) == "koorogi" and al["hp"] > 0:
+				quote_label.text = "なめくじ「ちり。こたえを とりあげる 産婆か。なら、わたしの なぞは とりあげられまい。」"
+	# さいごの ひとたま（いのちが半分を切ったら1戦に1回）
+	if bool(e.get("mk_final_charging", false)):
+		e["mk_final_charging"] = false
+		e["mk_final_used"] = true
+		AudioManager.play_se("se_garapon")
+		await _mk_hit(e, _mk_alive_allies(), p_big, "さいごの ひとたま")
+		return
+	if e["hp"] * 2 < e["max_hp"] and not bool(e.get("mk_final_used", false)):
+		e["mk_final_charging"] = true
+		AudioManager.play_se("se_garapon")
+		await _show_log("%s は 箱を ゆっくり まわしはじめた……（さいごの ひとたま）" % e["name"])
+		return
+	var spins: int = 1
+	var allow_gold := true
+	while spins > 0:
+		spins -= 1
+		if _check_battle_ended():
+			return
+		var color := _mk_garapon_roll(allow_gold)
+		AudioManager.play_se("se_garapon")
+		var alive: Array = _mk_alive_allies()
+		if alive.is_empty():
+			return
+		match color:
+			"きん":
+				await _show_log("がらがら……きんの たま。もう いちど まわす！")
+				spins += 2
+				allow_gold = false
+			"あか":
+				await _show_log("がらがら……あかい たま。")
+				await _mk_hit(e, alive, p_all, "はずれの つぶて")
+			"あお":
+				await _show_log("がらがら……あおい たま。")
+				var tg: Dictionary = alive[randi() % alive.size()]
+				if str(tg["id"]) == "koorogi":
+					await _show_log("%s の なづけ！ なめくじの なまえが「コオロギ」に なった。うたは そのまま うたえる。" % e["name"])
+					quote_label.text = "なめくじ「……ちり。わるくない。」"
+				elif _inflict_status(tg, "nazuke"):
+					await _show_log("%s の なづけ！ %s の なまえが「なにか」に なった。うたが うたえない！" % [e["name"], tg["name"]])
+				else:
+					await _show_log("%s の なづけ！ ……しかし なにも かわらなかった。" % e["name"])
+			"きいろ":
+				await _show_log("がらがら……きいろい たま。")
+				if joy_threads > 0:
+					joy_threads -= 1
+					await _show_log("%s は よろこびの糸を 1本 とりあげた！" % e["name"])
+				var tg2: Dictionary = alive[randi() % alive.size()]
+				await _mk_hit(e, [tg2], p_status, "うぶぎで くるむ")
+				await _mk_status_roll([tg2], "cage", 0.50, "かご")
+			_:
+				await _show_log("がらがら……しろい たま。……なにも おこらない。")
+
+
+func _mk_garapon_roll(allow_gold: bool) -> String:
+	var table: Array = [["あか", 35], ["あお", 25], ["きいろ", 15], ["しろ", 15]]
+	if allow_gold:
+		table.append(["きん", 10])
+	var total := 0
+	for row in table:
+		total += int(row[1])
+	var r := randi() % total
+	for row in table:
+		r -= int(row[1])
+		if r < 0:
+			return str(row[0])
+	return "しろ"

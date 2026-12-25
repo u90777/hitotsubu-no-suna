@@ -24,10 +24,11 @@ func _ready() -> void:
 	_refresh_menu()
 	UpdateManager.status_changed.connect(_on_update_status)
 	UpdateManager.update_finished.connect(_on_update_finished)
-	if not UpdateManager.has_checked_once:
-		UpdateManager.check_and_update()
-	elif UpdateManager.last_status != "":
+	# 自動では 更新しない（ユーザー指示 2026-12-20）。タイトルの「データこうしん」を 押したときだけ 更新する
+	if UpdateManager.last_status != "":
 		_on_update_status(UpdateManager.last_status)
+	else:
+		_on_update_status("更新は「データこうしん」を 押したときだけ おこないます")
 
 
 func _exit_tree() -> void:
@@ -347,7 +348,7 @@ func _confirm_main() -> void:
 		if SaveManager.load_slot(-1):
 			Game.change_to_field(Game.map_id, Game.player_tile)
 	elif chosen == "うまれる":
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/title/name_input.tscn")
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/title/caution.tscn")
 	elif chosen == "つよくて はじめから (NG+)":
 		Game.new_game_plus("ベニ")
 		Game.change_to_field("m00_hakoniwa", Vector2i(9, 6), "0-1")

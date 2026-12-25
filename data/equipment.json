@@ -18,6 +18,19 @@
         "exp_mult": 1.2
       },
       "victory_text": "よく、よく、よく。"
+    },
+    {
+      "id": "yorugoto_asagoto",
+      "members": [
+        "eq_fushiawase",
+        "eq_amaiyorokobi"
+      ],
+      "scope": "party",
+      "effect": {
+        "start_joy": 1,
+        "start_woe": 1
+      },
+      "victory_text": "あさにも よるにも、だれかが うまれた。"
     }
   ],
   "equipment": [
@@ -311,8 +324,8 @@
       "id": "eq_xihongshi",
       "name": "西紅柿炒鶏蛋",
       "desc": "たべものの「トマト」の効果が1.5倍。あらがいのはじめに喜びの糸+1と哀しみの糸+1（まぜて いためるから）。そのかわり、あらがいのあと たまに「……あまい？ しょっぱい？」と つぶやいて 1ひとまばたき 遅れる（10%）",
-      "line": "詩にはない。本「西红柿炒鸡蛋」（m30）から生まれた概念",
-      "where": "m30 の本「西红柿炒鸡蛋」を読んだあと、m30 のやおやでトマトを買うと、ガラガラヘビが「あまいか しょっぱいかで、くにが ふたつに わかれた そうですよ」と言って くれる",
+      "line": "詩にはない。本「西紅柿炒鶏蛋」（m30）から生まれた概念",
+      "where": "m30 の本「西紅柿炒鶏蛋」を読んだあと、m30 のやおやでトマトを買うと、ガラガラヘビが「あまいか しょっぱいかで、くにが ふたつに わかれた そうですよ」と言って くれる",
       "effect": {
         "item_mult": {
           "i_tomato": 1.5
@@ -604,6 +617,195 @@
       },
       "flag": "eq_world_sand_crown",
       "from_poem": false
+    },
+    {
+      "id": "eq_itawari",
+      "name": "いたわり",
+      "line": "ちかえるのは、する こと だけ",
+      "effect": {
+        "regen_ratio": 0.02,
+        "def": 0.05
+      },
+      "desc": "ラウンドの終わりに最大いのちの2%回復、よろい+5%",
+      "where": "サブ S21「ブレイク(別人)の最小結婚論」（m14 崩れた教会）",
+      "flag": "eq_itawari",
+      "from_poem": false
+    },
+    {
+      "id": "eq_uragaeshi",
+      "name": "うらがえし",
+      "line": "かごは 鳥の なかに も あった",
+      "effect": {
+        "crit_add_if_no_rage": 12,
+        "spr": 0.1
+      },
+      "desc": "いかりが たまっていない ときの よちょう+12、こころ+10%",
+      "where": "サブ S22「さかさの 観測記録」（m33 まばたきの天文台）",
+      "flag": "eq_uragaeshi",
+      "from_poem": false
+    },
+    {
+      "id": "eq_asa",
+      "name": "あさ",
+      "line": "朝ごとに 生まれる者もいる",
+      "effect": {
+        "element_boost": {
+          "heaven": 0.15
+        }
+      },
+      "desc": "天のことのはの わざの 威力+15%",
+      "where": "幕間うぶすな m80 東の回廊の すなのつぼ",
+      "flag": "eq_asa",
+      "from_poem": true
+    },
+    {
+      "id": "eq_umare",
+      "name": "うまれ",
+      "line": "赤子は きつく巻かれた布 以上のもの",
+      "effect": {
+        "hp": 0.12,
+        "spr": 0.08
+      },
+      "desc": "いのち+12%・こころ+8%",
+      "where": "幕間うぶすな m81 まなざしの先の すなのつぼ",
+      "flag": "eq_umare",
+      "from_poem": true
+    },
+    {
+      "id": "eq_fushiawase",
+      "name": "ふしあわせ",
+      "line": "ありとあらゆる朝と夜に 不幸は生まれ",
+      "effect": {
+        "start_woe": 2
+      },
+      "desc": "あらがいの はじめ、かなしみの糸+2",
+      "where": "幕間うぶすな S19「とりかえっこ」",
+      "flag": "eq_fushiawase",
+      "from_poem": true
+    },
+    {
+      "id": "eq_amaiyorokobi",
+      "name": "あまいよろこび",
+      "line": "甘く美しい喜びは 終わりなき夜に生まれる",
+      "effect": {
+        "start_joy": 2,
+        "hp": 0.08
+      },
+      "desc": "あらがいの はじめ、よろこびの糸+2・いのち+8%",
+      "where": "幕間うぶすな 福引きの産婆を たおす",
+      "flag": "eq_amaiyorokobi",
+      "from_poem": true
+    },
+    {
+      "id": "eq_sophist_dionysus",
+      "name": "ソフィスト・ディオニュソス",
+      "line": "だがな私が存在しなくても世界は回る",
+      "effect": {},
+      "desc": "効果なし。（ソフィスト・ディオニュソスである）",
+      "where": "戦争と狂気の王国〜チーズ味〜 ソフィスト・ディオニュソスを たおす",
+      "flag": "eq_sophist_dionysus"
+    },
+    {
+      "id": "eq_kekkon_shi",
+      "name": "結婚(死)",
+      "line": "結婚の霊柩車を 疫病で 枯らす",
+      "effect": {
+        "def": 0.1,
+        "start_woe": 1
+      },
+      "desc": "はね+10%・あらがいの はじめ、かなしみの糸+1",
+      "where": "テムズ川 結婚の霊柩車を たおす（1回だけ）",
+      "flag": "eq_kekkon_shi"
+    },
+    {
+      "id": "eq_kekkon_anarchy",
+      "name": "結婚(アナーキー)",
+      "line": "手かせを はずした 手で、だれかの 手を とる",
+      "effect": {
+        "atk": 0.1,
+        "spr": 0.1,
+        "start_joy": 1
+      },
+      "desc": "くちばし+10%・こころ+10%・あらがいの はじめ、よろこびの糸+1",
+      "where": "テムズ川 たのみごと「愛」で「制度」を たおす",
+      "flag": "eq_kekkon_anarchy"
+    },
+    {
+      "id": "eq_tsumi_kigen",
+      "name": "罪の起源",
+      "line": "知ることの 木の 実は、まだ あたたかい",
+      "effect": {
+        "spr": 0.12,
+        "start_woe": 1
+      },
+      "desc": "こころ+12%・あらがいの はじめ、かなしみの糸+1",
+      "where": "原罪の落ちる川 りんごの木に さわる",
+      "flag": "eq_tsumi_kigen"
+    },
+    {
+      "id": "eq_rekishi",
+      "name": "歴史",
+      "line": "落ちたものが 積もって、地面に なった",
+      "effect": {
+        "atk": 0.08,
+        "def": 0.08,
+        "start_joy": 1
+      },
+      "desc": "くちばし+8%・はね+8%・あらがいの はじめ、よろこびの糸+1",
+      "where": "崩れた教会の 恋人たちの像に「原罪の基」を かける",
+      "flag": "eq_rekishi"
+    },
+    {
+      "id": "eq_dochiramo",
+      "name": "どちらでもない",
+      "line": "天国の 予定と 地獄の 未定の あいだに いる",
+      "effect": {
+        "atk": 0.05,
+        "def": 0.05,
+        "spr": 0.05
+      },
+      "desc": "くちばし+5%・はね+5%・こころ+5%",
+      "where": "天国でも地獄でもない場所 相部屋の 押し入れの すなのつぼ",
+      "flag": "eq_dochiramo"
+    },
+    {
+      "id": "eq_amakara",
+      "name": "あまから",
+      "line": "甘いと しょっぱいの あいだで、舌が まよっている",
+      "effect": {
+        "atk": 0.06,
+        "spr": 0.06,
+        "start_joy": 1,
+        "start_woe": 1
+      },
+      "desc": "くちばし+6%・こころ+6%・あらがいの はじめ、よろこびの糸+1・かなしみの糸+1",
+      "where": "ひびわれた殻の台所 菜箸の橋の 南の たもとの すなのつぼ",
+      "flag": "eq_amakara"
+    },
+    {
+      "id": "eq_kara",
+      "name": "殻",
+      "line": "なかから 見れば 籠、そとから 見れば たまご",
+      "effect": {
+        "def": 0.15,
+        "spr": 0.08
+      },
+      "desc": "はね+15%・こころ+8%",
+      "where": "ひびわれた殻の台所「天球をいためる鍋」を たおして、年老いた料理番と 話す",
+      "flag": "eq_kara"
+    },
+    {
+      "id": "eq_hai",
+      "name": "灰",
+      "line": "燃えた あとにも、なにかは のこる",
+      "effect": {
+        "def": 0.1,
+        "spr": 0.12,
+        "start_woe": 1
+      },
+      "desc": "はね+10%・こころ+12%・あらがいの はじめ、かなしみの糸+1",
+      "where": "火葬場の いちばん 奥で「かなしみ」を たおす",
+      "flag": "eq_hai"
     }
   ]
 }
