@@ -24,20 +24,26 @@ var flicker_phase: float = 0.0
 var is_night_tint: bool = false
 
 
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+
+
 func setup(mid: String) -> void:
 	map_id = mid
-	var md = Data.get_map_data(mid)
-	if mid == "m90_babel" and (md.is_empty() or (md.get("rows", []) as Array).is_empty()):
+	var md: Dictionary = Data.get_map_data(mid)
+	if mid == "m90_babel":
 		var bscr: Script = load("res://scripts/events/babel_events.gd")
 		if bscr != null:
 			md = bscr.sync_to_data()
 	map_w = int(md.get("w", 20))
 	map_h = int(md.get("h", 12))
 	rows = md.get("rows", [])
-	var prefix = _tileset_prefix(mid)
-	var path = "res://art/tiles/tile_%s.png" % prefix
-	if Data.has_tex(path):
-		tileset_tex = Data.load_tex(path)
+	var prefix: String = _tileset_prefix(mid)
+	var path: String = "res://art/tiles/tile_%s.png" % prefix
+	tileset_tex = TexLoader.load_tex(path)
+	if tileset_tex == null:
+		tileset_tex = TexLoader.load_tex("res://art/tiles/tile_m21.png")
+	if tileset_tex == null:
+		tileset_tex = TexLoader.load_tex("res://art/tiles/tile_m10.png")
 	queue_redraw()
 
 
@@ -45,12 +51,12 @@ func _tileset_prefix(mid: String) -> String:
 	if mid.begins_with("m00") or mid.begins_with("m50"): return "m00"
 	if mid.begins_with("m10") or mid.begins_with("m12") or mid.begins_with("m14"): return "m10"
 	if mid.begins_with("m11") or mid.begins_with("m13"): return "m11"
-	if mid.begins_with("m90"): return "m90" if Data.has_tex("res://art/tiles/tile_m90.png") else "m21"
-	if mid.begins_with("m25"): return "m25" if Data.has_tex("res://art/tiles/tile_m25.png") else "m21"
-	if mid.begins_with("m35"): return "m35" if Data.has_tex("res://art/tiles/tile_m35.png") else "m31"
-	if mid.begins_with("m34"): return "m34" if Data.has_tex("res://art/tiles/tile_m34.png") else "m31"
-	if mid.begins_with("m24"): return "m24" if Data.has_tex("res://art/tiles/tile_m24.png") else "m21"
-	if mid.begins_with("m23"): return "m23" if Data.has_tex("res://art/tiles/tile_m23.png") else "m20"
+	if mid.begins_with("m90"): return "m90" if TexLoader.has_tex("res://art/tiles/tile_m90.png") else "m21"
+	if mid.begins_with("m25"): return "m25" if TexLoader.has_tex("res://art/tiles/tile_m25.png") else "m21"
+	if mid.begins_with("m35"): return "m35" if TexLoader.has_tex("res://art/tiles/tile_m35.png") else "m31"
+	if mid.begins_with("m34"): return "m34" if TexLoader.has_tex("res://art/tiles/tile_m34.png") else "m31"
+	if mid.begins_with("m24"): return "m24" if TexLoader.has_tex("res://art/tiles/tile_m24.png") else "m21"
+	if mid.begins_with("m23"): return "m23" if TexLoader.has_tex("res://art/tiles/tile_m23.png") else "m20"
 	if mid.begins_with("m20") or mid.begins_with("m22"): return "m20"
 	if mid.begins_with("m21"): return "m21"
 	if mid.begins_with("m30"): return "m30"
@@ -61,9 +67,9 @@ func _tileset_prefix(mid: String) -> String:
 	if mid.begins_with("m60"): return "m60"
 	if mid.begins_with("m70"): return "m70"
 	# 幕間うぶすな：専用タイル（tile_m80〜m82）ができるまでは 近い章の タイルを 使う
-	if mid.begins_with("m80"): return "m80" if Data.has_tex("res://art/tiles/tile_m80.png") else "m30"
-	if mid.begins_with("m81"): return "m81" if Data.has_tex("res://art/tiles/tile_m81.png") else "m21"
-	if mid.begins_with("m82"): return "m82" if Data.has_tex("res://art/tiles/tile_m82.png") else "m32"
+	if mid.begins_with("m80"): return "m80" if TexLoader.has_tex("res://art/tiles/tile_m80.png") else "m30"
+	if mid.begins_with("m81"): return "m81" if TexLoader.has_tex("res://art/tiles/tile_m81.png") else "m21"
+	if mid.begins_with("m82"): return "m82" if TexLoader.has_tex("res://art/tiles/tile_m82.png") else "m32"
 	return "m10"
 
 

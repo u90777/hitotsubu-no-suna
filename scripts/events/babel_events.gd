@@ -426,15 +426,35 @@ static func sync_to_data() -> Dictionary:
 
 
 static func spawn_tile_for(md: Dictionary) -> Vector2i:
-	for obj in md.get("objects", []):
-		if str(obj.get("ch", "")) == "v":
-			return Vector2i(int(obj.get("x", 1)), int(obj.get("y", 1)))
 	var rlist: Array = md.get("rows", [])
+	var objs: Array = md.get("objects", [])
+	var blocked: Dictionary = {}
+	for obj in objs:
+		var och: String = str(obj.get("ch", ""))
+		if och in ["@", "B", "S", "y", "b", "c", "k", "n", "r", "F", "T", "G"]:
+			blocked[Vector2i(int(obj.get("x", -1)), int(obj.get("y", -1)))] = true
+	var is_open_tile: Callable = func(pos: Vector2i) -> bool:
+		if pos.y < 0 or pos.y >= rlist.size():
+			return false
+		var row_s: String = str(rlist[pos.y])
+		if pos.x < 0 or pos.x >= row_s.length():
+			return false
+		var tc: String = row_s.substr(pos.x, 1)
+		if tc in ["#", "~", " ", "g"]:
+			return false
+		return not blocked.has(pos)
+	for want_ch in ["*", "v"]:
+		for obj in objs:
+			if str(obj.get("ch", "")) == want_ch:
+				var cand: Vector2i = Vector2i(int(obj.get("x", 1)), int(obj.get("y", 1)))
+				if is_open_tile.call(cand):
+					return cand
 	for y in range(rlist.size()):
 		var row_s: String = str(rlist[y])
 		for x in range(row_s.length()):
-			if row_s.substr(x, 1) == ".":
-				return Vector2i(x, y)
+			var cand2: Vector2i = Vector2i(x, y)
+			if is_open_tile.call(cand2):
+				return cand2
 	return Vector2i(1, 1)
 
 
@@ -535,7 +555,9 @@ static func _build(f: int, sd: int) -> Dictionary:
 		var gate: Vector2i = prev.get(far, far)
 		objs.append({"ch": "B", "x": gate.x, "y": gate.y, "name": boss_display(f), "note": ",".join(boss_ids_for(f))})
 	dead.sort_custom(func(a, b): return (a.x * 7 + a.y * 13 + f) % 17 < (b.x * 7 + b.y * 13 + f) % 17)
-	var used := {}
+	var used: Dictionary = {}
+	for existing_o in objs:
+		used[Vector2i(int(existing_o["x"]), int(existing_o["y"]))] = true
 	var dia: Dictionary = dialect_for(f, sd)
 	var n_chest: int = mini(1 + f / 12, 4)
 	if dialects_for(f, sd).any(func(x): return x["id"] == "takara"):

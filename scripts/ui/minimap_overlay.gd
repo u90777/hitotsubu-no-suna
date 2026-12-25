@@ -114,6 +114,12 @@ func _get_world_pct() -> Dictionary:
 func update_state(mid: String, ptile: Vector2i) -> void:
 	map_id = mid
 	player_tile = ptile
+	var disp_nm: String = SaveManager.get_map_display_name(mid)
+	if mid == "m90_babel":
+		var bscr: Script = load("res://scripts/events/babel_events.gd")
+		if bscr != null:
+			bscr.sync_to_data()
+			disp_nm = bscr.display_name()
 	var obj_s: String = Game.get_short_objective()
 	var rem = _count_uncollected(mid)
 	var parts: Array = []
@@ -125,7 +131,7 @@ func update_state(mid: String, ptile: Vector2i) -> void:
 	var wp = _get_world_pct()
 	var wp_pct = int(wp["pct"])
 	var rem_txt: String = "未回収：%s" % " / ".join(parts) if parts.size() > 0 else "★ このマップ 制覇済み！"
-	_title_lbl.text = "すなのめ ―― %s（世界制覇 %d%%）\nもくてき：%s\n%s" % [SaveManager.get_map_display_name(mid), wp_pct, obj_s, rem_txt]
+	_title_lbl.text = "すなのめ ―― %s（世界制覇 %d%%）\nもくてき：%s\n%s" % [disp_nm, wp_pct, obj_s, rem_txt]
 	if visible and _draw_ctrl != null:
 		_draw_ctrl.queue_redraw()
 
@@ -138,7 +144,11 @@ func _process(delta: float) -> void:
 
 
 func _on_canvas_draw() -> void:
-	var md = Data.get_map_data(map_id)
+	var md: Dictionary = Data.get_map_data(map_id)
+	if map_id == "m90_babel" and (md.is_empty() or (md.get("rows", []) as Array).is_empty()):
+		var bscr: Script = load("res://scripts/events/babel_events.gd")
+		if bscr != null:
+			md = bscr.sync_to_data()
 	var rows: Array = md.get("rows", [])
 	if rows.is_empty():
 		return

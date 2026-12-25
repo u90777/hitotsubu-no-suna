@@ -13,6 +13,8 @@ const NeitherEvents = preload("res://scripts/events/neither_events.gd")
 const KaraEvents = preload("res://scripts/events/kara_events.gd")
 const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+const BRICKS = preload("res://scripts/systems/bricks.gd")
 
 # 住人・置き物の専用の絵（名前にふくまれる語 → 絵）。上から順に見るので、くわしい語を先に書く。
 const OWN_NPC_ART: Array = [
@@ -39,8 +41,8 @@ const OWN_ITEM_ART: Array = [
 func _own_art(table: Array, nm: String) -> Texture2D:
 	for row in table:
 		if nm.contains(str(row[0])):
-			var path := "res://art/npcs/%s.png" % str(row[1])
-			if Data.has_tex(path):
+			var path: String = "res://art/npcs/%s.png" % str(row[1])
+			if TexLoader.has_tex(path):
 				return _load_tex(path)
 	return null
 
@@ -342,7 +344,7 @@ func set_world_flipped(on: bool) -> void:
 
 
 func _load_tex(path: String) -> Texture2D:
-	return Data.load_tex(path)
+	return TexLoader.load_tex(path)
 
 
 func _get_bgm_for_map_safe(mid: String) -> String:
@@ -365,19 +367,37 @@ func load_map(mid: String, spawn_tile: Vector2i) -> void:
 	Game.release_all_movement_inputs()
 	set_world_flipped(false)
 	Game.map_id = mid
+	var bmd: Dictionary = {}
 	if mid == "m90_babel":
-		var bmd: Dictionary = BabelEvents.sync_to_data()
+		bmd = BabelEvents.sync_to_data()
 		var bw: int = int(bmd.get("w", 0))
 		var bh: int = int(bmd.get("h", 0))
 		var brows: Array = bmd.get("rows", [])
 		var bad_sp: bool = spawn_tile.x < 0 or spawn_tile.y < 0 or spawn_tile.x >= bw or spawn_tile.y >= bh
 		if not bad_sp and spawn_tile.y < brows.size():
 			var br: String = str(brows[spawn_tile.y])
-			if spawn_tile.x < br.length() and br.substr(spawn_tile.x, 1) == "#":
+			if spawn_tile.x < br.length() and br.substr(spawn_tile.x, 1) in ["#", "~", " ", "g"]:
 				bad_sp = true
+		if not bad_sp:
+			for bobj in bmd.get("objects", []):
+				var bch: String = str(bobj.get("ch", ""))
+				if bch in ["@", "B", "S", "y", "b", "c", "k", "n", "r", "F", "T", "G"]:
+					if int(bobj.get("x", -1)) == spawn_tile.x and int(bobj.get("y", -1)) == spawn_tile.y:
+						bad_sp = true
+						break
 		if bad_sp:
 			spawn_tile = BabelEvents.spawn_tile_for(bmd)
 	map_renderer.setup(mid)
+	if mid == "m90_babel" and not bmd.is_empty():
+		if map_renderer.rows.is_empty():
+			map_renderer.map_w = int(bmd.get("w", 15))
+			map_renderer.map_h = int(bmd.get("h", 11))
+			map_renderer.rows = bmd.get("rows", [])
+		if map_renderer.tileset_tex == null:
+			map_renderer.tileset_tex = TexLoader.load_tex("res://art/tiles/tile_m90.png")
+		if map_renderer.tileset_tex == null:
+			map_renderer.tileset_tex = TexLoader.load_tex("res://art/tiles/tile_m21.png")
+		map_renderer.queue_redraw()
 	if boss_sanctuary_fx != null and boss_sanctuary_fx.has_method("setup"):
 		boss_sanctuary_fx.setup(mid)
 	player_pos = Vector2(spawn_tile.x * TILE + 8, spawn_tile.y * TILE + 8)
@@ -1615,7 +1635,7 @@ func start_battle(enemy_ids: Array, is_boss: bool = false, special_mode: String 
 		var mx_lv := 1
 		for m in Game.party:
 			mx_lv = maxi(mx_lv, int(m.get("lv", 1)))
-		var bmsg: String = Game.BRICKS.roll_drop(mx_lv, 0.4 if is_boss else 0.05, 1 if is_boss else 0)
+		var bmsg: String = BRICKS.roll_drop(mx_lv, 0.4 if is_boss else 0.05, 1 if is_boss else 0)
 		if bmsg != "":
 			show_toast(bmsg)
 	if outcome.get("result", "") == "final_victory":
@@ -1827,7 +1847,7 @@ func _update_hud() -> void:
 				rnum2.text = "%d" % Game.rou_rage
 				rrow2.add_child(rnum2)
 
-	var nm = SaveManager.get_map_display_name(Game.map_id)
+	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else SaveManager.get_map_display_name(Game.map_id)
 	if Game.is_night and (Game.map_id == "m00_hakoniwa" or Game.map_id == "m10_meadow"):
 		nm += "（よる）"
 	map_name_label.text = "%s  |  %dびろびろ" % [nm, Game.birobiro]
@@ -1855,7 +1875,7 @@ func _show_area_banner(mid: String) -> void:
 	var old_b = hud_layer.get_node_or_null("AreaEntryBanner")
 	if old_b != null:
 		old_b.queue_free()
-	var nm: String = SaveManager.get_map_display_name(mid)
+	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else SaveManager.get_map_display_name(mid)
 	if nm == "":
 		return
 	var panel = PanelContainer.new()

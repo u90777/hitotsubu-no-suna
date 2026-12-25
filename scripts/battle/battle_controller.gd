@@ -148,8 +148,11 @@ func _ready() -> void:
 	_build_ui()
 
 
+const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
+
+
 func _load_tex(path: String) -> Texture2D:
-	return Data.load_tex(path)
+	return _TexLoader.load_tex(path)
 
 
 func _build_ui() -> void:

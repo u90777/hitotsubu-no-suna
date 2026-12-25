@@ -296,10 +296,13 @@ func _refresh() -> void:
 		10: _render_quit_tab()
 
 
+const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
+
+
 func _set_right_art(res_path: String, box_size: Vector2 = Vector2(120, 120)) -> void:
 	if right_art_wrap == null or right_art_rect == null:
 		return
-	var tex: Texture2D = Data.load_tex(res_path) if res_path != "" else null
+	var tex: Texture2D = _TexLoader.load_tex(res_path) if res_path != "" else null
 	if tex != null:
 		right_art_rect.custom_minimum_size = box_size
 		right_art_rect.texture = tex
