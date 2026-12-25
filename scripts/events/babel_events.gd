@@ -425,6 +425,18 @@ static func sync_to_data() -> Dictionary:
 	return md
 
 
+static func _is_open_tile(rlist: Array, blocked: Dictionary, pos: Vector2i) -> bool:
+	if pos.y < 0 or pos.y >= rlist.size():
+		return false
+	var row_s: String = str(rlist[pos.y])
+	if pos.x < 0 or pos.x >= row_s.length():
+		return false
+	var tc: String = row_s.substr(pos.x, 1)
+	if tc in ["#", "~", " ", "g"]:
+		return false
+	return not blocked.has(pos)
+
+
 static func spawn_tile_for(md: Dictionary) -> Vector2i:
 	var rlist: Array = md.get("rows", [])
 	var objs: Array = md.get("objects", [])
@@ -433,27 +445,17 @@ static func spawn_tile_for(md: Dictionary) -> Vector2i:
 		var och: String = str(obj.get("ch", ""))
 		if och in ["@", "B", "S", "y", "b", "c", "k", "n", "r", "F", "T", "G"]:
 			blocked[Vector2i(int(obj.get("x", -1)), int(obj.get("y", -1)))] = true
-	var is_open_tile: Callable = func(pos: Vector2i) -> bool:
-		if pos.y < 0 or pos.y >= rlist.size():
-			return false
-		var row_s: String = str(rlist[pos.y])
-		if pos.x < 0 or pos.x >= row_s.length():
-			return false
-		var tc: String = row_s.substr(pos.x, 1)
-		if tc in ["#", "~", " ", "g"]:
-			return false
-		return not blocked.has(pos)
 	for want_ch in ["*", "v"]:
 		for obj in objs:
 			if str(obj.get("ch", "")) == want_ch:
 				var cand: Vector2i = Vector2i(int(obj.get("x", 1)), int(obj.get("y", 1)))
-				if is_open_tile.call(cand):
+				if _is_open_tile(rlist, blocked, cand):
 					return cand
 	for y in range(rlist.size()):
 		var row_s: String = str(rlist[y])
 		for x in range(row_s.length()):
 			var cand2: Vector2i = Vector2i(x, y)
-			if is_open_tile.call(cand2):
+			if _is_open_tile(rlist, blocked, cand2):
 				return cand2
 	return Vector2i(1, 1)
 
@@ -842,8 +844,8 @@ func enter_from_hakoniwa() -> void:
 	if opts[a] == "▶ やめる":
 		return
 	if b >= 2 and a == 1:
-		var picker_script: Script = load("res://scripts/ui/babel_floor_picker.gd")
-		var pk: CanvasLayer = picker_script.new()
+		var picker_script: GDScript = load("res://scripts/ui/babel_floor_picker.gd")
+		var pk = picker_script.new()
 		pk.max_floor = b
 		pk.value = b
 		field.add_child(pk)

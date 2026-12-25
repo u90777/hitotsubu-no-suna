@@ -25,15 +25,14 @@ var is_night_tint: bool = false
 
 
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+const BabelEvents = preload("res://scripts/events/babel_events.gd")
 
 
 func setup(mid: String) -> void:
 	map_id = mid
 	var md: Dictionary = Data.get_map_data(mid)
 	if mid == "m90_babel":
-		var bscr: Script = load("res://scripts/events/babel_events.gd")
-		if bscr != null:
-			md = bscr.sync_to_data()
+		md = BabelEvents.sync_to_data()
 	map_w = int(md.get("w", 20))
 	map_h = int(md.get("h", 12))
 	rows = md.get("rows", [])

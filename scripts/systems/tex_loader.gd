@@ -1,14 +1,20 @@
 extends RefCounted
 
 ## Android v.1.0.2 OTA-safe texture loader.
-## On Godot 4 Android, Image.load_from_file("user://...") can fail without globalize_path or buffer loading.
-## This loader reads user://override/... via FileAccess.get_file_as_bytes() first, then falls back cleanly.
+## Reads user://override/... via FileAccess.get_file_as_bytes() first, then falls back cleanly.
 
 static var _cache: Dictionary = {}
 
 
 static func clear_cache() -> void:
 	_cache.clear()
+
+
+static func _get_data() -> Node:
+	var ml: MainLoop = Engine.get_main_loop()
+	if ml is SceneTree:
+		return (ml as SceneTree).root.get_node_or_null("Data")
+	return null
 
 
 static func has_tex(res_path: String) -> bool:
@@ -20,8 +26,9 @@ static func has_tex(res_path: String) -> bool:
 			return true
 	if ResourceLoader.exists(res_path):
 		return true
-	if Data != null and Data.has_method("has_tex"):
-		return Data.has_tex(res_path)
+	var dnode: Node = _get_data()
+	if dnode != null and dnode.has_method("has_tex"):
+		return bool(dnode.call("has_tex", res_path))
 	return false
 
 
@@ -72,9 +79,10 @@ static func load_tex(res_path: String) -> Texture2D:
 		if res is Texture2D:
 			_cache[res_path] = res
 			return res
-	if Data != null and Data.has_method("load_tex"):
-		var dtex: Texture2D = Data.load_tex(res_path)
-		if dtex != null:
+	var dnode: Node = _get_data()
+	if dnode != null and dnode.has_method("load_tex"):
+		var dtex: Variant = dnode.call("load_tex", res_path)
+		if dtex is Texture2D:
 			_cache[res_path] = dtex
 			return dtex
 	return null

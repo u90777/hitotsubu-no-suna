@@ -14,6 +14,7 @@ class_name MainMenu
 
 signal closed
 
+const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const TABS = ["かたち", "わざ", "たべもの", "概念", "むれ", "たのみごと", "よげんのしょ", "ずかん", "きおく", "ことわり", "おわる"]
 const ZUKAN_SUBS = ["ぞうぶつろく", "じゅうにんろく", "わざのしょ", "やおやの帳面", "ほんだな", "ふしぎ図鑑", "やりこみ達成率"]
 
@@ -294,9 +295,6 @@ func _refresh() -> void:
 		8: _render_save_tab()
 		9: _render_settings_tab()
 		10: _render_quit_tab()
-
-
-const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
 
 
 func _set_right_art(res_path: String, box_size: Vector2 = Vector2(120, 120)) -> void:

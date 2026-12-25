@@ -1036,10 +1036,10 @@ func _interact_oddity(x: int, y: int, nm: String) -> void:
 		Game.in_event = true
 		Game.release_all_movement_inputs()
 		Game.state_changed.emit()
-		var pop_script: Script = load("res://scripts/ui/password_popup.gd")
+		var pop_script: GDScript = load("res://scripts/ui/password_popup.gd")
 		var entered: String = ""
 		if pop_script != null:
-			var pop: CanvasLayer = pop_script.new()
+			var pop = pop_script.new()
 			field.add_child(pop)
 			entered = await pop.done
 			if is_instance_valid(pop):

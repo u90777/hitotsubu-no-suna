@@ -9,6 +9,7 @@ signal battle_finished(outcome: Dictionary)
 
 enum Phase { START, INPUT, ORDER, ACT, ROUND_END, END }
 
+const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const MK_ENEMY_ART: Dictionary = {
 	"e_mk_hone_kounotori": "e_garasutori", "e_mk_shirotama": "e_astrolabe_jelly", "e_mk_ubugi": "e_kyousan_yuurei",
 	"e_mk_hankogani": "e_foghorn_crab", "e_mk_mezamashi": "e_pendulum_owl", "e_mk_heso_denwa": "e_clapper_bat",
@@ -146,9 +147,6 @@ func _ready() -> void:
 	_auto_off_style.content_margin_bottom = 1.0
 
 	_build_ui()
-
-
-const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
 
 
 func _load_tex(path: String) -> Texture2D:

@@ -9,6 +9,8 @@ class_name DialogueBox
 
 signal sequence_finished
 
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+
 var _active: bool = false
 var _waiting_input: bool = false
 var _in_choice: bool = false
@@ -161,8 +163,7 @@ func _get_face_for_speaker(speaker: String) -> Texture2D:
 	if key == "":
 		return null
 	var path: String = "res://art/characters/%s.png" % key
-	var tl: Script = load("res://scripts/systems/tex_loader.gd")
-	return tl.load_tex(path) if tl != null else Data.load_tex(path)
+	return TexLoader.load_tex(path)
 
 
 func _process(delta: float) -> void:
@@ -320,9 +321,8 @@ func _set_box_content(speaker: String, text: String, muted: bool, custom_portrai
 	_speaker_label.text = Game.format_text(speaker)
 	_speaker_label.visible = speaker != ""
 	var face: Texture2D = null
-	var tl_p: Script = load("res://scripts/systems/tex_loader.gd")
-	if custom_portrait != "" and (tl_p.has_tex(custom_portrait) if tl_p != null else Data.has_tex(custom_portrait)):
-		face = tl_p.load_tex(custom_portrait) if tl_p != null else Data.load_tex(custom_portrait)
+	if custom_portrait != "" and TexLoader.has_tex(custom_portrait):
+		face = TexLoader.load_tex(custom_portrait)
 		_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	else:
