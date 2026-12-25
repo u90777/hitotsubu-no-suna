@@ -943,40 +943,64 @@ const JUKEBOX_TRACKS = [
 	["bgm_boss_babel", "無限迷宮：バベルの塔の番人", "Ⅹ. ボス戦闘：幕間・外伝・バベル"],
 ]
 
+func _get_heard_jukebox_count() -> int:
+	var n: int = 0
+	for tr in JUKEBOX_TRACKS:
+		if Game.has_heard_bgm(str(tr[0])):
+			n += 1
+	return n
+
+
 func _render_omen_tab() -> void:
+	var heard_total: int = _get_heard_jukebox_count()
 	if sub_mode == "jukebox":
 		cursor = clampi(cursor, 0, JUKEBOX_TRACKS.size() - 1)
 		var last_cat: String = ""
 		for i in range(JUKEBOX_TRACKS.size()):
 			var track: Array = JUKEBOX_TRACKS[i]
+			var tid: String = str(track[0])
 			var cat: String = str(track[2]) if track.size() >= 3 else ""
 			if cat != "" and cat != last_cat:
 				_add_section_header(cat)
 				last_cat = cat
-			var playing_mark = " ♪" if AudioManager.current_bgm_id == str(track[0]) else ""
+			var is_heard: bool = Game.has_heard_bgm(tid)
+			var playing_mark = " ♪" if (is_heard and AudioManager.current_bgm_id == tid) else ""
+			var row_txt: String = ("%02d. %s%s" % [i + 1, track[1], playing_mark]) if is_heard else ("%02d. ？？？？？？" % [i + 1])
 			var ci = i
-			_add_row("%02d. %s%s" % [i + 1, track[1], playing_mark], i == cursor, func():
+			_add_row(row_txt, i == cursor, func():
 				cursor = ci
+				if not Game.has_heard_bgm(tid):
+					AudioManager.play_se("se_cancel")
+					status_msg.text = "まだ 聴いたことの ない 曲だ。冒険を 進めて 解放しよう。"
+					_refresh()
+					return
 				_jukebox_used = true
-				AudioManager.play_bgm(str(track[0]))
+				AudioManager.play_bgm(tid)
 				var src_tag: String = "MP3" if AudioManager.current_bgm_source.to_lower().ends_with(".mp3") else "OGG"
-				status_msg.text = "♪ 再生中：%s（%s / %s）" % [track[1], track[0], src_tag]
+				status_msg.text = "♪ 再生中：%s（%s / %s）" % [track[1], tid, src_tag]
 				_refresh()
 			)
 		var cur_tr: Array = JUKEBOX_TRACKS[cursor]
+		var cur_id: String = str(cur_tr[0])
 		var cur_cat: String = str(cur_tr[2]) if cur_tr.size() >= 3 else ""
+		var cur_heard: bool = Game.has_heard_bgm(cur_id)
 		var diag: Dictionary = AudioManager.get_bgm_diagnostics()
 		var cur_src: String = str(diag.get("source", ""))
 		var fmt_label: String = "MP3" if cur_src.to_lower().ends_with(".mp3") else ("OGG" if cur_src.to_lower().ends_with(".ogg") else "なし")
-		right_label.text = "【おんがくしつ（BGM鑑賞）】\n分類：%s\n曲番号：%02d／%d\n曲名：%s\nファイルID：%s\n現在の再生形式：%s\n検出MP3数：APK内 %d曲 ／ 端末内 %d曲\n\n決定で その曲を 再生します。\n戻るで もどります。\n（※audio/bgm/%s.mp3 を置くと自作MP3で再生可能）" % [
-			cur_cat, cursor + 1, JUKEBOX_TRACKS.size(), cur_tr[1], cur_tr[0], fmt_label,
-			int(diag.get("res_mp3", 0)), int(diag.get("user_mp3", 0)),
-			cur_tr[0]
-		]
+		if cur_heard:
+			right_label.text = "【おんがくしつ（BGM鑑賞）】\n解放数：%d／%d 曲\n分類：%s\n曲番号：%02d／%d\n曲名：%s\nファイルID：%s\n現在の再生形式：%s\n検出MP3数：APK内 %d曲 ／ 端末内 %d曲\n\n決定で その曲を 再生します。\n戻るで もどります。\n（※audio/bgm/%s.mp3 を置くと自作MP3で再生可能）" % [
+				heard_total, JUKEBOX_TRACKS.size(), cur_cat, cursor + 1, JUKEBOX_TRACKS.size(), cur_tr[1], cur_id, fmt_label,
+				int(diag.get("res_mp3", 0)), int(diag.get("user_mp3", 0)),
+				cur_id
+			]
+		else:
+			right_label.text = "【おんがくしつ（BGM鑑賞）】\n解放数：%d／%d 曲\n分類：%s\n曲番号：%02d／%d\n曲名：？？？？？？\n\nまだ 冒険のなかで 聴いたことの ない 曲です。\n一度でも ゲーム内で 聴いた 曲だけが ここで 再生できます。" % [
+				heard_total, JUKEBOX_TRACKS.size(), cur_cat, cursor + 1, JUKEBOX_TRACKS.size()
+			]
 		return
 
 	var p_total = Data.poem_lines_list.size()
-	var rows = ["ちりばめた詩句（%d／%d）" % [Game.get_poem_count(), p_total], "しるし（実績）", "あつめた もの", "♪ おんがくしつ（BGM鑑賞）"]
+	var rows = ["ちりばめた詩句（%d／%d）" % [Game.get_poem_count(), p_total], "しるし（実績）", "あつめた もの", "♪ おんがくしつ（%d／%d曲）" % [heard_total, JUKEBOX_TRACKS.size()]]
 	cursor = clampi(cursor, 0, rows.size() - 1)
 	for i in range(rows.size()):
 		var ci = i
@@ -1010,7 +1034,7 @@ func _render_omen_tab() -> void:
 			int(comp_s["subs"]), int(comp_s.get("subs_max", 25))
 		]
 	else:
-		right_label.text = "【おんがくしつ】\nZキーで ゲーム内の 全%d曲の BGM を いつでも 聴けます。\n（自作 .mp3 に差し替えた曲も ここで すぐ 試聴できます！）" % JUKEBOX_TRACKS.size()
+		right_label.text = "【おんがくしつ】\n冒険のなかで 一度でも 聴いた BGM を いつでも 鑑賞できます。（現在 %d／%d 曲 解放）\n（自作 .mp3 に差し替えた曲も ここで 試聴できます！）" % [heard_total, JUKEBOX_TRACKS.size()]
 
 
 # --- TAB 6: ずかん ---
@@ -1354,7 +1378,10 @@ func _render_settings_tab() -> void:
 						status_msg.text = "全21マップへの「とりのすワープ」を解放しました。"
 					12:
 						Game.debug_unlock_all_zukan_and_books()
-						status_msg.text = "全本・全図鑑・全ボス再戦を解放しました。"
+						for tr in JUKEBOX_TRACKS:
+							Game.mark_bgm_heard(str(tr[0]), false)
+						SaveManager.save_settings()
+						status_msg.text = "全本・全図鑑・全ボス再戦・おんがくしつ全曲を解放しました。"
 					13:
 						Game.settings["debug_mode"] = false
 						Game.settings["debug_no_encounter"] = false

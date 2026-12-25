@@ -46,6 +46,7 @@ var zukan_enemies_scanned: Dictionary = {}
 var zukan_npcs_met: Dictionary = {}
 var zukan_skills_learned: Dictionary = {}
 var zukan_shop_eaten: Dictionary = {} # key -> quote
+var zukan_bgms_heard: Dictionary = {} # bgm_id -> true
 var three_eyes_seen: Dictionary = {}
 
 # Tracking for subevents started (ordered list of subevent IDs for むれに きく)
@@ -308,6 +309,11 @@ func new_game(chosen_name: String = "ベニ") -> void:
 	zukan_npcs_met = {}
 	zukan_skills_learned = {}
 	zukan_shop_eaten = {}
+	zukan_bgms_heard = {"bgm_title": true}
+	var saved_heard: Variant = settings.get("bgms_heard", {})
+	if saved_heard is Dictionary:
+		for bk in saved_heard.keys():
+			zukan_bgms_heard[str(bk)] = true
 	three_eyes_seen = {}
 	active_subevents = []
 	visited_maps = {"m00_hakoniwa": true}
@@ -1459,8 +1465,97 @@ func to_save_dict() -> Dictionary:
 			"skills_learned": zukan_skills_learned.duplicate(true),
 			"shop_eaten": zukan_shop_eaten.duplicate(true),
 			"three_eyes_seen": three_eyes_seen.duplicate(true),
+			"bgms_heard": zukan_bgms_heard.duplicate(true),
 		}
 	}
+
+
+func mark_bgm_heard(asset_id: String, save_global: bool = true) -> void:
+	if asset_id == "" or not asset_id.begins_with("bgm_"):
+		return
+	zukan_bgms_heard[asset_id] = true
+	var g_heard: Variant = settings.get("bgms_heard", {})
+	var g_dict: Dictionary = g_heard if g_heard is Dictionary else {}
+	if not g_dict.has(asset_id):
+		g_dict[asset_id] = true
+		settings["bgms_heard"] = g_dict
+		if save_global and SaveManager != null:
+			SaveManager.save_settings()
+
+
+func has_heard_bgm(asset_id: String) -> bool:
+	if zukan_bgms_heard.has(asset_id):
+		return true
+	var g_heard: Variant = settings.get("bgms_heard", {})
+	if g_heard is Dictionary and g_heard.has(asset_id):
+		return true
+	return false
+
+
+func _backfill_heard_bgms() -> void:
+	# 既存セーブデータ向け：すでに訪れたマップや倒したボスの曲は解放済みとして引き継ぐ
+	zukan_bgms_heard["bgm_title"] = true
+	zukan_bgms_heard["bgm_hakoniwa"] = true
+	if AudioManager != null:
+		for mid in visited_maps.keys():
+			var mb: String = AudioManager.get_bgm_for_map(str(mid))
+			if mb != "":
+				zukan_bgms_heard[mb] = true
+		if visited_maps.has("m80_ubusuna"):
+			zukan_bgms_heard["bgm_m80_morning"] = true
+			if is_night:
+				zukan_bgms_heard["bgm_m80_night"] = true
+	if not zukan_enemies_defeated.is_empty():
+		zukan_bgms_heard["bgm_battle"] = true
+	if visited_maps.has("m20_dovecote_1f") or visited_maps.has("m21_hell"):
+		zukan_bgms_heard["bgm_battle_ch2"] = true
+	if visited_maps.has("m30_gate") or visited_maps.has("m31_corridor"):
+		zukan_bgms_heard["bgm_battle_ch3"] = true
+	if visited_maps.has("m43_cage_rim"):
+		zukan_bgms_heard["bgm_battle_rim"] = true
+	if visited_maps.has("m60_sunanosoko"):
+		zukan_bgms_heard["bgm_battle_sand"] = true
+	if zukan_enemies_defeated.has("e_kyousan_yuurei"):
+		zukan_bgms_heard["bgm_battle_spectre"] = true
+	var boss_bgm_map: Dictionary = {
+		"b_kantokukan": "bgm_boss_kantokukan",
+		"b_koutei": "bgm_boss_koutei",
+		"b_kinnokezume": "bgm_boss_kinnokezume",
+		"b_utagau": "bgm_utagau",
+		"b_shusendo": "bgm_boss_shusendo",
+		"b_yaldabaoth": "bgm_yaldabaoth",
+		"b_tenbin": "bgm_boss_tenbin",
+		"b_archetype": "bgm_archetype",
+		"b_windfarm": "bgm_boss_windfarm",
+		"b_greenhouse": "bgm_boss_greenhouse",
+		"b_belltower": "bgm_boss_belltower",
+		"b_observatory": "bgm_boss_observatory",
+		"b_lighthouse": "bgm_boss_lighthouse",
+		"b_sunken_choir": "bgm_boss_sunken_choir",
+		"b_mk_nemuraseya": "bgm_boss_nemuraseya",
+		"b_mk_sanba": "bgm_boss_sanba",
+		"b_seiai": "bgm_boss_seiai",
+		"b_dionysus": "bgm_boss_dionysus",
+		"b_seido": "bgm_boss_seido",
+		"b_myakuutsu": "bgm_boss_myakuutsu",
+		"b_tenkyu_nabe": "bgm_boss_tenkyu_nabe",
+		"b_kanashimi": "bgm_boss_kanashimi",
+		"b_babel_nimrod": "bgm_boss_babel",
+		"b_babel_balal": "bgm_boss_babel",
+		"b_babel_ziggurat": "bgm_boss_babel",
+		"b_babel_koe": "bgm_boss_babel",
+	}
+	for bid in boss_bgm_map.keys():
+		if zukan_enemies_defeated.has(bid):
+			zukan_bgms_heard[str(boss_bgm_map[bid])] = true
+	if int(flags.get("babel_best", 0)) > 0:
+		zukan_bgms_heard["bgm_m90_babel"] = true
+	if bool(flags.get("ch4_boss_done", false)):
+		zukan_bgms_heard["bgm_m50_hakoniwa_end"] = true
+	var g_heard: Variant = settings.get("bgms_heard", {})
+	if g_heard is Dictionary:
+		for bk in g_heard.keys():
+			zukan_bgms_heard[str(bk)] = true
 
 
 func from_save_dict(d: Dictionary) -> void:
@@ -1507,6 +1602,8 @@ func from_save_dict(d: Dictionary) -> void:
 	zukan_skills_learned = zk.get("skills_learned", {}).duplicate(true)
 	zukan_shop_eaten = zk.get("shop_eaten", {}).duplicate(true)
 	three_eyes_seen = zk.get("three_eyes_seen", {}).duplicate(true)
+	zukan_bgms_heard = zk.get("bgms_heard", {}).duplicate(true)
+	_backfill_heard_bgms()
 	for m in party:
 		sync_member_skills(m)
 	roll_next_encounter_steps()

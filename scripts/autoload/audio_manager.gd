@@ -181,12 +181,16 @@ func play_bgm(asset_id: String, loop: bool = true) -> void:
 		stop_bgm()
 		return
 	if current_bgm_id == asset_id and bgm_player.playing:
+		if Game != null and Game.has_method("mark_bgm_heard"):
+			Game.mark_bgm_heard(asset_id)
 		return
 	current_bgm_id = asset_id
 	var stream = _load_bgm_stream(asset_id)
 	if stream == null:
 		bgm_player.stop()
 		return
+	if Game != null and Game.has_method("mark_bgm_heard"):
+		Game.mark_bgm_heard(asset_id)
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = loop
 	elif stream is AudioStreamMP3:
