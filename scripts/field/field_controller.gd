@@ -499,6 +499,22 @@ func _rebuild_map_objects() -> void:
 			sp.scale = Vector2(0.14, 0.14)
 			sp.position.y -= 5.0
 			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		elif sp.texture != null and (sp.texture.get_width() >= 96 or sp.texture.get_height() >= 96):
+			var target_px: float = 20.0
+			if nm.contains("りんご") or nm.contains("リンゴ") or nm.contains("林檎"):
+				target_px = 44.0
+			elif nm.contains("かまど") or nm.contains("竈") or nm.contains("上下のない") or nm.contains("舟") or nm.contains("霊柩車") or nm.contains("恋人たちの像"):
+				target_px = 30.0
+			elif nm.contains("バベルの塔") or nm.contains("窯") or nm.contains("祭壇") or nm.contains("塔の 窓") or nm.contains("踊り場") or nm.contains("石板") or nm.contains("れんがの 山") or nm.contains("のぞき") or nm.contains("水しぶき"):
+				target_px = 23.0
+			elif ch in ["^", "v", "i"]:
+				target_px = 18.0
+			var max_dim: float = maxf(float(sp.texture.get_width()), float(sp.texture.get_height()))
+			var sc_hd: float = target_px / maxf(1.0, max_dim)
+			sp.scale = Vector2(sc_hd, sc_hd)
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			if target_px > 18.0:
+				sp.position.y -= (target_px - 16.0) * 0.35
 		elif ch == "@" and sp.texture != null and sp.texture.get_height() >= 28:
 			var sc_f = 0.58 if (nm.contains("プロレ") or nm.contains("迷子")) else 0.54
 			sp.scale = Vector2(sc_f, sc_f)

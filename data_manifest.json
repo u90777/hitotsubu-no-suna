@@ -1,10 +1,10 @@
 {
-  "version": "20261225-223455",
-  "updated_at": "2026-12-25T22:34:55Z",
+  "version": "20261225-225401",
+  "updated_at": "2026-12-25T22:54:01Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "4e457ff6dad702e9ae1c672c337a40fbced976f572ba8940b67b7043ba012e34",
-      "size": 1013136
+      "sha256": "72f7b94ab129069a08fb759908b533f0415263d02d24276d994f39eacd0b8a20",
+      "size": 1014208
     },
     "data/battle_constants.json": {
       "sha256": "4b3e83eebe517904f70ddc73aba7f35c5472883281b554358827c21677edab89",
@@ -1503,28 +1503,28 @@
       "size": 745
     },
     "art/npcs/obj_babel_down.png": {
-      "sha256": "92825cc34740c54b63bcd6fdb802f9f4989d5d2f1c361fc64e5e4f19e3b1aab8",
-      "size": 201
+      "sha256": "75529eb7f1853d8293ecc6f40f4fe42f2648485f8428f1ad826ca8e2ddd2c2a8",
+      "size": 34480
     },
     "art/npcs/obj_babel_gate.png": {
-      "sha256": "34c982437cb717dde0fd73432fc37a8bf1046baaa5925b13b717973b96f81a6c",
-      "size": 250
+      "sha256": "79d5b7bb19efe5b90926779dd588b708a697ecd026bdb884493a058f000041ef",
+      "size": 28674
     },
     "art/npcs/obj_babel_landing.png": {
-      "sha256": "5fbb7d2ebd6a9651acf81958307bf51d2d15e46f1c2f312b1fca6372dbdda91b",
-      "size": 218
+      "sha256": "7e942df85c45367136bbaf7750b8071196edb72f4104811685228010a4977488",
+      "size": 26120
     },
     "art/npcs/obj_babel_stairs.png": {
-      "sha256": "922bbbcdd0755b85d9c07181e4b10a0749cca3b05942b8690cc113572a39b954",
-      "size": 213
+      "sha256": "724bf1215f538afe9f195262a0d72e7005627c1d133242b61e28fc0184f31603",
+      "size": 22428
     },
     "art/npcs/obj_babel_tablet.png": {
-      "sha256": "d978c3d2b47830de32739523f627d4e9f6d73c559472a849a4e0c88ac42628b7",
-      "size": 221
+      "sha256": "c91c5a253820584ee7ea105a6ad268619b8e905e7efd0fe64c022ecc09bae6c7",
+      "size": 25180
     },
     "art/npcs/obj_babel_window.png": {
-      "sha256": "234f92d7be59eca63a19a46069bca39e639a09690d376f07d405cbfec467d342",
-      "size": 281
+      "sha256": "c53921192ccf3e65a46fe087f444466f529025629cfe7679575bda44d356b4ac",
+      "size": 26334
     },
     "art/npcs/obj_book.png": {
       "sha256": "efd11ef1aee3e8abf683f01f1d9539246c474f783602b2c824ebcffeeb7c16e0",
@@ -1535,12 +1535,12 @@
       "size": 199
     },
     "art/npcs/obj_brick_altar.png": {
-      "sha256": "fe6615c1938850734563518147591a1a4ff5d97ad7e5db87c753f00174ad54a4",
-      "size": 231
+      "sha256": "dd2b83646b51a6f48f3be1efb8ad4d3c64b89db698a0f2fa1821d0b58ebc6d50",
+      "size": 16698
     },
     "art/npcs/obj_brick_kiln.png": {
-      "sha256": "d4de87fa62e6b26990a5c1084d518f3ff281f83244cae75ae34f5b8ff3d5f3af",
-      "size": 366
+      "sha256": "826830fec91a4015c4fa9a8a6428335d5bc2751d1dfe350398d2d763adc8c1ce",
+      "size": 22272
     },
     "art/npcs/obj_brick_pile.png": {
       "sha256": "cbdfa0dd4854d2db1ffeee96162ffd8e59bc72fbb3b787607edcd9313bee8ee8",
