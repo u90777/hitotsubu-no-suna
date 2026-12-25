@@ -10,6 +10,7 @@ signal battle_finished(outcome: Dictionary)
 enum Phase { START, INPUT, ORDER, ACT, ROUND_END, END }
 
 const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 const MK_ENEMY_ART: Dictionary = {
 	"e_mk_hone_kounotori": "e_garasutori", "e_mk_shirotama": "e_astrolabe_jelly", "e_mk_ubugi": "e_kyousan_yuurei",
 	"e_mk_hankogani": "e_foghorn_crab", "e_mk_mezamashi": "e_pendulum_owl", "e_mk_heso_denwa": "e_clapper_bat",
@@ -484,7 +485,7 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 	allies.clear()
 	var is_night_map = Game.is_night or Game.map_id in ["m20_dovecote_1f", "m20_dovecote_2f", "m21_hell"] or (Game.map_id == "m31_corridor" and Game.player_tile.x >= 35)
 	for m in Game.party:
-		var st = Game.get_member_stats(m)
+		var st = StatsCompat.get_member_stats(m)
 		var eff: Dictionary = st["equip_effects"]
 		joy_threads += int(eff["start_joy"])
 		woe_threads += int(eff["start_woe"])
@@ -3351,9 +3352,14 @@ func _handle_victory() -> void:
 	var lv_ups = Game.grant_exp(total_exp)
 	for lu in lv_ups:
 		AudioManager.play_se("se_levelup")
-		var nm = Game.get_member_display_name(lu["member_id"])
+		var lu_mid: String = str(lu["member_id"])
+		var lu_m: Dictionary = Game.get_party_member(lu_mid)
+		if not lu_m.is_empty():
+			var lu_st: Dictionary = StatsCompat.get_member_stats(lu_m)
+			lu_m["hp"] = int(lu_st["max_hp"])
+		var nm = Game.get_member_display_name(lu_mid)
 		win_lines.append("%s の ゆうかんさが %d に なった！" % [nm, lu["new_lv"]])
-		_try_party_quote("ゆうかんさ が上がった", lu["member_id"])
+		_try_party_quote("ゆうかんさ が上がった", lu_mid)
 		for sk_nm in lu["learned"]:
 			win_lines.append("%s は「%s」を おぼえた。" % [nm, sk_nm])
 

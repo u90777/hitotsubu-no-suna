@@ -15,6 +15,7 @@ class_name MainMenu
 signal closed
 
 const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 const TABS = ["かたち", "わざ", "たべもの", "概念", "むれ", "たのみごと", "よげんのしょ", "ずかん", "きおく", "ことわり", "おわる"]
 const ZUKAN_SUBS = ["ぞうぶつろく", "じゅうにんろく", "わざのしょ", "やおやの帳面", "ほんだな", "ふしぎ図鑑", "やりこみ達成率"]
 
@@ -367,7 +368,7 @@ func _render_status_tab() -> void:
 
 	for i in range(Game.party.size()):
 		var pm: Dictionary = Game.party[i]
-		var pst = Game.get_member_stats(pm)
+		var pst = StatsCompat.get_member_stats(pm)
 		var ci = i
 		_add_row("%s  ゆうかんさ%d  いのち%d/%d" % [Game.get_member_display_name(pm["id"]), pm["lv"], pm["hp"], pst["max_hp"]], i == member_idx, func():
 			member_idx = ci
@@ -382,7 +383,7 @@ func _render_status_tab() -> void:
 
 	var m: Dictionary = Game.party[member_idx]
 	var cid: String = m["id"]
-	var st = Game.get_member_stats(m)
+	var st = StatsCompat.get_member_stats(m)
 	var cdata: Dictionary = Data.characters.get(cid, {})
 	var lv_cap: int = int(Data.battle_constants.get("level_cap", 60))
 	var next_exp = Data.get_exp_to_next(int(m["lv"]))
@@ -471,7 +472,7 @@ func _render_items_tab() -> void:
 		cursor = clampi(cursor, 0, Game.party.size() - 1)
 		for i in range(Game.party.size()):
 			var m: Dictionary = Game.party[i]
-			var st = Game.get_member_stats(m)
+			var st = StatsCompat.get_member_stats(m)
 			var ci = i
 			_add_row("%s（いのち %d/%d）" % [Game.get_member_display_name(m["id"]), m["hp"], st["max_hp"]], i == cursor, func():
 				# タッチ・クリックは 1回目で えらぶだけ。えらんでいる なかま を もう一度 押すと つかう
@@ -551,23 +552,23 @@ func _use_field_item(key: String, target_i: int) -> void:
 		Game.ate_any_vegetable = true
 	var val: Variant = Data.get_item_value(p["id"], p["size"])
 	var m: Dictionary = Game.party[clampi(target_i, 0, Game.party.size() - 1)]
-	var st = Game.get_member_stats(m)
+	var st = StatsCompat.get_member_stats(m)
 	match eff:
 		"heal_hp": m["hp"] = mini(st["max_hp"], int(m["hp"]) + int(val))
 		"heal_full_one": m["hp"] = st["max_hp"]
 		"heal_hp_all", "concept_senbou", "concept_gimon", "concept_tenbin":
 			for pm in Game.party:
 				if int(pm["hp"]) > 0:
-					pm["hp"] = mini(Game.get_member_stats(pm)["max_hp"], int(pm["hp"]) + int(val))
+					pm["hp"] = mini(StatsCompat.get_member_stats(pm)["max_hp"], int(pm["hp"]) + int(val))
 		"concept_yoku":
 			for pm in Game.party:
 				if int(pm["hp"]) > 0:
-					pm["hp"] = mini(Game.get_member_stats(pm)["max_hp"], int(pm["hp"]) + int(val))
+					pm["hp"] = mini(StatsCompat.get_member_stats(pm)["max_hp"], int(pm["hp"]) + int(val))
 			Game.birobiro += 150
 		"heal_ratio_all":
 			for pm in Game.party:
 				if int(pm["hp"]) > 0:
-					var mhp = Game.get_member_stats(pm)["max_hp"]
+					var mhp = StatsCompat.get_member_stats(pm)["max_hp"]
 					pm["hp"] = mini(mhp, int(pm["hp"]) + int(round(float(mhp) * float(val))))
 					pm["statuses"] = []
 		"revive":
@@ -576,7 +577,7 @@ func _use_field_item(key: String, target_i: int) -> void:
 				m["statuses"] = []
 		"revive_all_and_heal":
 			for pm in Game.party:
-				var mhp = Game.get_member_stats(pm)["max_hp"]
+				var mhp = StatsCompat.get_member_stats(pm)["max_hp"]
 				if int(pm["hp"]) <= 0:
 					pm["hp"] = maxi(1, int(floor(float(mhp) / 2.0)))
 					pm["statuses"] = []
@@ -626,7 +627,7 @@ func _render_equip_tab() -> void:
 	member_idx = clampi(member_idx, 0, Game.party.size() - 1)
 	var m: Dictionary = Game.party[member_idx]
 	var equips: Array = m.get("equips", [])
-	var cur_st = Game.get_member_stats(m)
+	var cur_st = StatsCompat.get_member_stats(m)
 	var char_bar_parts: Array = []
 	for i in range(Game.party.size()):
 		var nm = Game.get_member_display_name(Game.party[i]["id"])
@@ -652,7 +653,7 @@ func _render_equip_tab() -> void:
 			_add_row(lbl, i == cursor, func():
 				cursor = ci
 				var chosen_id: String = owned[ci]
-				Game.equip_concept(m["id"], pending_equip_slot, chosen_id)
+				StatsCompat.equip_concept_safe(m["id"], pending_equip_slot, chosen_id)
 				AudioManager.play_se("se_equip" if chosen_id != "" else "se_cancel")
 				if chosen_id == "":
 					status_msg.text = "概念%d を はずした。" % (pending_equip_slot + 1)
@@ -663,7 +664,7 @@ func _render_equip_tab() -> void:
 				_refresh()
 			)
 		var ceid: String = owned[cursor]
-		var nxt_st = Game.preview_member_stats_with_equip(m["id"], pending_equip_slot, ceid)
+		var nxt_st = StatsCompat.preview_member_stats_with_equip(m["id"], pending_equip_slot, ceid)
 		var diff_str = _format_stat_diff(cur_st, nxt_st)
 		if ceid == "":
 			right_label.text = "%s（枠%d）\nこの枠の 概念を はずす。\n\n【のうりょく変化】\n%s" % [Game.get_member_display_name(m["id"]), pending_equip_slot + 1, diff_str]
@@ -688,13 +689,13 @@ func _render_equip_tab() -> void:
 			_refresh()
 		)
 	_add_row("★ おすすめ概念を 自動装備", cursor == 2, func():
-		status_msg.text = Game.auto_equip_best(m["id"])
+		status_msg.text = StatsCompat.auto_equip_best(m["id"])
 		AudioManager.play_se("se_equip")
 		_refresh()
 	)
 	_add_row("× この仲間の 概念を ぜんぶはずす", cursor == 3, func():
-		Game.equip_concept(m["id"], 1, "")
-		Game.equip_concept(m["id"], 0, "")
+		StatsCompat.equip_concept_safe(m["id"], 1, "")
+		StatsCompat.equip_concept_safe(m["id"], 0, "")
 		status_msg.text = "%s の 概念を ぜんぶ はずした。" % Game.get_member_display_name(m["id"])
 		AudioManager.play_se("se_cancel")
 		_refresh()
@@ -1733,7 +1734,7 @@ func _render_settings_tab() -> void:
 						var applied = Game.debug_apply_story_stage(debug_story_stage)
 						status_msg.text = "進行度を「%s」へ適用しました！" % applied
 					7:
-						Game.heal_party_full(true)
+						StatsCompat.heal_party_full(true)
 						Game.rage = 0
 						Game.rou_rage = 0
 						status_msg.text = "パーティを全回復し、いかりを0にしました。"

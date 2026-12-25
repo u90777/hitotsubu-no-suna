@@ -5,6 +5,7 @@ extends RefCounted
 ## EventManager と FieldController から呼ばれる。
 
 const MAPS: Array = ["m80_ubusuna", "m81_tokoyoru", "m82_kujibiki"]
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 # かぞえうたの じゅん：からっぽ → しろい → あかい
 const CRADLE_ORDER: Array = [Vector2i(32, 21), Vector2i(35, 16), Vector2i(31, 11)]
 
@@ -611,7 +612,7 @@ func ring_bell() -> void:
 		AudioManager.play_se("se_ubusuna_bell")
 	await _flash(Color(0.14, 0.16, 0.42, 1.0) if to_night else Color(1.0, 0.98, 0.92, 1.0))
 	Game.is_night = to_night
-	Game.heal_party_full(false)
+	StatsCompat.heal_party_full(false)
 	field.refresh_object_visibility()
 	field.map_renderer.queue_redraw()
 	AudioManager.play_bgm(AudioManager.get_bgm_for_map(Game.map_id))

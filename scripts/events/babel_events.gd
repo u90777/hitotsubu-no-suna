@@ -125,6 +125,7 @@ const RESIDENT_ART := {
 }
 
 const BRICKS = preload("res://scripts/systems/bricks.gd")
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 
 var field
 var dlg
@@ -929,7 +930,7 @@ func interact(obj: Dictionary) -> bool:
 			if RESIDENT_ART.has(nm):
 				await _resident(nm)
 				return true
-			Game.heal_party_full(true)
+			StatsCompat.heal_party_full(true)
 			AudioManager.play_se("se_heal")
 			var la: int = await dlg.ask_choice("やすらぎの 踊り場", "階段の とちゅうに、風の とおる 踊り場が あった。むれの いのちが 全回復した。\nすみに 小さな 窯が ある。", ["▶ 窯を ひらく（刻印れんが）", "▶ 先へ すすむ"])
 			if la == 0:
@@ -1033,7 +1034,7 @@ func _boss(note: String) -> void:
 
 # 塔の なかで 負けたとき（ゲームオーバーに しない）
 func on_defeat() -> void:
-	Game.heal_party_full(true)
+	StatsCompat.heal_party_full(true)
 	Game.set_flag("babel_words", [])
 	var f := cur_floor()
 	await dlg.play_lines([
@@ -1048,7 +1049,7 @@ static func heal_pct(p: float) -> void:
 	if p <= 0.0:
 		return
 	for m in Game.party:
-		var st: Dictionary = Game.get_member_stats(m)
+		var st: Dictionary = StatsCompat.get_member_stats(m)
 		var mx: int = int(st.get("max_hp", 1))
 		if int(m.get("hp", 0)) > 0:
 			m["hp"] = mini(mx, int(m["hp"]) + maxi(1, int(round(float(mx) * p))))

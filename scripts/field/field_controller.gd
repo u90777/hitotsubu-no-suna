@@ -15,6 +15,7 @@ const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const BRICKS = preload("res://scripts/systems/bricks.gd")
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 
 # 住人・置き物の専用の絵（名前にふくまれる語 → 絵）。上から順に見るので、くわしい語を先に書く。
 const OWN_NPC_ART: Array = [
@@ -1814,7 +1815,7 @@ func _update_hud() -> void:
 			c.queue_free()
 		for m in Game.party:
 			var cid: String = str(m["id"])
-			var st = Game.get_member_stats(m)
+			var st = StatsCompat.get_member_stats(m)
 			var cur_hp = int(m["hp"])
 			var max_hp = int(st["max_hp"])
 			var row = HBoxContainer.new()
@@ -2283,7 +2284,7 @@ func _collect_lucky_spot(sp: Dictionary) -> void:
 		show_toast("☆ ひかりのすなだまり！ つぎの戦闘で よろこびの糸+2 の祝福！")
 	else:
 		for m in Game.party:
-			var st = Game.get_member_stats(m)
+			var st = StatsCompat.get_member_stats(m)
 			var heal = maxi(1, int(round(float(st["max_hp"]) * 0.20)))
 			m["hp"] = mini(int(st["max_hp"]), int(m["hp"]) + heal)
 		show_toast("☆ あたたかい砂の風！ みんなのHPが 20% かいふくした！")
@@ -2589,7 +2590,7 @@ func _check_map_clear_reward() -> void:
 			if it_id != "":
 				Game.add_item(it_id, 1, "large")
 			if bool(md.get("heal", false)):
-				Game.heal_party_full()
+				StatsCompat.heal_party_full()
 			AudioManager.play_se("se_levelup")
 			var extra_s: String = (" ＆ " + str(md["note"])) if str(md["note"]) != "" else ""
 			show_toast("★ 世界制覇 %d%% 達成！ 報酬：すなつぶ+%d ＆ %dびろびろ%s" % [step_p, s_add, b_add, extra_s])
@@ -2603,7 +2604,7 @@ func _check_map_clear_reward() -> void:
 		Game.birobiro += 50000
 		for vid in ["i_tomato", "i_daikon", "i_ninjin", "i_kabu"]:
 			Game.add_item(vid, 3, "large")
-		Game.heal_party_full()
+		StatsCompat.heal_party_full()
 		AudioManager.play_se("se_levelup")
 		show_toast("★ 全マップ100%制覇！！ 至宝『ひとつぶの王冠（世界のすべて）』＋すなつぶ+30＋50,000びろびろ＋大野菜セット獲得！！")
 		# 知らせは いまの 会話が おわってから 出す（会話の とちゅうに かさねると うごけなくなる）

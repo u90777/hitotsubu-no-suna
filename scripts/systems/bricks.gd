@@ -616,8 +616,9 @@ static func equip(cid: String, uid: int) -> void:
 	else:
 		w[cid] = uid
 	Game.set_flag("brick_worn", w)
+	var sc_res: Resource = load("res://scripts/systems/stats_compat.gd")
 	for m in Game.party:
-		var st: Dictionary = Game.get_member_stats(m)
+		var st: Dictionary = sc_res.call("get_member_stats", m) if sc_res != null else Game.get_member_stats(m)
 		m["hp"] = mini(int(m["hp"]), int(st["max_hp"]))
 	Game.state_changed.emit()
 

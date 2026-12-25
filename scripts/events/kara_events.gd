@@ -7,6 +7,7 @@ extends RefCounted
 ## たのみごと：料理番 → のぞき穴の ひび 三つ → 任意ボス「天球をいためる鍋」→ 料理番が 秘密を 語る（概念「殻」）。
 
 const MAP_ID := "m35_kara"
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 const FLAG_BOSS := "sub_opt_kara_done"
 const BOSS_NAME := "天球をいためる鍋"
 const PEEPS := ["のぞき穴の ひび（北の原）", "のぞき穴の ひび（東の山）", "のぞき穴の ひび（塩の村の底）"]
@@ -100,7 +101,7 @@ func interact(obj: Dictionary) -> bool:
 			await _cook()
 			return true
 		if nm == "かまどの火":
-			Game.heal_party_full(false)
+			StatsCompat.heal_party_full(false)
 			AudioManager.play_se("se_heal")
 			await dlg.show_message("", "かまどの 火に あたった。トマトの 煮える においが する。\nむれの いのちが 全回復した。")
 			return true

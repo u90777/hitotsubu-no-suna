@@ -22,6 +22,7 @@ const NeitherEvents = preload("res://scripts/events/neither_events.gd")
 const KaraEvents = preload("res://scripts/events/kara_events.gd")
 const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
+const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 
 
 func setup(p_field: FieldController, p_dlg: DialogueBox) -> void:
@@ -142,7 +143,7 @@ func run_ending_sequence() -> void:
 
 	Game.set_flag("game_cleared", true)
 	Game.set_flag("final_done", true)
-	Game.heal_party_full(false)
+	StatsCompat.heal_party_full(false)
 	if SaveManager:
 		SaveManager.save_clear_meta()
 		SaveManager.save_autosave()
@@ -611,7 +612,7 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 	if Game.map_id == "m00_hakoniwa" and not Game.get_flag("prologue_done"):
 		if not Game.is_night:
 			Game.is_night = true
-			Game.heal_party_full(false)
+			StatsCompat.heal_party_full(false)
 			field.refresh_object_visibility()
 			await dlg.play_section("0-2b")
 			await dlg.show_message("語り", "夜になった。箱庭の まんなか付近へ もどってみよう。")
@@ -654,7 +655,7 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 		Game.is_night = (ans_t == 0)
 		field.refresh_object_visibility()
 
-	Game.heal_party_full(false)
+	StatsCompat.heal_party_full(false)
 	AudioManager.play_se("se_heal")
 	await dlg.show_message("", "とりのすで はねを やすめた。いのちが もどった。……いかりは やすまない。")
 
@@ -789,7 +790,7 @@ func _run_torinosu_trials() -> void:
 		trial_pick = slice[ans]
 		break
 
-	Game.heal_party_full(false)
+	StatsCompat.heal_party_full(false)
 
 	if trial_pick["id"] == "trial_boss_rush":
 		var rush_list = [["b_kantokukan", "第1戦：真・鞭を持つ監督官"], ["b_koutei", "第2戦：真・月桂冠の皇帝"], ["b_utagau", "第3戦：真・疑う者"], ["b_yaldabaoth", "最終戦：真・ヤルダバオト"]]
@@ -797,12 +798,12 @@ func _run_torinosu_trials() -> void:
 			await dlg.show_message("とりのすの 試練", "%s が あらわれた！" % stage[1])
 			var rres = await field.start_battle([stage[0]], true, "trial_boss")
 			if rres.get("result") != "victory":
-				Game.heal_party_full(false)
+				StatsCompat.heal_party_full(false)
 				await dlg.show_message("とりのすの 試練", "試練は 途中で おわった。はねを やすめて また 挑もう。")
 				return
 			# Partial heal between boss rush rounds
 			for m in Game.party:
-				var mhp = Game.get_member_stats(m)["max_hp"]
+				var mhp = StatsCompat.get_member_stats(m)["max_hp"]
 				m["hp"] = mini(mhp, int(m["hp"]) + int(round(float(mhp) * 0.45)))
 		var first_r = not bool(Game.get_flag("trial_boss_rush"))
 		Game.set_flag("trial_boss_rush", true)
@@ -826,7 +827,7 @@ func _run_torinosu_trials() -> void:
 			msg2 += "\n初回クリアほうしゅう：すなつぶ を 1つ てにいれた！"
 		await dlg.show_message("とりのすの 試練", msg2)
 	else:
-		Game.heal_party_full(false)
+		StatsCompat.heal_party_full(false)
 		await dlg.show_message("とりのすの 試練", "試練に やぶれたが、とりのすの あたたかさで いのちが もどった。")
 
 
@@ -887,7 +888,7 @@ func _interact_shop() -> void:
 
 func interact_wild_deer() -> void:
 	Game.record_npc_met("さまよう野鹿")
-	Game.heal_party_full(true)
+	StatsCompat.heal_party_full(true)
 	AudioManager.play_se("se_heal")
 	await dlg.show_message("さまよう野鹿", "（人間の めを した 野鹿が、しずかに こべを たれた。むれの いのちと 糸が みたされた。）")
 
@@ -946,7 +947,7 @@ func _interact_sign(x: int, y: int, nm: String) -> void:
 				await dlg.play_lines(red_lines)
 				var first_red = not bool(Game.get_flag("kouhaku_red_sung"))
 				Game.set_flag("kouhaku_red_sung", true)
-				Game.heal_party_full(false)
+				StatsCompat.heal_party_full(false)
 				AudioManager.play_se("se_heal")
 				if first_red:
 					Game.birobiro += 150
@@ -2097,7 +2098,7 @@ func _interact_npc(x: int, y: int, nm: String) -> void:
 		elif nm.contains("まんじゅう"):
 			var m_ans = await dlg.ask_choice("紅白まんじゅう売り", "いらっしゃい。紅組が ０人だから、赤い まんじゅうが 余っちゃってね。\nひとくち どうだい？（無料・いのち全回復）", ["いただく", "またあとで"])
 			if m_ans == 0:
-				Game.heal_party_full(false)
+				StatsCompat.heal_party_full(false)
 				AudioManager.play_se("se_heal")
 				await dlg.show_message("紅白まんじゅう売り", "はいどうぞ。むれ ぜんいんの いのちが 全回復したよ。\n紅白は もともと 祝いの 色でね。紅白に わかれて 競う ならわしは 源平の 旗の 色から きた、と よく 言われる。……ほんとうの ところは、学者さんに きいとくれ。")
 		return
