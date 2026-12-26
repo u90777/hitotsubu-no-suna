@@ -6,6 +6,8 @@ extends CanvasLayer
 
 signal done
 
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+
 const RED_NUMS: Array = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]
 const WHEEL_ORDER: Array = [
 	0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
@@ -13,12 +15,12 @@ const WHEEL_ORDER: Array = [
 ]
 
 const SLOT_SYMS: Array = [
-	{"id": "zero", "ch": "０", "sub": "零・ZÉRO", "col": Color(0.24, 0.88, 0.56), "w": 5, "mult": 50},
-	{"id": "robin", "ch": "鳥", "sub": "コマドリ", "col": Color(0.96, 0.34, 0.34), "w": 9, "mult": 20},
-	{"id": "sand", "ch": "砂", "sub": "砂時計", "col": Color(0.98, 0.82, 0.36), "w": 13, "mult": 12},
-	{"id": "bell", "ch": "鐘", "sub": "うまれ鐘", "col": Color(0.84, 0.68, 0.44), "w": 16, "mult": 8},
-	{"id": "apple", "ch": "林", "sub": "原罪の林檎", "col": Color(0.92, 0.28, 0.52), "w": 22, "mult": 5},
-	{"id": "veg", "ch": "菜", "sub": "大野菜", "col": Color(0.48, 0.86, 0.44), "w": 30, "mult": 3},
+	{"id": "zero", "ch": "０", "sub": "零の白玉", "tex": "res://art/oddities/odd_x25.png", "col": Color(0.28, 0.92, 0.62), "w": 5, "mult": 50},
+	{"id": "robin", "ch": "鳥", "sub": "ベニ", "tex": "res://art/characters/face_beni.png", "col": Color(0.98, 0.38, 0.36), "w": 9, "mult": 25},
+	{"id": "yalda", "ch": "創", "sub": "ヤルダバオト", "tex": "res://art/enemies/ene_b_yaldabaoth.png", "col": Color(0.84, 0.62, 1.0), "w": 12, "mult": 15},
+	{"id": "kami", "ch": "神", "sub": "迷子の神", "tex": "res://art/characters/face_kami.png", "col": Color(1.0, 0.86, 0.42), "w": 16, "mult": 10},
+	{"id": "bell", "ch": "鐘", "sub": "半分の鐘", "tex": "res://art/oddities/odd_x29.png", "col": Color(0.86, 0.72, 0.48), "w": 21, "mult": 6},
+	{"id": "apple", "ch": "林", "sub": "原罪の林檎", "tex": "res://art/oddities/odd_x28.png", "col": Color(0.96, 0.34, 0.46), "w": 28, "mult": 3},
 ]
 
 const SUITS: Array = ["♠", "♥", "♦", "♣"]
@@ -44,9 +46,11 @@ var _slot_stops: Array = [0.55, 1.05, 1.60]
 var _slot_targets: Array = [0, 0, 0]
 var _slot_stopped: Array = [true, true, true]
 var _slot_tick_t: float = 0.0
+var _slot_reel_rects: Array = []
 var _slot_reel_lbls: Array = []
 var _slot_sub_lbls: Array = []
 var _slot_frames: Array = []
+var _slot_tex_cache: Array = []
 var _slot_spin_btn: Button
 
 # Roulette state
@@ -336,9 +340,13 @@ func _refresh_bet_btns() -> void:
 # 1. SLOT MACHINE（零と砂時計のスロット）
 # ==============================================================================
 func _build_slot() -> void:
+	_slot_tex_cache.clear()
+	for s in SLOT_SYMS:
+		_slot_tex_cache.append(TexLoader.load_tex(str(s.get("tex", ""))))
+
 	var vb: VBoxContainer = VBoxContainer.new()
 	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", 6)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	_body_box.add_child(vb)
 
@@ -347,37 +355,69 @@ func _build_slot() -> void:
 	reels_h.add_theme_constant_override("separation", 18)
 	vb.add_child(reels_h)
 
+	_slot_reel_rects.clear()
 	_slot_reel_lbls.clear()
 	_slot_sub_lbls.clear()
 	_slot_frames.clear()
 	for i in range(3):
 		var p: PanelContainer = PanelContainer.new()
-		p.custom_minimum_size = Vector2(124, 108)
-		p.add_theme_stylebox_override("panel", _make_style(Color(0.05, 0.03, 0.05), Color(0.88, 0.72, 0.36), 3, 8))
+		p.custom_minimum_size = Vector2(124, 112)
+		p.add_theme_stylebox_override("panel", _make_style(Color(0.06, 0.035, 0.06), Color(0.88, 0.72, 0.36), 3, 8))
 		reels_h.add_child(p)
 		_slot_frames.append(p)
 		var rv: VBoxContainer = VBoxContainer.new()
 		rv.alignment = BoxContainer.ALIGNMENT_CENTER
+		rv.add_theme_constant_override("separation", 2)
 		p.add_child(rv)
+		var tr: TextureRect = TextureRect.new()
+		tr.custom_minimum_size = Vector2(76, 76)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		rv.add_child(tr)
+		_slot_reel_rects.append(tr)
 		var rl: Label = Label.new()
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rl.add_theme_font_size_override("font_size", 40)
+		rl.add_theme_font_size_override("font_size", 36)
+		rl.visible = false
 		rv.add_child(rl)
 		_slot_reel_lbls.append(rl)
 		var sl: Label = Label.new()
 		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.add_theme_font_size_override("font_size", 10)
-		sl.add_theme_color_override("font_color", Color(0.86, 0.80, 0.68))
+		sl.add_theme_font_size_override("font_size", 9)
+		sl.add_theme_color_override("font_color", Color(0.92, 0.86, 0.74))
 		rv.add_child(sl)
 		_slot_sub_lbls.append(sl)
 	_update_slot_visuals()
 
-	var pay_lbl: Label = Label.new()
-	pay_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pay_lbl.add_theme_font_size_override("font_size", 9)
-	pay_lbl.add_theme_color_override("font_color", Color(0.92, 0.84, 0.62))
-	pay_lbl.text = "配当：０×3[×50]  鳥×3[×20]  砂×3[×12]  鐘×3[×8]  林×3[×5]  菜×3[×3]  ／  ０含む2つ揃い[×2]  ０が1つ[×1]"
-	vb.add_child(pay_lbl)
+	# Illustrated miniature payout strip
+	var pay_row: HBoxContainer = HBoxContainer.new()
+	pay_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pay_row.add_theme_constant_override("separation", 8)
+	vb.add_child(pay_row)
+	for si in range(SLOT_SYMS.size()):
+		var sym: Dictionary = SLOT_SYMS[si]
+		var item_h: HBoxContainer = HBoxContainer.new()
+		item_h.add_theme_constant_override("separation", 3)
+		pay_row.add_child(item_h)
+		var icon: TextureRect = TextureRect.new()
+		icon.custom_minimum_size = Vector2(20, 20)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if si < _slot_tex_cache.size():
+			icon.texture = _slot_tex_cache[si]
+		item_h.add_child(icon)
+		var pl: Label = Label.new()
+		pl.add_theme_font_size_override("font_size", 9)
+		pl.add_theme_color_override("font_color", sym["col"])
+		pl.text = "×%d" % int(sym["mult"])
+		item_h.add_child(pl)
+	var sub_pay: Label = Label.new()
+	sub_pay.add_theme_font_size_override("font_size", 8)
+	sub_pay.add_theme_color_override("font_color", Color(0.84, 0.78, 0.66))
+	sub_pay.text = "（零の白玉1つ:×1 / 含む2揃い:×2）"
+	pay_row.add_child(sub_pay)
 
 	vb.add_child(_make_bet_row([5, 10, 25, 50, 100]))
 
@@ -387,7 +427,7 @@ func _build_slot() -> void:
 
 	_slot_spin_btn = Button.new()
 	_slot_spin_btn.text = "★ まわす（SPIN）"
-	_slot_spin_btn.custom_minimum_size = Vector2(210, 36)
+	_slot_spin_btn.custom_minimum_size = Vector2(210, 34)
 	_style_btn(_slot_spin_btn, Color(0.58, 0.12, 0.16), Color(0.98, 0.82, 0.38), Color(1.0, 0.97, 0.86), 13)
 	_slot_spin_btn.pressed.connect(_start_slot_spin)
 	act_h.add_child(_slot_spin_btn)
@@ -408,12 +448,26 @@ func _roll_slot_symbol() -> int:
 
 func _update_slot_visuals() -> void:
 	for i in range(3):
-		var sym: Dictionary = SLOT_SYMS[int(_slot_reels[i])]
+		var s_idx: int = int(_slot_reels[i])
+		var sym: Dictionary = SLOT_SYMS[s_idx]
+		var tr: TextureRect = _slot_reel_rects[i]
 		var rl: Label = _slot_reel_lbls[i]
 		var sl: Label = _slot_sub_lbls[i]
-		rl.text = str(sym["ch"])
-		rl.add_theme_color_override("font_color", sym["col"])
+		var tex: Texture2D = _slot_tex_cache[s_idx] if s_idx < _slot_tex_cache.size() else null
+		if tex != null:
+			tr.texture = tex
+			tr.visible = true
+			rl.visible = false
+		else:
+			tr.visible = false
+			rl.visible = true
+			rl.text = str(sym["ch"])
+			rl.add_theme_color_override("font_color", sym["col"])
 		sl.text = str(sym["sub"])
+		sl.add_theme_color_override("font_color", sym["col"])
+		var frame_p: PanelContainer = _slot_frames[i]
+		var b_col: Color = sym["col"] if (not _slot_spinning or bool(_slot_stopped[i])) else Color(0.88, 0.72, 0.36)
+		frame_p.add_theme_stylebox_override("panel", _make_style(Color(0.06, 0.035, 0.06), b_col, 3, 8))
 
 
 func _start_slot_spin() -> void:
