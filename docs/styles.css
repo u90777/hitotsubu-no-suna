@@ -717,12 +717,38 @@ code {
   color: var(--ink-muted);
 }
 
+.story-manifesto {
+  font-family: var(--font-serif-ja);
+  font-size: 1.24rem !important;
+  line-height: 1.95 !important;
+  letter-spacing: 0.1em;
+  color: var(--ink-primary);
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+  padding: 1.15rem 0.25rem;
+  margin-bottom: 1.85rem !important;
+  text-align: left !important;
+  background: linear-gradient(90deg, rgba(168, 42, 46, 0.08), rgba(212, 175, 106, 0.05) 55%, transparent);
+}
+
+.story-manifesto span {
+  color: var(--brass-bright);
+  font-weight: 600;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.55);
+  padding-bottom: 0.08rem;
+}
+
 .story-body p {
   font-size: 1rem;
   line-height: 2.25;
   color: var(--ink-primary);
   margin-bottom: 1.55rem;
   text-align: justify;
+}
+
+.story-body strong {
+  color: var(--brass-bright);
+  font-weight: 600;
 }
 
 .story-dropcap::first-letter {
@@ -733,6 +759,58 @@ code {
   padding-top: 0.2rem;
   color: var(--brass);
   font-weight: 600;
+}
+
+.story-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 2rem 0 2.1rem;
+}
+
+.story-pillar {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  border-top: 2px solid var(--hairline-strong);
+  padding: 1.15rem 1.2rem 1.2rem;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.story-pillar:hover {
+  transform: translateY(-2px);
+}
+
+.story-pillar.pillar-crimson {
+  border-top-color: var(--crimson);
+}
+
+.story-pillar.pillar-gold {
+  border-top-color: var(--brass);
+}
+
+.pillar-num {
+  display: block;
+  font-family: var(--font-serif-en);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--brass);
+  margin-bottom: 0.35rem;
+}
+
+.pillar-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-primary);
+  margin-bottom: 0.55rem;
+}
+
+.story-body .pillar-desc {
+  font-size: 0.84rem;
+  line-height: 1.85;
+  color: var(--ink-secondary);
+  margin-bottom: 0;
+  text-align: left;
 }
 
 .story-excerpt-box {
@@ -2448,5 +2526,11 @@ code {
   .download-box::before,
   .download-box::after {
     display: none;
+  }
+  .story-pillars {
+    grid-template-columns: 1fr;
+  }
+  .story-manifesto {
+    font-size: 1.06rem !important;
   }
 }
