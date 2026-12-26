@@ -35,10 +35,16 @@ static func add_coins(delta: int) -> void:
 
 static func texture_for(ch: String, nm: String) -> String:
 	if ch == "@":
-		if nm.contains("スロット") or nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー"):
-			return ""  # 豪華なカジノ台は _draw_deco() で専用描画する
+		if nm.contains("スロット"):
+			return "res://art/npcs/obj_casino_slot.png"
+		if nm.contains("ルーレット"):
+			return "res://art/npcs/obj_casino_roulette.png"
+		if nm.contains("ブラックジャック"):
+			return "res://art/npcs/obj_casino_blackjack.png"
+		if nm.contains("ポーカー"):
+			return "res://art/npcs/obj_casino_poker.png"
 		if nm.contains("クルピエ"):
-			return "res://art/npcs/npc_owl_ringmaster.png"
+			return "res://art/npcs/obj_casino_counter.png"
 		if nm.contains("アレクセイ"):
 			return "res://art/npcs/npc_broken_poet.png"
 		if nm.contains("おばあさま"):
@@ -84,61 +90,31 @@ func _draw_deco() -> void:
 	var fnt: Font = ThemeDB.fallback_font
 	var pulse: float = 0.5 + 0.5 * sin(_t * 3.0)
 
-	# 1. Warm chandelier golden pools along the central crimson carpet
+	# 1. Warm chandelier golden light pools along the central crimson carpet
 	for cy in [6, 11, 16]:
 		var cp: Vector2 = Vector2(16 * 16 + 8, cy * 16 + 8)
 		_deco.draw_circle(cp, 34.0 + pulse * 3.0, Color(1.0, 0.86, 0.44, 0.08))
 		_deco.draw_circle(cp, 18.0, Color(1.0, 0.90, 0.56, 0.10))
 
-	# 2. North Exchange Counter (13..19, y=3..4)
-	_deco.draw_rect(Rect2(13 * 16, 3 * 16 + 4, 7 * 16, 20), Color(0.32, 0.14, 0.08, 0.95))
-	_deco.draw_rect(Rect2(13 * 16, 3 * 16 + 4, 7 * 16, 20), Color(0.92, 0.76, 0.36, 0.95), false, 1.5)
-	_deco.draw_string(fnt, Vector2(13 * 16 + 18, 3 * 16 + 2), "EXCHANGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.90, 0.52))
+	# 2. Subtle warm spotlight halos underneath the 5 illustrated collage stations
+	var halos: Array = [
+		[Vector2(16 * 16 + 8, 3 * 16 + 10), 22.0, Color(1.0, 0.86, 0.42, 0.12)],
+		[Vector2(5 * 16 + 8, 7 * 16 + 8), 18.0, Color(1.0, 0.72, 0.42, 0.11)],
+		[Vector2(5 * 16 + 8, 12 * 16 + 8), 18.0, Color(1.0, 0.72, 0.42, 0.11)],
+		[Vector2(11 * 16 + 8, 6 * 16 + 8), 22.0, Color(0.36, 0.96, 0.64, 0.11)],
+		[Vector2(21 * 16 + 8, 6 * 16 + 8), 22.0, Color(1.0, 0.86, 0.48, 0.11)],
+		[Vector2(27 * 16 + 8, 7 * 16 + 8), 20.0, Color(0.56, 0.84, 1.0, 0.11)],
+		[Vector2(27 * 16 + 8, 12 * 16 + 8), 20.0, Color(0.56, 0.84, 1.0, 0.11)],
+	]
+	for h in halos:
+		_deco.draw_circle(h[0], float(h[1]) + pulse * 1.6, h[2])
 
-	# 3. Slot Machines at (5, 7) and (5, 12)
-	for sy in [7, 12]:
-		var r: Rect2 = Rect2(5 * 16 - 4, sy * 16 - 6, 24, 24)
-		_deco.draw_rect(r, Color(0.56, 0.12, 0.16))
-		_deco.draw_rect(r, Color(0.96, 0.80, 0.36), false, 2.0)
-		_deco.draw_rect(Rect2(r.position.x + 3, r.position.y + 4, 18, 10), Color(0.08, 0.05, 0.08))
-		_deco.draw_string(fnt, r.position + Vector2(4, 12), "000", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.32, 0.96, 0.62) if pulse > 0.4 else Color(1.0, 0.88, 0.38))
-		# Lever on right side
-		_deco.draw_line(r.position + Vector2(24, 14), r.position + Vector2(28, 6), Color(0.86, 0.78, 0.56), 1.5)
-		_deco.draw_circle(r.position + Vector2(28, 5), 2.5, Color(0.92, 0.20, 0.22))
-	_deco.draw_string(fnt, Vector2(4 * 16 + 2, 6 * 16 - 2), "SLOT", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.88, 0.48))
-
-	# 4. Grand Roulette Table at (11, 6)
-	var rr: Rect2 = Rect2(10 * 16 - 2, 5 * 16 + 4, 52, 32)
-	_deco.draw_rect(rr, Color(0.08, 0.34, 0.18))
-	_deco.draw_rect(rr, Color(0.92, 0.76, 0.36), false, 2.0)
-	var wc: Vector2 = rr.position + Vector2(15, 16)
-	_deco.draw_circle(wc, 11.0, Color(0.34, 0.16, 0.08))
-	_deco.draw_circle(wc, 8.5, Color(0.68, 0.14, 0.16))
-	_deco.draw_arc(wc, 8.5, _t * 2.5, _t * 2.5 + 1.1, 10, Color(0.16, 0.78, 0.42), 2.5)
-	_deco.draw_circle(wc, 3.0, Color(0.98, 0.84, 0.40))
-	# Felt betting grid on right half
-	_deco.draw_rect(Rect2(rr.position.x + 29, rr.position.y + 6, 18, 20), Color(0.06, 0.24, 0.12))
-	_deco.draw_rect(Rect2(rr.position.x + 29, rr.position.y + 6, 18, 20), Color(0.92, 0.78, 0.38, 0.8), false, 1.0)
-	_deco.draw_string(fnt, Vector2(10 * 16 + 2, 5 * 16 + 2), "ROULETTE", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.42, 0.96, 0.64))
-
-	# 5. Blackjack Table at (21, 6)
-	var br: Rect2 = Rect2(20 * 16 - 2, 5 * 16 + 4, 52, 30)
-	_deco.draw_rect(br, Color(0.08, 0.32, 0.22))
-	_deco.draw_rect(br, Color(0.92, 0.76, 0.36), false, 2.0)
-	_deco.draw_arc(br.position + Vector2(26, 6), 18.0, 0.15, PI - 0.15, 20, Color(0.95, 0.84, 0.46, 0.7), 1.2)
-	# Two tiny white cards
-	_deco.draw_rect(Rect2(br.position.x + 19, br.position.y + 11, 6, 8), Color(0.96, 0.94, 0.88))
-	_deco.draw_rect(Rect2(br.position.x + 27, br.position.y + 11, 6, 8), Color(0.96, 0.94, 0.88))
-	_deco.draw_string(fnt, Vector2(20 * 16 + 2, 5 * 16 + 2), "21 BJ", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.88, 0.48))
-
-	# 6. Poker Tables at (27, 7) and (27, 12)
-	for py in [7, 12]:
-		var pr: Rect2 = Rect2(26 * 16 + 4, py * 16 - 4, 32, 24)
-		_deco.draw_rect(pr, Color(0.10, 0.26, 0.34))
-		_deco.draw_rect(pr, Color(0.92, 0.76, 0.36), false, 2.0)
-		for ci in range(5):
-			_deco.draw_rect(Rect2(pr.position.x + 4 + ci * 5, pr.position.y + 8, 4, 7), Color(0.96, 0.94, 0.88))
-	_deco.draw_string(fnt, Vector2(26 * 16 + 4, 6 * 16 - 2), "POKER", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.74, 0.90, 1.0))
+	# 3. Crisp zone labels above each illustrated collage station
+	_deco.draw_string(fnt, Vector2(15 * 16 - 2, 2 * 16 + 2), "EXCHANGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.90, 0.52))
+	_deco.draw_string(fnt, Vector2(4 * 16 + 6, 6 * 16 - 4), "SLOT", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.88, 0.48))
+	_deco.draw_string(fnt, Vector2(10 * 16 - 1, 5 * 16 - 4), "ROULETTE", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.42, 0.96, 0.64))
+	_deco.draw_string(fnt, Vector2(20 * 16 + 7, 5 * 16 - 4), "21 BJ", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.88, 0.48))
+	_deco.draw_string(fnt, Vector2(26 * 16 + 5, 6 * 16 - 4), "POKER", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.74, 0.90, 1.0))
 
 
 func _play_intro() -> void:

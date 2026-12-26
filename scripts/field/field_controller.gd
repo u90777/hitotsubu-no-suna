@@ -506,6 +506,10 @@ func _rebuild_map_objects() -> void:
 			var target_px: float = 20.0
 			if nm.contains("りんご") or nm.contains("リンゴ") or nm.contains("林檎"):
 				target_px = 44.0
+			elif nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー"):
+				target_px = 34.0
+			elif nm.contains("スロット") or nm.contains("クルピエ"):
+				target_px = 30.0
 			elif nm.contains("かまど") or nm.contains("竈") or nm.contains("上下のない") or nm.contains("舟") or nm.contains("霊柩車") or nm.contains("恋人たちの像"):
 				target_px = 30.0
 			elif nm.contains("バベルの塔") or nm.contains("窯") or nm.contains("祭壇") or nm.contains("塔の 窓") or nm.contains("踊り場") or nm.contains("石板") or nm.contains("れんがの 山") or nm.contains("のぞき") or nm.contains("水しぶき"):
@@ -685,8 +689,6 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if CasinoEvents.is_casino(Game.map_id):
 				var cat: String = CasinoEvents.texture_for(ch, nm)
 				if cat != "": return _load_tex(cat)
-				if nm.contains("スロット") or nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー"):
-					return null
 			if KasouEvents.is_kasou(Game.map_id):
 				var ksn: String = KasouEvents.texture_for(ch, nm)
 				if ksn != "": return _load_tex(ksn)

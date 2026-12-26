@@ -1,10 +1,10 @@
 {
-  "version": "20261226-014123",
-  "updated_at": "2026-12-26T01:41:23Z",
+  "version": "20261226-015326",
+  "updated_at": "2026-12-26T01:53:26Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "93b8d353599fa2e66c5e5eb74629be55b26bb5b72504e58902f90f6345532460",
-      "size": 1097984
+      "sha256": "90863afaca9d1d986e0684dafeae064a7e4cb63f2ea9ed50d6ba3bab65cd2f3b",
+      "size": 1101856
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -1545,6 +1545,26 @@
     "art/npcs/obj_brick_pile.png": {
       "sha256": "cbdfa0dd4854d2db1ffeee96162ffd8e59bc72fbb3b787607edcd9313bee8ee8",
       "size": 258
+    },
+    "art/npcs/obj_casino_blackjack.png": {
+      "sha256": "5d0987cecbe603a6e61f9e5e08376c3b1a425b61f91da02255061e9d7fa04f26",
+      "size": 7059
+    },
+    "art/npcs/obj_casino_counter.png": {
+      "sha256": "0f01b8e41402548dc6584bd131a93bc83ac3420f8113aaabaeee58b07c2ba01f",
+      "size": 9624
+    },
+    "art/npcs/obj_casino_poker.png": {
+      "sha256": "8be1edc1dc4ea0c55daacb13e8b72ffebfd5938c8685a0615ad55198eb315f8e",
+      "size": 9177
+    },
+    "art/npcs/obj_casino_roulette.png": {
+      "sha256": "086a388e9fe36278c980bc8f85b7dbc91950d1c3d7ed7a94d653c15e2a3bfd50",
+      "size": 4565
+    },
+    "art/npcs/obj_casino_slot.png": {
+      "sha256": "44eb5d1b5f40e4298dcd36f2acb824e46169ad92980db567040e7ae3a7b77564",
+      "size": 5063
     },
     "art/npcs/obj_cradle_empty.png": {
       "sha256": "2ab5e99d7672a490f5e0dc7e3ae3adf67e2c7d6297a22cc262f4307bd0fee721",

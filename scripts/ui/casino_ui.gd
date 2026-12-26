@@ -35,8 +35,12 @@ var _closed: bool = false
 var _coin_lbl: Label
 var _biro_lbl: Label
 var _msg_lbl: Label
+var _msg_portrait: TextureRect
+var _last_msg_text: String = ""
 var _body_box: Control
 var _bet_btns: Array = []
+var _card_art_cache: Dictionary = {}
+var _roul_hub_tex: Texture2D = null
 
 # Slot state
 var _slot_reels: Array = [0, 1, 2]
@@ -92,6 +96,9 @@ var _pk_holds: Array = [false, false, false, false, false]
 var _pk_phase: String = "idle"  # idle / hold
 var _pk_round_bet: int = 0
 var _pk_card_btns: Array = []
+var _pk_card_panels: Array = []
+var _pk_card_ranks: Array = []
+var _pk_card_arts: Array = []
 var _pk_hold_lbls: Array = []
 var _pk_action_btn: Button
 
@@ -148,7 +155,61 @@ func _style_btn(b: Button, bg: Color, border: Color, txt_col: Color = Color(0.98
 	b.add_theme_stylebox_override("disabled", _make_style(Color(0.12, 0.11, 0.14, 0.8), Color(0.32, 0.30, 0.36, 0.6), 1, 4))
 
 
+func _card_tex(path: String) -> Texture2D:
+	if _card_art_cache.has(path):
+		return _card_art_cache[path]
+	var t: Texture2D = TexLoader.load_tex(path)
+	_card_art_cache[path] = t
+	return t
+
+
+func _tex_for_card(card: Dictionary) -> Texture2D:
+	var r_i: int = int(card.get("r", 1))
+	var s_i: int = int(card.get("s", 0))
+	if r_i == 1:
+		return _card_tex("res://art/characters/face_beni.png")
+	if r_i == 13:
+		return _card_tex("res://art/enemies/ene_b_koutei.png")
+	if r_i == 12:
+		return _card_tex("res://art/enemies/ene_b_greenhouse.png")
+	if r_i == 11:
+		return _card_tex("res://art/characters/face_rou.png")
+	if s_i == 0:
+		return _card_tex("res://art/oddities/odd_night_mirror.png")
+	if s_i == 1:
+		return _card_tex("res://art/oddities/odd_x28.png")
+	if s_i == 2:
+		return _card_tex("res://art/oddities/odd_x25.png")
+	return _card_tex("res://art/oddities/odd_x29.png")
+
+
+func _sync_msg_portrait() -> void:
+	if _msg_portrait == null or _msg_lbl == null:
+		return
+	var txt: String = _msg_lbl.text
+	if txt == _last_msg_text:
+		return
+	_last_msg_text = txt
+	var p: String = "res://art/enemies/ene_b_tenbin.png"
+	if txt.contains("おばあさま") or txt.contains("ZÉRO") or txt.contains("零"):
+		p = "res://art/oddities/odd_x25.png"
+	elif txt.contains("アレクセイ"):
+		p = "res://art/characters/face_beni.png"
+	elif txt.contains("将軍"):
+		p = "res://art/enemies/ene_b_koutei.png"
+	elif txt.contains("ポリーナ"):
+		p = "res://art/characters/face_kami.png"
+	elif txt.contains("ド・グリュー"):
+		p = "res://art/enemies/ene_b_shusendo.png"
+	elif txt.contains("アストリー"):
+		p = "res://art/oddities/odd_night_mirror.png"
+	elif txt.contains("ブランシュ"):
+		p = "res://art/enemies/ene_b_greenhouse.png"
+	_msg_portrait.texture = _card_tex(p)
+
+
 func _build_root() -> void:
+	_roul_hub_tex = _card_tex("res://art/oddities/odd_x25.png")
 	var dim: ColorRect = ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.03, 0.015, 0.025, 0.86)
@@ -157,8 +218,21 @@ func _build_root() -> void:
 	var frame: PanelContainer = PanelContainer.new()
 	frame.position = Vector2(14, 10)
 	frame.size = Vector2(612, 340)
+	frame.clip_contents = true
 	frame.add_theme_stylebox_override("panel", _make_style(Color(0.11, 0.035, 0.055, 0.98), Color(0.86, 0.70, 0.36, 0.95), 3, 6))
 	add_child(frame)
+
+	# Atmospheric illustrated Roulettenburg hall collage backdrop
+	var bg_tex: Texture2D = _card_tex("res://art/backgrounds/bg_battle_kouhaku.png")
+	if bg_tex != null:
+		var bg_r: TextureRect = TextureRect.new()
+		bg_r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg_r.texture = bg_tex
+		bg_r.modulate = Color(0.85, 0.45, 0.45, 0.16)
+		frame.add_child(bg_r)
 
 	var root_v: VBoxContainer = VBoxContainer.new()
 	root_v.add_theme_constant_override("separation", 5)
@@ -221,18 +295,31 @@ func _build_root() -> void:
 		"blackjack": _build_blackjack()
 		"poker": _build_poker()
 
-	# --- Bottom Commentary Bar ---
+	# --- Bottom Commentary Bar (with illustrated speaker portrait!) ---
 	var msg_panel: PanelContainer = PanelContainer.new()
-	msg_panel.custom_minimum_size = Vector2(0, 34)
+	msg_panel.custom_minimum_size = Vector2(0, 38)
 	msg_panel.add_theme_stylebox_override("panel", _make_style(Color(0.06, 0.025, 0.04, 0.95), Color(0.68, 0.54, 0.28, 0.8), 1, 4))
 	root_v.add_child(msg_panel)
 
+	var msg_h: HBoxContainer = HBoxContainer.new()
+	msg_h.add_theme_constant_override("separation", 8)
+	msg_panel.add_child(msg_h)
+
+	_msg_portrait = TextureRect.new()
+	_msg_portrait.custom_minimum_size = Vector2(30, 30)
+	_msg_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_msg_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_msg_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	msg_h.add_child(_msg_portrait)
+
 	_msg_lbl = Label.new()
+	_msg_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_msg_lbl.add_theme_font_size_override("font_size", 10)
 	_msg_lbl.add_theme_color_override("font_color", Color(0.96, 0.92, 0.82))
-	msg_panel.add_child(_msg_lbl)
+	msg_h.add_child(_msg_lbl)
 	_set_default_msg()
+	_sync_msg_portrait()
 
 
 func _set_default_msg() -> void:
@@ -681,8 +768,11 @@ func _draw_roulette_wheel() -> void:
 		])
 		_roul_wheel.draw_colored_polygon(pts, col)
 		_roul_wheel.draw_line(c + Vector2(cos(a0), sin(a0)) * r_in, c + Vector2(cos(a0), sin(a0)) * r_out, Color(0.84, 0.70, 0.36, 0.5), 1.0)
-	# Inner gilded hub
+	# Inner gilded hub with collaged ZÉRO pearl medallion
 	_roul_wheel.draw_circle(c, r_in, Color(0.12, 0.05, 0.07))
+	if _roul_hub_tex != null:
+		var hr: float = r_in * 0.78
+		_roul_wheel.draw_texture_rect(_roul_hub_tex, Rect2(c.x - hr, c.y - hr, hr * 2.0, hr * 2.0), false, Color(1.0, 1.0, 1.0, 0.30))
 	_roul_wheel.draw_arc(c, r_in, 0.0, TAU, 36, Color(0.94, 0.78, 0.40), 2.0)
 	# Center result display
 	var num_col: Color = Color(0.28, 0.92, 0.56) if _roul_result_num == 0 else (Color(1.0, 0.40, 0.38) if RED_NUMS.has(_roul_result_num) else Color(0.88, 0.88, 0.94))
@@ -870,39 +960,42 @@ func _bj_score(hand: Array) -> int:
 	return tot
 
 
-func _make_card_widget(card: Dictionary, hidden: bool = false, w: int = 48, h: int = 60) -> PanelContainer:
+func _make_card_widget(card: Dictionary, hidden: bool = false, w: int = 54, h: int = 60) -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
 	p.custom_minimum_size = Vector2(w, h)
 	if hidden:
 		p.add_theme_stylebox_override("panel", _make_style(Color(0.32, 0.08, 0.12), Color(0.88, 0.72, 0.38), 2, 5))
-		var hl: Label = Label.new()
-		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		hl.add_theme_font_size_override("font_size", 18)
-		hl.add_theme_color_override("font_color", Color(0.94, 0.80, 0.44))
-		hl.text = "◆"
-		p.add_child(hl)
+		var back_tr: TextureRect = TextureRect.new()
+		back_tr.custom_minimum_size = Vector2(w - 14, h - 14)
+		back_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		back_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		back_tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		back_tr.texture = _card_tex("res://art/oddities/odd_night_mirror.png")
+		back_tr.modulate = Color(1.0, 0.90, 0.65, 0.92)
+		p.add_child(back_tr)
 		return p
-	p.add_theme_stylebox_override("panel", _make_style(Color(0.96, 0.93, 0.86), Color(0.68, 0.56, 0.36), 2, 5))
+	p.add_theme_stylebox_override("panel", _make_style(Color(0.96, 0.93, 0.86), Color(0.76, 0.62, 0.36), 2, 5))
 	var s_i: int = int(card["s"])
 	var r_i: int = int(card["r"])
 	var is_red: bool = s_i == 1 or s_i == 2
 	var col: Color = Color(0.76, 0.12, 0.14) if is_red else Color(0.12, 0.12, 0.18)
 	var vb: VBoxContainer = VBoxContainer.new()
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 1)
 	p.add_child(vb)
 	var l1: Label = Label.new()
 	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l1.add_theme_font_size_override("font_size", 14)
+	l1.add_theme_font_size_override("font_size", 11)
 	l1.add_theme_color_override("font_color", col)
-	l1.text = str(RANKS[r_i - 1])
+	l1.text = "%s%s" % [str(RANKS[r_i - 1]), str(SUITS[s_i])]
 	vb.add_child(l1)
-	var l2: Label = Label.new()
-	l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l2.add_theme_font_size_override("font_size", 16)
-	l2.add_theme_color_override("font_color", col)
-	l2.text = str(SUITS[s_i])
-	vb.add_child(l2)
+	var ctr: TextureRect = TextureRect.new()
+	ctr.custom_minimum_size = Vector2(30, 30)
+	ctr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ctr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ctr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	ctr.texture = _tex_for_card(card)
+	vb.add_child(ctr)
 	return p
 
 
@@ -1039,6 +1132,9 @@ func _build_poker() -> void:
 	vb.add_child(cards_h)
 
 	_pk_card_btns.clear()
+	_pk_card_panels.clear()
+	_pk_card_ranks.clear()
+	_pk_card_arts.clear()
 	_pk_hold_lbls.clear()
 	for i in range(5):
 		var col_v: VBoxContainer = VBoxContainer.new()
@@ -1054,8 +1150,42 @@ func _build_poker() -> void:
 		col_v.add_child(hl)
 		_pk_hold_lbls.append(hl)
 
+		var wrap: Control = Control.new()
+		wrap.custom_minimum_size = Vector2(96, 94)
+		col_v.add_child(wrap)
+
+		var cp: PanelContainer = PanelContainer.new()
+		cp.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wrap.add_child(cp)
+		_pk_card_panels.append(cp)
+
+		var cv: VBoxContainer = VBoxContainer.new()
+		cv.alignment = BoxContainer.ALIGNMENT_CENTER
+		cv.add_theme_constant_override("separation", 2)
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cp.add_child(cv)
+
+		var rl: Label = Label.new()
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rl.add_theme_font_size_override("font_size", 13)
+		rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cv.add_child(rl)
+		_pk_card_ranks.append(rl)
+
+		var art_tr: TextureRect = TextureRect.new()
+		art_tr.custom_minimum_size = Vector2(54, 54)
+		art_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art_tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		art_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cv.add_child(art_tr)
+		_pk_card_arts.append(art_tr)
+
 		var cb: Button = Button.new()
-		cb.custom_minimum_size = Vector2(96, 94)
+		cb.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cb.flat = true
+		cb.focus_mode = Control.FOCUS_NONE
 		var ci: int = i
 		cb.pressed.connect(func():
 			if _pk_phase != "hold":
@@ -1064,7 +1194,7 @@ func _build_poker() -> void:
 			AudioManager.play_se("se_cursor")
 			_pk_refresh_ui()
 		)
-		col_v.add_child(cb)
+		wrap.add_child(cb)
 		_pk_card_btns.append(cb)
 
 	vb.add_child(_make_bet_row([10, 25, 50, 100, 250]))
@@ -1085,7 +1215,9 @@ func _build_poker() -> void:
 
 func _pk_refresh_ui() -> void:
 	for i in range(5):
-		var cb: Button = _pk_card_btns[i]
+		var cp: PanelContainer = _pk_card_panels[i]
+		var rl: Label = _pk_card_ranks[i]
+		var art_tr: TextureRect = _pk_card_arts[i]
 		var hl: Label = _pk_hold_lbls[i]
 		if i < _pk_hand.size():
 			var c: Dictionary = _pk_hand[i]
@@ -1093,16 +1225,22 @@ func _pk_refresh_ui() -> void:
 			var r_i: int = int(c["r"])
 			var is_red: bool = s_i == 1 or s_i == 2
 			var col: Color = Color(0.76, 0.12, 0.14) if is_red else Color(0.10, 0.10, 0.16)
-			cb.text = "%s\n%s" % [str(RANKS[r_i - 1]), str(SUITS[s_i])]
+			rl.text = "%s %s" % [str(RANKS[r_i - 1]), str(SUITS[s_i])]
+			rl.add_theme_color_override("font_color", col)
+			art_tr.texture = _tex_for_card(c)
+			art_tr.modulate = Color(1.0, 1.0, 1.0, 1.0)
 			var held: bool = bool(_pk_holds[i])
 			hl.text = "★ HOLD" if held else ""
-			var border: Color = Color(1.0, 0.86, 0.24) if held else Color(0.68, 0.56, 0.36)
+			var border: Color = Color(1.0, 0.86, 0.24) if held else Color(0.72, 0.58, 0.36)
 			var bg: Color = Color(1.0, 0.97, 0.84) if held else Color(0.95, 0.92, 0.86)
-			_style_btn(cb, bg, border, col, 18)
+			cp.add_theme_stylebox_override("panel", _make_style(bg, border, 3 if held else 2, 5))
 		else:
-			cb.text = "◆"
+			rl.text = "ROULETTEN"
+			rl.add_theme_color_override("font_color", Color(0.92, 0.78, 0.42))
+			art_tr.texture = _card_tex("res://art/oddities/odd_night_mirror.png")
+			art_tr.modulate = Color(1.0, 0.90, 0.68, 0.92)
 			hl.text = ""
-			_style_btn(cb, Color(0.28, 0.08, 0.12), Color(0.82, 0.68, 0.36), Color(0.92, 0.78, 0.42), 20)
+			cp.add_theme_stylebox_override("panel", _make_style(Color(0.28, 0.08, 0.12), Color(0.82, 0.68, 0.36), 2, 5))
 	if _pk_phase == "hold":
 		_pk_action_btn.text = "★ 引き直す（DRAW）"
 		_style_btn(_pk_action_btn, Color(0.12, 0.44, 0.24), Color(0.98, 0.86, 0.42), Color(1.0, 0.98, 0.90), 12)
@@ -1202,6 +1340,7 @@ func _eval_poker(hand: Array) -> Dictionary:
 # ANIMATION TICK
 # ==============================================================================
 func _process(delta: float) -> void:
+	_sync_msg_portrait()
 	if _slot_spinning:
 		_slot_t += delta
 		_slot_tick_t += delta
