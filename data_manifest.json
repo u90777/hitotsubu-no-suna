@@ -1,10 +1,10 @@
 {
-  "version": "20261226-023119",
-  "updated_at": "2026-12-26T02:31:19Z",
+  "version": "20261226-062019",
+  "updated_at": "2026-12-26T06:20:19Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "b1f36aeaca7eb47b41965179ecd66bf74562a4a2ba7907c0f05bd2a289f98785",
-      "size": 1102032
+      "sha256": "827ab33b5466ea4d92cf6772ba8f79838a2199ef6228e64f8a032c0cff77837a",
+      "size": 1102272
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -1023,8 +1023,8 @@
       "size": 209
     },
     "art/npcs/npc_cradle_boat.png": {
-      "sha256": "626be19feffa904c901b0bc2a3f91f9ebdd3a20a26d6fbd3eacdfeb329c469ee",
-      "size": 404
+      "sha256": "2e47490777ca1dac6ad381ec77ab7902abef1c930d094bab73b83880a5582cf6",
+      "size": 24074
     },
     "art/npcs/npc_crownmaker.png": {
       "sha256": "71b3af5d285a2c16363a7b3bbb39eb293b6e00d3240b4cdd933dfa46ebede9f3",
@@ -1079,8 +1079,8 @@
       "size": 665
     },
     "art/npcs/npc_ferry_ghost.png": {
-      "sha256": "132b48b2c6118a32cf4ca864ce3cc98c5eff7c0fb7129a5be185988a1f6024b0",
-      "size": 286
+      "sha256": "6a2fab229c19e5d202c6e3c98fc71b1d20629905d1e5cc4d03fc8e724ac7e493",
+      "size": 22836
     },
     "art/npcs/npc_ferryman.png": {
       "sha256": "66f728aa4f73cbbfd0e9213102131687d6668ccc5a3483ab0733c32404772951",
@@ -1135,8 +1135,8 @@
       "size": 189
     },
     "art/npcs/npc_hearse.png": {
-      "sha256": "1e21f22079de6cc35ad432a4eadd07818a88c1f14ab5a1aa818e509196b30cd2",
-      "size": 408
+      "sha256": "5eaf9c747468d0577253089395eb4040b53a0871cba788a023f12ae308ee48e6",
+      "size": 28723
     },
     "art/npcs/npc_hegel.png": {
       "sha256": "50848d93ce3442df963c0b7955e97a4d74c370a192d71fb0249a4ac610ef1687",
@@ -1435,8 +1435,8 @@
       "size": 498
     },
     "art/npcs/npc_statue_lovers.png": {
-      "sha256": "4e89bef80062227c0a94a67e9ca0a5392dee2bfd984dee776e004a4f8dad24b2",
-      "size": 363
+      "sha256": "ee403304e1fe1a4165b457fef96ea5e47245cc095888332b09af9b0e4a571219",
+      "size": 22383
     },
     "art/npcs/npc_sun.png": {
       "sha256": "f9f4bf9356bad144cbabd5eee182d2d8d29261f78d22b6df88f3f32324acc3f7",
@@ -1499,8 +1499,8 @@
       "size": 232
     },
     "art/npcs/obj_apple_tree.png": {
-      "sha256": "fa882c99854992e646a0ab148e5be1c02c7fd9fc86dd95b6076c5103e1e0d0fa",
-      "size": 745
+      "sha256": "3d09246821d737e999d18f873d7c88354a77072c907ba7bf9106f9feaea3f5a6",
+      "size": 28841
     },
     "art/npcs/obj_babel_down.png": {
       "sha256": "75529eb7f1853d8293ecc6f40f4fe42f2648485f8428f1ad826ca8e2ddd2c2a8",
@@ -1543,8 +1543,8 @@
       "size": 22272
     },
     "art/npcs/obj_brick_pile.png": {
-      "sha256": "cbdfa0dd4854d2db1ffeee96162ffd8e59bc72fbb3b787607edcd9313bee8ee8",
-      "size": 258
+      "sha256": "80f138e4def707ef5a3d4fe3db4bc1fb24858431469bb8340a4331e8c23f4e4a",
+      "size": 21340
     },
     "art/npcs/obj_casino_blackjack.png": {
       "sha256": "5d0987cecbe603a6e61f9e5e08376c3b1a425b61f91da02255061e9d7fa04f26",
@@ -1567,20 +1567,20 @@
       "size": 5063
     },
     "art/npcs/obj_cradle_empty.png": {
-      "sha256": "2ab5e99d7672a490f5e0dc7e3ae3adf67e2c7d6297a22cc262f4307bd0fee721",
-      "size": 220
+      "sha256": "3bbb569f5e2c4b5da59de0000823dffe6c2e67303049e5a7da1d30813d3c52f9",
+      "size": 29698
     },
     "art/npcs/obj_cradle_red.png": {
-      "sha256": "1d0d83a43238cee2acc7eefe31454ee9d610112d1d5d01a11e46f49087d4ea1a",
-      "size": 278
+      "sha256": "8daf0ab426292e7895565f8a45766c9bc7de4928516a4f78c8d269df18210640",
+      "size": 27861
     },
     "art/npcs/obj_cradle_white.png": {
-      "sha256": "a2218c52c67f17e0b790e79bcd62708b86787b35acd199eadd4f63a69fa8c866",
-      "size": 240
+      "sha256": "6905e18102448783fe86726543935622c372a2b57bc7ed647279d969603a4f68",
+      "size": 29415
     },
     "art/npcs/obj_cricket_shell.png": {
-      "sha256": "190edff707d654541e6ff43de6f2597432a9e90ef7efb27d264bf555fab12f19",
-      "size": 238
+      "sha256": "5d3b9a1f9dce88247597b74b123fd8253519e9df7741eb27a67fd84929f5a9e4",
+      "size": 18321
     },
     "art/npcs/obj_crumb.png": {
       "sha256": "59623d219e178f40d01536fb9069642cb6f4722a6b20fc21bee9b3592dc9ec78",
@@ -1595,36 +1595,36 @@
       "size": 127
     },
     "art/npcs/obj_genzai_splash.png": {
-      "sha256": "3bfa0e27d7a3da0dba24a23eec438e53781d022ffa371a87df8f5b36636b0f8a",
-      "size": 340
+      "sha256": "f6f4378ec0ad6173f441bb84b3274e9ffeb263b43939ae77fdca8f905d35571b",
+      "size": 24771
     },
     "art/npcs/obj_gold_brick.png": {
-      "sha256": "2ee3d4ce90aa89522d0e063e69a9ac466c8fc983d60ee8779f14d8cd5797bcef",
-      "size": 223
+      "sha256": "4008bc896ca94a228788201d28945ae5f102a25e99a515e452d0ae70b3debbb5",
+      "size": 18685
     },
     "art/npcs/obj_kamado.png": {
-      "sha256": "b7120fbaf7607276bfcecf008ac626f844e356a43565656522974dafcdf42418",
-      "size": 475
+      "sha256": "f6840d38a9f995baa88334c08fdc179393224d4089d781031e0a49f3a047184b",
+      "size": 27492
     },
     "art/npcs/obj_kara_peep.png": {
-      "sha256": "9a473b89f2a19f4aea3e1cad2337ca290255038cc3174ecff7f6167880e9dfa3",
-      "size": 356
+      "sha256": "9e7ac42a144a0d22843b3bf2cc1996b03765fb9500736ec5947cdb92ef942c62",
+      "size": 24051
     },
     "art/npcs/obj_ladder.png": {
-      "sha256": "153a6e4b417d105d27ef43a82aa63deced2260c972e9f6b8e64e1fde7c61dbdc",
-      "size": 149
+      "sha256": "66112aa6989e6011f5ee7ca8c8cb0bdfe12c376f60243b4330a26909313217d5",
+      "size": 13190
     },
     "art/npcs/obj_lamp.png": {
       "sha256": "56571bb9888c228630b91f844ebedee7056814de078404d2ebf764dd5f3516f0",
       "size": 162
     },
     "art/npcs/obj_letter.png": {
-      "sha256": "098d8726c7d9fdaad7705796d20503990e108dd75d24bec6945f0be264052868",
-      "size": 198
+      "sha256": "d29a623abd4c9035a84a6755424314f192f4be5f8ed5c89718aab9bcf24458de",
+      "size": 21262
     },
     "art/npcs/obj_nabe_note.png": {
-      "sha256": "44f6459e7e56f3327286004317f37cc4a0d0af2d5c3a05048de6c502c78c1ede",
-      "size": 185
+      "sha256": "76fb8bb33e0c61cdf74c7e008da2f9a9fb2aea5bb7c232d330e46ed0e5f04c2f",
+      "size": 23873
     },
     "art/npcs/obj_oddity.png": {
       "sha256": "28dd93edc7a3ea5c952edee9ec859904d37648093b25faae4c5e4b074495133b",
@@ -1655,8 +1655,8 @@
       "size": 154
     },
     "art/npcs/obj_sword_hilt.png": {
-      "sha256": "e1bbf3c3050fb02ddbd2f184f214b41a65ab326956d713b8ce16fe950181981b",
-      "size": 241
+      "sha256": "eeca08eaf3dca87432e0426a2176b02640bd0d5c8aa5d7bd2a713f1568203a9e",
+      "size": 13716
     },
     "art/npcs/obj_tools.png": {
       "sha256": "c9be269c46002498580b19e5e74b347c0d1997878be84db2826ca0b6a38b0f32",
@@ -1671,8 +1671,8 @@
       "size": 147
     },
     "art/npcs/obj_updown_stairs.png": {
-      "sha256": "e354683f8f90d597a32874af0c42e8d76c19c689fc7d9b8778a51a3fc945df92",
-      "size": 380
+      "sha256": "37efe3bd7571d795ebabb1cd737eb192764ca11a465c0094ca82c4909ae46819",
+      "size": 24094
     },
     "art/oddities/obj_balloon.png": {
       "sha256": "4e441b9c40a24886e3603761b2bce3ab3abccac217a2212d3ec2149577262769",

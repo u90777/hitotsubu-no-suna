@@ -5,6 +5,7 @@ extends RefCounted
 ## たのみごと「愛」（慈愛 → 制度）。EventManager と FieldController から呼ばれる。
 
 const MAP_ID := "m23_thames"
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const RIVER_TOP := 17
 const RIVER_BOTTOM := 28
 const HEARSE_SPEEDS: Array = [2.2, 3.0, 2.6]  # マス／秒（上流＝西 → 下流＝東）
@@ -164,11 +165,15 @@ func _ferry_event(tile: Vector2i) -> void:
 	busy = true
 	Game.set_flag("thames_ferry_done", true)
 	Game.release_all_movement_inputs()
-	var sp := Sprite2D.new()
-	sp.texture = Data.load_tex("res://art/npcs/npc_ferry_ghost.png")
-	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var sp: Sprite2D = Sprite2D.new()
+	sp.texture = TexLoader.load_tex("res://art/npcs/npc_ferry_ghost.png")
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	sp.centered = true
-	sp.scale = Vector2(0.9, 0.9)
+	if sp.texture != null:
+		var f_sc: float = 44.0 / maxf(1.0, float(maxi(sp.texture.get_width(), sp.texture.get_height())))
+		sp.scale = Vector2(f_sc, f_sc)
+	else:
+		sp.scale = Vector2(0.9, 0.9)
 	sp.position = Vector2(tile.x * 16 + 8, (tile.y - 1) * 16 + 6)
 	sp.modulate = Color(1, 1, 1, 0)
 	sp.z_index = 5
