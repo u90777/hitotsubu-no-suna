@@ -907,6 +907,7 @@ const JUKEBOX_TRACKS = [
 	["bgm_m82_kujibiki", "幕間：くじびき堂", "Ⅵ. フィールド：幕間・外伝・特別"],
 	["bgm_ch5_sand", "外伝：砂粒のなかの世界", "Ⅵ. フィールド：幕間・外伝・特別"],
 	["bgm_m61_cheese", "外伝：戦争と狂気の王国〜チーズ味〜", "Ⅵ. フィールド：幕間・外伝・特別"],
+	["bgm_m62_roulettenburg", "特別：賭博の都・ルーレッテンブルク", "Ⅵ. フィールド：幕間・外伝・特別"],
 	["bgm_kouhaku_wittgenstein", "特別：圧縮されたウィトゲンシュタイン", "Ⅵ. フィールド：幕間・外伝・特別"],
 	["bgm_m90_babel", "無限迷宮：バベルの塔", "Ⅵ. フィールド：幕間・外伝・特別"],
 	# VII. 通常戦闘
@@ -1023,6 +1024,7 @@ func _backfill_heard_bgms_safe() -> void:
 		"m43_cage_rim": "bgm_ch4_rim",
 		"m60_sunanosoko": "bgm_ch5_sand",
 		"m61_cheese": "bgm_m61_cheese",
+		"m62_roulettenburg": "bgm_m62_roulettenburg",
 		"m70_kouhaku": "bgm_kouhaku_wittgenstein",
 		"m80_ubusuna": "bgm_m80_morning",
 		"m81_tokoyoru": "bgm_m81_tokoyoru",

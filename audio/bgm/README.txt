@@ -33,3 +33,4 @@ bgm_m35_kara.ogg（ひびわれた殻の台所）
 bgm_boss_tenkyu_nabe.ogg（ボス：天球をいためる鍋）
 bgm_m90_babel.ogg（クリア後：バベルの塔）
 bgm_boss_babel.ogg（ボス：バベルの塔の 番人、10階ごと）
+bgm_m62_roulettenburg.mp3（特別：ルーレッテンブルク）

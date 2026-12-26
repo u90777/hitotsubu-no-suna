@@ -359,7 +359,7 @@ func _get_bgm_for_map_safe(mid: String) -> String:
 		"m34_neither": return "bgm_m34_neither"
 		"m35_kara": return "bgm_m35_kara"
 		"m61_cheese": return "bgm_m61_cheese"
-		"m62_roulettenburg": return "bgm_kouhaku_wittgenstein"
+		"m62_roulettenburg": return "bgm_m62_roulettenburg"
 		"m80_ubusuna": return "bgm_m80_night" if Game.is_night else "bgm_m80_morning"
 		"m81_tokoyoru": return "bgm_m81_tokoyoru"
 		"m82_kujibiki": return "bgm_m82_kujibiki"

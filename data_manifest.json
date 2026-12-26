@@ -1,10 +1,10 @@
 {
-  "version": "20261226-015326",
-  "updated_at": "2026-12-26T01:53:26Z",
+  "version": "20261226-023119",
+  "updated_at": "2026-12-26T02:31:19Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "90863afaca9d1d986e0684dafeae064a7e4cb63f2ea9ed50d6ba3bab65cd2f3b",
-      "size": 1101856
+      "sha256": "b1f36aeaca7eb47b41965179ecd66bf74562a4a2ba7907c0f05bd2a289f98785",
+      "size": 1102032
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -2465,6 +2465,10 @@
     "audio/bgm/bgm_m61_cheese.ogg": {
       "sha256": "130ee447a3f0746770c0159d99b96990278d60e107c5e121d4c10c92a0351e0a",
       "size": 4045
+    },
+    "audio/bgm/bgm_m62_roulettenburg.mp3": {
+      "sha256": "ec2310395c738c211503d4e1893af00bb38577b57c16f242d187ef26c27c902a",
+      "size": 4339916
     },
     "audio/bgm/bgm_m80_morning.mp3": {
       "sha256": "381d52e2ac0d341cec752ca81908550e54ec62b2593d7855976696539aa4db69",
