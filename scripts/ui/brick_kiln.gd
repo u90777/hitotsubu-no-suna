@@ -46,72 +46,99 @@ func _build() -> void:
 	dim.color = Color(0.03, 0.02, 0.02, 0.88)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(dim)
-	var panel := PanelContainer.new()
+	var panel: PanelContainer = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 10
 	panel.offset_top = 8
 	panel.offset_right = -10
 	panel.offset_bottom = -8
-	var sb := StyleBoxFlat.new()
+	panel.clip_contents = true
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = Color(0.10, 0.07, 0.05, 0.97)
 	sb.border_color = Color(0.85, 0.55, 0.3, 0.95)
 	sb.set_border_width_all(2)
 	sb.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", sb)
 	root.add_child(panel)
-	var vb := VBoxContainer.new()
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 4)
 	panel.add_child(vb)
-	var head := HBoxContainer.new()
+	var head: HBoxContainer = HBoxContainer.new()
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_child(head)
 	_head_lbl = _label(12, Color(1.0, 0.85, 0.6))
 	_head_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_head_lbl.clip_text = true
+	_head_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.add_child(_head_lbl)
-	var xb := Button.new()
-	xb.text = "×"
-	xb.custom_minimum_size = Vector2(40, 26)
-	xb.focus_mode = Control.FOCUS_NONE
-	xb.pressed.connect(func(): if _open_guard <= 0.0: _close())
-	head.add_child(xb)
+	# Reserve fixed space on the right of the header for the pinned close button
+	var xb_spacer: Control = Control.new()
+	xb_spacer.custom_minimum_size = Vector2(72, 26)
+	head.add_child(xb_spacer)
 	_party_lbl = _label(9, Color(0.85, 0.82, 0.78))
+	_party_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_party_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_party_lbl.custom_minimum_size = Vector2(0, 14)
 	vb.add_child(_party_lbl)
-	var main := HBoxContainer.new()
+	var main: HBoxContainer = HBoxContainer.new()
+	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main.add_theme_constant_override("separation", 8)
 	vb.add_child(main)
 	_scroll = ScrollContainer.new()
-	_scroll.custom_minimum_size = Vector2(250, 0)
+	_scroll.custom_minimum_size = Vector2(240, 0)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	main.add_child(_scroll)
 	_list_box = VBoxContainer.new()
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override("separation", 1)
 	_scroll.add_child(_list_box)
-	var right := VBoxContainer.new()
+	var right: VBoxContainer = VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 4)
 	main.add_child(right)
 	_name_lbl = _label(12, Color.WHITE)
+	_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	right.add_child(_name_lbl)
 	_detail_lbl = _label(10, Color(0.92, 0.9, 0.86))
+	_detail_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_detail_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_detail_lbl)
 	_opt_box = HFlowContainer.new()
+	_opt_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_opt_box.add_theme_constant_override("h_separation", 4)
 	_opt_box.add_theme_constant_override("v_separation", 4)
 	right.add_child(_opt_box)
 	_msg_lbl = _label(10, Color(1.0, 0.92, 0.55))
+	_msg_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_msg_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	vb.add_child(_msg_lbl)
-	var hint := _label(8, Color(0.7, 0.68, 0.66))
+	var hint: Label = _label(8, Color(0.7, 0.68, 0.66))
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.clip_text = true
 	hint.text = "↑↓：れんが　←→：する こと　Z/Enter：決定　X/Esc：もどる・とじる"
 	vb.add_child(hint)
+	# Pin close button directly to root's top-right so it can NEVER move off-screen
+	var xb: Button = Button.new()
+	xb.text = "× とじる"
+	xb.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	xb.offset_left = -84
+	xb.offset_right = -16
+	xb.offset_top = 14
+	xb.offset_bottom = 42
+	xb.focus_mode = Control.FOCUS_NONE
+	xb.add_theme_font_size_override("font_size", 10)
+	xb.add_theme_color_override("font_color", Color(1.0, 0.90, 0.84))
+	xb.pressed.connect(func(): if _open_guard <= 0.0: _close())
+	root.add_child(xb)
 
 
 func _label(sz: int, col: Color) -> Label:
-	var l := Label.new()
+	var l: Label = Label.new()
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", col)
 	return l
@@ -124,27 +151,30 @@ func _refresh_all() -> void:
 	var pl: Array = []
 	for m in Game.party:
 		var cid: String = str(m["id"])
-		var b := BR.worn_brick(cid)
+		var b: Dictionary = BR.worn_brick(cid)
 		pl.append("%s：%s" % [Game.get_member_display_name(cid), (BR.RARITIES[int(b["r"])]["stars"] + BR.display_name(b)) if not b.is_empty() else "（なし）"])
-	_party_lbl.text = "　".join(pl)
+	_party_lbl.text = " ／ ".join(pl)
 	for c in _list_box.get_children():
 		c.queue_free()
 	for i in _list.size():
 		var b: Dictionary = _list[i]
-		var bt := Button.new()
+		var bt: Button = Button.new()
 		bt.focus_mode = Control.FOCUS_NONE
 		bt.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bt.clip_text = true
+		bt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		bt.add_theme_font_size_override("font_size", 9)
-		var w := BR.worn_by(int(b["uid"]))
+		var w: String = BR.worn_by(int(b["uid"]))
 		var tag: String = ("[%s]" % Game.get_member_display_name(w).left(2)) if w != "" else ("[鍵]" if bool(b.get("lock", false)) else "")
 		bt.text = "%s%s %s Lv%d ／ %d" % [("▶" if i == sel else "　"), tag, BR.display_name(b), int(b["ilvl"]), BR.score(b)]
 		bt.add_theme_color_override("font_color", BR.RARITIES[int(b["r"])]["col"])
 		bt.add_theme_color_override("font_hover_color", BR.RARITIES[int(b["r"])]["col"])
-		var idx := i
+		var idx: int = i
 		bt.pressed.connect(func(): _tap_list(idx))
 		_list_box.add_child(bt)
 	if _list.is_empty():
-		var l := _label(10, Color(0.8, 0.78, 0.74))
+		var l: Label = _label(10, Color(0.8, 0.78, 0.74))
 		l.text = "れんがが ひとつも ない。\nバベルの塔で 戦ったり つぼを あけたり すると ひろえる。\n（塔の 外の 戦いでも、ときどき）"
 		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		_list_box.add_child(l)
