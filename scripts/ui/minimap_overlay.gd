@@ -120,6 +120,8 @@ func update_state(mid: String, ptile: Vector2i) -> void:
 	if mid == "m90_babel":
 		BabelEvents.sync_to_data()
 		disp_nm = BabelEvents.display_name()
+	elif mid == "m62_roulettenburg":
+		disp_nm = "ルーレッテンブルク"
 	var obj_s: String = Game.get_short_objective()
 	var rem = _count_uncollected(mid)
 	var parts: Array = []

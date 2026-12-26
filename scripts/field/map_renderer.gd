@@ -62,6 +62,7 @@ func _tileset_prefix(mid: String) -> String:
 	if mid.begins_with("m31") or mid.begins_with("m33"): return "m31"
 	if mid.begins_with("m32"): return "m32"
 	if mid.begins_with("m40") or mid.begins_with("m41") or mid.begins_with("m42") or mid.begins_with("m43"): return "m40"
+	if mid.begins_with("m62"): return "m70"
 	if mid.begins_with("m61"): return "m61"
 	if mid.begins_with("m60"): return "m60"
 	if mid.begins_with("m70"): return "m70"
@@ -95,6 +96,8 @@ func _draw() -> void:
 		draw_rect(Rect2(35 * TILE, 0, (map_w - 35) * TILE, map_h * TILE), Color(0.05, 0.05, 0.12))
 	elif map_id == "m60_sunanosoko":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.04, 0.04, 0.11))
+	elif map_id == "m62_roulettenburg":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.14, 0.03, 0.05))
 	elif map_id == "m90_babel":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.20, 0.14, 0.10))
 	elif map_id == "m25_kasou":

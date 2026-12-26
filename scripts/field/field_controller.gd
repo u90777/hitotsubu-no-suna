@@ -13,6 +13,7 @@ const NeitherEvents = preload("res://scripts/events/neither_events.gd")
 const KaraEvents = preload("res://scripts/events/kara_events.gd")
 const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
+const CasinoEvents = preload("res://scripts/events/casino_events.gd")
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const BRICKS = preload("res://scripts/systems/bricks.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
@@ -358,6 +359,7 @@ func _get_bgm_for_map_safe(mid: String) -> String:
 		"m34_neither": return "bgm_m34_neither"
 		"m35_kara": return "bgm_m35_kara"
 		"m61_cheese": return "bgm_m61_cheese"
+		"m62_roulettenburg": return "bgm_kouhaku_wittgenstein"
 		"m80_ubusuna": return "bgm_m80_night" if Game.is_night else "bgm_m80_morning"
 		"m81_tokoyoru": return "bgm_m81_tokoyoru"
 		"m82_kujibiki": return "bgm_m82_kujibiki"
@@ -565,6 +567,11 @@ func _rebuild_map_objects() -> void:
 			event_manager.genzai.on_map_built()
 		else:
 			event_manager.genzai.clear()
+	if event_manager != null and event_manager.casino != null:
+		if CasinoEvents.is_casino(Game.map_id):
+			event_manager.casino.on_map_built()
+		else:
+			event_manager.casino.clear()
 
 
 func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
@@ -675,6 +682,11 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if BabelEvents.is_babel(Game.map_id):
 				var bat: String = BabelEvents.texture_for(ch, nm)
 				if bat != "": return _load_tex(bat)
+			if CasinoEvents.is_casino(Game.map_id):
+				var cat: String = CasinoEvents.texture_for(ch, nm)
+				if cat != "": return _load_tex(cat)
+				if nm.contains("スロット") or nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー"):
+					return null
 			if KasouEvents.is_kasou(Game.map_id):
 				var ksn: String = KasouEvents.texture_for(ch, nm)
 				if ksn != "": return _load_tex(ksn)
@@ -1162,6 +1174,8 @@ func _process(delta: float) -> void:
 		event_manager.babel.process(delta)
 	if event_manager != null and event_manager.genzai != null and GenzaiEvents.is_genzai(Game.map_id):
 		event_manager.genzai.process(delta)
+	if event_manager != null and event_manager.casino != null and CasinoEvents.is_casino(Game.map_id):
+		event_manager.casino.process(delta)
 	if _portal_cooldown > 0.0:
 		_portal_cooldown -= delta
 	if _warp_input_lock > 0.0:
@@ -1864,7 +1878,7 @@ func _update_hud() -> void:
 				rnum2.text = "%d" % Game.rou_rage
 				rrow2.add_child(rnum2)
 
-	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else SaveManager.get_map_display_name(Game.map_id)
+	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else SaveManager.get_map_display_name(Game.map_id))
 	if Game.is_night and (Game.map_id == "m00_hakoniwa" or Game.map_id == "m10_meadow"):
 		nm += "（よる）"
 	map_name_label.text = "%s  |  %dびろびろ" % [nm, Game.birobiro]
@@ -1892,7 +1906,7 @@ func _show_area_banner(mid: String) -> void:
 	var old_b = hud_layer.get_node_or_null("AreaEntryBanner")
 	if old_b != null:
 		old_b.queue_free()
-	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else SaveManager.get_map_display_name(mid)
+	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else SaveManager.get_map_display_name(mid))
 	if nm == "":
 		return
 	var panel = PanelContainer.new()
@@ -1959,6 +1973,8 @@ func _update_gimmick_label() -> void:
 	if Game.map_id == "m40_shore":
 		var rem = int(ceil((20.0 if tide_is_low else 15.0) - tide_timer))
 		g_parts.append("ひきしお（のこり%dびょう）" % rem if tide_is_low else "みちしお（のこり%dびょう）" % rem)
+	if Game.map_id == "m62_roulettenburg":
+		g_parts.append("ルーレッテン・コイン：%d枚" % CasinoEvents.coins())
 	var obj_short: String = Game.get_short_objective()
 	if obj_short != "":
 		g_parts.append("もくてき：" + obj_short)
@@ -2012,7 +2028,10 @@ func _label_for_interact_obj(obj: Dictionary) -> String:
 	var ch: String = str(obj.get("ch", ""))
 	var nm: String = str(obj.get("name", "")).split("（")[0]
 	match ch:
-		"@": return "[Z] はなす：%s" % nm
+		"@":
+			if Game.map_id == "m62_roulettenburg" and (nm.contains("スロット") or nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー")):
+				return "[Z] あそぶ：%s" % nm
+			return "[Z] はなす：%s" % nm
 		"B": return "[Z] いどむ：%s" % nm
 		"S": return "[Z] やすむ／移動／試練：とりのす"
 		"y": return "[Z] かいもの：ガラガラヘビの八百屋"

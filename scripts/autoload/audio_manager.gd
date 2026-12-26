@@ -299,6 +299,8 @@ func get_bgm_for_map(map_id: String) -> String:
 			return "bgm_kouhaku_wittgenstein"
 		"m61_cheese":
 			return "bgm_m61_cheese"
+		"m62_roulettenburg":
+			return "bgm_kouhaku_wittgenstein"
 		"m23_thames":
 			return "bgm_m23_thames"
 		"m24_genzai":

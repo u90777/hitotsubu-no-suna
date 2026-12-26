@@ -14,6 +14,7 @@ var kara = null  # 第3章よりみち「ひびわれた殻の台所」（script
 var kasou = null  # 第2章よりみち「火葬場」（scripts/events/kasou_events.gd）
 var babel = null  # クリア後「バベルの塔」（scripts/events/babel_events.gd）
 var genzai = null  # 第2章よりみち「原罪の落ちる川」（scripts/events/genzai_events.gd）
+var casino = null  # カジノ会場「ルーレッテンブルク」（scripts/events/casino_events.gd）
 
 const UbusunaEvents = preload("res://scripts/events/ubusuna_events.gd")
 const ThamesEvents = preload("res://scripts/events/thames_events.gd")
@@ -22,6 +23,7 @@ const NeitherEvents = preload("res://scripts/events/neither_events.gd")
 const KaraEvents = preload("res://scripts/events/kara_events.gd")
 const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
+const CasinoEvents = preload("res://scripts/events/casino_events.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 
 
@@ -42,6 +44,8 @@ func setup(p_field: FieldController, p_dlg: DialogueBox) -> void:
 	kasou.setup(field, dlg, self)
 	babel = BabelEvents.new()
 	babel.setup(field, dlg, self)
+	casino = CasinoEvents.new()
+	casino.setup(field, dlg, self)
 
 
 # =========================================================
@@ -411,6 +415,10 @@ func trigger_portal(obj: Dictionary) -> void:
 			if ch == "E" and x == 17 and y == 22:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m60_sunanosoko", Vector2i(1, 19))
+		"m62_roulettenburg":
+			if ch == "E":
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m40_shore", Vector2i(44, 3))
 
 
 func _confirm_chapter_boundary() -> bool:
@@ -566,6 +574,9 @@ func interact_object(obj: Dictionary) -> void:
 			return
 	if BabelEvents.is_babel(Game.map_id):
 		if await babel.interact(obj):
+			return
+	if CasinoEvents.is_casino(Game.map_id):
+		if await casino.interact(obj):
 			return
 	if Game.map_id == "m00_hakoniwa" and str(obj.get("name", "")) == "れんが焼きの 窯":
 		await babel.kiln_npc()
@@ -1470,15 +1481,11 @@ func _interact_gate(_x: int, _y: int, _nm: String) -> void:
 	if Game.map_id == "m30_gate":
 		await dlg.show_message("天国の門", "門は かたく とじている。わきの うえた犬に パンくずを 3つ あげよう。")
 	elif Game.map_id == "m40_shore":
-		var cleared = Game.get_flag("final_done") or Game.get_flag("game_cleared") or (SaveManager != null and SaveManager.has_cleared_game())
-		if cleared:
-			var g_ans = await dlg.ask_choice("天の格子", "格子の向こうに、星粒の瞬く『砂粒のなかの世界』への 道が 開いている。", ["砂粒のなかの世界へ すすむ（外伝・新マップ）", "やめる"])
-			if g_ans == 0:
-				AudioManager.play_se("se_portal")
-				var auto_ev = "5-1" if not Game.get_flag("ch5_intro_seen") else ""
-				Game.change_to_field("m60_sunanosoko", Vector2i(20, 26), auto_ev)
-			return
-		await dlg.show_message("天の格子", "ここは 静まり返っている……。\nヤルダバオトは、この先の『鳥籠のふち』の 右奥に いるはずだ。（まずは 浜にいる「傷ついたひばり」に 話を聞こう）")
+		var g_ans: int = await dlg.ask_choice("天の格子（ルーレッテンブルクへ）", "かつて ヤルダバオトが いたはずの 格子の向こうから、\nシャンデリアの 光と 円盤の まわる 音が 聞こえてくる……。\n（※『砂粒のなかの世界』へは 鳥籠のふちの格子や とりのす から行けます）", ["▶ カジノ会場『ルーレッテンブルク』へ 入る", "▶ やめる"])
+		if g_ans == 0:
+			AudioManager.play_se("se_portal")
+			Game.change_to_field("m62_roulettenburg", Vector2i(16, 19))
+		return
 	elif Game.map_id == "m43_cage_rim":
 		var cleared_rim = Game.get_flag("final_done") or Game.get_flag("game_cleared") or (SaveManager != null and SaveManager.has_cleared_game())
 		if cleared_rim:

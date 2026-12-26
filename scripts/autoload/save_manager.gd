@@ -202,6 +202,7 @@ func get_map_display_name(mid: String) -> String:
 		"m34_neither": return "天国でも地獄でもない場所"
 		"m35_kara": return "ひびわれた殻の台所"
 		"m61_cheese": return "戦争と狂気の王国〜チーズ味〜"
+		"m62_roulettenburg": return "ルーレッテンブルク"
 		"m70_kouhaku": return "紅白歌合戦会場"
 		"m80_ubusuna": return "うぶすなの町"
 		"m81_tokoyoru": return "とこよるの根"
