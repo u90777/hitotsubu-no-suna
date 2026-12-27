@@ -1,6 +1,6 @@
 {
-  "version": "20261227-124011",
-  "updated_at": "2026-12-27T12:40:11Z",
+  "version": "20261227-152236",
+  "updated_at": "2026-12-27T15:22:36Z",
   "files": {
     "code_patch.pck": {
       "sha256": "5f301acf60b4a8cde9a3b152bad7787da7ed6b006c8ba0b9a0f73251f4350c53",
@@ -27,12 +27,12 @@
       "size": 1819
     },
     "data/encounters.json": {
-      "sha256": "115e0cd023f2ede1fcb6210f913a13e381422e3ee972a8981309097840a756f2",
-      "size": 15238
+      "sha256": "67700d8ca0b103d3234d1ca6f01ea09e999c0ebc33b37633a523c9c71ac38fbc",
+      "size": 15116
     },
     "data/enemies.json": {
-      "sha256": "eaa236bf193e796ae4b6c3f914e75a85b3e3c7e7c83dd05cd390399604605680",
-      "size": 110100
+      "sha256": "007a094861a5ff75187bdc902208cfd0d876694fde07183933a9287495cf1f18",
+      "size": 110132
     },
     "data/enemy_skill_rules.json": {
       "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",

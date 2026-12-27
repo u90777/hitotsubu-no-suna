@@ -205,33 +205,42 @@
           "e_koumori",
           "e_koumori"
         ],
-        "weight": 25
-      },
-      {
-        "enemies": [
-          "e_fukurou"
-        ],
-        "weight": 20
-      },
-      {
-        "enemies": [
-          "e_utagauhoshi",
-          "e_koumori"
-        ],
-        "weight": 20
-      },
-      {
-        "enemies": [
-          "e_kakeruhi"
-        ],
-        "weight": 15
+        "weight": 18
       },
       {
         "enemies": [
           "e_fukurou",
           "e_utagauhoshi"
         ],
-        "weight": 20
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kouhaku_duckrabbit",
+          "e_koumori"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kouhaku_tractatus",
+          "e_utagauhoshi"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kouhaku_duckrabbit",
+          "e_kouhaku_tractatus"
+        ],
+        "weight": 14
+      },
+      {
+        "enemies": [
+          "e_kakeruhi",
+          "e_fukurou"
+        ],
+        "weight": 14
       }
     ],
     "m60_sunanosoko": [
@@ -240,73 +249,57 @@
           "e_sunabito",
           "e_sunabito"
         ],
-        "weight": 26
+        "weight": 18
       },
       {
         "enemies": [
-          "e_sunabito",
+          "e_kouhaku_spotlight",
+          "e_sunabito"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kouhaku_curtain_hand",
           "e_garasutori"
         ],
-        "weight": 26
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_kouhaku_spotlight",
+          "e_kouhaku_curtain_hand"
+        ],
+        "weight": 16
       },
       {
         "enemies": [
           "e_garasutori",
           "e_monogatarikui"
         ],
-        "weight": 22
+        "weight": 16
       },
       {
         "enemies": [
           "e_monogatarikui",
           "e_yumeutsutsu"
         ],
-        "weight": 16
-      },
-      {
-        "enemies": [
-          "e_sunabito",
-          "e_garasutori",
-          "e_yumeutsutsu"
-        ],
-        "weight": 10
+        "weight": 14
       }
     ],
     "m70_kouhaku": [
       {
         "enemies": [
-          "e_kouhaku_duckrabbit",
-          "e_kouhaku_spotlight"
+          "e_kyousan_yuurei"
         ],
-        "weight": 24
-      },
-      {
-        "enemies": [
-          "e_kouhaku_tractatus",
-          "e_kouhaku_spotlight"
-        ],
-        "weight": 22
-      },
-      {
-        "enemies": [
-          "e_kouhaku_duckrabbit",
-          "e_kouhaku_curtain_hand"
-        ],
-        "weight": 20
-      },
-      {
-        "enemies": [
-          "e_kouhaku_tractatus",
-          "e_kouhaku_curtain_hand"
-        ],
-        "weight": 18
+        "weight": 65
       },
       {
         "enemies": [
           "e_kyousan_yuurei",
-          "e_kouhaku_curtain_hand"
+          "e_kyousan_yuurei"
         ],
-        "weight": 16
+        "weight": 35
       }
     ],
     "m12_windfarm": [
