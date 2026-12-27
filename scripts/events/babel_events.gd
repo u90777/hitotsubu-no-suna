@@ -151,7 +151,7 @@ static func is_babel(mid: String) -> bool:
 
 
 static func is_open() -> bool:
-	return bool(Game.get_flag("game_cleared")) or bool(Game.get_flag("final_done")) or bool(Game.settings.get("debug_mode", false))
+	return bool(Game.get_flag("game_cleared")) or bool(Game.get_flag("final_done"))
 
 
 static func cur_floor() -> int:
@@ -1398,6 +1398,8 @@ func open_kiln() -> void:
 
 
 func kiln_npc() -> void:
+	if not is_open() and not is_babel(Game.map_id):
+		return
 	if not Game.get_flag("brick_kiln_intro"):
 		Game.set_flag("brick_kiln_intro", true)
 		await dlg.play_lines([

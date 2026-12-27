@@ -220,6 +220,10 @@ func trigger_portal(obj: Dictionary) -> void:
 	match mid:
 		"m10_meadow":
 			if ch == "E" and x == 56 and y == 2:
+				if not Game.get_flag("ch1_rou_joined") and not Game.has_party_member("rou"):
+					AudioManager.play_se("se_cancel")
+					await dlg.show_message("", "ガラスの温室の 入口は まだ 閉ざされている。\nひとりでは 入れそうにない……まず 草原で プロレを 仲間にしよう。")
+					return
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m13_greenhouse", Vector2i(5, 29))
 			elif ch == "E" and x == 3 and y == 18:

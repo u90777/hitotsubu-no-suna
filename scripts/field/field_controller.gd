@@ -1349,6 +1349,9 @@ func _is_tile_passable(tx: int, ty: int) -> bool:
 	# Block north of y=10 in m30 until Kami joins
 	if Game.map_id == "m30_gate" and ty < 10 and not Game.get_flag("ch3_kami_joined"):
 		return false
+	# Block Glass Greenhouse entrance in m10 until Prole (rou) joins
+	if Game.map_id == "m10_meadow" and tx == 56 and ty == 2 and not Game.get_flag("ch1_rou_joined") and not Game.has_party_member("rou"):
+		return false
 	# Check solid objects
 	for obj in map_objects:
 		if obj.get("solid", false) and int(obj["x"]) == tx and int(obj["y"]) == ty:
@@ -1364,6 +1367,9 @@ func _on_bump(tile: Vector2i, push_dir: Vector2i) -> void:
 		if not Game.get_flag("m00_bumped_wall"):
 			Game.set_flag("m00_bumped_wall", true)
 			event_manager.run_m00_wall_bump()
+	# Helpful hint if bumping m10_meadow Greenhouse entrance before Prole joins
+	if Game.map_id == "m10_meadow" and tile == Vector2i(56, 2) and not Game.get_flag("ch1_rou_joined") and not Game.has_party_member("rou"):
+		show_toast("プロレが 仲間になるまで ガラスの温室には 入れない")
 	# Helpful hint if bumping m30_gate north barrier before talking to Kami (迷子)
 	if Game.map_id == "m30_gate" and tile.y < 10 and not Game.get_flag("ch3_kami_joined"):
 		show_toast("門の すぐ右にいる「迷子」に はなしかけよう")
