@@ -4,37 +4,52 @@
     "m10_meadow": [
       {
         "enemies": [
-          "e_hanakogane",
+          "e_meadow_dandelion",
           "e_hanakogane"
         ],
-        "weight": 30
+        "weight": 18
       },
       {
         "enemies": [
-          "e_buyo",
+          "e_meadow_stump_toad",
+          "e_meadow_dandelion"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_meadow_clover_hare",
+          "e_meadow_wire_cricket"
+        ],
+        "weight": 16
+      },
+      {
+        "enemies": [
+          "e_meadow_wire_cricket",
           "e_buyo"
         ],
-        "weight": 25
+        "weight": 14
       },
       {
         "enemies": [
-          "e_hanakogane",
-          "e_buyo"
+          "e_meadow_stump_toad",
+          "e_meadow_clover_hare"
         ],
-        "weight": 20
-      },
-      {
-        "enemies": [
-          "e_sunadokei"
-        ],
-        "weight": 15
+        "weight": 12
       },
       {
         "enemies": [
           "e_mitsubachi",
-          "e_buyo"
+          "e_meadow_dandelion"
         ],
-        "weight": 10
+        "weight": 12
+      },
+      {
+        "enemies": [
+          "e_sunadokei",
+          "e_meadow_wire_cricket"
+        ],
+        "weight": 12
       }
     ],
     "m11_web": [
@@ -260,16 +275,38 @@
     "m70_kouhaku": [
       {
         "enemies": [
-          "e_kyousan_yuurei"
+          "e_kouhaku_duckrabbit",
+          "e_kouhaku_spotlight"
         ],
-        "weight": 65
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_kouhaku_tractatus",
+          "e_kouhaku_spotlight"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_kouhaku_duckrabbit",
+          "e_kouhaku_curtain_hand"
+        ],
+        "weight": 20
+      },
+      {
+        "enemies": [
+          "e_kouhaku_tractatus",
+          "e_kouhaku_curtain_hand"
+        ],
+        "weight": 18
       },
       {
         "enemies": [
           "e_kyousan_yuurei",
-          "e_kyousan_yuurei"
+          "e_kouhaku_curtain_hand"
         ],
-        "weight": 35
+        "weight": 16
       }
     ],
     "m12_windfarm": [
@@ -543,36 +580,36 @@
     "m14_church": [
       {
         "enemies": [
-          "e_wind_vane",
-          "e_gust_scarecrow"
+          "e_stained_seraph",
+          "e_pew_candle"
         ],
         "weight": 26
       },
       {
         "enemies": [
-          "e_gear_crow",
-          "e_gear_crow"
+          "e_vow_ring_beetle",
+          "e_pew_candle"
+        ],
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_stained_seraph",
+          "e_hymnal_bat"
         ],
         "weight": 22
       },
       {
         "enemies": [
-          "e_gust_scarecrow",
-          "e_gear_crow"
+          "e_vow_ring_beetle",
+          "e_hymnal_bat"
         ],
-        "weight": 22
+        "weight": 16
       },
       {
         "enemies": [
-          "e_wind_vane",
-          "e_wind_vane"
-        ],
-        "weight": 18
-      },
-      {
-        "enemies": [
-          "e_gear_crow",
-          "e_buyo"
+          "e_stained_seraph",
+          "e_vow_ring_beetle"
         ],
         "weight": 12
       }
@@ -626,112 +663,112 @@
     "m23_thames": [
       {
         "enemies": [
-          "e_cage_sparrow",
-          "e_tremble_egg"
-        ],
-        "weight": 26
-      },
-      {
-        "enemies": [
-          "e_yominotama",
-          "e_nikuya"
+          "e_thames_fog_lamp",
+          "e_thames_mudlark"
         ],
         "weight": 24
       },
       {
         "enemies": [
-          "e_cinder_hound",
-          "e_cage_sparrow"
+          "e_thames_oar_crab",
+          "e_thames_mudlark"
         ],
         "weight": 22
       },
       {
         "enemies": [
-          "e_hebiimori",
-          "e_yominotama"
-        ],
-        "weight": 16
-      },
-      {
-        "enemies": [
-          "e_tremble_egg",
-          "e_tremble_egg"
-        ],
-        "weight": 12
-      }
-    ],
-    "m24_genzai": [
-      {
-        "enemies": [
-          "e_cinder_hound",
-          "e_iron_leech"
-        ],
-        "weight": 26
-      },
-      {
-        "enemies": [
-          "e_cinder_hound",
-          "e_cinder_hound"
+          "e_thames_fog_lamp",
+          "e_thames_umbrella"
         ],
         "weight": 22
       },
       {
         "enemies": [
-          "e_iron_leech",
-          "e_nikuya"
-        ],
-        "weight": 22
-      },
-      {
-        "enemies": [
-          "e_nikuya",
-          "e_cinder_hound"
+          "e_thames_oar_crab",
+          "e_thames_umbrella"
         ],
         "weight": 18
       },
       {
         "enemies": [
-          "e_iron_leech",
-          "e_hebiimori"
+          "e_thames_fog_lamp",
+          "e_thames_oar_crab"
         ],
-        "weight": 12
+        "weight": 14
       }
     ],
-    "m34_neither": [
+    "m24_genzai": [
       {
         "enemies": [
-          "e_star_lens",
-          "e_astrolabe_jelly"
-        ],
-        "weight": 26
-      },
-      {
-        "enemies": [
-          "e_eclipse_moth",
-          "e_astrolabe_jelly"
+          "e_genzai_apple_worm",
+          "e_genzai_fig_moth"
         ],
         "weight": 24
       },
       {
         "enemies": [
-          "e_star_lens",
-          "e_eclipse_moth"
+          "e_genzai_apple_worm",
+          "e_genzai_seed_scale"
         ],
         "weight": 22
       },
       {
         "enemies": [
-          "e_astrolabe_jelly",
-          "e_astrolabe_jelly"
+          "e_genzai_fig_moth",
+          "e_genzai_serpent_drop"
         ],
-        "weight": 16
+        "weight": 22
       },
       {
         "enemies": [
-          "e_eclipse_moth",
-          "e_utagauhoshi"
+          "e_genzai_seed_scale",
+          "e_genzai_serpent_drop"
         ],
-        "weight": 12
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_genzai_serpent_drop",
+          "e_genzai_apple_worm"
+        ],
+        "weight": 14
+      }
+    ],
+    "m34_neither": [
+      {
+        "enemies": [
+          "e_neither_stair_snail",
+          "e_neither_grey_dice"
+        ],
+        "weight": 24
+      },
+      {
+        "enemies": [
+          "e_neither_plumb_bird",
+          "e_neither_grey_dice"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_neither_stair_snail",
+          "e_neither_blank_door"
+        ],
+        "weight": 22
+      },
+      {
+        "enemies": [
+          "e_neither_plumb_bird",
+          "e_neither_blank_door"
+        ],
+        "weight": 18
+      },
+      {
+        "enemies": [
+          "e_neither_blank_door",
+          "e_neither_grey_dice"
+        ],
+        "weight": 14
       }
     ],
     "m35_kara": [

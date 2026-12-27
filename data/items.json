@@ -859,5 +859,129 @@
     "desc": "原罪の滝から すくった 赤い 水。びんの なかで、まだ 落ちつづけている。つかえない。どこかに かける ものらしい。",
     "after_line": "",
     "dropped_by": null
+  },
+  {
+    "id": "i_drop_clover_dew",
+    "name": "四葉の朝露",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "heal_hp",
+    "value": 110,
+    "price": 0,
+    "desc": "【敵限定】1人のいのちを110回復する、草原の四葉から集めた澄んだ朝露。",
+    "after_line": "つめたくて やわらかな つゆが、のどを とおって からだを かるくした。",
+    "dropped_by": {
+      "enemies": [
+        "e_meadow_clover_hare",
+        "e_meadow_dandelion"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_stained_shard",
+    "name": "色硝子の祈り片",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "cure_party",
+    "value": 1,
+    "cure": [
+      "poison",
+      "fear",
+      "confuse",
+      "doubt",
+      "sleep",
+      "cage"
+    ],
+    "immune_turns": 2,
+    "beni_rage": -20,
+    "price": 0,
+    "desc": "【敵限定】味方全員の状態異常を祓い2ターン耐性付与＋ベニのいかり-20。",
+    "after_line": "なないろの ひかりが はねを つつみ、こころの ざわめきを しずめた。",
+    "dropped_by": {
+      "enemies": [
+        "e_stained_seraph",
+        "e_pew_candle",
+        "e_hymnal_bat"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_thames_mist",
+    "name": "テムズの霧小瓶",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "thread_joy",
+    "value": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、喜びの糸を+3本ふやす青い川霧を封じた小瓶。",
+    "after_line": "ふたを あけると、あおい きりが そっと よろこびの いとを 紡いだ。",
+    "dropped_by": {
+      "enemies": [
+        "e_thames_fog_lamp",
+        "e_thames_umbrella"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_forbidden_seed",
+    "name": "知恵林檎の赤種",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "buff_atk",
+    "value": 0.45,
+    "turns": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方1人のくちばしを+45%高める真紅の林檎の種（3ひとまばたき）。",
+    "after_line": "かじった たねは にがかったが、つばさの おくから ちからが あふれた。",
+    "dropped_by": {
+      "enemies": [
+        "e_genzai_apple_worm",
+        "e_genzai_serpent_drop",
+        "e_genzai_seed_scale"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_grey_plumb",
+    "name": "宙吊りの真鍮錘",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "double_action_next_turn",
+    "value": 1,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方1人が次のひとまばたきに2回行動できる水平の錘。",
+    "after_line": "おもりが ぴたりと つりあい、つぎの ひとまばたきが ふたつに わかれた。",
+    "dropped_by": {
+      "enemies": [
+        "e_neither_plumb_bird",
+        "e_neither_stair_snail",
+        "e_neither_grey_dice"
+      ],
+      "rate": 0.16
+    }
+  },
+  {
+    "id": "i_drop_tractatus_page",
+    "name": "投げ捨てた梯子片",
+    "kind": "consumable",
+    "category": "enemy_drop",
+    "effect": "buff_uta",
+    "value": 0.5,
+    "turns": 3,
+    "price": 0,
+    "desc": "【敵限定】戦闘中、味方1人のうた（こころ）の威力を+50%高める命題の紙片（3ひとまばたき）。",
+    "after_line": "かたりえぬ ことばの むこうがわで、うたの ひびきだけが すみわたった。",
+    "dropped_by": {
+      "enemies": [
+        "e_kouhaku_tractatus",
+        "e_kouhaku_duckrabbit",
+        "e_kouhaku_curtain_hand"
+      ],
+      "rate": 0.17
+    }
   }
 ]

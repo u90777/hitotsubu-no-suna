@@ -1256,53 +1256,62 @@ func _get_sorted_zukan_enemies() -> Array:
 		elif ch >= 5:
 			grp = 4
 			cat = "Ⅴ. 幕間・外伝の被造物"
-			sub = 200 + i
+			if tags.has("kouhaku"):
+				sub = 3000 + i
+			else:
+				sub = 2000 + i
 		elif ch == 4:
 			grp = 3
 			cat = "Ⅳ. 終章の被造物"
 			if tags.has("lighthouse"):
-				sub = 100 + i
+				sub = 1000 + i
 			elif tags.has("sunken_choir"):
-				sub = 200 + i
+				sub = 2000 + i
 			elif tags.has("cage_rim"):
-				sub = 300 + i
+				sub = 3000 + i
 			else:
 				sub = i
 		elif ch == 3:
 			grp = 2
 			cat = "Ⅲ. 第3章の被造物"
 			if tags.has("gate"):
-				sub = 50 + i
+				sub = 1000 + i
 			elif tags.has("observatory"):
-				sub = 200 + i
+				sub = 3000 + i
+			elif tags.has("neither"):
+				sub = 4000 + i
 			elif tags.has("kara"):
-				sub = 300 + i
+				sub = 5000 + i
 			else:
-				sub = 100 + i
+				sub = 2000 + i
 		elif ch == 2:
 			grp = 1
 			cat = "Ⅱ. 第2章の被造物"
 			if tags.has("dovecote"):
-				sub = 50 + i
+				sub = 1000 + i
 			elif tags.has("hell"):
-				sub = 150 + i
+				sub = 2000 + i
 			elif tags.has("belltower"):
-				sub = 250 + i
+				sub = 3000 + i
 			elif tags.has("thames"):
-				sub = 350 + i
+				sub = 4000 + i
+			elif tags.has("genzai"):
+				sub = 5000 + i
 			elif tags.has("kasou"):
-				sub = 450 + i
+				sub = 6000 + i
 			else:
-				sub = 100 + i
+				sub = 1500 + i
 		else:
 			grp = 0
 			cat = "Ⅰ. 第1章の被造物"
 			if tags.has("web"):
-				sub = 100 + i
+				sub = 1000 + i
 			elif tags.has("windfarm"):
-				sub = 200 + i
+				sub = 2000 + i
 			elif tags.has("greenhouse"):
-				sub = 300 + i
+				sub = 3000 + i
+			elif tags.has("church"):
+				sub = 4000 + i
 			else:
 				sub = i
 		items.append({"enemy": e, "grp": grp, "sub": sub, "cat": cat})

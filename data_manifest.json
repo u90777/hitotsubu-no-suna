@@ -1,10 +1,10 @@
 {
-  "version": "20261227-030709",
-  "updated_at": "2026-12-27T03:07:09Z",
+  "version": "20261227-124011",
+  "updated_at": "2026-12-27T12:40:11Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "43685fa9c529482f24cc370b0daefa726a65bc46c5ece75e58bd2d9ac21b0ab4",
-      "size": 1103152
+      "sha256": "5f301acf60b4a8cde9a3b152bad7787da7ed6b006c8ba0b9a0f73251f4350c53",
+      "size": 1103360
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -27,12 +27,12 @@
       "size": 1819
     },
     "data/encounters.json": {
-      "sha256": "5ef707f7a335315905ab4225f5a4367dd9a21a8923301a06c779bef44646bb7a",
-      "size": 14218
+      "sha256": "115e0cd023f2ede1fcb6210f913a13e381422e3ee972a8981309097840a756f2",
+      "size": 15238
     },
     "data/enemies.json": {
-      "sha256": "0b57992567a0fa40b81b9466f618b1bf8fd94d87dea301002e33657a9eecdc9c",
-      "size": 87266
+      "sha256": "eaa236bf193e796ae4b6c3f914e75a85b3e3c7e7c83dd05cd390399604605680",
+      "size": 110100
     },
     "data/enemy_skill_rules.json": {
       "sha256": "0e3673a107615793daa30a09bfb677180acb74eee451389816458001a0b0f176",
@@ -47,8 +47,8 @@
       "size": 8957
     },
     "data/items.json": {
-      "sha256": "00f5e8db7a89ffb7675b692004f00963842fbbd79a664dc4e6aa3e3b3b784424",
-      "size": 24405
+      "sha256": "598624f28830c028ed7b256449167e245a680f94f01bee0363709fc99d60bfb5",
+      "size": 28139
     },
     "data/kanjou.json": {
       "sha256": "75ea4c950f8f1f2445f9b10f3f7c3b35a12c900c0261d68643a6112fea4a5b1e",
@@ -442,6 +442,22 @@
       "sha256": "1b9619f488b18c271fce4e0cbc97f9b335b8c6f762d2803562a68183908d3370",
       "size": 33561
     },
+    "art/enemies/ene_e_genzai_apple_worm.png": {
+      "sha256": "47ce511e3c6bd00db22f2eb5ddc09c00532eafad2710eb4b4221635036e1c147",
+      "size": 56903
+    },
+    "art/enemies/ene_e_genzai_fig_moth.png": {
+      "sha256": "ac4622fb127249f8d2517778287b33008590ae758759fa0a8ed6ac1100de624a",
+      "size": 47179
+    },
+    "art/enemies/ene_e_genzai_seed_scale.png": {
+      "sha256": "2d8d8893af555be3135c17bd05362070302528e9d07658d19dd8910de61c22dd",
+      "size": 60931
+    },
+    "art/enemies/ene_e_genzai_serpent_drop.png": {
+      "sha256": "5aaf144e5546d63ce7faaab63e61174ccabac36ce7e551d291edd2806213bb77",
+      "size": 57321
+    },
     "art/enemies/ene_e_glass_petal.png": {
       "sha256": "9ec69794a5f3192062547a9b740b097ff436ae9a9cfa4475d91bfb3478995e5f",
       "size": 7564
@@ -461,6 +477,10 @@
     "art/enemies/ene_e_hishimeki.png": {
       "sha256": "26bc98e1d38310d833b51aeeb05ee7511c779b5fc25b2dea7c678a66e2c9e995",
       "size": 39741
+    },
+    "art/enemies/ene_e_hymnal_bat.png": {
+      "sha256": "23d811d85fc6d3ec779a6b3e38be27183c2238db3961c8e6eeb6147c83b9c10c",
+      "size": 37980
     },
     "art/enemies/ene_e_iron_leech.png": {
       "sha256": "4da507538ac0d7816e790876c73f6d5215c9a1a377a3560fbc3c47af4c22285f",
@@ -490,6 +510,22 @@
       "sha256": "55885d9df66775fbd32c0812d535e7ccbcac8d1201d1177053addcfaf537b026",
       "size": 33913
     },
+    "art/enemies/ene_e_kouhaku_curtain_hand.png": {
+      "sha256": "94c55d3ae41066bbb57b777d3785b7ed9748c44bfd646c757f6b00b520eaa590",
+      "size": 66753
+    },
+    "art/enemies/ene_e_kouhaku_duckrabbit.png": {
+      "sha256": "f25f0e51608c46bef72ec32485d7da303ba855c324efe1f3c22761a03c0741d1",
+      "size": 61093
+    },
+    "art/enemies/ene_e_kouhaku_spotlight.png": {
+      "sha256": "6805c0d492bdaf9af44861834d9ccf92fd659a1caa4ad3e8257040daddf2ce08",
+      "size": 46583
+    },
+    "art/enemies/ene_e_kouhaku_tractatus.png": {
+      "sha256": "c8e0a4d6b969dc20649305f81148a792cdfaf05f0ada4804e3cdd4e60d2f5e24",
+      "size": 50811
+    },
     "art/enemies/ene_e_koumori.png": {
       "sha256": "06badd59e592247984fd7742f2aa602ce649d320bc743917a980f5e43e5c2b87",
       "size": 29857
@@ -497,6 +533,22 @@
     "art/enemies/ene_e_kyousan_yuurei.png": {
       "sha256": "fd188f98855bb701b7207a7a28ea25ea707f9584f2dc1812d82df3b1bc39e630",
       "size": 8644
+    },
+    "art/enemies/ene_e_meadow_clover_hare.png": {
+      "sha256": "49279376405cd4f413ebcd39adf02d87e4393228dcc3edeccc675cf54fc757a3",
+      "size": 54867
+    },
+    "art/enemies/ene_e_meadow_dandelion.png": {
+      "sha256": "5fca26d974b18c07762121d5ee0a0086c95cace0f6bb55387a8ce0430da0aaa6",
+      "size": 50333
+    },
+    "art/enemies/ene_e_meadow_stump_toad.png": {
+      "sha256": "eb5868638e10f0b96cf99067cb10600dee0eb9c2d372c4f642fee48141d5ecb0",
+      "size": 62880
+    },
+    "art/enemies/ene_e_meadow_wire_cricket.png": {
+      "sha256": "fddb389ebeac0c478e9c54f9467cb684b69e9b54d6d1662bd148693826158ef0",
+      "size": 46910
     },
     "art/enemies/ene_e_mitsubachi.png": {
       "sha256": "c39e924cc68dc2ccfe5d53ca828587e508ec7b07afa0f6effc8241ac033242b4",
@@ -538,6 +590,22 @@
       "sha256": "ca072ac52838ba499824c033d37d84d8d1364cb0f84cefa8e4b0cf8d79801076",
       "size": 6329
     },
+    "art/enemies/ene_e_neither_blank_door.png": {
+      "sha256": "fc71c3043edc50789b7455306a897d943b34f6b0c4281da9edb90d9b029daeb4",
+      "size": 43661
+    },
+    "art/enemies/ene_e_neither_grey_dice.png": {
+      "sha256": "c64a54ebd0a9690d68731bf4c456b3ceb7854bfbe1f7eb707149b053d9cdb9ac",
+      "size": 53125
+    },
+    "art/enemies/ene_e_neither_plumb_bird.png": {
+      "sha256": "e39e8e03cc3781c3c0028bee95d78031a961a91fad55d1e1d41cbeca2fa76008",
+      "size": 47887
+    },
+    "art/enemies/ene_e_neither_stair_snail.png": {
+      "sha256": "20816ac60d1ebdfcab43833f3f98270dafd1ee4bffc2f963577d7065c2a2ef2c",
+      "size": 52500
+    },
     "art/enemies/ene_e_nikuya.png": {
       "sha256": "a69ddda0e998a784caae2496c72746af4abd3c838655336c87953a07ed88f04f",
       "size": 22662
@@ -549,6 +617,10 @@
     "art/enemies/ene_e_pendulum_owl.png": {
       "sha256": "951ba0d6e238cb8ea4438d143e022954f96acf82650139a147c1453895e32f95",
       "size": 8658
+    },
+    "art/enemies/ene_e_pew_candle.png": {
+      "sha256": "4a5fd6edfa99e35c50074101dc2cd6343bfeefa95cebe8c9a4dd3c267359629c",
+      "size": 26194
     },
     "art/enemies/ene_e_reikyusha.png": {
       "sha256": "14150b054b8cff51219adda7417fcf163f8f4b8bcf527626440f73dfbc86fb00",
@@ -594,6 +666,10 @@
       "sha256": "0293a0da332dc0e36a9128b6586e95142bcec4672010b612d495fb4f15f66a2c",
       "size": 7759
     },
+    "art/enemies/ene_e_stained_seraph.png": {
+      "sha256": "870e95452f79d0589a2d706fb19196e19bcf1b178dfa55332fe6df208b2cee57",
+      "size": 60362
+    },
     "art/enemies/ene_e_star_lens.png": {
       "sha256": "b234e4c0cfbb970e83fe3e87583eff6b08584a8e7123eeeb99d6108e86f8c8e9",
       "size": 8476
@@ -605,6 +681,22 @@
     "art/enemies/ene_e_sunadokei.png": {
       "sha256": "df3ed7d7a7f865ffcbf3937951dcb01bf380c8d07d8f23128b79cc9ca0442a37",
       "size": 35006
+    },
+    "art/enemies/ene_e_thames_fog_lamp.png": {
+      "sha256": "026601bc792cb1b86aa7aa8ad131236a8aeeafd9811c99ee3c8f71af19481b05",
+      "size": 29590
+    },
+    "art/enemies/ene_e_thames_mudlark.png": {
+      "sha256": "9d4436354691407f5b52f88c4ecc55a396b8979c399ba30f0ef171480fac4d2b",
+      "size": 49616
+    },
+    "art/enemies/ene_e_thames_oar_crab.png": {
+      "sha256": "2dc5bc8aa54d43ca8c88f437fe3b15454507ffe915b31b1e64e39ee4e0566158",
+      "size": 56663
+    },
+    "art/enemies/ene_e_thames_umbrella.png": {
+      "sha256": "38a8b70c774513cd04b891ec4d4e7b893b1a3112bb3152b09319e4a14c9bf84e",
+      "size": 33762
     },
     "art/enemies/ene_e_tide_lantern.png": {
       "sha256": "bba69aad1cbffc4c6fa324197a91570c244e6ede3c767a5f6e48d1058ecdffa9",
@@ -621,6 +713,10 @@
     "art/enemies/ene_e_utagauhoshi.png": {
       "sha256": "8467a67ea7b872a88446fd01bd9433f801684db0699f0fbf245426cf414ea126",
       "size": 33436
+    },
+    "art/enemies/ene_e_vow_ring_beetle.png": {
+      "sha256": "fcdf7aa6634c523f00a23780bf0d3e5256a43b0b896b90116574031681651e2f",
+      "size": 45140
     },
     "art/enemies/ene_e_wanpaku.png": {
       "sha256": "90ff7daba758a6c3dc1bb4b39203a4934d8f486c6cb2e3a6585ab4a230468ddc",
