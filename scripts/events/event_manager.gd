@@ -230,6 +230,9 @@ func trigger_portal(obj: Dictionary) -> void:
 			elif ch == "E" and x == 3 and y == 18:
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m12_windfarm", Vector2i(35, 45))
+			elif ch == "E" and x == 15 and y == 26:
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m15_sanctuary", Vector2i(11, 15))
 			elif ch == "H" and x == 30 and y == 17:
 				if not Game.get_flag("ch1_boss_done"):
 					return
@@ -237,6 +240,10 @@ func trigger_portal(obj: Dictionary) -> void:
 					AudioManager.play_se("se_portal")
 					Game.hourglass_return_active = false
 					Game.change_to_field("m20_dovecote_1f", Vector2i(6, 44), "2-1")
+		"m15_sanctuary":
+			if ch == "E":
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m10_meadow", Vector2i(15, 27))
 		"m11_web":
 			if ch == "E" and x == 20 and y == 39:
 				AudioManager.play_se("se_portal")
@@ -596,13 +603,13 @@ func interact_object(obj: Dictionary) -> void:
 	if Game.map_id == "m00_hakoniwa" and str(obj.get("name", "")) == "れんが焼きの 窯":
 		await babel.kiln_npc()
 		return
-	if nm.contains("かのうせい孵化機"):
+	if ch != "k" and nm.contains("かのうせい孵化機"):
 		await open_gacha_ui("gacha")
 		return
-	if nm.contains("すがた見の鏡"):
+	if ch != "k" and nm.contains("すがた見の鏡"):
 		await open_gacha_ui("skins")
 		return
-	if nm.contains("ログイン＆任務") or nm.contains("日々の記帳台"):
+	if ch != "k" and (nm.contains("ログイン＆任務") or nm.contains("日々の記帳台")):
 		await open_gacha_ui("missions")
 		return
 	if Game.map_id == "m15_sanctuary" and nm.contains("殻守りの星詠み"):
