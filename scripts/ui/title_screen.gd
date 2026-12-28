@@ -145,7 +145,8 @@ func _build_ui() -> void:
 	hint_lbl.size = Vector2(608, 18)
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_lbl.add_theme_font_size_override("font_size", 10)
-	hint_lbl.text = "↑↓：えらぶ　Z／Enter：きめる　X／Esc：もどる　F11：ぜんがめん"
+	var is_touch_t: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	hint_lbl.text = "項目をタップして えらぶ" if is_touch_t else "↑↓：えらぶ　Z／Enter：きめる　X／Esc：もどる　F11：ぜんがめん"
 	add_child(hint_lbl)
 
 
@@ -231,7 +232,8 @@ func _refresh_sub_panel() -> void:
 			sub_vbox.add_child(btn)
 	elif mode == "settings":
 		var title = Label.new()
-		title.text = "ことわり（←→ で かえる / X で もどる）"
+		var is_touch_ts: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+		title.text = "ことわり（タップで かえる）" if is_touch_ts else "ことわり（←→ で かえる / X で もどる）"
 		title.add_theme_color_override("font_color", Color(0.96, 0.85, 0.56))
 		sub_vbox.add_child(title)
 		var sp_names = ["おそい", "ふつう", "はやい"]

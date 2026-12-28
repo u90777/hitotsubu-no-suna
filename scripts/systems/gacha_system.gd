@@ -1,0 +1,610 @@
+extends RefCounted
+
+## ガチャ（かのうせい → げんじつせい 孵化）・ログインボーナス・デイリー／実績任務・スキン管理
+## すべて Game.settings["gacha"] に永続保存し、SaveManager.save_settings() で即時保存。
+## Android v.1.0.2 OTA 環境でも Autoload 変更なしで 100% 動作する。
+
+const PITY_4_LIMIT: int = 10
+const PITY_5_LIMIT: int = 90
+const MEDAL_COST_STAR4: int = 30
+const MEDAL_COST_STAR5: int = 120
+const MEDAL_COST_ORB: int = 5
+
+const CHAR_ORDER: Array = ["beni", "rou", "koorogi", "kami"]
+const CHAR_NAMES: Dictionary = {
+	"beni": "ベニ",
+	"rou": "プロレ",
+	"koorogi": "なめくじ",
+	"kami": "神",
+}
+
+const SKINS: Array = [
+	# === ★4 スキン（各キャラ2種・計8種） ===
+	{
+		"id": "skin_beni_casino", "char": "beni", "star": 4,
+		"name": "紅雀のディーラー・ベニ",
+		"title": "ルーレッテンブルクの勝負師",
+		"tex": "res://art/skins/skin_beni_casino.png",
+		"quote": "「零（ゼロ）に 賭けるなら、赤い胸の 翼に おまかせあれ。」",
+	},
+	{
+		"id": "skin_beni_scholar", "char": "beni", "star": 4,
+		"name": "古書堂の司書・ベニ",
+		"title": "禁書を啄む小さき知性",
+		"tex": "res://art/skins/skin_beni_scholar.png",
+		"quote": "「どの頁にも、檻の鍵に なる 言葉が 眠っているはずだ。」",
+	},
+	{
+		"id": "skin_rou_gentleman", "char": "rou", "star": 4,
+		"name": "夜会服の貴公子・プロレ",
+		"title": "鎖を外した仮面の紳士",
+		"tex": "res://art/skins/skin_rou_gentleman.png",
+		"quote": "「……柄じゃねえ服だが、たまには 格好つけても バチは 当たるまい。」",
+	},
+	{
+		"id": "skin_rou_gardener", "char": "rou", "star": 4,
+		"name": "温室の庭師・プロレ",
+		"title": "硝子花に水を注ぐ手",
+		"tex": "res://art/skins/skin_rou_gardener.png",
+		"quote": "「誰かの ためじゃなく、自分の ために 咲かせる 花も あるんだな。」",
+	},
+	{
+		"id": "skin_koorogi_violinist", "char": "koorogi", "star": 4,
+		"name": "月夜の楽師・なめくじ",
+		"title": "四本の弦を這う夜想曲",
+		"tex": "res://art/skins/skin_koorogi_violinist.png",
+		"quote": "「ちり、ちり……羽音よりも 少しだけ 遠くへ 届く 音色だ。」",
+	},
+	{
+		"id": "skin_koorogi_clockwork", "char": "koorogi", "star": 4,
+		"name": "歯車細工の星守・なめくじ",
+		"title": "止まった時計を背負う者",
+		"tex": "res://art/skins/skin_koorogi_clockwork.png",
+		"quote": "「時間が 殻みたいに 重いなら、いっそ 飾りに してしまえば いい。」",
+	},
+	{
+		"id": "skin_kami_priestess", "char": "kami", "star": 4,
+		"name": "神殿の星詠み・神",
+		"title": "白亜の柱廊に佇む光",
+		"tex": "res://art/skins/skin_kami_priestess.png",
+		"quote": "「星々の 軌道は すでに 書かれています。……それでも、書き換えて いいのですよ。」",
+	},
+	{
+		"id": "skin_kami_winter", "char": "kami", "star": 4,
+		"name": "雪原の旅人・神",
+		"title": "砂時計の灯を掲げる外套",
+		"tex": "res://art/skins/skin_kami_winter.png",
+		"quote": "「冷たい 夜道でも、この 砂時計の 灯りだけは 消えません。」",
+	},
+	# === ★5 超希少レジェンドスキン（各キャラ1種・計4種） ===
+	{
+		"id": "skin_beni_phoenix", "char": "beni", "star": 5,
+		"name": "【極光】檻を砕く不死鳥・ベニ",
+		"title": "すべての格子を焼き切る紅翼",
+		"tex": "res://art/skins/skin_beni_phoenix.png",
+		"quote": "「見えない檻ごと、極光の 羽ばたきで 灰にしてやる！」",
+	},
+	{
+		"id": "skin_rou_sovereign", "char": "rou", "star": 5,
+		"name": "【暁星】自由の革命騎士・プロレ",
+		"title": "万国の鎖を断ち切る白紅の旗手",
+		"tex": "res://art/skins/skin_rou_sovereign.png",
+		"quote": "「俺たちの 暮らしは 誰の 所有物でもない。さあ、夜明けの 旗を 掲げよう！」",
+	},
+	{
+		"id": "skin_koorogi_emperor", "char": "koorogi", "star": 5,
+		"name": "【星響】銀河楽団の指揮者・なめくじ",
+		"title": "星海の五線譜を統べる巨匠",
+		"tex": "res://art/skins/skin_koorogi_emperor.png",
+		"quote": "「聴こえるかい。世界そのものが、いま 俺たちの 歌に 合わせて 鳴っている。」",
+	},
+	{
+		"id": "skin_kami_celestial", "char": "kami", "star": 5,
+		"name": "【創世】星海と砂時計の女神・神",
+		"title": "ひと粒の砂に宇宙を宿す者",
+		"tex": "res://art/skins/skin_kami_celestial.png",
+		"quote": "「あらゆる『かのうせい』が、あなたの 手のひらで『げんじつせい』と なりますように。」",
+	},
+]
+
+const STAR3_POOL: Array = [
+	{"item_id": "i_tomato", "size": "normal", "qty": 2, "label": "トマト ×2"},
+	{"item_id": "i_ninjin", "size": "normal", "qty": 2, "label": "にんじん ×2"},
+	{"item_id": "i_kyabetsu", "size": "normal", "qty": 2, "label": "きゃべつ ×2"},
+	{"item_id": "i_kabu", "size": "normal", "qty": 2, "label": "かぶ ×2"},
+	{"item_id": "i_daikon", "size": "normal", "qty": 1, "label": "だいこん ×1"},
+	{"item_id": "i_kyuuri", "size": "normal", "qty": 2, "label": "きゅうり ×2"},
+	{"item_id": "i_tamanegi", "size": "normal", "qty": 2, "label": "たまねぎ ×2"},
+	{"item_id": "i_tomato", "size": "large", "qty": 1, "label": "大トマト ×1"},
+	{"item_id": "i_kyabetsu", "size": "large", "qty": 1, "label": "大きゃべつ ×1"},
+	{"item_id": "i_drop_amber_nectar", "size": "normal", "qty": 1, "label": "琥珀の虫蜜 ×1"},
+	{"item_id": "i_drop_crimson_spool", "size": "normal", "qty": 1, "label": "紅糸のボビン ×1"},
+	{"item_id": "i_drop_wax_tear", "size": "normal", "qty": 1, "label": "蜜蝋のしずく ×1"},
+	{"item_id": "i_drop_feather_charm", "size": "normal", "qty": 1, "label": "抜け落ちた銀羽 ×1"},
+	{"item_id": "i_drop_ember_coal", "size": "normal", "qty": 1, "label": "消えぬ熾火炭 ×1"},
+	{"item_id": "i_drop_clover_dew", "size": "normal", "qty": 1, "label": "四葉の朝露 ×1"},
+	{"item_id": "i_drop_stained_shard", "size": "normal", "qty": 1, "label": "色硝子の祈り片 ×1"},
+	{"item_id": "i_drop_thames_mist", "size": "normal", "qty": 1, "label": "テムズの霧小瓶 ×1"},
+	{"item_id": "i_drop_forbidden_seed", "size": "normal", "qty": 1, "label": "知恵林檎の赤種 ×1"},
+]
+
+const LOGIN_TABLE: Array = [
+	{"day": 1, "orbs": 2, "biro": 100, "item": "", "sand": 0, "label": "かのうせい×2 ＋ 100びろびろ"},
+	{"day": 2, "orbs": 3, "biro": 0, "item": "i_tomato:large", "sand": 0, "label": "かのうせい×3 ＋ 大トマト"},
+	{"day": 3, "orbs": 4, "biro": 250, "item": "", "sand": 0, "label": "かのうせい×4 ＋ 250びろびろ"},
+	{"day": 4, "orbs": 4, "biro": 0, "item": "i_drop_amber_nectar", "sand": 0, "label": "かのうせい×4 ＋ 琥珀の虫蜜"},
+	{"day": 5, "orbs": 5, "biro": 0, "item": "", "sand": 1, "label": "かのうせい×5 ＋ すなつぶ×1"},
+	{"day": 6, "orbs": 6, "biro": 500, "item": "", "sand": 0, "label": "かのうせい×6 ＋ 500びろびろ"},
+	{"day": 7, "orbs": 10, "biro": 0, "item": "i_drop_cage_shard", "sand": 1, "label": "かのうせい×10（10連分！）＋鳥籠の欠片"},
+]
+
+const DAILY_MISSIONS: Array = [
+	{"id": "d_battle3", "key": "battles", "goal": 3, "orbs": 2, "title": "本日の戦闘に 3回 勝利する"},
+	{"id": "d_uta3", "key": "uta_used", "goal": 3, "orbs": 2, "title": "戦闘で「うた」を 3回 奏でる"},
+	{"id": "d_rest1", "key": "torinosu_rest", "goal": 1, "orbs": 1, "title": "とりのすで 1回 休む"},
+	{"id": "d_gacha1", "key": "gacha_pulls", "goal": 1, "orbs": 1, "title": "かのうせいを 1回 孵化する"},
+]
+
+const ACH_MISSIONS: Array = [
+	{"id": "a_pull1", "stat": "total_pulls", "goal": 1, "orbs": 3, "title": "はじめて「げんじつせい」を孵化する"},
+	{"id": "a_pull10", "stat": "total_pulls", "goal": 10, "orbs": 5, "title": "累計 10回 孵化する"},
+	{"id": "a_pull50", "stat": "total_pulls", "goal": 50, "orbs": 10, "title": "累計 50回 孵化する"},
+	{"id": "a_pull90", "stat": "total_pulls", "goal": 90, "orbs": 15, "title": "累計 90回 孵化する（ひつぜんせいの極み）"},
+	{"id": "a_skin3", "stat": "owned_skins_count", "goal": 3, "orbs": 5, "title": "スキンを 3種 集める"},
+	{"id": "a_skin6", "stat": "owned_skins_count", "goal": 6, "orbs": 10, "title": "スキンを 6種 集める"},
+	{"id": "a_skin12", "stat": "owned_skins_count", "goal": 12, "orbs": 20, "title": "全12種のスキンをコンプリート！"},
+	{"id": "a_streak3", "stat": "best_streak", "goal": 3, "orbs": 5, "title": "3日連続ログインを達成する"},
+	{"id": "a_streak7", "stat": "best_streak", "goal": 7, "orbs": 10, "title": "7日連続ログインを達成する"},
+	{"id": "a_battle20", "stat": "total_battles", "goal": 20, "orbs": 5, "title": "通算 20回 戦闘に勝利する"},
+]
+
+
+static func _state() -> Dictionary:
+	var raw: Variant = Game.settings.get("gacha", null)
+	var st: Dictionary = raw if raw is Dictionary else {}
+	if not st.has("orbs"): st["orbs"] = 0
+	if not st.has("medals"): st["medals"] = 0
+	if not st.has("pity4"): st["pity4"] = 0
+	if not st.has("pity5"): st["pity5"] = 0
+	if not st.has("total_pulls"): st["total_pulls"] = 0
+	if not st.has("total_battles"): st["total_battles"] = 0
+	if not st.has("owned_skins") or not (st["owned_skins"] is Dictionary): st["owned_skins"] = {}
+	if not st.has("equipped_skins") or not (st["equipped_skins"] is Dictionary):
+		st["equipped_skins"] = {"beni": "", "rou": "", "koorogi": "", "kami": ""}
+	if not st.has("history") or not (st["history"] is Array): st["history"] = []
+	if not st.has("login_last_date"): st["login_last_date"] = ""
+	if not st.has("login_streak"): st["login_streak"] = 0
+	if not st.has("best_streak"): st["best_streak"] = 0
+	if not st.has("login_total"): st["login_total"] = 0
+	if not st.has("login_day_idx"): st["login_day_idx"] = 0
+	if not st.has("daily_date"): st["daily_date"] = ""
+	if not st.has("daily_prog") or not (st["daily_prog"] is Dictionary): st["daily_prog"] = {}
+	if not st.has("daily_claimed") or not (st["daily_claimed"] is Dictionary): st["daily_claimed"] = {}
+	if not st.has("ach_claimed") or not (st["ach_claimed"] is Dictionary): st["ach_claimed"] = {}
+	if not st.has("free_pull_date"): st["free_pull_date"] = ""
+	Game.settings["gacha"] = st
+	_ensure_daily_fresh(st)
+	return st
+
+
+static func save() -> void:
+	if SaveManager != null:
+		SaveManager.save_settings()
+
+
+static func today_str() -> String:
+	var d: Dictionary = Time.get_date_dict_from_system()
+	return "%04d-%02d-%02d" % [int(d.get("year", 2026)), int(d.get("month", 1)), int(d.get("day", 1))]
+
+
+static func _ymd_to_jdn(ymd: String) -> int:
+	var parts: PackedStringArray = ymd.split("-")
+	if parts.size() != 3:
+		return -1
+	var y: int = int(parts[0])
+	var m: int = int(parts[1])
+	var d: int = int(parts[2])
+	var a: int = (14 - m) / 12
+	var y2: int = y + 4800 - a
+	var m2: int = m + 12 * a - 3
+	return d + (153 * m2 + 2) / 5 + 365 * y2 + y2 / 4 - y2 / 100 + y2 / 400 - 32045
+
+
+static func _ensure_daily_fresh(st: Dictionary) -> void:
+	var td: String = today_str()
+	if str(st.get("daily_date", "")) != td:
+		st["daily_date"] = td
+		st["daily_prog"] = {"battles": 0, "uta_used": 0, "torinosu_rest": 0, "gacha_pulls": 0}
+		st["daily_claimed"] = {}
+
+
+# --- Currencies & Counters ---
+static func orbs() -> int:
+	return maxi(0, int(_state().get("orbs", 0)))
+
+
+static func add_orbs(delta: int) -> void:
+	var st: Dictionary = _state()
+	st["orbs"] = maxi(0, int(st.get("orbs", 0)) + delta)
+	save()
+
+
+static func medals() -> int:
+	return maxi(0, int(_state().get("medals", 0)))
+
+
+static func add_medals(delta: int) -> void:
+	var st: Dictionary = _state()
+	st["medals"] = maxi(0, int(st.get("medals", 0)) + delta)
+	save()
+
+
+static func pity4_remaining() -> int:
+	return maxi(1, PITY_4_LIMIT - int(_state().get("pity4", 0)))
+
+
+static func pity5_remaining() -> int:
+	return maxi(1, PITY_5_LIMIT - int(_state().get("pity5", 0)))
+
+
+static func has_free_pull_today() -> bool:
+	return str(_state().get("free_pull_date", "")) != today_str()
+
+
+# --- Skins ---
+static func get_skin_def(skin_id: String) -> Dictionary:
+	for s in SKINS:
+		if str(s["id"]) == skin_id:
+			return s
+	return {}
+
+
+static func skins_for_char(char_id: String) -> Array:
+	var out: Array = []
+	for s in SKINS:
+		if str(s["char"]) == char_id:
+			out.append(s)
+	return out
+
+
+static func has_skin(skin_id: String) -> bool:
+	var owned: Dictionary = _state().get("owned_skins", {})
+	return bool(owned.get(skin_id, false))
+
+
+static func owned_skin_count() -> int:
+	var owned: Dictionary = _state().get("owned_skins", {})
+	var n: int = 0
+	for s in SKINS:
+		if bool(owned.get(str(s["id"]), false)):
+			n += 1
+	return n
+
+
+static func equipped_skin_id(char_id: String) -> String:
+	var eq: Dictionary = _state().get("equipped_skins", {})
+	var sid: String = str(eq.get(char_id, ""))
+	if sid != "" and not has_skin(sid):
+		return ""
+	return sid
+
+
+static func equip_skin(char_id: String, skin_id: String) -> bool:
+	var st: Dictionary = _state()
+	var eq: Dictionary = st.get("equipped_skins", {})
+	if skin_id == "":
+		eq[char_id] = ""
+		st["equipped_skins"] = eq
+		save()
+		return true
+	var sd: Dictionary = get_skin_def(skin_id)
+	if sd.is_empty() or str(sd["char"]) != char_id or not has_skin(skin_id):
+		return false
+	eq[char_id] = skin_id
+	st["equipped_skins"] = eq
+	save()
+	return true
+
+
+static func skin_tex_path(char_id: String) -> String:
+	var sid: String = equipped_skin_id(char_id)
+	if sid == "":
+		return ""
+	var sd: Dictionary = get_skin_def(sid)
+	return str(sd.get("tex", ""))
+
+
+static func equipped_skin_star(char_id: String) -> int:
+	var sid: String = equipped_skin_id(char_id)
+	if sid == "":
+		return 0
+	var sd: Dictionary = get_skin_def(sid)
+	return int(sd.get("star", 0))
+
+
+# --- Login Bonus ---
+static func can_claim_login() -> bool:
+	return str(_state().get("login_last_date", "")) != today_str()
+
+
+static func login_info() -> Dictionary:
+	var st: Dictionary = _state()
+	return {
+		"streak": int(st.get("login_streak", 0)),
+		"best_streak": int(st.get("best_streak", 0)),
+		"total": int(st.get("login_total", 0)),
+		"day_idx": int(st.get("login_day_idx", 0)),
+		"last_date": str(st.get("login_last_date", "")),
+		"can_claim": can_claim_login(),
+	}
+
+
+static func streak_bonus_orbs(streak: int) -> int:
+	if streak >= 14:
+		return 3
+	if streak >= 7:
+		return 2
+	if streak >= 2:
+		return 1
+	return 0
+
+
+static func claim_login_bonus() -> Dictionary:
+	var st: Dictionary = _state()
+	var td: String = today_str()
+	if str(st.get("login_last_date", "")) == td:
+		return {"ok": false}
+	var last_d: String = str(st.get("login_last_date", ""))
+	var streak: int = int(st.get("login_streak", 0))
+	if last_d == "":
+		streak = 1
+	else:
+		var diff: int = _ymd_to_jdn(td) - _ymd_to_jdn(last_d)
+		if diff == 1:
+			streak += 1
+		else:
+			streak = 1
+	var day_idx: int = (int(st.get("login_day_idx", 0)) % 7) + 1
+	var row: Dictionary = LOGIN_TABLE[day_idx - 1]
+	var base_orbs: int = int(row["orbs"])
+	var bonus_orbs: int = streak_bonus_orbs(streak)
+	var total_orbs: int = base_orbs + bonus_orbs
+	st["login_last_date"] = td
+	st["login_streak"] = streak
+	st["best_streak"] = maxi(int(st.get("best_streak", 0)), streak)
+	st["login_total"] = int(st.get("login_total", 0)) + 1
+	st["login_day_idx"] = day_idx
+	st["orbs"] = int(st.get("orbs", 0)) + total_orbs
+
+	var biro_gain: int = int(row.get("biro", 0))
+	if biro_gain > 0:
+		Game.birobiro += biro_gain
+	var sand_gain: int = int(row.get("sand", 0))
+	if sand_gain > 0:
+		Game.unspent_sand_grains += sand_gain
+	var item_spec: String = str(row.get("item", ""))
+	if item_spec != "":
+		if item_spec.contains(":"):
+			var sp: PackedStringArray = item_spec.split(":")
+			Game.add_item(sp[0], 1, sp[1])
+		else:
+			Game.add_item(item_spec, 1, "normal")
+	Game.state_changed.emit()
+	save()
+	return {
+		"ok": true,
+		"day": day_idx,
+		"streak": streak,
+		"base_orbs": base_orbs,
+		"bonus_orbs": bonus_orbs,
+		"total_orbs": total_orbs,
+		"label": str(row["label"]),
+	}
+
+
+# --- Gacha Pull (「かのうせい」 → 「げんじつせい」 孵化) ---
+static func _pick_from_star(star: int) -> Dictionary:
+	var pool: Array = []
+	for s in SKINS:
+		if int(s["star"]) == star:
+			pool.append(s)
+	if pool.is_empty():
+		return {}
+	return pool[randi() % pool.size()]
+
+
+static func pull(count: int, use_free: bool = false) -> Dictionary:
+	var st: Dictionary = _state()
+	if use_free:
+		if count != 1 or not has_free_pull_today():
+			return {"ok": false, "err": "本日の無料孵化は 使用済みです。"}
+		st["free_pull_date"] = today_str()
+	else:
+		if int(st.get("orbs", 0)) < count:
+			return {"ok": false, "err": "「かのうせい」が 足りません。（所持：%d個）" % int(st.get("orbs", 0))}
+		st["orbs"] = int(st.get("orbs", 0)) - count
+
+	var owned: Dictionary = st.get("owned_skins", {})
+	var hist: Array = st.get("history", [])
+	var results: Array = []
+	var max_star: int = 3
+	var now_d: Dictionary = Time.get_datetime_dict_from_system()
+	var ts: String = "%02d/%02d %02d:%02d" % [int(now_d.get("month", 1)), int(now_d.get("day", 1)), int(now_d.get("hour", 0)), int(now_d.get("minute", 0))]
+
+	for _i in range(count):
+		var p4: int = int(st.get("pity4", 0)) + 1
+		var p5: int = int(st.get("pity5", 0)) + 1
+		var star: int = 3
+		var by_pity: bool = false
+		if p5 >= PITY_5_LIMIT:
+			star = 5
+			by_pity = true
+			p5 = 0
+			p4 = 0
+		elif randi() % 200 == 0:
+			star = 5
+			p5 = 0
+			p4 = 0
+		elif p4 >= PITY_4_LIMIT:
+			star = 4
+			by_pity = true
+			p4 = 0
+		elif randi() % 25 == 0:
+			star = 4
+			p4 = 0
+		st["pity4"] = p4
+		st["pity5"] = p5
+		st["total_pulls"] = int(st.get("total_pulls", 0)) + 1
+		max_star = maxi(max_star, star)
+
+		if star >= 4:
+			var sk: Dictionary = _pick_from_star(star)
+			var sid: String = str(sk["id"])
+			var is_dupe: bool = bool(owned.get(sid, false))
+			var medal_gain: int = 0
+			if is_dupe:
+				medal_gain = 50 if star == 5 else 10
+				st["medals"] = int(st.get("medals", 0)) + medal_gain
+			else:
+				owned[sid] = true
+			var entry: Dictionary = {
+				"star": star, "type": "skin", "id": sid, "char": str(sk["char"]),
+				"name": str(sk["name"]), "title": str(sk["title"]), "tex": str(sk["tex"]),
+				"quote": str(sk["quote"]), "dupe": is_dupe, "medals": medal_gain, "pity": by_pity,
+			}
+			results.append(entry)
+			hist.push_front({"r": star, "name": str(sk["name"]), "dupe": is_dupe, "pity": by_pity, "t": ts})
+		else:
+			var it: Dictionary = STAR3_POOL[randi() % STAR3_POOL.size()]
+			Game.add_item(str(it["item_id"]), int(it["qty"]), str(it["size"]))
+			var entry3: Dictionary = {
+				"star": 3, "type": "item", "id": str(it["item_id"]),
+				"name": str(it["label"]), "title": "げんじつせいの恵み", "tex": "res://art/npcs/obj_kanousei_orb.png",
+				"quote": "「旅の 糧と なる 確かな 現実。」", "dupe": false, "medals": 0, "pity": false,
+			}
+			results.append(entry3)
+			hist.push_front({"r": 3, "name": str(it["label"]), "dupe": false, "pity": false, "t": ts})
+
+	st["owned_skins"] = owned
+	while hist.size() > 50:
+		hist.pop_back()
+	st["history"] = hist
+	var dprog: Dictionary = st.get("daily_prog", {})
+	dprog["gacha_pulls"] = int(dprog.get("gacha_pulls", 0)) + count
+	st["daily_prog"] = dprog
+	Game.state_changed.emit()
+	save()
+	return {"ok": true, "results": results, "max_star": max_star}
+
+
+# --- Exchange Shop (きおくの殻) ---
+static func exchange_skin(skin_id: String) -> Dictionary:
+	var st: Dictionary = _state()
+	var sk: Dictionary = get_skin_def(skin_id)
+	if sk.is_empty():
+		return {"ok": false, "msg": "該当スキンが見つかりません。"}
+	var owned: Dictionary = st.get("owned_skins", {})
+	if bool(owned.get(skin_id, false)):
+		return {"ok": false, "msg": "すでに所持しています。"}
+	var cost: int = MEDAL_COST_STAR5 if int(sk["star"]) == 5 else MEDAL_COST_STAR4
+	if int(st.get("medals", 0)) < cost:
+		return {"ok": false, "msg": "きおくの殻が %d個 必要です。" % cost}
+	st["medals"] = int(st.get("medals", 0)) - cost
+	owned[skin_id] = true
+	st["owned_skins"] = owned
+	save()
+	return {"ok": true, "msg": "★%d「%s」を 交換しました！" % [int(sk["star"]), str(sk["name"])]}
+
+
+static func exchange_orb() -> Dictionary:
+	var st: Dictionary = _state()
+	if int(st.get("medals", 0)) < MEDAL_COST_ORB:
+		return {"ok": false, "msg": "きおくの殻が %d個 必要です。" % MEDAL_COST_ORB}
+	st["medals"] = int(st.get("medals", 0)) - MEDAL_COST_ORB
+	st["orbs"] = int(st.get("orbs", 0)) + 1
+	save()
+	return {"ok": true, "msg": "「かのうせい」を 1個 交換しました！"}
+
+
+# --- Daily & Achievement Missions ---
+static func record_progress(key: String, delta: int = 1) -> void:
+	var st: Dictionary = _state()
+	var dprog: Dictionary = st.get("daily_prog", {})
+	dprog[key] = int(dprog.get(key, 0)) + delta
+	st["daily_prog"] = dprog
+	if key == "battles":
+		st["total_battles"] = int(st.get("total_battles", 0)) + delta
+	save()
+
+
+static func get_mission_entries() -> Array:
+	var st: Dictionary = _state()
+	var dprog: Dictionary = st.get("daily_prog", {})
+	var dclaim: Dictionary = st.get("daily_claimed", {})
+	var aclaim: Dictionary = st.get("ach_claimed", {})
+	var out: Array = []
+	for m in DAILY_MISSIONS:
+		var mid: String = str(m["id"])
+		var cur: int = int(dprog.get(str(m["key"]), 0))
+		var goal: int = int(m["goal"])
+		var claimed: bool = bool(dclaim.get(mid, false))
+		out.append({
+			"kind": "daily", "id": mid, "title": "【デイリー】" + str(m["title"]),
+			"cur": mini(cur, goal), "goal": goal, "orbs": int(m["orbs"]),
+			"claimed": claimed, "ready": (cur >= goal and not claimed),
+		})
+	for a in ACH_MISSIONS:
+		var aid: String = str(a["id"])
+		var stat_k: String = str(a["stat"])
+		var cur2: int = owned_skin_count() if stat_k == "owned_skins_count" else int(st.get(stat_k, 0))
+		var goal2: int = int(a["goal"])
+		var claimed2: bool = bool(aclaim.get(aid, false))
+		out.append({
+			"kind": "ach", "id": aid, "title": "【実績】" + str(a["title"]),
+			"cur": mini(cur2, goal2), "goal": goal2, "orbs": int(a["orbs"]),
+			"claimed": claimed2, "ready": (cur2 >= goal2 and not claimed2),
+		})
+	return out
+
+
+static func claimable_mission_count() -> int:
+	var n: int = 0
+	for m in get_mission_entries():
+		if bool(m["ready"]):
+			n += 1
+	return n
+
+
+static func claim_mission(kind: String, mid: String) -> Dictionary:
+	var st: Dictionary = _state()
+	for m in get_mission_entries():
+		if str(m["kind"]) == kind and str(m["id"]) == mid:
+			if not bool(m["ready"]):
+				return {"ok": false}
+			if kind == "daily":
+				var dc: Dictionary = st.get("daily_claimed", {})
+				dc[mid] = true
+				st["daily_claimed"] = dc
+			else:
+				var ac: Dictionary = st.get("ach_claimed", {})
+				ac[mid] = true
+				st["ach_claimed"] = ac
+			var gain: int = int(m["orbs"])
+			st["orbs"] = int(st.get("orbs", 0)) + gain
+			save()
+			return {"ok": true, "orbs": gain, "title": str(m["title"])}
+	return {"ok": false}
+
+
+static func claim_all_missions() -> int:
+	var total: int = 0
+	for m in get_mission_entries():
+		if bool(m["ready"]):
+			var r: Dictionary = claim_mission(str(m["kind"]), str(m["id"]))
+			if bool(r.get("ok", false)):
+				total += int(r.get("orbs", 0))
+	return total
+
+
+static func history() -> Array:
+	return _state().get("history", [])

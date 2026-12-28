@@ -11,6 +11,7 @@ enum Phase { START, INPUT, ORDER, ACT, ROUND_END, END }
 
 const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
+const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 const MK_ENEMY_ART: Dictionary = {
 	"e_mk_hone_kounotori": "e_garasutori", "e_mk_shirotama": "e_astrolabe_jelly", "e_mk_ubugi": "e_kyousan_yuurei",
 	"e_mk_hankogani": "e_foghorn_crab", "e_mk_mezamashi": "e_pendulum_owl", "e_mk_heso_denwa": "e_clapper_bat",
@@ -328,7 +329,8 @@ func _build_ui() -> void:
 	hint_label.size = Vector2(612, 14)
 	hint_label.add_theme_font_size_override("font_size", 9)
 	hint_label.add_theme_color_override("font_color", Color(0.75, 0.72, 0.68))
-	hint_label.text = Game.get_control_hint("battle")
+	var is_touch_b: bool = Game.is_android or OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
+	hint_label.text = "コマンドをタップで説明確認 ／ ダブルタップ・長押しで決定" if is_touch_b else Game.get_control_hint("battle")
 	root.add_child(hint_label)
 
 	# Tab enemy detail popup
@@ -1643,16 +1645,17 @@ func _rebuild_cmd_menu() -> void:
 				csk["name"], el_n, " ".join(meta_parts), lock_txt, tap_hint, str(csk.get("desc", ""))
 			]
 	elif menu_depth == 3:
-		cmd_title.text = "あいてを えらぶ（←→ / Z）"
+		var is_touch_bt: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+		cmd_title.text = "あいてを えらぶ（タップで決定）" if is_touch_bt else "あいてを えらぶ（←→ / Z）"
 		cmd_scroll.scroll_vertical = 0
 		if target_is_ally:
 			var t_a: Dictionary = allies[target_cursor]
 			_add_cmd_button("%s（いのち %d/%d）" % [t_a["name"], t_a["hp"], t_a["max_hp"]], true, func(): _confirm_target())
-			desc_label.text = "対象：【%s】  ←→ で へんこう ／ Z で けってい" % t_a["name"]
+			desc_label.text = ("対象：【%s】  タップで けってい" if is_touch_bt else "対象：【%s】  ←→ で へんこう ／ Z で けってい") % t_a["name"]
 		else:
 			var t_e: Dictionary = enemies[target_cursor]
 			_add_cmd_button("%s" % t_e["name"], true, func(): _confirm_target())
-			desc_label.text = "対象：【%s】  ←→ で へんこう ／ Z で けってい" % t_e["name"]
+			desc_label.text = ("対象：【%s】  タップで けってい" if is_touch_bt else "対象：【%s】  ←→ で へんこう ／ Z で けってい") % t_e["name"]
 	if sel_btn != null and cmd_scroll != null and _touch_preview_idx < 0:
 		var est_stride = 22
 		var view_h = maxi(1, int(cmd_scroll.size.y))
@@ -2208,6 +2211,7 @@ func _perform_skill(a: Dictionary, sk: Dictionary, target_idx: int, is_uta: bool
 		woe_threads -= cw
 		song_streak_count += 1
 		AudioManager.play_uta_se(sk["id"], str(sk.get("genre", "")))
+		GachaSystem.record_progress("uta_used", 1)
 		_flash_fx("res://art/fx/fx_uta_wave.png")
 	else:
 		song_streak_count = 0
@@ -3260,8 +3264,14 @@ func _check_battle_ended() -> bool:
 
 func _handle_victory() -> void:
 	phase = Phase.END
+	GachaSystem.record_progress("battles", 1)
 	# Final boss (ヤルダバオト): NO victory screen, straight to ending! (Except during Torinosu trial)
 	if special_mode != "trial_boss" and enemies.any(func(e): return e["tags"].has("final")):
+		for fe in enemies:
+			var fed: Dictionary = fe["data"]
+			var fz_id: String = str(fed.get("zukan_id", fe["id"]))
+			Game.zukan_enemies_defeated[fz_id] = true
+		GachaSystem.add_orbs(5)
 		_sync_back_to_game(true)
 		_finish_battle("final_victory")
 		return
@@ -3321,6 +3331,14 @@ func _handle_victory() -> void:
 							dropped_names.append("★限定『%s』" % str(fi["name"]))
 						else:
 							dropped_names.append(str(fi["name"]))
+
+	# 「かのうせい」ガチャ石ドロップ（ボス勝利は確定×3、通常戦は15%+連勝補正で×1）
+	if is_boss_battle:
+		GachaSystem.add_orbs(3)
+		dropped_names.append("★かのうせい ×3")
+	elif randf() < (0.15 + streak_rare_add):
+		GachaSystem.add_orbs(1)
+		dropped_names.append("★かのうせい ×1")
 
 	# Hard mode bonus (+50% EXP & birobiro)
 	if bool(Game.settings.get("hard_mode", false)):

@@ -6,6 +6,7 @@ extends RefCounted
 
 const MAPS: Array = ["m80_ubusuna", "m81_tokoyoru", "m82_kujibiki"]
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
+const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 # かぞえうたの じゅん：からっぽ → しろい → あかい
 const CRADLE_ORDER: Array = [Vector2i(32, 21), Vector2i(35, 16), Vector2i(31, 11)]
 
@@ -366,9 +367,39 @@ func _npc(nm: String, x: int, y: int) -> void:
 		await dlg.play_section("M-3f")
 		return
 	if nm.contains("ちいさな 産婆"):
-		await dlg.show_message("ちいさな 産婆", "からから。")
+		await _kujibiki_orb_shop()
 		return
 	await dlg.show_message(nm, "……。")
+
+
+func _kujibiki_orb_shop() -> void:
+	while true:
+		var msg: String = "からから……。「かのうせい」が ほしいのかい？\n（所持びろびろ：%d ／ 所持かのうせい：%d個）" % [int(Game.birobiro), GachaSystem.orbs()]
+		var ans: int = await dlg.ask_choice("くじびき堂『かのうせい』交換", msg, [
+			"▶ かのうせい ×1（400びろびろ）",
+			"▶ かのうせい ×5（1,900びろびろ）",
+			"▶ かのうせい ×10［10連分］（3,600びろびろ）",
+			"▶ この場で かのうせい孵化機を ひらく",
+			"▶ やめる",
+		])
+		var packs: Array = [[1, 400], [5, 1900], [10, 3600]]
+		if ans >= 0 and ans < packs.size():
+			var qty: int = int(packs[ans][0])
+			var cost: int = int(packs[ans][1])
+			if int(Game.birobiro) < cost:
+				AudioManager.play_se("se_cancel")
+				await dlg.show_message("ちいさな 産婆", "びろびろが たりないよ。また たまったら おいで。")
+			else:
+				Game.birobiro -= cost
+				GachaSystem.add_orbs(qty)
+				Game.state_changed.emit()
+				AudioManager.play_se("se_sand_get")
+				await dlg.show_message("ちいさな 産婆", "からから！ %dびろびろで「かのうせい」を %d個 わたしたよ。（所持：%d個）" % [cost, qty, GachaSystem.orbs()])
+		elif ans == 3:
+			if em != null and em.has_method("open_gacha_ui"):
+				await em.open_gacha_ui("gacha")
+		else:
+			break
 
 
 func _granny() -> void:
@@ -564,7 +595,8 @@ func _boss(nm: String) -> void:
 		return
 	if Game.map_id == "m82_kujibiki" and nm.contains("福引きの産婆"):
 		if Game.get_flag("mk_boss_done"):
-			await dlg.show_message("", "割れた 福引きの 箱。しろい たまが まだ すこし のこっている。")
+			await dlg.show_message("", "割れた 福引きの 箱。しろい たまに 混じって、光る「かのうせい」が ころがっている……！")
+			await _kujibiki_orb_shop()
 			return
 		Game.record_npc_met("福引きの産婆")
 		await dlg.play_section("M-5")

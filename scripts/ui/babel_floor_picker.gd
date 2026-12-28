@@ -86,7 +86,8 @@ func _build() -> void:
 	row2.add_child(_btn("最高階", "MAX", Vector2(96, 40)))
 	row2.add_child(_btn("決定", "OK", Vector2(96, 40)))
 	var hint := Label.new()
-	hint.text = "←→：1階ずつ　↑↓：10階ずつ　Enter：決定"
+	var is_touch_fp: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	hint.text = "ボタンを タップして 階を えらぶ" if is_touch_fp else "←→：1階ずつ　↑↓：10階ずつ　Enter：決定"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 10)
 	hint.add_theme_color_override("font_color", Color(0.76, 0.74, 0.8))

@@ -120,7 +120,8 @@ func _build() -> void:
 	var hint: Label = _label(8, Color(0.7, 0.68, 0.66))
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.clip_text = true
-	hint.text = "↑↓：れんが　←→：する こと　Z/Enter：決定　X/Esc：もどる・とじる"
+	var is_touch_k: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	hint.text = "れんがを タップして えらび、下の ボタンで つける・きたえる・くだく" if is_touch_k else "↑↓：れんが　←→：する こと　Z/Enter：決定　X/Esc：もどる・とじる"
 	vb.add_child(hint)
 	# Pin close button directly to root's top-right so it can NEVER move off-screen
 	var xb: Button = Button.new()

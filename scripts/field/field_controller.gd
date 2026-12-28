@@ -17,6 +17,7 @@ const CasinoEvents = preload("res://scripts/events/casino_events.gd")
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const BRICKS = preload("res://scripts/systems/bricks.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
+const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 
 # 住人・置き物の専用の絵（名前にふくまれる語 → 絵）。上から順に見るので、くわしい語を先に書く。
 const OWN_NPC_ART: Array = [
@@ -468,6 +469,22 @@ func _rebuild_map_objects() -> void:
 	var md = Data.get_map_data(Game.map_id)
 	var deer_spots: Array = []
 
+	if Game.map_id == "m10_meadow":
+		var plaza_fx: Node2D = Node2D.new()
+		plaza_fx.z_index = -1
+		plaza_fx.draw.connect(func():
+			var fnt: Font = ThemeDB.fallback_font
+			var r: Rect2 = Rect2(5 * TILE + 4, 24 * TILE + 4, 6 * TILE + 8, 2 * TILE + 8)
+			plaza_fx.draw_rect(r, Color(0.14, 0.11, 0.22, 0.52))
+			plaza_fx.draw_rect(r, Color(0.95, 0.80, 0.42, 0.82), false, 1.5)
+			plaza_fx.draw_circle(Vector2(8 * TILE + 8, 25 * TILE + 8), 18.0, Color(1.0, 0.88, 0.46, 0.16))
+			plaza_fx.draw_circle(Vector2(10 * TILE + 8, 25 * TILE + 8), 16.0, Color(0.70, 0.86, 1.0, 0.14))
+			plaza_fx.draw_string(fnt, Vector2(5 * TILE + 12, 24 * TILE + 2), "BONUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.68, 0.96, 0.78))
+			plaza_fx.draw_string(fnt, Vector2(7 * TILE + 12, 24 * TILE + 2), "GACHA", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.90, 0.46))
+			plaza_fx.draw_string(fnt, Vector2(9 * TILE + 15, 24 * TILE + 2), "SKIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.84, 0.90, 1.0))
+		)
+		objects_layer.add_child(plaza_fx)
+
 	for raw_obj in md.get("objects", []):
 		var obj: Dictionary = raw_obj.duplicate(true)
 		var ch: String = str(obj.get("ch", ""))
@@ -508,6 +525,8 @@ func _rebuild_map_objects() -> void:
 				target_px = 44.0
 			elif nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー"):
 				target_px = 34.0
+			elif nm.contains("かのうせい孵化機") or nm.contains("すがた見の鏡"):
+				target_px = 32.0
 			elif nm.contains("スロット") or nm.contains("クルピエ"):
 				target_px = 30.0
 			elif nm.contains("かまど") or nm.contains("竈") or nm.contains("上下のない") or nm.contains("舟") or nm.contains("霊柩車") or nm.contains("恋人たちの像"):
@@ -643,6 +662,7 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				return _load_tex("res://art/npcs/obj_babel_gate.png")
 			return _load_tex("res://art/npcs/obj_portal.png")
 		"i":
+			if nm.contains("かのうせい"): return _load_tex("res://art/npcs/obj_kanousei_orb.png")
 			if nm.contains("灯"): return _load_tex("res://art/npcs/obj_lamp.png")
 			var own_i := _own_art(OWN_ITEM_ART, nm)
 			if own_i != null: return own_i
@@ -681,6 +701,10 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if nm.contains("聖歌隊の長"): return _load_tex("res://art/enemies/ene_b_sunken_choir.png")
 			return _load_tex("res://art/npcs/npc_generic.png")
 		"@":
+			if nm.contains("かのうせい孵化機"):
+				return _load_tex("res://art/npcs/obj_gacha_machine.png")
+			if nm.contains("すがた見の鏡"):
+				return _load_tex("res://art/npcs/obj_skin_mirror.png")
 			if nm == "れんが焼きの 窯":
 				return _load_tex("res://art/npcs/obj_brick_kiln.png")
 			if BabelEvents.is_babel(Game.map_id):
@@ -796,6 +820,10 @@ func refresh_object_visibility() -> void:
 			solid = false
 
 		# Map-specific visibility & state updates
+		if ch == "i" and nm.contains("かのうせい"):
+			var oflag: String = "orb_got_%s_%d_%d" % [Game.map_id, x, y]
+			vis = not bool(Game.get_flag(oflag))
+			solid = false
 		if Game.map_id == "m00_hakoniwa":
 			if ch == "@" and nm.contains("太陽"):
 				sp.texture = _load_tex("res://art/npcs/npc_moon.png" if Game.is_night else "res://art/npcs/npc_sun.png")
@@ -1018,6 +1046,22 @@ func _rebuild_followers() -> void:
 
 
 func _update_player_visual() -> void:
+	var gskin: String = GachaSystem.skin_tex_path("beni")
+	if gskin != "":
+		var gtex: Texture2D = _load_tex(gskin)
+		if gtex != null:
+			player_sprite.texture = gtex
+			player_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			player_sprite.region_enabled = false
+			player_sprite.flip_h = (player_dir == 1)
+			var target_g: float = 25.0
+			var sc_g: float = target_g / maxf(1.0, float(maxi(gtex.get_width(), gtex.get_height())))
+			player_sprite.scale = Vector2(sc_g, sc_g)
+			var bob_g: float = absf(sin(anim_timer * 7.5)) * 1.8 if anim_timer > 0.0 else 0.0
+			player_sprite.position = player_pos + Vector2(0, -4.0 - bob_g)
+			return
+	player_sprite.region_enabled = true
+	player_sprite.flip_h = false
 	var skin: String = Game.hero_skin() if Game.has_method("hero_skin") else ("rabbit" if bool(Game.flags.get("skin_rabbit", false)) else ("meerkat" if bool(Game.flags.get("horror_mode", false)) else "beni"))
 	var path = "res://art/characters/chr_%s_field_rage.png" % skin if Game.rage >= 50 else "res://art/characters/chr_%s_field.png" % skin
 	var tex: Texture2D = _load_tex(path)
@@ -1042,6 +1086,21 @@ func _update_follower_sprites() -> void:
 		var trail_idx = clampi((i + 1) * 14, 0, trail.size() - 1)
 		var sample: Dictionary = trail[trail_idx]
 		var fdir: int = int(sample["dir"])
+		var fgskin: String = GachaSystem.skin_tex_path(cid)
+		if fgskin != "":
+			var fgtex: Texture2D = _load_tex(fgskin)
+			if fgtex != null:
+				fs.texture = fgtex
+				fs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+				fs.region_enabled = false
+				fs.flip_h = (fdir == 1)
+				var fsc_g: float = 24.0 / maxf(1.0, float(maxi(fgtex.get_width(), fgtex.get_height())))
+				fs.scale = Vector2(fsc_g, fsc_g)
+				var fbob: float = absf(sin(anim_timer * 7.5 + float(i) * 1.1)) * 1.5 if anim_timer > 0.0 else 0.0
+				fs.position = sample["pos"] + Vector2(0, -4.0 - fbob)
+				continue
+		fs.region_enabled = true
+		fs.flip_h = false
 		var frame = int(anim_timer * 6.0) % 3
 		var tex_path = ""
 		var fh = 32
@@ -1096,6 +1155,8 @@ func _run_post_load_events() -> void:
 		await event_manager.run_ending_sequence()
 	elif UbusunaEvents.is_ubusuna_map(Game.map_id):
 		await event_manager.ubu.on_map_loaded()
+	if Game.map_id != "m50_hakoniwa_end" and not Game.in_event and not Game.in_battle and GachaSystem.can_claim_login():
+		await event_manager.open_gacha_ui("login")
 
 
 # =========================================================
@@ -1678,6 +1739,7 @@ func start_battle(enemy_ids: Array, is_boss: bool = false, special_mode: String 
 		if bmsg != "":
 			show_toast(bmsg)
 	if outcome.get("result", "") == "final_victory":
+		Game.zukan_enemies_defeated["b_yaldabaoth"] = true
 		Game.set_flag("final_done", true)
 		Game.change_to_field("m50_hakoniwa_end", Vector2i(9, 6), "ending")
 		return outcome
@@ -1990,9 +2052,14 @@ func _update_gimmick_label() -> void:
 	gimmick_label.visible = g_parts.size() > 0
 
 
+func _is_touch_ui() -> bool:
+	return Game.is_android or OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
+
+
 func _update_interact_prompt() -> void:
 	if interact_prompt_panel == null:
 		return
+	var touch: bool = _is_touch_ui()
 	var cur = Vector2i(int(floor(player_pos.x / TILE)), int(floor(player_pos.y / TILE)))
 	var front = cur + Game.player_facing
 	var prompt_txt = ""
@@ -2001,7 +2068,7 @@ func _update_interact_prompt() -> void:
 	if Game.can_jump():
 		var land_t = cur + Game.player_facing * 2
 		if map_renderer.get_char_at(front.x, front.y) == "g" and _is_tile_passable(land_t.x, land_t.y):
-			prompt_txt = "[C] とぶ（糸のきれめを こえる）"
+			prompt_txt = "▶ とぶ（糸のきれめを こえる）" if touch else "[C] とぶ（糸のきれめを こえる）"
 
 	# Check standing-on orbs/sand/poems/items
 	if prompt_txt == "":
@@ -2013,7 +2080,7 @@ func _update_interact_prompt() -> void:
 
 	# Check wild deer in front
 	if prompt_txt == "" and deer_tile == front and deer_sprite != null and deer_sprite.visible:
-		prompt_txt = "[Z] はなす：さまよう野鹿（ぜんかいふく）"
+		prompt_txt = "▶ はなす：さまよう野鹿（ぜんかいふく）" if touch else "[Z] はなす：さまよう野鹿（ぜんかいふく）"
 
 	# Check front tile objects
 	if prompt_txt == "":
@@ -2025,7 +2092,8 @@ func _update_interact_prompt() -> void:
 
 	# m00 tin sun across invisible border
 	if prompt_txt == "" and Game.map_id == "m00_hakoniwa" and cur == Vector2i(10, 2) and Game.player_facing == Vector2i(0, -1):
-		prompt_txt = "[Z] はなす：%s" % ("ブリキの月" if Game.is_night else "ブリキの太陽")
+		var sun_nm: String = "ブリキの月" if Game.is_night else "ブリキの太陽"
+		prompt_txt = ("▶ はなす：%s" % sun_nm) if touch else ("[Z] はなす：%s" % sun_nm)
 
 	interact_prompt_panel.visible = prompt_txt != ""
 	if prompt_txt != "":
@@ -2035,31 +2103,39 @@ func _update_interact_prompt() -> void:
 func _label_for_interact_obj(obj: Dictionary) -> String:
 	var ch: String = str(obj.get("ch", ""))
 	var nm: String = str(obj.get("name", "")).split("（")[0]
+	var pfx: String = "▶ " if _is_touch_ui() else "[Z] "
 	match ch:
 		"@":
 			if Game.map_id == "m62_roulettenburg" and (nm.contains("スロット") or nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー")):
-				return "[Z] あそぶ：%s" % nm
-			return "[Z] はなす：%s" % nm
-		"B": return "[Z] いどむ：%s" % nm
-		"S": return "[Z] やすむ／移動／試練：とりのす"
-		"y": return "[Z] かいもの：ガラガラヘビの八百屋"
-		"b": return "[Z] よむ：%s" % nm
-		"c": return "[Z] あける：すなのつぼ"
-		"k": return "[Z] よむ：かんばん"
-		"p": return "[Z] よむ：詩句"
-		"m": return "[Z] ひろう：なみだのみどりご"
-		"s": return "[Z] ひろう：すなつぶ"
-		"n": return "[Z] しらべる：%s" % nm
-		"r": return "[Z] はしる：ランニングマシン"
-		"F": return "[Z] のぞく：大きな花"
-		"i": return "[Z] ひろう／しらべる：%s" % nm
-		"G": return "[Z] しらべる：%s" % nm
-		"T": return "[Z] しらべる：道具の山"
+				return pfx + "あそぶ：%s" % nm
+			if nm.contains("かのうせい孵化機"):
+				return pfx + "孵化する：%s" % nm
+			if nm.contains("すがた見の鏡"):
+				return pfx + "着替える：%s" % nm
+			return pfx + "はなす：%s" % nm
+		"B": return pfx + "いどむ：%s" % nm
+		"S": return pfx + "やすむ／移動／試練：とりのす"
+		"y": return pfx + "かいもの：ガラガラヘビの八百屋"
+		"b": return pfx + "よむ：%s" % nm
+		"c": return pfx + "あける：すなのつぼ"
+		"k": return pfx + "よむ：%s" % (nm if nm != "" else "かんばん")
+		"p": return pfx + "よむ：詩句"
+		"m": return pfx + "ひろう：なみだのみどりご"
+		"s": return pfx + "ひろう：すなつぶ"
+		"n": return pfx + "しらべる：%s" % nm
+		"r": return pfx + "はしる：ランニングマシン"
+		"F": return pfx + "のぞく：大きな花"
+		"i": return pfx + "ひろう／しらべる：%s" % nm
+		"G": return pfx + "しらべる：%s" % nm
+		"T": return pfx + "しらべる：道具の山"
 		_: return ""
 
 
 func _update_hint_text() -> void:
-	hint_label.text = Game.get_control_hint("field") + "　Tab：すなのめ"
+	if _is_touch_ui():
+		hint_label.text = "左パッド：いどう　右ボタン：しらべる・とぶ・まなざし・メニュー"
+	else:
+		hint_label.text = Game.get_control_hint("field") + "　Tab：すなのめ"
 
 
 func _init_ambient_particles() -> void:

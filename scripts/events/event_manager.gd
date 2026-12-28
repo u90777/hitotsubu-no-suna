@@ -25,6 +25,7 @@ const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
 const CasinoEvents = preload("res://scripts/events/casino_events.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
+const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 
 
 func setup(p_field: FieldController, p_dlg: DialogueBox) -> void:
@@ -585,6 +586,15 @@ func interact_object(obj: Dictionary) -> void:
 	if Game.map_id == "m00_hakoniwa" and str(obj.get("name", "")) == "れんが焼きの 窯":
 		await babel.kiln_npc()
 		return
+	if nm.contains("かのうせい孵化機"):
+		await open_gacha_ui("gacha")
+		return
+	if nm.contains("すがた見の鏡"):
+		await open_gacha_ui("skins")
+		return
+	if nm.contains("ログイン＆任務の掲示板"):
+		await open_gacha_ui("missions")
+		return
 
 	match ch:
 		"S":
@@ -622,6 +632,27 @@ func interact_object(obj: Dictionary) -> void:
 # =========================================================
 # TORINOSU (RECOVERY, SAVE, PARTY TALKS, NIGHT TOGGLE, HOURGLASS RETURN)
 # =========================================================
+func open_gacha_ui(ui_mode: String = "gacha") -> void:
+	var prev_ev: bool = Game.in_event
+	Game.in_event = true
+	Game.release_all_movement_inputs()
+	Game.state_changed.emit()
+	var gscr: GDScript = load("res://scripts/ui/gacha_ui.gd")
+	if gscr != null:
+		var ui = gscr.new()
+		ui.mode = ui_mode
+		field.add_child(ui)
+		await ui.done
+		if is_instance_valid(ui):
+			ui.queue_free()
+	Game.in_event = prev_ev
+	Game.release_all_movement_inputs()
+	field._update_player_visual()
+	field._update_follower_sprites()
+	field._update_hud()
+	Game.state_changed.emit()
+
+
 func _interact_torinosu(_x: int, _y: int) -> void:
 	# Prologue m00 first torinosu triggers 0-2b night transition!
 	if Game.map_id == "m00_hakoniwa" and not Game.get_flag("prologue_done"):
@@ -671,6 +702,7 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 		field.refresh_object_visibility()
 
 	StatsCompat.heal_party_full(false)
+	GachaSystem.record_progress("torinosu_rest", 1)
 	AudioManager.play_se("se_heal")
 	await dlg.show_message("", "とりのすで はねを やすめた。いのちが もどった。……いかりは やすまない。")
 
@@ -1442,6 +1474,16 @@ func _interact_pickup_item(obj: Dictionary) -> void:
 	var x: int = int(obj["x"])
 	var y: int = int(obj["y"])
 	var nm: String = str(obj.get("name", ""))
+	if nm.contains("かのうせい"):
+		var oflag: String = "orb_got_%s_%d_%d" % [Game.map_id, x, y]
+		if not Game.get_flag(oflag):
+			Game.set_flag(oflag, true)
+			var qty: int = 3 if nm.contains("×3") else (2 if nm.contains("×2") else 1)
+			GachaSystem.add_orbs(qty)
+			AudioManager.play_se("se_sand_get")
+			field.refresh_object_visibility()
+			await dlg.show_message("かのうせい獲得", "卵殻のガチャ石「かのうせい」を %d個 ひろった！（所持：%d個）\n（野の花の草原の『かのうせい孵化機』で 孵化できます）" % [qty, GachaSystem.orbs()])
+		return
 	if Game.map_id == "m20_dovecote_1f" and nm.contains("手紙"):
 		await dlg.show_message("床の手紙", "「ここは せまい。だが そとは もっと せまい。」")
 	elif Game.map_id == "m21_hell" and nm.contains("灯"):
@@ -1768,7 +1810,8 @@ func _interact_npc(x: int, y: int, nm: String) -> void:
 				Game.add_party_member("rou")
 				Game.set_flag("ch1_rou_joined", true)
 				field._rebuild_followers()
-				await dlg.show_message("", "プロレが むれに くわわった！\n「とぶ（C）」が つかえるように なった！")
+				var jump_lbl: String = "画面の「とぶ」ボタン" if (Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()) else "「とぶ（C）」"
+				await dlg.show_message("", "プロレが むれに くわわった！\n%sが つかえるように なった！" % jump_lbl)
 				# 道具の山（風車の丘への出口の囲み）が 消える
 				await dlg.show_message("プロレ", "この どうぐは もう いらない。")
 				await _blackout(0.5)
@@ -1825,7 +1868,8 @@ func _interact_npc(x: int, y: int, nm: String) -> void:
 				Game.set_flag("ev_1_6_seen", true)
 				await dlg.play_section("1-6")
 			else:
-				await dlg.show_message("紡ぎ手C", "網の きれめは「とぶ（C）」で こえられるよ。")
+				var j_txt: String = "「とぶ」ボタン" if (Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()) else "「とぶ（C）」"
+				await dlg.show_message("紡ぎ手C", "網の きれめは%sで こえられるよ。" % j_txt)
 		else:
 			if not Game.get_flag("ev_1_6b_seen"):
 				Game.set_flag("ev_1_6b_seen", true)

@@ -10,6 +10,7 @@ class_name DialogueBox
 signal sequence_finished
 
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 
 var _active: bool = false
 var _waiting_input: bool = false
@@ -150,16 +151,27 @@ func _get_choice_sel_style() -> StyleBoxFlat:
 
 
 func _get_face_for_speaker(speaker: String) -> Texture2D:
+	var cid: String = ""
 	var key = ""
 	if speaker == Game.hero_name or speaker == "ベニ":
+		cid = "beni"
 		var skin_d: String = Game.hero_skin() if Game.has_method("hero_skin") else ("rabbit" if bool(Game.flags.get("skin_rabbit", false)) else ("meerkat" if bool(Game.flags.get("horror_mode", false)) else "beni"))
 		key = "face_" + skin_d
 	elif speaker == "プロレ" or speaker == "顔のない男":
+		cid = "rou"
 		key = "face_rou"
 	elif speaker == "なめくじ":
+		cid = "koorogi"
 		key = "face_koorogi"
 	elif speaker == "神" or speaker == "迷子":
+		cid = "kami"
 		key = "face_kami"
+	if cid != "":
+		var gskin: String = GachaSystem.skin_tex_path(cid)
+		if gskin != "":
+			var gt: Texture2D = TexLoader.load_tex(gskin)
+			if gt != null:
+				return gt
 	if key == "":
 		return null
 	var path: String = "res://art/characters/%s.png" % key

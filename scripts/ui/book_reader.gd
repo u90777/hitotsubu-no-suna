@@ -201,7 +201,8 @@ func _render_page() -> void:
 		body_lbl.text = Game.format_text(str(p))
 	if body_scroll != null:
 		body_scroll.scroll_vertical = 0
-	page_lbl.text = "%d / %d ページ  （Z/Enter：つぎへ　←：まえへ　↑↓：スクロール　X/Esc：とじる）" % [page_idx + 1, pages.size()]
+	var is_touch_bk: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	page_lbl.text = ("%d / %d ページ  （ボタンで ページ送り ／ スワイプで スクロール）" if is_touch_bk else "%d / %d ページ  （Z/Enter：つぎへ　←：まえへ　↑↓：スクロール　X/Esc：とじる）") % [page_idx + 1, pages.size()]
 
 
 func _scroll_max() -> int:

@@ -16,6 +16,7 @@ signal closed
 
 const _TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
+const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 const TABS = ["かたち", "わざ", "たべもの", "概念", "むれ", "たのみごと", "よげんのしょ", "ずかん", "きおく", "ことわり", "おわる"]
 const ZUKAN_SUBS = ["ぞうぶつろく", "じゅうにんろく", "わざのしょ", "やおやの帳面", "ほんだな", "ふしぎ図鑑", "やりこみ達成率"]
 
@@ -239,8 +240,12 @@ func _build_ui() -> void:
 	hint_label = Label.new()
 	hint_label.add_theme_font_size_override("font_size", 9)
 	hint_label.add_theme_color_override("font_color", Color(0.74, 0.72, 0.68))
-	hint_label.text = "Q／E：タブきりかえ　↑↓：えらぶ　←→：なかま／あたい　Z：きめる　X：とじる"
+	hint_label.text = "タブや項目をタップして操作 ／ 下のボタンで切替・決定・とじる" if _is_touch_menu() else "Q／E：タブきりかえ　↑↓：えらぶ　←→：なかま／あたい　Z：きめる　X：とじる"
 	root_v.add_child(hint_label)
+
+
+func _is_touch_menu() -> bool:
+	return Game.is_android or OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
 
 
 func _refresh() -> void:
@@ -459,8 +464,9 @@ func _render_skills_tab() -> void:
 			cost_ln = "\n糸：喜%d／哀%d　種類：%s" % [int(sk["cost_joy"]), int(sk["cost_woe"]), str(sk.get("genre", ""))]
 		else:
 			cost_ln = "\n系統：%s　糸：+喜%d/+哀%d" % [str(sk.get("family", "")), int(sk.get("joy", 0)), int(sk.get("woe", 0))]
-		right_label.text = "%s の わざ（←→ で なかまきりかえ）\n\n【%s】[%s]%s\n%s\n\n語り：%s" % [
-			Game.get_member_display_name(cid), sk["name"],
+		var sw_hint: String = "" if _is_touch_menu() else "（←→ で なかまきりかえ）"
+		right_label.text = "%s の わざ%s\n\n【%s】[%s]%s\n%s\n\n語り：%s" % [
+			Game.get_member_display_name(cid), sw_hint, sk["name"],
 			Data.get_element_name(str(sk.get("element", "none"))),
 			cost_ln, str(sk.get("desc", "")), str(sk.get("lore", ""))
 		]
@@ -632,7 +638,7 @@ func _render_equip_tab() -> void:
 	for i in range(Game.party.size()):
 		var nm = Game.get_member_display_name(Game.party[i]["id"])
 		char_bar_parts.append("【%s】" % nm if i == member_idx else nm)
-	var char_bar = "◀ " + "  ".join(char_bar_parts) + " ▶（←→で切替）"
+	var char_bar = "◀ " + "  ".join(char_bar_parts) + (" ▶" if _is_touch_menu() else " ▶（←→で切替）")
 
 	if sub_mode == "equip_pick":
 		var owned = Game.get_owned_equips()
@@ -1389,8 +1395,10 @@ func _get_sorted_zukan_oddities() -> Array:
 
 
 func _render_zukan_tab() -> void:
+	if bool(Game.get_flag("game_cleared")) or bool(Game.get_flag("final_done")) or bool(Game.get_flag("ch4_boss_done")):
+		Game.zukan_enemies_defeated["b_yaldabaoth"] = true
 	zukan_sub = clampi(zukan_sub, 0, ZUKAN_SUBS.size() - 1)
-	var sub_title = "＜ %s ＞（←→ で きりかえ）" % ZUKAN_SUBS[zukan_sub]
+	var sub_title = ("＜ %s ＞" if _is_touch_menu() else "＜ %s ＞（←→ で きりかえ）") % ZUKAN_SUBS[zukan_sub]
 	var head = Label.new()
 	head.text = sub_title
 	head.add_theme_color_override("font_color", Color(0.95, 0.85, 0.56))
@@ -1806,20 +1814,27 @@ func _render_settings_tab() -> void:
 		"戦闘時のBGM：%s" % bm_lbl,
 		"戦闘スピード：%s" % bs_lbl,
 		"じどうダッシュ：%s" % ad_lbl,
-		"キー：しらべる（%s）" % OS.get_keycode_string(int(kb["ok"])),
-		"キー：キャンセル（%s）" % OS.get_keycode_string(int(kb["cancel"])),
-		"キー：とぶ（%s）" % OS.get_keycode_string(int(kb["jump"])),
-		"キー：まなざし（%s）" % OS.get_keycode_string(int(kb["gaze"])),
-		"キー：はしる（%s）" % OS.get_keycode_string(int(kb["dash"])),
 	]
+	if not _is_touch_menu():
+		rows.append("キー：しらべる（%s）" % OS.get_keycode_string(int(kb["ok"])))
+		rows.append("キー：キャンセル（%s）" % OS.get_keycode_string(int(kb["cancel"])))
+		rows.append("キー：とぶ（%s）" % OS.get_keycode_string(int(kb["jump"])))
+		rows.append("キー：まなざし（%s）" % OS.get_keycode_string(int(kb["gaze"])))
+		rows.append("キー：はしる（%s）" % OS.get_keycode_string(int(kb["dash"])))
 	if bool(Game.settings.get("debug_mode", false)):
 		rows.append("★ デバッグメニューを開く")
 	cursor = clampi(cursor, 0, rows.size() - 1)
 	for i in range(rows.size()):
 		var ci = i
-		_add_row(rows[i], i == cursor, func():
+		var row_txt: String = str(rows[i])
+		_add_row(row_txt, i == cursor, func():
 			cursor = ci
-			if ci == 4:
+			if row_txt.begins_with("★ デバッグ"):
+				sub_mode = "debug"
+				cursor = 0
+				AudioManager.play_se("se_ok")
+				_refresh()
+			elif ci == 4:
 				Game.settings["hard_mode"] = not bool(Game.settings.get("hard_mode", false))
 				SaveManager.save_settings()
 				AudioManager.play_se("se_ok")
@@ -1857,18 +1872,15 @@ func _render_settings_tab() -> void:
 				SaveManager.save_settings()
 				AudioManager.play_se("se_ok")
 				_refresh()
-			elif ci >= 10 and ci <= 14:
+			elif ci >= 10 and ci <= 14 and not _is_touch_menu():
 				_start_rebind(ci)
-			elif ci == 15:
-				sub_mode = "debug"
-				cursor = 0
-				AudioManager.play_se("se_ok")
-				_refresh()
 		)
 	if sub_mode == "rebind":
 		right_label.text = "あたらしい キーを おして ください……\n（Enter と Esc は いつでも つかえます）"
+	elif _is_touch_menu():
+		right_label.text = "項目をタップして あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘、「てごわい せかい」ONで敵強化＆報酬1.5倍。\n所持かのうせい：%d個（野の花の草原で孵化できます）" % GachaSystem.orbs()
 	else:
-		right_label.text = "←→ で あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、Shiftを押さなくても（Androidでも）常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘（ひらきかたは ひみつ）、「てごわい せかい」ONで敵強化＆報酬1.5倍。"
+		right_label.text = "←→ で あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、Shiftを押さなくても常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘（ひらきかたは ひみつ）、「てごわい せかい」ONで敵強化＆報酬1.5倍。\n所持かのうせい：%d個（野の花の草原で孵化できます）" % GachaSystem.orbs()
 
 
 func _start_rebind(row_i: int) -> void:

@@ -140,8 +140,9 @@ func _build_ui() -> void:
 	)
 	ctrl_h.add_child(b_exit)
 
+	var is_touch_s: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	var hint = Label.new()
-	hint.text = "↑↓：えらぶ　←→：やさいの おおきさ（小・中・大）　Z：かう　X：でる"
+	hint.text = "やさいと おおきさを タップして えらび、「かう」で 購入" if is_touch_s else "↑↓：えらぶ　←→：やさいの おおきさ（小・中・大）　Z：かう　X：でる"
 	hint.add_theme_font_size_override("font_size", 10)
 	hint.add_theme_color_override("font_color", Color(0.75, 0.72, 0.68))
 	vbox.add_child(hint)
@@ -172,7 +173,8 @@ func _current_size_key() -> String:
 func _refresh() -> void:
 	header_lbl.text = "ガラガラヘビの八百屋 (%d/%d)   |   びろびろ：%dまい" % [cursor + 1, maxi(1, stock.size()), Game.birobiro]
 	var sz_tags = ["【小】" if size_idx == 0 else " 小 ", "【中】" if size_idx == 1 else " 中 ", "【大】" if size_idx == 2 else " 大 "]
-	size_lbl.text = "やさいの おおきさ（←→）： %s   %s   %s" % [sz_tags[0], sz_tags[1], sz_tags[2]]
+	var is_touch_sr: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	size_lbl.text = ("やさいの おおきさ： %s   %s   %s" if is_touch_sr else "やさいの おおきさ（←→）： %s   %s   %s") % [sz_tags[0], sz_tags[1], sz_tags[2]]
 	for c in list_vbox.get_children():
 		list_vbox.remove_child(c)
 		c.queue_free()

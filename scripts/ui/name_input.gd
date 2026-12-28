@@ -79,8 +79,9 @@ func _build_ui() -> void:
 	del_btn.pressed.connect(_backspace)
 	top_h.add_child(del_btn)
 
+	var is_touch_n: bool = Game.is_android or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	var ok_btn = Button.new()
-	ok_btn.text = "けってい(Enter)"
+	ok_btn.text = "けってい" if is_touch_n else "けってい(Enter)"
 	ok_btn.custom_minimum_size = Vector2(118, 32)
 	ok_btn.focus_mode = Control.FOCUS_NONE
 	ok_btn.add_theme_color_override("font_color", Color(1.0, 0.94, 0.64))
@@ -110,7 +111,7 @@ func _build_ui() -> void:
 		cell_buttons.append(row_btns)
 
 	var hint = Label.new()
-	hint.text = "矢印キー＋Z：もじ表からえらぶ ／ 直接キー入力もOK ／ Enter：はじめる ／ Esc：もどる"
+	hint.text = "もじ表をタップして なまえを 入力し、「けってい」で はじめる" if is_touch_n else "矢印キー＋Z：もじ表からえらぶ ／ 直接キー入力もOK ／ Enter：はじめる ／ Esc：もどる"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 10)
 	hint.add_theme_color_override("font_color", Color(0.75, 0.72, 0.68))
