@@ -125,7 +125,7 @@ func _build_root() -> void:
 	add_child(_root_panel)
 
 	# Atmospheric starlit backdrop collage
-	var bg_t: Texture2D = _tex("res://art/backgrounds/bg_battle_observatory.png")
+	var bg_t: Texture2D = _tex("res://art/backgrounds/bg_battle_ch5.png")
 	if bg_t != null:
 		var bg_r: TextureRect = TextureRect.new()
 		bg_r.set_anchors_preset(Control.PRESET_FULL_RECT)
