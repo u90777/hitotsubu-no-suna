@@ -559,6 +559,16 @@ func interact_object(obj: Dictionary) -> void:
 	var y: int = int(obj.get("y", 0))
 	var nm: String = str(obj.get("name", ""))
 
+	if Game.map_id == "m82_kujibiki":
+		var mk_cleared: bool = bool(Game.get_flag("mk_done")) or bool(Game.get_flag("mk_boss_done")) or Game.zukan_enemies_defeated.has("b_mk_sanba")
+		if ch == "@" and nm.contains("産婆"):
+			await open_gacha_ui("kujibiki_shop")
+			return
+		if ch == "B" and nm.contains("福引きの産婆") and mk_cleared:
+			await dlg.show_message("", "割れた 福引きの 箱。しろい たまに 混じって、光る「かのうせい」が ころがっている……！")
+			await open_gacha_ui("kujibiki_shop")
+			return
+
 	if UbusunaEvents.is_ubusuna_map(Game.map_id) or (Game.map_id == "m40_shore" and nm.contains("ゆりかごの舟")):
 		if await ubu.interact(obj):
 			return

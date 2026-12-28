@@ -1,10 +1,10 @@
 {
-  "version": "20261228-114723",
-  "updated_at": "2026-12-28T11:47:23Z",
+  "version": "20261228-181403",
+  "updated_at": "2026-12-28T18:14:03Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "6b000ee04ba50a2b559894105bc50f4caba9a07d8e8e5e3bfc772d0456972b59",
-      "size": 1196832
+      "sha256": "3dc15dfa491943447d0195d14533e481e77e46d3201731d7f993b10245f2673f",
+      "size": 1232736
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -985,6 +985,70 @@
     "art/icons/icon_i_yangrou.png": {
       "sha256": "34ff504849f18ebcf852eb9ca1fe299493dcfc264de725509a66ff70602687b1",
       "size": 203
+    },
+    "art/items/item_i_daikon.png": {
+      "sha256": "2aac064edec88f4528e2878f46635eac372aade4f0f07c89bf580c5601d5afc2",
+      "size": 16100
+    },
+    "art/items/item_i_drop_amber_nectar.png": {
+      "sha256": "afe7136f106b62d9e8f51e3ce35ee19e72d9860d165811edde8bdf0db6166d1f",
+      "size": 18965
+    },
+    "art/items/item_i_drop_clover_dew.png": {
+      "sha256": "926fedfd273e3d577da2f306068f7473fd74cfe0fe3aa7f0d0cfdf8bf72f501a",
+      "size": 22957
+    },
+    "art/items/item_i_drop_crimson_spool.png": {
+      "sha256": "8f9a659dda1194f8f3dfb12cde76f9b142ea82f96c9c35f739fd749790abd40a",
+      "size": 21940
+    },
+    "art/items/item_i_drop_ember_coal.png": {
+      "sha256": "ec84f15cb874e247ba6bc0ea7fcf7052905f352a6db72854cacdd485bba21d67",
+      "size": 24218
+    },
+    "art/items/item_i_drop_feather_charm.png": {
+      "sha256": "adeef3909b4e3d59875a4b446421fceeda85112270d42382da0fa31d76dc18d9",
+      "size": 17101
+    },
+    "art/items/item_i_drop_forbidden_seed.png": {
+      "sha256": "346736d9c820c8ee6428013ad246e277276ca23a16ae90f1b7729dce7eddddfa",
+      "size": 24098
+    },
+    "art/items/item_i_drop_stained_shard.png": {
+      "sha256": "5f705d352297a7f8a523bd8a6a4fa278f1287227c6b69b4e6a539c2b4f705db7",
+      "size": 22625
+    },
+    "art/items/item_i_drop_thames_mist.png": {
+      "sha256": "f4b140cfd9d17a78d54ee1e681abeee3477c99ad31ba7bc47402a854229db38a",
+      "size": 16997
+    },
+    "art/items/item_i_drop_wax_tear.png": {
+      "sha256": "026fa6df1bfc79784238a0f2afbb347e9b7658aa62c4c4e00d6d1ece7a5653a4",
+      "size": 24898
+    },
+    "art/items/item_i_kabu.png": {
+      "sha256": "f842b7e34eed2ef581ea69c6811986b8f1d6e37cdfd56b51b03d5775c90dd6c2",
+      "size": 17160
+    },
+    "art/items/item_i_kyabetsu.png": {
+      "sha256": "94ec1448bce279f2b765f1aa790c790a1a5f0aef0f8710e398100635ddfc6641",
+      "size": 30643
+    },
+    "art/items/item_i_kyuuri.png": {
+      "sha256": "da643b67fcf252a8531b81eb72226ea3288fec95fd93d7032a0a6a38e379fe78",
+      "size": 15789
+    },
+    "art/items/item_i_ninjin.png": {
+      "sha256": "8279cac1a6f93be4e05d1f35894439516166c6cd80eef834be081a2a1a96c940",
+      "size": 13941
+    },
+    "art/items/item_i_tamanegi.png": {
+      "sha256": "c1691a7799b69ba705de8e2407d5771196956a476c154ce6eb8316bd5dfbcbd6",
+      "size": 19506
+    },
+    "art/items/item_i_tomato.png": {
+      "sha256": "08436f34e34991fd085af1944a34851f0a82d1354039c7361ec40ce11002d31f",
+      "size": 25437
     },
     "art/npcs/npc_abacus_granny.png": {
       "sha256": "bd0f8c4068b16f10b0be3b3051e717a3e6ba173e39632b81bd4737bf9c73faf1",
@@ -2002,17 +2066,65 @@
       "sha256": "d8956164bc4d8645ca8c12b2255cbc42675e04c85fc991608c838b80a266ffa8",
       "size": 39276
     },
+    "art/skins/skin_beni_chef.png": {
+      "sha256": "58609b7fbb3dc108cf48cece6c17ade422ba6307fcf2f5eb6f660906d1188ef4",
+      "size": 45385
+    },
+    "art/skins/skin_beni_detective.png": {
+      "sha256": "8dcf0b9dfa7f52194db3f094ed09633466f2340772885c1500d228c8a4eb5590",
+      "size": 48689
+    },
+    "art/skins/skin_beni_emperor.png": {
+      "sha256": "1b360507130b03b3c9a4a94b25361973bab1cbaa93a80faf6885ee49894cd68c",
+      "size": 49059
+    },
+    "art/skins/skin_beni_kimono.png": {
+      "sha256": "9251d6c698cfd1c51c2bf2b8adec4524775537dec6c1ce6365babdb165fdcc87",
+      "size": 46615
+    },
     "art/skins/skin_beni_phoenix.png": {
       "sha256": "928018873286bb19aa145f3c240c09c3036b301ab223af15bf8ff7dcd257e2dc",
       "size": 41718
+    },
+    "art/skins/skin_beni_pirate.png": {
+      "sha256": "0acc87ed4df4b108e56d6b4270af3e05574bbb019f7200ab790f8801ee8c5e64",
+      "size": 50532
     },
     "art/skins/skin_beni_scholar.png": {
       "sha256": "e3b2e568107d1a3036ee628d93959d251a08de1081990afd08598244d8cfe0ce",
       "size": 44104
     },
+    "art/skins/skin_beni_seraph.png": {
+      "sha256": "e67a23bc1b62601576e9dbb6e20f1cd9f6aeb78a775cbc708525a281e49fc398",
+      "size": 70677
+    },
+    "art/skins/skin_kami_aurora.png": {
+      "sha256": "a4378dce1c69694ddf72398e3cc532a1ac35ab95fe1dd4ffced24b03f2e96045",
+      "size": 50118
+    },
+    "art/skins/skin_kami_bride.png": {
+      "sha256": "874cf2d84053d8fdfaf03ced02a8fa4a0b9a2b57bb7b9b087a29fe8075630b36",
+      "size": 46725
+    },
     "art/skins/skin_kami_celestial.png": {
       "sha256": "9677af1cdd7de33e40028d0dae5e4d4e49d14f399b591c718e9e6ed7444b501d",
       "size": 36792
+    },
+    "art/skins/skin_kami_eclipse.png": {
+      "sha256": "cce88c48123c67a698f6db44e3f7a14db2d064c2ca497b1cc00559d605b7243f",
+      "size": 50202
+    },
+    "art/skins/skin_kami_jester.png": {
+      "sha256": "07100f49609b2c0ed19e642e1dfc142b0c2cc116a80256002168696f2454745b",
+      "size": 41151
+    },
+    "art/skins/skin_kami_kimono.png": {
+      "sha256": "d17f85bc95cb5ae629511e4fb85723a34ef3905e220d8657266a90057442d089",
+      "size": 41823
+    },
+    "art/skins/skin_kami_librarian.png": {
+      "sha256": "8630933494c5b988a107a4d4d74c5b6f47dcc2cfff96d60c909ab459a983713f",
+      "size": 39356
     },
     "art/skins/skin_kami_priestess.png": {
       "sha256": "a1884bacf04bc701c4572a11192f04471b2e169c137566ad96f03d9f5f8a6179",
@@ -2022,17 +2134,53 @@
       "sha256": "3b3aee92582eb57a5c86325305eac6eb6487fc6396b9c22ddbcfe59c0faba391",
       "size": 42873
     },
+    "art/skins/skin_koorogi_barista.png": {
+      "sha256": "d93779f31bbf20a423543d39f9a79db38e8ea39efc516a61b2641078845a9ef6",
+      "size": 43304
+    },
     "art/skins/skin_koorogi_clockwork.png": {
       "sha256": "da7dfb945787ab78763094747bf50fa1c3367d99b7b83ad8b090e8d28d277f2d",
       "size": 55155
+    },
+    "art/skins/skin_koorogi_dragon.png": {
+      "sha256": "2e83f4411a448619b540a9ff30c79edc99bb81fe90078f0672159b64d07175c5",
+      "size": 53322
     },
     "art/skins/skin_koorogi_emperor.png": {
       "sha256": "97db728c71dceed01c8dff8704862c6490a4a3ea37391fb1e53e21b275298e0d",
       "size": 41887
     },
+    "art/skins/skin_koorogi_king.png": {
+      "sha256": "f15f8dada2ec7868fb62859b9af5446f0ddeb5846907027b4c7d8c8d1239b4f1",
+      "size": 48910
+    },
+    "art/skins/skin_koorogi_oracle.png": {
+      "sha256": "22fb1c77aebf62d523688d6e3f43e3e8cef750357b5a91f15d584477b7937ec3",
+      "size": 59240
+    },
+    "art/skins/skin_koorogi_samurai.png": {
+      "sha256": "67f6dbe7890660378090afa84d45e1f348d8f2bb24fbad80fefb343c4b670e96",
+      "size": 49378
+    },
     "art/skins/skin_koorogi_violinist.png": {
       "sha256": "fa9c9161cff3a9c6ba7aaa41a2a7b10329ad47cc25bf86433bbd1cd6cddac3e7",
       "size": 45639
+    },
+    "art/skins/skin_koorogi_wizard.png": {
+      "sha256": "a41dd6675363755ee54f4eb1480efb65259ce3bd1b7c3d321bbb3dfb0ae95d3d",
+      "size": 51380
+    },
+    "art/skins/skin_rou_alchemist.png": {
+      "sha256": "2c015a0b195239f43cbec71f72531a08f1143ae724627f53ab8aa8e683e0dbe5",
+      "size": 44593
+    },
+    "art/skins/skin_rou_babel.png": {
+      "sha256": "fbf84943de93f2c250f8bb163499b83d2cab69f97b6f683491cb15ae12e1e6ec",
+      "size": 48295
+    },
+    "art/skins/skin_rou_blacksmith.png": {
+      "sha256": "f58cd805b832315d1e4e02fb1ac1a7f918fe103eef98728b199d9accf9b2bed6",
+      "size": 37791
     },
     "art/skins/skin_rou_gardener.png": {
       "sha256": "fdf6afecc104b622df7ba20bf98c99a7c0403dac7f304bfb6088e89a31d1bdd1",
@@ -2041,6 +2189,18 @@
     "art/skins/skin_rou_gentleman.png": {
       "sha256": "3804edd0fd1ec25104aa1fe3b7e27ae1ad26d84195b0df3c8336d2a48ec8c680",
       "size": 26639
+    },
+    "art/skins/skin_rou_painter.png": {
+      "sha256": "570eb963f05c5873c161b89b7de15afc654f8dbe1e7db0840fac161686a7b15e",
+      "size": 37140
+    },
+    "art/skins/skin_rou_phantom.png": {
+      "sha256": "026f9790a1ae91bfc3dd23ef4a4d1db5bda6b7df009d0992163ff90e9d80ff78",
+      "size": 37770
+    },
+    "art/skins/skin_rou_sailor.png": {
+      "sha256": "06ef95b26b1eadf4cf0d807f3055c3129d5f9fcc77547902953846d44fb32da1",
+      "size": 39060
     },
     "art/skins/skin_rou_sovereign.png": {
       "sha256": "4d693fe52477238d561f5e901ae0a73f791093b7907b525c22070cd560a03587",

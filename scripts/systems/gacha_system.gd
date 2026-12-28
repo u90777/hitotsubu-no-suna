@@ -19,7 +19,8 @@ const CHAR_NAMES: Dictionary = {
 }
 
 const SKINS: Array = [
-	# === ★4 スキン（各キャラ2種・計8種） ===
+	# === ★4 スキン（各キャラ6種・計24種） ===
+	# --- ベニ ★4 (6種) ---
 	{
 		"id": "skin_beni_casino", "char": "beni", "star": 4,
 		"name": "紅雀のディーラー・ベニ",
@@ -35,6 +36,35 @@ const SKINS: Array = [
 		"quote": "「どの頁にも、檻の鍵に なる 言葉が 眠っているはずだ。」",
 	},
 	{
+		"id": "skin_beni_pirate", "char": "beni", "star": 4,
+		"name": "海賊船長・ベニ",
+		"title": "紅の波間を駆ける小翼",
+		"tex": "res://art/skins/skin_beni_pirate.png",
+		"quote": "「錨を 上げろ！ 檻の 外の 海は ぜんぶ 俺たちの 航路だ！」",
+	},
+	{
+		"id": "skin_beni_chef", "char": "beni", "star": 4,
+		"name": "三ツ星料理人・ベニ",
+		"title": "空腹な魂を満たす小さな厨房",
+		"tex": "res://art/skins/skin_beni_chef.png",
+		"quote": "「さあ、ほかほかの 畑野菜スープだ。腹が 減っては 怒りも 歌えんぞ！」",
+	},
+	{
+		"id": "skin_beni_detective", "char": "beni", "star": 4,
+		"name": "霧の探偵・ベニ",
+		"title": "倫敦の霧に真実を嗅ぎ分ける者",
+		"tex": "res://art/skins/skin_beni_detective.png",
+		"quote": "「見えぬ 格子にも、かならず 綻びの 手がかりが 残っているものさ。」",
+	},
+	{
+		"id": "skin_beni_kimono", "char": "beni", "star": 4,
+		"name": "宵祭り羽織・ベニ",
+		"title": "紅提灯を灯す夏夜の鳥",
+		"tex": "res://art/skins/skin_beni_kimono.png",
+		"quote": "「今夜だけは 難しい ことを 忘れて、打ち上げ花火を 見上げようか。」",
+	},
+	# --- プロレ ★4 (6種) ---
+	{
 		"id": "skin_rou_gentleman", "char": "rou", "star": 4,
 		"name": "夜会服の貴公子・プロレ",
 		"title": "鎖を外した仮面の紳士",
@@ -48,6 +78,35 @@ const SKINS: Array = [
 		"tex": "res://art/skins/skin_rou_gardener.png",
 		"quote": "「誰かの ためじゃなく、自分の ために 咲かせる 花も あるんだな。」",
 	},
+	{
+		"id": "skin_rou_blacksmith", "char": "rou", "star": 4,
+		"name": "紅蓮の鍛冶師・プロレ",
+		"title": "鎖を砕く槌を振るう労働者",
+		"tex": "res://art/skins/skin_rou_blacksmith.png",
+		"quote": "「鉄は 熱い うちに 打つ。檻の 格子だって、叩けば 自由の 道具に なる！」",
+	},
+	{
+		"id": "skin_rou_sailor", "char": "rou", "star": 4,
+		"name": "灯台の船乗り・プロレ",
+		"title": "深い霧を照らす真鍮の灯火",
+		"tex": "res://art/skins/skin_rou_sailor.png",
+		"quote": "「どんな 暗い 河でも、この ランプさえ あれば 岸は 見失わねえ。」",
+	},
+	{
+		"id": "skin_rou_alchemist", "char": "rou", "star": 4,
+		"name": "錬金術師・プロレ",
+		"title": "鉛の労働を黄金へ変える者",
+		"tex": "res://art/skins/skin_rou_alchemist.png",
+		"quote": "「汗と 涙を フラスコで 煮詰めたら、案外 きれいな 光が できたぜ。」",
+	},
+	{
+		"id": "skin_rou_painter", "char": "rou", "star": 4,
+		"name": "放浪の画家・プロレ",
+		"title": "白紙の空に色を塗る旅人",
+		"tex": "res://art/skins/skin_rou_painter.png",
+		"quote": "「顔が なくたって、俺の 見た 景色くらいは 自分で 描けるさ。」",
+	},
+	# --- なめくじ ★4 (6種) ---
 	{
 		"id": "skin_koorogi_violinist", "char": "koorogi", "star": 4,
 		"name": "月夜の楽師・なめくじ",
@@ -63,6 +122,35 @@ const SKINS: Array = [
 		"quote": "「時間が 殻みたいに 重いなら、いっそ 飾りに してしまえば いい。」",
 	},
 	{
+		"id": "skin_koorogi_wizard", "char": "koorogi", "star": 4,
+		"name": "星屑の魔導師・なめくじ",
+		"title": "とんがり帽子の小さな占星家",
+		"tex": "res://art/skins/skin_koorogi_wizard.png",
+		"quote": "「ちり、ちり……星に 名前を つけるのも、案外 悪くない 魔法だろ？」",
+	},
+	{
+		"id": "skin_koorogi_samurai", "char": "koorogi", "star": 4,
+		"name": "月影の剣豪・なめくじ",
+		"title": "三日月兜の静かなる居合",
+		"tex": "res://art/skins/skin_koorogi_samurai.png",
+		"quote": "「這う 速さは 遅くとも、一太刀の 切れ味だけは 誰にも 譲らぬ。」",
+	},
+	{
+		"id": "skin_koorogi_barista", "char": "koorogi", "star": 4,
+		"name": "珈琲館の給仕・なめくじ",
+		"title": "苦味と詩句を運ぶ銀の盆",
+		"tex": "res://art/skins/skin_koorogi_barista.png",
+		"quote": "「いらっしゃい。……塩だけは どうか 卓上に 置かないで くれよ。」",
+	},
+	{
+		"id": "skin_koorogi_king", "char": "koorogi", "star": 4,
+		"name": "王冠の小さな王様・なめくじ",
+		"title": "誰にも踏まれぬ庭の君主",
+		"tex": "res://art/skins/skin_koorogi_king.png",
+		"quote": "「殻を 持たない 俺でも、王冠くらいは 似合うだろう？」",
+	},
+	# --- 神 ★4 (6種) ---
+	{
 		"id": "skin_kami_priestess", "char": "kami", "star": 4,
 		"name": "神殿の星詠み・神",
 		"title": "白亜の柱廊に佇む光",
@@ -76,7 +164,37 @@ const SKINS: Array = [
 		"tex": "res://art/skins/skin_kami_winter.png",
 		"quote": "「冷たい 夜道でも、この 砂時計の 灯りだけは 消えません。」",
 	},
-	# === ★5 超希少レジェンドスキン（各キャラ1種・計4種） ===
+	{
+		"id": "skin_kami_bride", "char": "kami", "star": 4,
+		"name": "硝子の花嫁・神",
+		"title": "百合のヴェールを纏う祝福",
+		"tex": "res://art/skins/skin_kami_bride.png",
+		"quote": "「誰かと 結ばれる 祈りは、どんな 檻よりも 柔らかく 強いのです。」",
+	},
+	{
+		"id": "skin_kami_librarian", "char": "kami", "star": 4,
+		"name": "星図の司書・神",
+		"title": "失われた詩集を護る書庫番",
+		"tex": "res://art/skins/skin_kami_librarian.png",
+		"quote": "「忘れられた 物語も、この 棚の なかでは ずっと 息を しています。」",
+	},
+	{
+		"id": "skin_kami_jester", "char": "kami", "star": 4,
+		"name": "月面の道化師・神",
+		"title": "三日月の鈴を鳴らす戯れ",
+		"tex": "res://art/skins/skin_kami_jester.png",
+		"quote": "「おごそかな 顔ばかりでは 退屈でしょう？ たまには 笑いましょう。」",
+	},
+	{
+		"id": "skin_kami_kimono", "char": "kami", "star": 4,
+		"name": "白無垢の巫女・神",
+		"title": "鶴の刺繍と幣を掲げる清め",
+		"tex": "res://art/skins/skin_kami_kimono.png",
+		"quote": "「あなたの 歩む 道が、穏やかな 朝露で 清められますように。」",
+	},
+
+	# === ★5 超希少レジェンドスキン（各キャラ3種・計12種） ===
+	# --- ベニ ★5 (3種) ---
 	{
 		"id": "skin_beni_phoenix", "char": "beni", "star": 5,
 		"name": "【極光】檻を砕く不死鳥・ベニ",
@@ -85,12 +203,42 @@ const SKINS: Array = [
 		"quote": "「見えない檻ごと、極光の 羽ばたきで 灰にしてやる！」",
 	},
 	{
+		"id": "skin_beni_seraph", "char": "beni", "star": 5,
+		"name": "【熾天】六翼の暁鳥・ベニ",
+		"title": "天上の怒りを竪琴に宿す熾天使",
+		"tex": "res://art/skins/skin_beni_seraph.png",
+		"quote": "「六枚の 翼が ひらく とき、どんな 高い 壁も ただの 影になる！」",
+	},
+	{
+		"id": "skin_beni_emperor", "char": "beni", "star": 5,
+		"name": "【紅帝】鳥籠なき空の覇者・ベニ",
+		"title": "砕けた黄金籠を戴く紅の皇帝",
+		"tex": "res://art/skins/skin_beni_emperor.png",
+		"quote": "「壊れた 籠を 冠に 変えてやった。さあ、砂時計を ひっくり返そう！」",
+	},
+	# --- プロレ ★5 (3種) ---
+	{
 		"id": "skin_rou_sovereign", "char": "rou", "star": 5,
 		"name": "【暁星】自由の革命騎士・プロレ",
 		"title": "万国の鎖を断ち切る白紅の旗手",
 		"tex": "res://art/skins/skin_rou_sovereign.png",
 		"quote": "「俺たちの 暮らしは 誰の 所有物でもない。さあ、夜明けの 旗を 掲げよう！」",
 	},
+	{
+		"id": "skin_rou_babel", "char": "rou", "star": 5,
+		"name": "【バベル】煉瓦と星塔の建築王・プロレ",
+		"title": "天へ届く言葉の塔を築く設計者",
+		"tex": "res://art/skins/skin_rou_babel.png",
+		"quote": "「一枚の 煉瓦から、天の 岸辺まで 届く 塔を 組み上げてみせるぜ。」",
+	},
+	{
+		"id": "skin_rou_phantom", "char": "rou", "star": 5,
+		"name": "【怪盗】夜霧の銀仮面・プロレ",
+		"title": "奪われた明日を盗み返す紳士",
+		"tex": "res://art/skins/skin_rou_phantom.png",
+		"quote": "「今夜 いただくのは 宝石じゃねえ――お前らが 奪った 自由の 予告状だ。」",
+	},
+	# --- なめくじ ★5 (3種) ---
 	{
 		"id": "skin_koorogi_emperor", "char": "koorogi", "star": 5,
 		"name": "【星響】銀河楽団の指揮者・なめくじ",
@@ -99,33 +247,62 @@ const SKINS: Array = [
 		"quote": "「聴こえるかい。世界そのものが、いま 俺たちの 歌に 合わせて 鳴っている。」",
 	},
 	{
+		"id": "skin_koorogi_dragon", "char": "koorogi", "star": 5,
+		"name": "【星龍】天の川を泳ぐ光龍・なめくじ",
+		"title": "星雲の尾を引いて昇る小さき龍",
+		"tex": "res://art/skins/skin_koorogi_dragon.png",
+		"quote": "「地面を 這う 虫だって、夜空の 川へ 飛び込めば 龍に なれるのさ。」",
+	},
+	{
+		"id": "skin_koorogi_oracle", "char": "koorogi", "star": 5,
+		"name": "【予言】千の詩を紡ぐ賢者・なめくじ",
+		"title": "月桂樹と羊皮紙を纏う古の詩聖",
+		"tex": "res://art/skins/skin_koorogi_oracle.png",
+		"quote": "「ちり、ちり……書かれなかった 詩の 続きを、いま ここで 詠んでやろう。」",
+	},
+	# --- 神 ★5 (3種) ---
+	{
 		"id": "skin_kami_celestial", "char": "kami", "star": 5,
 		"name": "【創世】星海と砂時計の女神・神",
 		"title": "ひと粒の砂に宇宙を宿す者",
 		"tex": "res://art/skins/skin_kami_celestial.png",
 		"quote": "「あらゆる『かのうせい』が、あなたの 手のひらで『げんじつせい』と なりますように。」",
 	},
+	{
+		"id": "skin_kami_eclipse", "char": "kami", "star": 5,
+		"name": "【日蝕】黒金と白月の双神・神",
+		"title": "昼と夜を天球儀に抱く皆既の主",
+		"tex": "res://art/skins/skin_kami_eclipse.png",
+		"quote": "「光が 欠けても、闇が 満ちても――わたしは どちらも 照らし続けます。」",
+	},
+	{
+		"id": "skin_kami_aurora", "char": "kami", "star": 5,
+		"name": "【極星】ガラスの空を割る聖女・神",
+		"title": "虹色の破片を導く北極星の羅針盤",
+		"tex": "res://art/skins/skin_kami_aurora.png",
+		"quote": "「割れた ガラスの 空の 向こうにこそ、本当の 風が 吹いているのですよ。」",
+	},
 ]
 
 const STAR3_POOL: Array = [
-	{"item_id": "i_tomato", "size": "normal", "qty": 2, "label": "トマト ×2"},
-	{"item_id": "i_ninjin", "size": "normal", "qty": 2, "label": "にんじん ×2"},
-	{"item_id": "i_kyabetsu", "size": "normal", "qty": 2, "label": "きゃべつ ×2"},
-	{"item_id": "i_kabu", "size": "normal", "qty": 2, "label": "かぶ ×2"},
-	{"item_id": "i_daikon", "size": "normal", "qty": 1, "label": "だいこん ×1"},
-	{"item_id": "i_kyuuri", "size": "normal", "qty": 2, "label": "きゅうり ×2"},
-	{"item_id": "i_tamanegi", "size": "normal", "qty": 2, "label": "たまねぎ ×2"},
-	{"item_id": "i_tomato", "size": "large", "qty": 1, "label": "大トマト ×1"},
-	{"item_id": "i_kyabetsu", "size": "large", "qty": 1, "label": "大きゃべつ ×1"},
-	{"item_id": "i_drop_amber_nectar", "size": "normal", "qty": 1, "label": "琥珀の虫蜜 ×1"},
-	{"item_id": "i_drop_crimson_spool", "size": "normal", "qty": 1, "label": "紅糸のボビン ×1"},
-	{"item_id": "i_drop_wax_tear", "size": "normal", "qty": 1, "label": "蜜蝋のしずく ×1"},
-	{"item_id": "i_drop_feather_charm", "size": "normal", "qty": 1, "label": "抜け落ちた銀羽 ×1"},
-	{"item_id": "i_drop_ember_coal", "size": "normal", "qty": 1, "label": "消えぬ熾火炭 ×1"},
-	{"item_id": "i_drop_clover_dew", "size": "normal", "qty": 1, "label": "四葉の朝露 ×1"},
-	{"item_id": "i_drop_stained_shard", "size": "normal", "qty": 1, "label": "色硝子の祈り片 ×1"},
-	{"item_id": "i_drop_thames_mist", "size": "normal", "qty": 1, "label": "テムズの霧小瓶 ×1"},
-	{"item_id": "i_drop_forbidden_seed", "size": "normal", "qty": 1, "label": "知恵林檎の赤種 ×1"},
+	{"item_id": "i_tomato", "size": "normal", "qty": 2, "label": "トマト ×2", "quote": "「太陽を 吸い込んだ 真っ赤な実。かじると いのちが 戻る。」"},
+	{"item_id": "i_ninjin", "size": "normal", "qty": 2, "label": "にんじん ×2", "quote": "「土の 匂いが 残る 甘いにんじん。旅の 頼もしい 糧。」"},
+	{"item_id": "i_kyabetsu", "size": "normal", "qty": 2, "label": "きゃべつ ×2", "quote": "「幾重にも 巻かれた 朝露の葉。仲間の 疲れを やさしく 癒やす。」"},
+	{"item_id": "i_kabu", "size": "normal", "qty": 2, "label": "かぶ ×2", "quote": "「ころんと 白い 畑の恵み。やわらかい 甘みが 胸に しみる。」"},
+	{"item_id": "i_daikon", "size": "normal", "qty": 1, "label": "だいこん ×1", "quote": "「ずっしり 立派な 大根。ここ一番の 回復に ぴったり。」"},
+	{"item_id": "i_kyuuri", "size": "normal", "qty": 2, "label": "きゅうり ×2", "quote": "「みずみずしい 緑の 実。かじると 頭が すっと 澄みわたる。」"},
+	{"item_id": "i_tamanegi", "size": "normal", "qty": 2, "label": "たまねぎ ×2", "quote": "「むいても むいても 涙が出る。……それでも 味は 格別だ。」"},
+	{"item_id": "i_tomato", "size": "large", "qty": 1, "label": "大トマト ×1", "quote": "「手のひらに 余る 巨大な 赤トマト！ 贅沢な 回復効果。」"},
+	{"item_id": "i_kyabetsu", "size": "large", "qty": 1, "label": "大きゃべつ ×1", "quote": "「ずっしり 重い 大きな きゃべつ。みんなの 分まで たっぷりある。」"},
+	{"item_id": "i_drop_amber_nectar", "size": "normal", "qty": 1, "label": "琥珀の虫蜜 ×1", "quote": "「黄金色に 透き通る 甘い蜜。古い 記憶の 香りがする。」"},
+	{"item_id": "i_drop_crimson_spool", "size": "normal", "qty": 1, "label": "紅糸のボビン ×1", "quote": "「ほどいても 切れない 紅い糸。ほつれた 運命を 縫い直す。」"},
+	{"item_id": "i_drop_wax_tear", "size": "normal", "qty": 1, "label": "蜜蝋のしずく ×1", "quote": "「ほのかに 温かい 黄金の蝋涙。暗闇の 道標に なる。」"},
+	{"item_id": "i_drop_feather_charm", "size": "normal", "qty": 1, "label": "抜け落ちた銀羽 ×1", "quote": "「月光を 映す 銀色の 羽根のお守り。軽やかな 風を 呼ぶ。」"},
+	{"item_id": "i_drop_ember_coal", "size": "normal", "qty": 1, "label": "消えぬ熾火炭 ×1", "quote": "「いつまでも 赤く 息づく 炭火。胸の 怒りを 静かに 温める。」"},
+	{"item_id": "i_drop_clover_dew", "size": "normal", "qty": 1, "label": "四葉の朝露 ×1", "quote": "「野の花の 草原で 掬った ひとしずく。小さな 幸運の 証。」"},
+	{"item_id": "i_drop_stained_shard", "size": "normal", "qty": 1, "label": "色硝子の祈り片 ×1", "quote": "「七色の 光を 宿す 硝子片。透かして 覗くと 遠い空が 見える。」"},
+	{"item_id": "i_drop_thames_mist", "size": "normal", "qty": 1, "label": "テムズの霧小瓶 ×1", "quote": "「灰色の 河霧を 閉じ込めた 小瓶。栓を 抜くと 汽笛が 響く。」"},
+	{"item_id": "i_drop_forbidden_seed", "size": "normal", "qty": 1, "label": "知恵林檎の赤種 ×1", "quote": "「禁断の 果実から こぼれた 赤い種。知ってしまった 者の 印。」"},
 ]
 
 const LOGIN_TABLE: Array = [
@@ -151,8 +328,9 @@ const ACH_MISSIONS: Array = [
 	{"id": "a_pull50", "stat": "total_pulls", "goal": 50, "orbs": 10, "title": "累計 50回 孵化する"},
 	{"id": "a_pull90", "stat": "total_pulls", "goal": 90, "orbs": 15, "title": "累計 90回 孵化する（ひつぜんせいの極み）"},
 	{"id": "a_skin3", "stat": "owned_skins_count", "goal": 3, "orbs": 5, "title": "スキンを 3種 集める"},
-	{"id": "a_skin6", "stat": "owned_skins_count", "goal": 6, "orbs": 10, "title": "スキンを 6種 集める"},
-	{"id": "a_skin12", "stat": "owned_skins_count", "goal": 12, "orbs": 20, "title": "全12種のスキンをコンプリート！"},
+	{"id": "a_skin10", "stat": "owned_skins_count", "goal": 10, "orbs": 10, "title": "スキンを 10種 集める"},
+	{"id": "a_skin20", "stat": "owned_skins_count", "goal": 20, "orbs": 15, "title": "スキンを 20種 集める"},
+	{"id": "a_skin36", "stat": "owned_skins_count", "goal": 36, "orbs": 30, "title": "全36種のスキンをコンプリート！"},
 	{"id": "a_streak3", "stat": "best_streak", "goal": 3, "orbs": 5, "title": "3日連続ログインを達成する"},
 	{"id": "a_streak7", "stat": "best_streak", "goal": 7, "orbs": 10, "title": "7日連続ログインを達成する"},
 	{"id": "a_battle20", "stat": "total_battles", "goal": 20, "orbs": 5, "title": "通算 20回 戦闘に勝利する"},
@@ -476,11 +654,13 @@ static func pull(count: int, use_free: bool = false) -> Dictionary:
 			hist.push_front({"r": star, "name": str(sk["name"]), "dupe": is_dupe, "pity": by_pity, "t": ts})
 		else:
 			var it: Dictionary = STAR3_POOL[randi() % STAR3_POOL.size()]
-			Game.add_item(str(it["item_id"]), int(it["qty"]), str(it["size"]))
+			var it_id: String = str(it["item_id"])
+			Game.add_item(it_id, int(it["qty"]), str(it["size"]))
+			var item_tex: String = "res://art/items/item_%s.png" % it_id
 			var entry3: Dictionary = {
-				"star": 3, "type": "item", "id": str(it["item_id"]),
-				"name": str(it["label"]), "title": "げんじつせいの恵み", "tex": "res://art/npcs/obj_kanousei_orb.png",
-				"quote": "「旅の 糧と なる 確かな 現実。」", "dupe": false, "medals": 0, "pity": false,
+				"star": 3, "type": "item", "id": it_id,
+				"name": str(it["label"]), "title": "げんじつせいの恵み", "tex": item_tex,
+				"quote": str(it.get("quote", "「旅の 糧と なる 確かな 現実。」")), "dupe": false, "medals": 0, "pity": false,
 			}
 			results.append(entry3)
 			hist.push_front({"r": 3, "name": str(it["label"]), "dupe": false, "pity": false, "t": ts})

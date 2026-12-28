@@ -998,6 +998,10 @@ func refresh_object_visibility() -> void:
 			if ubv.size() == 2:
 				vis = bool(ubv[0])
 				solid = bool(ubv[1])
+		if Game.map_id == "m82_kujibiki" and ch == "@" and nm.contains("産婆"):
+			var mk_clr: bool = bool(Game.get_flag("mk_done")) or bool(Game.get_flag("mk_boss_done")) or Game.zukan_enemies_defeated.has("b_mk_sanba")
+			vis = mk_clr
+			solid = mk_clr
 
 		# Collected sand grains, babes, chests
 		if ch == "s":

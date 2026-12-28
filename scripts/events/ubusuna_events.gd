@@ -373,33 +373,10 @@ func _npc(nm: String, x: int, y: int) -> void:
 
 
 func _kujibiki_orb_shop() -> void:
-	while true:
-		var msg: String = "からから……。「かのうせい」が ほしいのかい？\n（所持びろびろ：%d ／ 所持かのうせい：%d個）" % [int(Game.birobiro), GachaSystem.orbs()]
-		var ans: int = await dlg.ask_choice("くじびき堂『かのうせい』交換", msg, [
-			"▶ かのうせい ×1（400びろびろ）",
-			"▶ かのうせい ×5（1,900びろびろ）",
-			"▶ かのうせい ×10［10連分］（3,600びろびろ）",
-			"▶ この場で かのうせい孵化機を ひらく",
-			"▶ やめる",
-		])
-		var packs: Array = [[1, 400], [5, 1900], [10, 3600]]
-		if ans >= 0 and ans < packs.size():
-			var qty: int = int(packs[ans][0])
-			var cost: int = int(packs[ans][1])
-			if int(Game.birobiro) < cost:
-				AudioManager.play_se("se_cancel")
-				await dlg.show_message("ちいさな 産婆", "びろびろが たりないよ。また たまったら おいで。")
-			else:
-				Game.birobiro -= cost
-				GachaSystem.add_orbs(qty)
-				Game.state_changed.emit()
-				AudioManager.play_se("se_sand_get")
-				await dlg.show_message("ちいさな 産婆", "からから！ %dびろびろで「かのうせい」を %d個 わたしたよ。（所持：%d個）" % [cost, qty, GachaSystem.orbs()])
-		elif ans == 3:
-			if em != null and em.has_method("open_gacha_ui"):
-				await em.open_gacha_ui("gacha")
-		else:
-			break
+	if em != null and em.has_method("open_gacha_ui"):
+		await em.open_gacha_ui("kujibiki_shop")
+		return
+	await dlg.show_message("ちいさな 産婆", "からから……。「かのうせい」が ほしいのかい？")
 
 
 func _granny() -> void:
