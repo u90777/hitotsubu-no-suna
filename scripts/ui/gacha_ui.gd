@@ -32,6 +32,7 @@ var _skin_char: String = "beni"
 var _skin_sel_id: String = ""
 var _skin_scroll_y: int = 0
 var _skin_scroll_node: ScrollContainer = null
+var _skin_preview_dir: int = 0  # 0=前, 2=横, 3=後
 
 # Hatching cinematic state
 var _fx_overlay: Control = null
@@ -1507,13 +1508,40 @@ func _build_skins_view() -> void:
 	var is_equipped: bool = (_skin_sel_id == GachaSystem.equipped_skin_id(_skin_char))
 
 	var p_img: TextureRect = TextureRect.new()
-	p_img.custom_minimum_size = Vector2(130, 130)
+	p_img.custom_minimum_size = Vector2(114, 114)
 	p_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	p_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	p_img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	p_img.texture = _tex(str(cur_sd["tex"]) if not cur_sd.is_empty() else str(def_tex_map[_skin_char]))
+	if not cur_sd.is_empty():
+		var dinfo: Dictionary = GachaSystem.skin_dir_info_for_id(str(cur_sd["id"]), _skin_preview_dir)
+		var dtex: Texture2D = _tex(str(dinfo.get("tex", "")))
+		if dtex == null:
+			dtex = _tex(str(dinfo.get("fallback", str(cur_sd["tex"]))))
+		p_img.texture = dtex
+	else:
+		p_img.texture = _tex(str(def_tex_map[_skin_char]))
 	p_img.modulate = Color(1, 1, 1, 1) if is_owned else Color(0.18, 0.16, 0.24, 0.92)
 	pv.add_child(p_img)
+
+	if not cur_sd.is_empty():
+		var dir_h: HBoxContainer = HBoxContainer.new()
+		dir_h.alignment = BoxContainer.ALIGNMENT_CENTER
+		dir_h.add_theme_constant_override("separation", 4)
+		pv.add_child(dir_h)
+		var dir_defs: Array = [[0, "前姿"], [2, "横姿"], [3, "後ろ姿"]]
+		for dd in dir_defs:
+			var d_val: int = int(dd[0])
+			var db: Button = Button.new()
+			db.text = str(dd[1])
+			db.custom_minimum_size = Vector2(54, 20)
+			var is_d: bool = (_skin_preview_dir == d_val)
+			_style_btn(db, Color(0.32, 0.20, 0.48) if is_d else Color(0.14, 0.11, 0.22), Color(1.0, 0.86, 0.38) if is_d else Color(0.50, 0.44, 0.68), Color(1.0, 0.96, 0.80) if is_d else Color(0.82, 0.80, 0.92), 9)
+			db.pressed.connect(func():
+				AudioManager.play_se("se_cursor")
+				_skin_preview_dir = d_val
+				_rebuild_body()
+			)
+			dir_h.add_child(db)
 
 	var p_nm: Label = Label.new()
 	p_nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

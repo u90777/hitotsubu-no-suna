@@ -1050,22 +1050,26 @@ func _rebuild_followers() -> void:
 
 
 func _update_player_visual() -> void:
-	var gskin: String = GachaSystem.skin_tex_path("beni")
-	if gskin != "":
-		var gtex: Texture2D = _load_tex(gskin)
+	var ginfo: Dictionary = GachaSystem.skin_dir_info("beni", player_dir)
+	if not ginfo.is_empty():
+		var gtex: Texture2D = _load_tex(str(ginfo["tex"]))
+		if gtex == null:
+			gtex = _load_tex(str(ginfo["fallback"]))
 		if gtex != null:
 			player_sprite.texture = gtex
 			player_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			player_sprite.region_enabled = false
-			player_sprite.flip_h = (player_dir == 1)
+			player_sprite.flip_h = bool(ginfo["flip_h"])
 			var target_g: float = 25.0
 			var sc_g: float = target_g / maxf(1.0, float(maxi(gtex.get_width(), gtex.get_height())))
 			player_sprite.scale = Vector2(sc_g, sc_g)
 			var bob_g: float = absf(sin(anim_timer * 7.5)) * 1.8 if anim_timer > 0.0 else 0.0
+			player_sprite.rotation = sin(anim_timer * 7.5) * 0.05 if anim_timer > 0.0 else 0.0
 			player_sprite.position = player_pos + Vector2(0, -4.0 - bob_g)
 			return
 	player_sprite.region_enabled = true
 	player_sprite.flip_h = false
+	player_sprite.rotation = 0.0
 	var skin: String = Game.hero_skin() if Game.has_method("hero_skin") else ("rabbit" if bool(Game.flags.get("skin_rabbit", false)) else ("meerkat" if bool(Game.flags.get("horror_mode", false)) else "beni"))
 	var path = "res://art/characters/chr_%s_field_rage.png" % skin if Game.rage >= 50 else "res://art/characters/chr_%s_field.png" % skin
 	var tex: Texture2D = _load_tex(path)
@@ -1090,21 +1094,25 @@ func _update_follower_sprites() -> void:
 		var trail_idx = clampi((i + 1) * 14, 0, trail.size() - 1)
 		var sample: Dictionary = trail[trail_idx]
 		var fdir: int = int(sample["dir"])
-		var fgskin: String = GachaSystem.skin_tex_path(cid)
-		if fgskin != "":
-			var fgtex: Texture2D = _load_tex(fgskin)
+		var fginfo: Dictionary = GachaSystem.skin_dir_info(cid, fdir)
+		if not fginfo.is_empty():
+			var fgtex: Texture2D = _load_tex(str(fginfo["tex"]))
+			if fgtex == null:
+				fgtex = _load_tex(str(fginfo["fallback"]))
 			if fgtex != null:
 				fs.texture = fgtex
 				fs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 				fs.region_enabled = false
-				fs.flip_h = (fdir == 1)
+				fs.flip_h = bool(fginfo["flip_h"])
 				var fsc_g: float = 24.0 / maxf(1.0, float(maxi(fgtex.get_width(), fgtex.get_height())))
 				fs.scale = Vector2(fsc_g, fsc_g)
 				var fbob: float = absf(sin(anim_timer * 7.5 + float(i) * 1.1)) * 1.5 if anim_timer > 0.0 else 0.0
+				fs.rotation = sin(anim_timer * 7.5 + float(i) * 1.1) * 0.045 if anim_timer > 0.0 else 0.0
 				fs.position = sample["pos"] + Vector2(0, -4.0 - fbob)
 				continue
 		fs.region_enabled = true
 		fs.flip_h = false
+		fs.rotation = 0.0
 		var frame = int(anim_timer * 6.0) % 3
 		var tex_path = ""
 		var fh = 32

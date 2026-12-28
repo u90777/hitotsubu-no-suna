@@ -484,12 +484,45 @@ static func equip_skin(char_id: String, skin_id: String) -> bool:
 	return true
 
 
+const LEFT_FACING_SKINS: Dictionary = {
+	"skin_beni_phoenix": true,
+	"skin_beni_emperor": true,
+	"skin_koorogi_emperor": true,
+	"skin_koorogi_dragon": true,
+}
+
+
 static func skin_tex_path(char_id: String) -> String:
 	var sid: String = equipped_skin_id(char_id)
 	if sid == "":
 		return ""
 	var sd: Dictionary = get_skin_def(sid)
 	return str(sd.get("tex", ""))
+
+
+static func skin_dir_info(char_id: String, dir: int) -> Dictionary:
+	# dir: 0=down(front), 1=left, 2=right, 3=up(back)
+	var sid: String = equipped_skin_id(char_id)
+	if sid == "":
+		return {}
+	return skin_dir_info_for_id(sid, dir)
+
+
+static func skin_dir_info_for_id(skin_id: String, dir: int) -> Dictionary:
+	var sd: Dictionary = get_skin_def(skin_id)
+	if sd.is_empty():
+		return {}
+	var base_tex: String = str(sd.get("tex", ""))
+	if base_tex == "":
+		return {}
+	var stem: String = base_tex.trim_suffix(".png")
+	if dir == 0:
+		return {"tex": stem + "_front.png", "fallback": base_tex, "flip_h": false}
+	if dir == 3:
+		return {"tex": stem + "_back.png", "fallback": base_tex, "flip_h": false}
+	var nat_left: bool = bool(LEFT_FACING_SKINS.get(skin_id, false))
+	var want_flip: bool = (dir == 2) if nat_left else (dir == 1)
+	return {"tex": base_tex, "fallback": base_tex, "flip_h": want_flip}
 
 
 static func equipped_skin_star(char_id: String) -> int:
