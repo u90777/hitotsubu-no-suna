@@ -2207,6 +2207,7 @@ func _label_for_interact_obj(obj: Dictionary) -> String:
 		"i": return pfx + "ひろう／しらべる：%s" % nm
 		"G": return pfx + "しらべる：%s" % nm
 		"T": return pfx + "しらべる：道具の山"
+		"E", "D": return pfx + "入る：%s" % (nm if nm != "" else "入口")
 		_: return ""
 
 

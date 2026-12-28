@@ -198,7 +198,12 @@ func _refresh() -> void:
 			sel_btn = b
 		else:
 			b.modulate = Color(0.82, 0.82, 0.88)
-		b.text = "%s%s%s  ―  %dまい（もち:%d）" % ["▶ " if is_sel else "　 ", tag, Game.get_item_display_name(key), price, owned]
+		var price_txt: String = "%dまい" % price
+		if not entry["is_foreign"] and sz == "large" and Game.large_vegetables_bought > 0 and not Game.get_flag("sub_hebi_done"):
+			var frags: Array = ["『いかりは…』", "『かごのそと…』", "『ひとりの…』", "『くだものは…』"]
+			if (i % 4) < Game.large_vegetables_bought:
+				price_txt = "%s(%d)" % [str(frags[(i + Game.large_vegetables_bought) % frags.size()]), price]
+		b.text = "%s%s%s  ―  %s（もち:%d）" % ["▶ " if is_sel else "　 ", tag, Game.get_item_display_name(key), price_txt, owned]
 		var ci = i
 		b.pressed.connect(func():
 			cursor = ci
@@ -294,13 +299,18 @@ func _try_buy() -> void:
 		Game.vegetables_bought_total += 1
 		if sz == "large":
 			Game.large_vegetables_bought += 1
-			# S5: 5 large vegetables bought!
-			if Game.large_vegetables_bought >= 5 and not Game.get_flag("sub_hebi_done"):
-				Game.set_flag("sub_hebi_done", true)
-				Game.add_item("i_nasu", 2, "large")
-				if dlg != null:
-					await dlg.play_section("S5")
-					await dlg.show_message("", "ナス（大）を 2つ もらった！")
+			if not Game.get_flag("sub_hebi_done"):
+				Game.start_subevent("sub_hebi_done")
+				if Game.large_vegetables_bought < 5:
+					msg_lbl.text = "%s を かった！（値札の数字が詩ににじんだ… 大やさい %d/5）" % [Game.get_item_display_name(Game.item_key(iid, sz)), Game.large_vegetables_bought]
+				else:
+					# S5: 5 large vegetables bought!
+					Game.set_flag("sub_hebi_done", true)
+					Game.add_item("i_nasu", 2, "large")
+					Game.check_achievements()
+					if dlg != null:
+						await dlg.play_section("S5")
+						await dlg.show_message("", "ナス（大）を 2つ もらった！")
 		# eq_yoku2: 10 total vegetables bought!
 		if Game.vegetables_bought_total >= 10 and not Game.get_flag("eq_yoku2"):
 			Game.grant_equip("eq_yoku2")
