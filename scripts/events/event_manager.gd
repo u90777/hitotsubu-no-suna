@@ -602,8 +602,22 @@ func interact_object(obj: Dictionary) -> void:
 	if nm.contains("すがた見の鏡"):
 		await open_gacha_ui("skins")
 		return
-	if nm.contains("ログイン＆任務の掲示板"):
+	if nm.contains("ログイン＆任務") or nm.contains("日々の記帳台"):
 		await open_gacha_ui("missions")
+		return
+	if Game.map_id == "m15_sanctuary" and nm.contains("殻守りの星詠み"):
+		await dlg.play_lines([
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "ようこそ、野の花の 陰に 佇む『かのうせいの小聖堂』へ。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "北の 祭壇に 据えられた 孵化機は、旅路で 拾った『かのうせい』から、まだ見ぬ『げんじつせい』を 孵す 器です。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "十回ごとに 確かな 輝き、九十回ごとに 極光の 奇跡――それを この聖堂では『ひつぜんせい』と 呼びます。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "東の 回廊には もうひとつの 姿を 映す『すがた見の鏡』が、西の 回廊には 日々の 恵みを 記す『記帳台』が ありますよ。"},
+		])
+		return
+	if Game.map_id == "m15_sanctuary" and nm.contains("石碑「日々の記帳」"):
+		await dlg.show_message("石碑", "『日をめくるごとに、まだ見ぬ かのうせいが 頁に 宿る。\n　連続して 訪れる 旅人には、星々が より 多くの 欠片を 授けるだろう。』")
+		return
+	if Game.map_id == "m15_sanctuary" and nm.contains("石碑「すがた見の鏡」"):
+		await dlg.show_message("石碑", "『鏡に 映るのは、あり得たかもしれない もうひとりの あなた。\n　孵化した げんじつせいは、いつでも この 鏡の前で 纏うことが できる。』")
 		return
 
 	match ch:

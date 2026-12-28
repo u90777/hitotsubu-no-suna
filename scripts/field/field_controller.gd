@@ -354,6 +354,7 @@ func _get_bgm_for_map_safe(mid: String) -> String:
 	match mid:
 		"m90_babel": return "bgm_m90_babel"
 		"m14_church": return "bgm_m14_church"
+		"m15_sanctuary": return "bgm_m33_observatory"
 		"m23_thames": return "bgm_m23_thames"
 		"m24_genzai": return "bgm_m24_genzai"
 		"m25_kasou": return "bgm_m25_kasou"
@@ -470,20 +471,78 @@ func _rebuild_map_objects() -> void:
 	var deer_spots: Array = []
 
 	if Game.map_id == "m10_meadow":
-		var plaza_fx: Node2D = Node2D.new()
-		plaza_fx.z_index = -1
-		plaza_fx.draw.connect(func():
-			var fnt: Font = ThemeDB.fallback_font
-			var r: Rect2 = Rect2(5 * TILE + 4, 24 * TILE + 4, 6 * TILE + 8, 2 * TILE + 8)
-			plaza_fx.draw_rect(r, Color(0.14, 0.11, 0.22, 0.52))
-			plaza_fx.draw_rect(r, Color(0.95, 0.80, 0.42, 0.82), false, 1.5)
-			plaza_fx.draw_circle(Vector2(8 * TILE + 8, 25 * TILE + 8), 18.0, Color(1.0, 0.88, 0.46, 0.16))
-			plaza_fx.draw_circle(Vector2(10 * TILE + 8, 25 * TILE + 8), 16.0, Color(0.70, 0.86, 1.0, 0.14))
-			plaza_fx.draw_string(fnt, Vector2(5 * TILE + 12, 24 * TILE + 2), "BONUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.68, 0.96, 0.78))
-			plaza_fx.draw_string(fnt, Vector2(7 * TILE + 12, 24 * TILE + 2), "GACHA", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.90, 0.46))
-			plaza_fx.draw_string(fnt, Vector2(9 * TILE + 15, 24 * TILE + 2), "SKIN", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.84, 0.90, 1.0))
+		# Quiet weathered white-marble archway nestled naturally into the stone ruin at (15,26)
+		var arch_fx: Node2D = Node2D.new()
+		arch_fx.z_index = -1
+		arch_fx.draw.connect(func():
+			var ax: float = 15 * TILE
+			var ay: float = 26 * TILE
+			# Soft moonlit stone threshold & delicate marble arch pediment (no immersion-breaking labels)
+			arch_fx.draw_circle(Vector2(ax + 8, ay + 12), 14.0, Color(0.92, 0.94, 1.0, 0.14))
+			arch_fx.draw_rect(Rect2(ax - 2, ay - 3, 20, 4), Color(0.90, 0.87, 0.78, 0.85))
+			arch_fx.draw_rect(Rect2(ax - 2, ay - 3, 20, 4), Color(0.68, 0.62, 0.50, 0.90), false, 1.0)
+			arch_fx.draw_rect(Rect2(ax - 1, ay + 1, 3, 14), Color(0.88, 0.85, 0.76, 0.82))
+			arch_fx.draw_rect(Rect2(ax + 14, ay + 1, 3, 14), Color(0.88, 0.85, 0.76, 0.82))
+			arch_fx.draw_circle(Vector2(ax + 8, ay + 6), 5.0, Color(1.0, 0.94, 0.70, 0.22))
 		)
-		objects_layer.add_child(plaza_fx)
+		objects_layer.add_child(arch_fx)
+
+	if Game.map_id == "m15_sanctuary":
+		# Bespoke Greek Marble Sanctuary Floor Mosaic (Astrolabe Altar + Alcove Rugs + Meander Aisle)
+		var sanc_floor: Node2D = Node2D.new()
+		sanc_floor.z_index = -1
+		sanc_floor.draw.connect(func():
+			var ac: Vector2 = Vector2(11 * TILE + 8, 5 * TILE + 8)
+			# Central gilded marble aisle runner
+			sanc_floor.draw_rect(Rect2(10 * TILE + 6, 7 * TILE, 2 * TILE + 4, 9 * TILE), Color(0.14, 0.11, 0.26, 0.34))
+			sanc_floor.draw_line(Vector2(10 * TILE + 7, 7 * TILE), Vector2(10 * TILE + 7, 16 * TILE), Color(0.88, 0.74, 0.40, 0.72), 1.4)
+			sanc_floor.draw_line(Vector2(12 * TILE + 9, 7 * TILE), Vector2(12 * TILE + 9, 16 * TILE), Color(0.88, 0.74, 0.40, 0.72), 1.4)
+			# North Apse Astrolabe Altar Mosaic
+			sanc_floor.draw_circle(ac, 40.0, Color(0.12, 0.10, 0.24, 0.46))
+			sanc_floor.draw_arc(ac, 40.0, 0.0, TAU, 48, Color(0.94, 0.80, 0.42, 0.86), 1.8)
+			sanc_floor.draw_arc(ac, 31.0, 0.0, TAU, 40, Color(0.84, 0.74, 0.48, 0.52), 1.0)
+			for ri in range(8):
+				var ra: float = float(ri) * TAU / 8.0
+				sanc_floor.draw_line(ac + Vector2(cos(ra), sin(ra)) * 12.0, ac + Vector2(cos(ra), sin(ra)) * 39.0, Color(0.94, 0.80, 0.44, 0.42), 1.0)
+			sanc_floor.draw_circle(ac, 20.0, Color(1.0, 0.90, 0.56, 0.14))
+			# West Chronicle Alcove warm tapestry rug (5, 8)
+			var wr: Rect2 = Rect2(3 * TILE + 6, 6 * TILE + 8, 4 * TILE + 4, 4 * TILE + 4)
+			sanc_floor.draw_rect(wr, Color(0.32, 0.12, 0.18, 0.38))
+			sanc_floor.draw_rect(wr, Color(0.88, 0.72, 0.40, 0.70), false, 1.3)
+			sanc_floor.draw_circle(Vector2(5 * TILE + 8, 8 * TILE + 8), 16.0, Color(1.0, 0.84, 0.48, 0.14))
+			# East Mirror Alcove silver moonlit rug (17, 8)
+			var er: Rect2 = Rect2(15 * TILE + 6, 6 * TILE + 8, 4 * TILE + 4, 4 * TILE + 4)
+			sanc_floor.draw_rect(er, Color(0.12, 0.18, 0.34, 0.38))
+			sanc_floor.draw_rect(er, Color(0.76, 0.84, 1.0, 0.70), false, 1.3)
+			sanc_floor.draw_circle(Vector2(17 * TILE + 8, 8 * TILE + 8), 18.0, Color(0.78, 0.88, 1.0, 0.16))
+			# Glowing sanctuary braziers flanking the aisle
+			for bp in [Vector2(8 * TILE + 8, 6 * TILE + 8), Vector2(14 * TILE + 8, 6 * TILE + 8), Vector2(8 * TILE + 8, 12 * TILE + 8), Vector2(14 * TILE + 8, 12 * TILE + 8)]:
+				sanc_floor.draw_circle(bp, 11.0, Color(1.0, 0.80, 0.36, 0.18))
+				sanc_floor.draw_circle(bp, 4.0, Color(0.82, 0.64, 0.32, 0.92))
+				sanc_floor.draw_circle(bp + Vector2(0, -1), 2.2, Color(1.0, 0.92, 0.58, 0.96))
+		)
+		objects_layer.add_child(sanc_floor)
+
+		# Translucent slanting dome sunbeams & floating stardust motes
+		var sanc_beams: Node2D = Node2D.new()
+		sanc_beams.z_index = 6
+		sanc_beams.draw.connect(func():
+			var beam1: PackedVector2Array = PackedVector2Array([
+				Vector2(8 * TILE, 1 * TILE), Vector2(13 * TILE, 1 * TILE),
+				Vector2(15 * TILE, 11 * TILE), Vector2(9 * TILE, 11 * TILE)
+			])
+			sanc_beams.draw_colored_polygon(beam1, Color(1.0, 0.96, 0.82, 0.055))
+			var beam2: PackedVector2Array = PackedVector2Array([
+				Vector2(15 * TILE, 3 * TILE), Vector2(19 * TILE, 3 * TILE),
+				Vector2(20 * TILE, 12 * TILE), Vector2(15 * TILE, 12 * TILE)
+			])
+			sanc_beams.draw_colored_polygon(beam2, Color(0.76, 0.88, 1.0, 0.045))
+			for si in range(18):
+				var sx: float = 40.0 + fmod(float(si) * 53.0, 290.0)
+				var sy: float = 28.0 + fmod(float(si) * 37.0, 210.0)
+				sanc_beams.draw_circle(Vector2(sx, sy), 1.3 if (si % 2 == 0) else 0.9, Color(1.0, 0.94, 0.68, 0.45))
+		)
+		objects_layer.add_child(sanc_beams)
 
 	for raw_obj in md.get("objects", []):
 		var obj: Dictionary = raw_obj.duplicate(true)
@@ -660,6 +719,8 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				if bpt != "": return _load_tex(bpt)
 			if ch == "D" and nm.contains("バベルの塔"):
 				return _load_tex("res://art/npcs/obj_babel_gate.png")
+			if ch == "E" and nm.contains("白亜の小聖堂"):
+				return _load_tex("res://art/npcs/obj_gate.png")
 			return _load_tex("res://art/npcs/obj_portal.png")
 		"i":
 			if nm.contains("かのうせい"): return _load_tex("res://art/npcs/obj_kanousei_orb.png")
@@ -705,6 +766,10 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				return _load_tex("res://art/npcs/obj_gacha_machine.png")
 			if nm.contains("すがた見の鏡"):
 				return _load_tex("res://art/npcs/obj_skin_mirror.png")
+			if nm.contains("日々の記帳台"):
+				return _load_tex("res://art/npcs/obj_book.png")
+			if nm.contains("殻守りの星詠み"):
+				return _load_tex("res://art/npcs/npc_hourglass_keeper.png")
 			if nm == "れんが焼きの 窯":
 				return _load_tex("res://art/npcs/obj_brick_kiln.png")
 			if BabelEvents.is_babel(Game.map_id):
@@ -1960,7 +2025,7 @@ func _update_hud() -> void:
 				rnum2.text = "%d" % Game.rou_rage
 				rrow2.add_child(rnum2)
 
-	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else SaveManager.get_map_display_name(Game.map_id))
+	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else ("かのうせいの小聖堂" if Game.map_id == "m15_sanctuary" else SaveManager.get_map_display_name(Game.map_id)))
 	if Game.is_night and (Game.map_id == "m00_hakoniwa" or Game.map_id == "m10_meadow"):
 		nm += "（よる）"
 	map_name_label.text = "%s  |  %dびろびろ" % [nm, Game.birobiro]
@@ -1988,7 +2053,7 @@ func _show_area_banner(mid: String) -> void:
 	var old_b = hud_layer.get_node_or_null("AreaEntryBanner")
 	if old_b != null:
 		old_b.queue_free()
-	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else SaveManager.get_map_display_name(mid))
+	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else ("かのうせいの小聖堂" if mid == "m15_sanctuary" else SaveManager.get_map_display_name(mid)))
 	if nm == "":
 		return
 	var panel = PanelContainer.new()
@@ -2123,7 +2188,9 @@ func _label_for_interact_obj(obj: Dictionary) -> String:
 			if nm.contains("かのうせい孵化機"):
 				return pfx + "孵化する：%s" % nm
 			if nm.contains("すがた見の鏡"):
-				return pfx + "着替える：%s" % nm
+				return pfx + "鏡をのぞく：%s" % nm
+			if nm.contains("日々の記帳台"):
+				return pfx + "記帳をひらく：%s" % nm
 			return pfx + "はなす：%s" % nm
 		"B": return pfx + "いどむ：%s" % nm
 		"S": return pfx + "やすむ／移動／試練：とりのす"

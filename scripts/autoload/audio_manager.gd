@@ -265,6 +265,8 @@ func get_bgm_for_map(map_id: String) -> String:
 			return "bgm_m13_greenhouse"
 		"m14_church":
 			return "bgm_m14_church"
+		"m15_sanctuary":
+			return "bgm_m33_observatory"
 		"m20_dovecote_1f":
 			return "bgm_ch2"
 		"m20_dovecote_2f":

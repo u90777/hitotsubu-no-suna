@@ -48,6 +48,7 @@ func setup(mid: String) -> void:
 
 func _tileset_prefix(mid: String) -> String:
 	if mid.begins_with("m00") or mid.begins_with("m50"): return "m00"
+	if mid == "m15_sanctuary": return "m30"
 	if mid.begins_with("m10") or mid.begins_with("m12") or mid.begins_with("m14"): return "m10"
 	if mid.begins_with("m11") or mid.begins_with("m13"): return "m11"
 	if mid.begins_with("m90"): return "m90" if TexLoader.has_tex("res://art/tiles/tile_m90.png") else "m21"
@@ -118,6 +119,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.05, 0.05, 0.12) if Game.is_night else Color(0.93, 0.90, 0.84))
 	elif map_id == "m81_tokoyoru":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.05, 0.05, 0.12))
+	elif map_id == "m15_sanctuary":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.045, 0.04, 0.105))
 	elif map_id == "m82_kujibiki":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.11, 0.08, 0.06))
 	else:

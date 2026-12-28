@@ -1,10 +1,10 @@
 {
-  "version": "20261228-182909",
-  "updated_at": "2026-12-28T18:29:09Z",
+  "version": "20261228-184557",
+  "updated_at": "2026-12-28T18:45:57Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "67458f134b5cec5775f96791ad0d72fa84237e655735473765bbde70c784e2ed",
-      "size": 1235376
+      "sha256": "b1532a50214d21fd894f4dae005877b1ecc464491dfcb8af29d6c94a4348ec3a",
+      "size": 1241200
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -55,8 +55,8 @@
       "size": 22551
     },
     "data/maps.json": {
-      "sha256": "ddb076bedaff1f0718db054e3203c5c0623a6bd16704db6c51c7457f46e54894",
-      "size": 225841
+      "sha256": "8eae9ac9ed9b8f76734a7853bb0ad79ab84430b0700210cbd553924d752abec5",
+      "size": 227674
     },
     "data/nonsense_signs.json": {
       "sha256": "e47872a1d59948af2d0d36c18284ce5cf3c63709efee3e66450b053a57ed1307",
