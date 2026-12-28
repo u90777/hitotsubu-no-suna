@@ -99,7 +99,7 @@
         <span class="meta-sep">／</span>
         <span>無料配布・Ver 1.0.2（OTA最新同期済）</span>
         <span class="meta-sep">／</span>
-        <span>全 31 マップ＋無限の塔・蔵書 42 冊・全 66 曲 MP3</span>
+        <span>全 33 マップ＋無限の塔・全 36 種スキン・蔵書 42 冊・全 67 曲 MP3</span>
       </div>
     </div>
 
@@ -133,19 +133,19 @@
         </div>
         <ul class="news-list">
           <li class="news-item">
-            <time datetime="2026-12-25">2026.12.25</time>
+            <time datetime="2026-12-28">2026.12.28</time>
             <span class="news-tag tag-release">NEW</span>
-            <span class="news-text"><strong>大型拡張＆全 66 曲 MP3 同期！</strong> 新エリア 10 マップ（うぶすなの町・テムズ川・原罪の落ちる川・火葬場・台所等）、無限ダンジョン<strong>「バベルの塔」＆ハクスラ「刻印れんが」</strong>、新ボス 12 体（描き直し画風反映）、新蔵書 9 冊を追加。</span>
+            <span class="news-text"><strong>白亜の『かのうせいの小聖堂』＆全 36 種スキン実装！</strong> 「かのうせい」から「げんじつせい」を孵す豪華極光ガチャ演出、<strong>前・後・左右 4 方向対応の仲間スキン全 36 種</strong>、連続ログインボーナス＆任務、★3 専用アイテムアート 16 種を追加。</span>
           </li>
           <li class="news-item">
-            <time datetime="2026-12-20">2026.12.20</time>
-            <span class="news-tag tag-update">SYSTEM</span>
-            <span class="news-text">短編小説<strong>『闇石鹸売りの少年』</strong>収録。スマホ版 2 タップ技選択・共鳴チェイン＆大合唱・弱点ブレイク・マップ制覇 10% ごと報酬・強くてニューゲームに対応しました。</span>
+            <time datetime="2026-12-27">2026.12.27</time>
+            <span class="news-tag tag-update">CASINO</span>
+            <span class="news-text"><strong>賭博の都『ルーレッテンブルク』＆地域固有エネミー 24 体追加！</strong> スロット・ルーレット・ブラックジャック・ポーカーの 4 種カジノと専用 MP3 楽曲（全 67 曲）を実装。被造物図鑑も全 126 体＆イラスト表示に対応。</span>
           </li>
           <li class="news-item">
-            <time datetime="2026-12-19">2026.12.19</time>
-            <span class="news-tag tag-sound">RELEASE</span>
-            <span class="news-text">Android 版 APK（<strong>Ver 1.0.2</strong>）を公開。タイトル画面の<strong>「データこうしん」</strong>から最新マップ・描き直しイラスト・全 66 曲 MP3 音源まで自動反映されます。</span>
+            <time datetime="2026-12-25">2026.12.25</time>
+            <span class="news-tag tag-sound">EXPANSION</span>
+            <span class="news-text"><strong>無限迷宮「バベルの塔」＆ハクスラ「刻印れんが」＋新エリア 10 マップ！</strong> Android 版（<strong>Ver 1.0.2</strong>）はタイトル画面の<strong>「データこうしん」</strong>から最新 865 ファイル・全 67 曲 MP3 まで自動反映されます。</span>
           </li>
         </ul>
       </div>
@@ -310,7 +310,7 @@
       <div class="section-header">
         <p class="section-kicker">Γ · World of Sunanoyo</p>
         <h2 id="world-heading" class="section-heading">スナノヨの舞台</h2>
-        <p class="section-lead">全 31 マップと無限の塔に広がる、静謐で奇妙な箱庭と廃墟の群島。</p>
+        <p class="section-lead">全 33 マップと無限の塔に広がる、静謐で奇妙な箱庭と廃墟の群島。</p>
       </div>
 
       <div class="world-viewer">
@@ -358,6 +358,14 @@
             <span class="thumb-num">EX. 03</span>
             <span class="thumb-name">無限迷宮・バベルの塔</span>
           </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="casino" id="tab-world-casino">
+            <span class="thumb-num">NEW</span>
+            <span class="thumb-name">賭博の都・ルーレッテンブルク</span>
+          </button>
+          <button type="button" class="world-thumb" role="tab" aria-selected="false" data-world="sanctuary" id="tab-world-sanctuary">
+            <span class="thumb-num">NEW</span>
+            <span class="thumb-name">白亜・かのうせいの小聖堂</span>
+          </button>
         </div>
       </div>
     </section>
@@ -367,14 +375,15 @@
       <div class="section-header">
         <p class="section-kicker">Δ · Game System</p>
         <h2 id="system-heading" class="section-heading">システム</h2>
-        <p class="section-lead">感情を紡ぎ、歌を響かせ、無限の塔と箱庭の隅々まで記憶を集める。</p>
+        <p class="section-lead">感情を紡ぎ、歌を響かせ、小聖堂・賭博場・無限の塔まで遊び尽くす。</p>
       </div>
 
       <div class="system-tabs" role="tablist" aria-label="システム紹介タブ">
         <button type="button" class="sys-tab is-active" role="tab" aria-selected="true" data-sys="battle" id="tab-sys-battle">01. 共鳴と歌の戦闘</button>
         <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="explore" id="tab-sys-explore">02. 探索・蝶・制覇</button>
         <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="endgame" id="tab-sys-endgame">03. バベルの塔＆26体ボス</button>
-        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="mobile" id="tab-sys-mobile">04. Android・自動更新</button>
+        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="sanctuary" id="tab-sys-sanctuary">04. 小聖堂ガチャ＆カジノ</button>
+        <button type="button" class="sys-tab" role="tab" aria-selected="false" data-sys="mobile" id="tab-sys-mobile">05. Android・自動更新</button>
       </div>
 
       <div class="system-panel" id="system-panel" role="tabpanel" aria-live="polite">
@@ -386,8 +395,8 @@
           </p>
           <ul class="sys-points" id="sys-points">
             <li><strong>じゃくてんブレイク＆画面シェイク：</strong>弱点属性を突くと自動で糸 +1＆迫力のヒット演出が発生。</li>
-            <li><strong>すなチェイン＆2タップ確認：</strong>最大 10 連勝で経験値・びろびろ +30%。スマホ版は 1 回目のタップで技効果を確認、2 回目で発動する誤爆防止仕様。</li>
-            <li><strong>2倍速＆自動戦闘（ON/OFF）：</strong>戦闘画面右上のボタンからいつでも 2 倍速やオート戦闘、BGM 維持設定を切り替え可能。</li>
+            <li><strong>地域固有エネミー＋24体＆限定ドロップ：</strong>全 126 体の被造物が各地域の雰囲気に合わせて登場し、図鑑ではイラスト付きで閲覧可能。</li>
+            <li><strong>2倍速＆自動戦闘＆2タップ確認：</strong>スマホ版は誤爆防止の 2 タップ技選択、戦闘右上からいつでも 2 倍速・オート切替に対応。</li>
           </ul>
         </div>
         <div class="sys-panel-stats" id="sys-stats">
@@ -396,7 +405,7 @@
             <span class="metric-label">レベル上限</span>
           </div>
           <div class="stat-metric">
-            <span class="metric-num">102</span>
+            <span class="metric-num">126</span>
             <span class="metric-label">登場する被造物</span>
           </div>
           <div class="stat-metric">
@@ -404,24 +413,25 @@
             <span class="metric-label">固有ボス（全再戦可）</span>
           </div>
           <div class="stat-metric">
-            <span class="metric-num">66</span>
+            <span class="metric-num">67</span>
             <span class="metric-label">専用 MP3 楽曲</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Boss & Oddities Gallery -->
+    <!-- Boss, Oddities & Legend Skins Gallery -->
     <section id="gallery" class="section reveal" aria-labelledby="gallery-heading">
       <div class="section-header gallery-header-row">
         <div>
-          <p class="section-kicker">Ε · Adversaries &amp; Curiosities</p>
-          <h2 id="gallery-heading" class="section-heading">被造物・ふしぎ標本室</h2>
-          <p class="section-lead">各章の奥で待ち受ける異形のボスたちと、スナノヨに落ちている名状しがたい奇物。クリックで拡大表示できます。</p>
+          <p class="section-kicker">Ε · Adversaries, Curiosities &amp; Skins</p>
+          <h2 id="gallery-heading" class="section-heading">被造物・標本・極光スキン</h2>
+          <p class="section-lead">各章のボス、名状しがたい奇物、そして小聖堂で孵化する仲間たちの ★5 極光スキン。クリックで拡大表示できます。</p>
         </div>
         <div class="gallery-switch" role="tablist" aria-label="ギャラリー切替">
           <button type="button" class="gal-tab is-active" role="tab" aria-selected="true" data-gal="bosses" id="tab-gal-bosses">立ちはだかるボス</button>
           <button type="button" class="gal-tab" role="tab" aria-selected="false" data-gal="oddities" id="tab-gal-oddities">ふしぎ標本室</button>
+          <button type="button" class="gal-tab" role="tab" aria-selected="false" data-gal="skins" id="tab-gal-skins">★5 極光スキン</button>
         </div>
       </div>
 
@@ -633,6 +643,58 @@
           </div>
         </article>
       </div>
+
+      <!-- ★5 Legend Skins Grid (12 Skins from the 36-Skin Roster) -->
+      <div class="gallery-grid" id="gallery-skins" hidden>
+        <article class="art-card" data-art="assets/skins/skin_beni_phoenix.png" data-title="【極光】檻を砕く不死鳥・ベニ" data-sub="★★★★★ 極光スキン ／ ベニ（全36種より）" data-caption="「見えない檻ごと、極光の 羽ばたきで 灰にしてやる！」――すべての格子を焼き切る紅翼。">
+          <div class="art-thumb"><img src="assets/skins/skin_beni_phoenix.png" alt="【極光】檻を砕く不死鳥・ベニ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ BENI</p><h3 class="art-title">【極光】檻を砕く不死鳥</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_beni_seraph.png" data-title="【熾天】六翼の暁鳥・ベニ" data-sub="★★★★★ 極光スキン ／ ベニ（全36種より）" data-caption="「六枚の 翼が ひらく とき、どんな 高い 壁も ただの 影になる！」――天上の怒りを竪琴に宿す熾天使。">
+          <div class="art-thumb"><img src="assets/skins/skin_beni_seraph.png" alt="【熾天】六翼の暁鳥・ベニ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ BENI</p><h3 class="art-title">【熾天】六翼の暁鳥</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_beni_emperor.png" data-title="【紅帝】鳥籠なき空の覇者・ベニ" data-sub="★★★★★ 極光スキン ／ ベニ（全36種より）" data-caption="「壊れた 籠を 冠に 変えてやった。さあ、砂時計を ひっくり返そう！」――砕けた黄金籠を戴く紅の皇帝。">
+          <div class="art-thumb"><img src="assets/skins/skin_beni_emperor.png" alt="【紅帝】鳥籠なき空の覇者・ベニ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ BENI</p><h3 class="art-title">【紅帝】鳥籠なき空の覇者</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_rou_sovereign.png" data-title="【暁星】自由の革命騎士・プロレ" data-sub="★★★★★ 極光スキン ／ プロレ（全36種より）" data-caption="「俺たちの 暮らしは 誰の 所有物でもない。さあ、夜明けの 旗を 掲げよう！」――万国の鎖を断ち切る白紅の旗手。">
+          <div class="art-thumb"><img src="assets/skins/skin_rou_sovereign.png" alt="【暁星】自由の革命騎士・プロレ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ PROLE</p><h3 class="art-title">【暁星】自由の革命騎士</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_rou_babel.png" data-title="【バベル】煉瓦と星塔の建築王・プロレ" data-sub="★★★★★ 極光スキン ／ プロレ（全36種より）" data-caption="「一枚の 煉瓦から、天の 岸辺まで 届く 塔を 組み上げてみせるぜ。」――天へ届く言葉の塔を築く設計者。">
+          <div class="art-thumb"><img src="assets/skins/skin_rou_babel.png" alt="【バベル】煉瓦と星塔の建築王・プロレ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ PROLE</p><h3 class="art-title">【バベル】星塔の建築王</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_rou_phantom.png" data-title="【怪盗】夜霧の銀仮面・プロレ" data-sub="★★★★★ 極光スキン ／ プロレ（全36種より）" data-caption="「今夜 いただくのは 宝石じゃねえ――お前らが 奪った 自由の 予告状だ。」――奪われた明日を盗み返す紳士。">
+          <div class="art-thumb"><img src="assets/skins/skin_rou_phantom.png" alt="【怪盗】夜霧の銀仮面・プロレ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ PROLE</p><h3 class="art-title">【怪盗】夜霧の銀仮面</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_koorogi_emperor.png" data-title="【星響】銀河楽団の指揮者・なめくじ" data-sub="★★★★★ 極光スキン ／ なめくじ（全36種より）" data-caption="「聴こえるかい。世界そのものが、いま 俺たちの 歌に 合わせて 鳴っている。」――星海の五線譜を統べる巨匠。">
+          <div class="art-thumb"><img src="assets/skins/skin_koorogi_emperor.png" alt="【星響】銀河楽団の指揮者・なめくじ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ NAMEKUJI</p><h3 class="art-title">【星響】銀河楽団の指揮者</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_koorogi_dragon.png" data-title="【星龍】天の川を泳ぐ光龍・なめくじ" data-sub="★★★★★ 極光スキン ／ なめくじ（全36種より）" data-caption="「地面を 這う 虫だって、夜空の 川へ 飛び込めば 龍に なれるのさ。」――星雲の尾を引いて昇る小さき龍。">
+          <div class="art-thumb"><img src="assets/skins/skin_koorogi_dragon.png" alt="【星龍】天の川を泳ぐ光龍・なめくじ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ NAMEKUJI</p><h3 class="art-title">【星龍】天の川を泳ぐ光龍</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_koorogi_oracle.png" data-title="【予言】千の詩を紡ぐ賢者・なめくじ" data-sub="★★★★★ 極光スキン ／ なめくじ（全36種より）" data-caption="「ちり、ちり……書かれなかった 詩の 続きを、いま ここで 詠んでやろう。」――月桂樹と羊皮紙を纏う古の詩聖。">
+          <div class="art-thumb"><img src="assets/skins/skin_koorogi_oracle.png" alt="【予言】千の詩を紡ぐ賢者・なめくじ" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ NAMEKUJI</p><h3 class="art-title">【予言】千の詩を紡ぐ賢者</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_kami_celestial.png" data-title="【創世】星海と砂時計の女神・神" data-sub="★★★★★ 極光スキン ／ 神（全36種より）" data-caption="「あらゆる『かのうせい』が、あなたの 手のひらで『げんじつせい』と なりますように。」――ひと粒の砂に宇宙を宿す者。">
+          <div class="art-thumb"><img src="assets/skins/skin_kami_celestial.png" alt="【創世】星海と砂時計の女神・神" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ GOD</p><h3 class="art-title">【創世】星海と砂時計の女神</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_kami_eclipse.png" data-title="【日蝕】黒金と白月の双神・神" data-sub="★★★★★ 極光スキン ／ 神（全36種より）" data-caption="「光が 欠けても、闇が 満ちても――わたしは どちらも 照らし続けます。」――昼と夜を天球儀に抱く皆既の主。">
+          <div class="art-thumb"><img src="assets/skins/skin_kami_eclipse.png" alt="【日蝕】黒金と白月の双神・神" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ GOD</p><h3 class="art-title">【日蝕】黒金と白月の双神</h3></div>
+        </article>
+        <article class="art-card" data-art="assets/skins/skin_kami_aurora.png" data-title="【極星】ガラスの空を割る聖女・神" data-sub="★★★★★ 極光スキン ／ 神（全36種より）" data-caption="「割れた ガラスの 空の 向こうにこそ、本当の 風が 吹いているのですよ。」――虹色の破片を導く北極星の羅針盤。">
+          <div class="art-thumb"><img src="assets/skins/skin_kami_aurora.png" alt="【極星】ガラスの空を割る聖女・神" loading="lazy" /></div>
+          <div class="art-meta"><p class="art-sub">★★★★★ GOD</p><h3 class="art-title">【極星】ガラスの空を割る聖女</h3></div>
+        </article>
+      </div>
     </section>
 
     <!-- Selected Library / Book Preview Archive -->
@@ -697,9 +759,9 @@
     <!-- Soundtrack Preview Section -->
     <section id="sound" class="section reveal" aria-labelledby="sound-heading">
       <div class="section-header">
-        <p class="section-kicker">Η · Original Soundtrack — 66 Tracks</p>
+        <p class="section-kicker">Η · Original Soundtrack — 67 Tracks</p>
         <h2 id="sound-heading" class="section-heading">楽曲試聴</h2>
-        <p class="section-lead">ネオクラシックとダーク・アンビエントが交錯する全 66 曲より、新曲を含む 10 曲のフル MP3 音源を試聴できます。</p>
+        <p class="section-lead">ネオクラシックとダーク・アンビエントが交錯する全 67 曲より、賭博の都『ルーレッテンブルク』新曲を含む 11 曲のフル MP3 音源を試聴できます。</p>
       </div>
 
       <div class="sound-player" id="sound-player">
@@ -800,7 +862,7 @@
               <span class="track-num">07</span>
               <span class="track-info">
                 <strong>うぶすなの町・夜</strong>
-                <small>Interlude — 夜の石畳と静かな幕間（NEW）</small>
+                <small>Interlude — 夜の石畳と静かな幕間</small>
               </span>
               <span class="track-badge">PLAY</span>
             </button>
@@ -810,7 +872,7 @@
               <span class="track-num">08</span>
               <span class="track-info">
                 <strong>火葬場</strong>
-                <small>Field — 炉の火と鎮魂の響き（NEW）</small>
+                <small>Field — 炉の火と鎮魂の響き</small>
               </span>
               <span class="track-badge">PLAY</span>
             </button>
@@ -820,7 +882,7 @@
               <span class="track-num">09</span>
               <span class="track-info">
                 <strong>バベルの塔</strong>
-                <small>Infinite Dungeon — 混ざる方言と無限の螺旋（NEW）</small>
+                <small>Infinite Dungeon — 混ざる方言と無限の螺旋</small>
               </span>
               <span class="track-badge">PLAY</span>
             </button>
@@ -830,7 +892,17 @@
               <span class="track-num">10</span>
               <span class="track-info">
                 <strong>ソフィスト・ディオニュソス</strong>
-                <small>Boss — 真理の代弁者の狂宴（NEW）</small>
+                <small>Boss — 真理の代弁者の狂宴</small>
+              </span>
+              <span class="track-badge">PLAY</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="track-btn" data-index="10">
+              <span class="track-num">11</span>
+              <span class="track-info">
+                <strong>賭博の都・ルーレッテンブルク</strong>
+                <small>Casino — 最後の賭けと回る車輪のワルツ（NEW）</small>
               </span>
               <span class="track-badge">PLAY</span>
             </button>
@@ -848,11 +920,11 @@
       </div>
 
       <div class="download-box">
-        <p class="download-version" id="release-version">LATEST RELEASE (v.1.0.2) · OTA 最新データ同期済（全 716 ファイル / MP3 全 66 曲）</p>
+        <p class="download-version" id="release-version">LATEST RELEASE (v.1.0.2) · OTA 最新データ同期済（全 865 ファイル / MP3 全 67 曲）</p>
         <h3 class="download-title">ひとつぶのすな ～こまどりのいかり～</h3>
         <p class="download-note">
           Android 端末に <strong><code>hitotsubu_no_suna.apk</code></strong> をインストール後、タイトル画面の<strong>「データこうしん」</strong>を押すだけで、<br />
-          最新の 31 マップ・無限ダンジョン「バベルの塔」・描き直しイラスト・全 66 曲の MP3 音源まで自動反映されます。
+          最新の 33 マップ（かのうせいの小聖堂・賭博の都ルーレッテンブルク・バベルの塔）・全 36 種スキン・地域固有エネミー・全 67 曲の MP3 音源まで自動反映されます。
         </p>
 
         <div class="download-buttons">
@@ -880,7 +952,7 @@
           <li>
             <span class="step-num">STEP 03</span>
             <strong>起動＆データこうしん</strong>
-            <p>アプリを起動後、タイトル画面の「データこうしん」を押すと最新マップ・イラスト・全 66 曲 MP3 が自動導入されます（Wi-Fi 推奨）。</p>
+            <p>アプリを起動後、タイトル画面の「データこうしん」を押すと小聖堂・ルーレッテンブルク・全 36 種スキン・全 67 曲 MP3 が自動導入されます（Wi-Fi 推奨）。</p>
           </li>
         </ol>
 
@@ -889,7 +961,7 @@
             <strong>その他の配布形式：</strong>
             <a href="https://github.com/u90777/hitotsubu-no-suna/releases/tag/v.1.0.2" target="_blank" rel="noopener noreferrer">GitHub Releases（v.1.0.2）</a>
             ／
-            <a href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip">PC・Godot 4.8 用プロジェクト ZIP（全 66 曲 MP3 込み）</a>
+            <a href="https://github.com/u90777/hitotsubu-no-suna/archive/refs/heads/main.zip">PC・Godot 4.8 用プロジェクト ZIP（全 67 曲 MP3 込み）</a>
           </p>
         </div>
 
@@ -921,7 +993,7 @@
           </div>
           <div class="spec-row">
             <dt>価格</dt>
-            <dd>無料（フリーゲーム）</dd>
+            <dd>無料（フリーゲーム・課金要素なし）</dd>
           </div>
           <div class="spec-row">
             <dt>対応環境</dt>
@@ -929,11 +1001,15 @@
           </div>
           <div class="spec-row">
             <dt>収録規模</dt>
-            <dd>全 31 マップ＋無限ダンジョン「バベルの塔」 ／ 被造物 102 体（ボス 26 体） ／ 専用 MP3 楽曲 66 曲</dd>
+            <dd>全 33 マップ＋無限ダンジョン「バベルの塔」 ／ 被造物 126 体（ボス 26 体） ／ 専用 MP3 楽曲 67 曲</dd>
+          </div>
+          <div class="spec-row">
+            <dt>小聖堂・遊戯</dt>
+            <dd>かのうせい孵化＆仲間スキン全 36 種（4 方向対応） ／ 連続ログボ＆任務 ／ 賭博の都 4 種ゲーム</dd>
           </div>
           <div class="spec-row">
             <dt>収集・やりこみ</dt>
-            <dd>蔵書 42 冊 ／ ふしぎ図鑑 52 種 ／ 詩句 120 連 ／ 装備 56 種 ／ 刻印れんがハクスラ ／ NG+</dd>
+            <dd>蔵書 42 冊 ／ ふしぎ図鑑 52 種 ／ 詩句 120 連 ／ 装備 59 種 ／ 刻印れんがハクスラ ／ NG+</dd>
           </div>
           <div class="spec-row">
             <dt>操作・快適機能</dt>
@@ -941,7 +1017,7 @@
           </div>
           <div class="spec-row">
             <dt>アップデート</dt>
-            <dd>タイトル画面「データこうしん」による GitHub 連動フル自動更新（PCK・画像・全 MP3 対応）</dd>
+            <dd>タイトル画面「データこうしん」による GitHub 連動フル自動更新（全 865 ファイル・PCK・画像・全 67 曲 MP3 対応）</dd>
           </div>
         </dl>
       </div>
@@ -964,13 +1040,13 @@
         <details class="faq-item">
           <summary>アップデートするたびに APK を入れ直す必要はありますか？</summary>
           <p>
-            いいえ、通常の更新（新マップ・バベルの塔・ボス・描き直しイラスト・全 66 曲の MP3 楽曲・システム修正など）はタイトル画面の<strong>「データこうしん」</strong>を押すだけで、セーブデータを残したまま自動で最新版に更新されます。
+            いいえ、通常の更新（かのうせいの小聖堂・全 36 種スキン・賭博の都ルーレッテンブルク・地域固有エネミー・バベルの塔・全 67 曲の MP3 楽曲・システム修正など）はタイトル画面の<strong>「データこうしん」</strong>を押すだけで、セーブデータを残したまま自動で最新版に更新されます。
           </p>
         </details>
         <details class="faq-item">
           <summary>パソコン（Windows 等）で遊ぶにはどうすればよいですか？</summary>
           <p>
-            ダウンロード欄の「PC・Godot 4.8 用プロジェクト ZIP」を解凍し、無料の <strong>Godot Engine 4.8</strong> から <code>project.godot</code> を読み込んで実行（F5）することで、全 66 曲 MP3 音源込みの最新状態でプレイできます。
+            ダウンロード欄の「PC・Godot 4.8 用プロジェクト ZIP」を解凍し、無料の <strong>Godot Engine 4.8</strong> から <code>project.godot</code> を読み込んで実行（F5）することで、全 67 曲 MP3 音源込みの最新状態でプレイできます。
           </p>
         </details>
         <details class="faq-item">

@@ -1036,7 +1036,7 @@ code {
 
 .world-thumbs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0.65rem;
 }
 
@@ -1085,7 +1085,7 @@ code {
 /* ---------- System ---------- */
 .system-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0.75rem;
   margin-bottom: 1.8rem;
 }
@@ -2065,12 +2065,15 @@ code {
   color: #fff;
 }
 
-.gallery-oddities {
+.gallery-oddities,
+#gallery-skins {
   grid-template-columns: repeat(4, 1fr);
 }
 
+.gallery-grid[hidden],
 .gallery-oddities[hidden],
-#gallery-bosses[hidden] {
+#gallery-bosses[hidden],
+#gallery-skins[hidden] {
   display: none;
 }
 
@@ -2324,7 +2327,8 @@ code {
   .book-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .gallery-oddities {
+  .gallery-oddities,
+  #gallery-skins {
     grid-template-columns: repeat(2, 1fr);
   }
 }
