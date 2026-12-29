@@ -270,7 +270,7 @@ func get_bgm_for_map(map_id: String) -> String:
 		"m20_dovecote_1f":
 			return "bgm_ch2"
 		"m20_dovecote_2f":
-			return "bgm_m20_dovecote_2f"
+			return "bgm_ch2"
 		"m21_hell":
 			return "bgm_ch2_hell"
 		"m21_hell_under":
@@ -308,7 +308,7 @@ func get_bgm_for_map(map_id: String) -> String:
 		"m24_genzai":
 			return "bgm_m24_genzai"
 		"m25_kasou":
-			return "bgm_m25_kasou"
+			return "bgm_boss_tenkyu_nabe"
 		"m90_babel":
 			return "bgm_m90_babel"
 		"m34_neither":

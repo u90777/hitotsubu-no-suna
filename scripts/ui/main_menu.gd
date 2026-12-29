@@ -1114,27 +1114,29 @@ func _render_omen_tab() -> void:
 			if cat != "" and cat != last_cat:
 				_add_section_header(cat)
 				last_cat = cat
-			var is_heard: bool = _is_bgm_heard(tid)
-			var playing_mark = " ♪" if (is_heard and AudioManager.current_bgm_id == tid) else ""
+			var play_id: String = "bgm_ch2" if tid == "bgm_m20_dovecote_2f" else ("bgm_boss_tenkyu_nabe" if tid == "bgm_m25_kasou" else tid)
+			var is_heard: bool = _is_bgm_heard(tid) or (play_id != tid and _is_bgm_heard(play_id))
+			var playing_mark = " ♪" if (is_heard and (AudioManager.current_bgm_id == tid or AudioManager.current_bgm_id == play_id)) else ""
 			var row_txt: String = ("%02d. %s%s" % [i + 1, track[1], playing_mark]) if is_heard else ("%02d. ？？？？？？" % [i + 1])
 			var ci = i
 			_add_row(row_txt, i == cursor, func():
 				cursor = ci
-				if not _is_bgm_heard(tid):
+				if not is_heard:
 					AudioManager.play_se("se_cancel")
 					status_msg.text = "まだ 聴いたことの ない 曲だ。冒険を 進めて 解放しよう。"
 					_refresh()
 					return
 				_jukebox_used = true
-				AudioManager.play_bgm(tid)
+				AudioManager.play_bgm(play_id)
 				var src_tag: String = "MP3" if AudioManager.current_bgm_source.to_lower().ends_with(".mp3") else "OGG"
-				status_msg.text = "♪ 再生中：%s（%s / %s）" % [track[1], tid, src_tag]
+				status_msg.text = "♪ 再生中：%s（%s / %s）" % [track[1], play_id, src_tag]
 				_refresh()
 			)
 		var cur_tr: Array = JUKEBOX_TRACKS[cursor]
 		var cur_id: String = str(cur_tr[0])
+		var cur_play_id: String = "bgm_ch2" if cur_id == "bgm_m20_dovecote_2f" else ("bgm_boss_tenkyu_nabe" if cur_id == "bgm_m25_kasou" else cur_id)
 		var cur_cat: String = str(cur_tr[2]) if cur_tr.size() >= 3 else ""
-		var cur_heard: bool = _is_bgm_heard(cur_id)
+		var cur_heard: bool = _is_bgm_heard(cur_id) or (cur_play_id != cur_id and _is_bgm_heard(cur_play_id))
 		var diag: Dictionary = AudioManager.get_bgm_diagnostics()
 		var cur_src: String = str(diag.get("source", ""))
 		var fmt_label: String = "MP3" if cur_src.to_lower().ends_with(".mp3") else ("OGG" if cur_src.to_lower().ends_with(".ogg") else "なし")

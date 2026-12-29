@@ -3,6 +3,8 @@ extends Control
 ## Title Screen: うまれる / おもいだす / ことわり
 ## Full keyboard/gamepad navigation (no mouse required on PC) + touch buttons on Android.
 
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
+
 var mode: String = "main" # "main", "load", "settings"
 var cursor: int = 0
 var load_slots: Array = []
@@ -19,16 +21,25 @@ var update_lbl: Label
 
 
 func _ready() -> void:
+	# Android v.1.0.2 本体は project.godot が title.tscn 直起動だったため、
+	# 起動初回だけ TK ロゴ画面（logo_splash.tscn）を挟んで表示する
+	if get_tree() != null and not get_tree().has_meta("_tk_logo_shown"):
+		get_tree().set_meta("_tk_logo_shown", true)
+		if ResourceLoader.exists("res://scenes/title/logo_splash.tscn") and TexLoader.has_tex("res://art/ui/logo_tk.png"):
+			get_tree().call_deferred("change_scene_to_file", "res://scenes/title/logo_splash.tscn")
+			return
 	AudioManager.play_bgm("bgm_title")
 	_build_ui()
 	_refresh_menu()
 	UpdateManager.status_changed.connect(_on_update_status)
 	UpdateManager.update_finished.connect(_on_update_finished)
-	# 自動では 更新しない（ユーザー指示 2026-12-20）。タイトルの「データこうしん」を 押したときだけ 更新する
+	# 起動時に自動で最新データを確認・更新する（手動の「データこうしん」でも再確認可能）
+	if not UpdateManager.has_checked_once and not UpdateManager.is_updating:
+		UpdateManager.check_and_update()
 	if UpdateManager.last_status != "":
 		_on_update_status(UpdateManager.last_status)
 	else:
-		_on_update_status("更新は「データこうしん」を 押したときだけ おこないます")
+		_on_update_status("最新データを自動で 確認中…")
 
 
 func _exit_tree() -> void:
@@ -44,9 +55,10 @@ func _on_update_status(txt: String) -> void:
 
 
 func _on_update_finished(updated_count: int, ok: bool, msg: String) -> void:
-	if updated_count > 0 and ok and bg != null:
-		if Data.has_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
-			bg.texture = Data.load_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg")
+	if updated_count > 0 and ok:
+		TexLoader.clear_cache()
+		if bg != null and TexLoader.has_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
+			bg.texture = TexLoader.load_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg")
 	if update_lbl:
 		update_lbl.text = msg
 		if updated_count > 0 and ok:
@@ -70,10 +82,10 @@ func _build_ui() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bg.modulate = Color(0.96, 0.94, 0.98, 1.0)
-	if Data.has_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
-		bg.texture = Data.load_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg")
-	elif Data.has_tex("res://art/events/ev_hakoniwa_open.png"):
-		bg.texture = Data.load_tex("res://art/events/ev_hakoniwa_open.png")
+	if TexLoader.has_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg"):
+		bg.texture = TexLoader.load_tex("res://art/backgrounds/bg_title_beni_hourglass.jpg")
+	elif TexLoader.has_tex("res://art/events/ev_hakoniwa_open.png"):
+		bg.texture = TexLoader.load_tex("res://art/events/ev_hakoniwa_open.png")
 	add_child(bg)
 
 	var glass_sb = StyleBoxFlat.new()

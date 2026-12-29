@@ -3,6 +3,7 @@ extends Control
 ## 起動時の ロゴ。フェードインして すこし 見せてから タイトルへ。
 ## どのキーや タップでも とばせる。
 
+const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const LOGO_PATH := "res://art/ui/logo_tk.png"
 const BG_TOP := Color(0.055, 0.086, 0.165)     # 濃い 紺（まんなか）
 const BG_EDGE := Color(0.024, 0.039, 0.086)    # ふちは さらに 濃く
@@ -18,9 +19,17 @@ const FADE_OUT := 0.7
 
 
 func _ready() -> void:
+	if get_tree() != null:
+		get_tree().set_meta("_tk_logo_shown", true)
+	# 起動直後のロゴ表示中にバックグラウンドで自動アップデート確認を開始する
+	if UpdateManager != null and not UpdateManager.has_checked_once and not UpdateManager.is_updating:
+		UpdateManager.check_and_update()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	logo = TextureRect.new()
-	logo.texture = Data.load_tex(LOGO_PATH) if Data.has_method("load_tex") else load(LOGO_PATH)
+	var tex: Texture2D = TexLoader.load_tex(LOGO_PATH)
+	if tex == null:
+		tex = Data.load_tex(LOGO_PATH) if Data.has_method("load_tex") else load(LOGO_PATH)
+	logo.texture = tex
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	# 画面いっぱいに 広げて、上下に 余白を とり、まんなかに 縦横比を たもって おく

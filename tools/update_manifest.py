@@ -186,7 +186,7 @@ def main() -> None:
         "files": files,
     }
     with open(OUT_MANIFEST, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, ensure_ascii=False, indent=2)
+        json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     print(f"Updated data_manifest.json ({len(files)} files, version {manifest['version']}).")
 
