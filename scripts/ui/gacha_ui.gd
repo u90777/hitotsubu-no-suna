@@ -1518,8 +1518,10 @@ func _build_skins_view() -> void:
 		if dtex == null:
 			dtex = _tex(str(dinfo.get("fallback", str(cur_sd["tex"]))))
 		p_img.texture = dtex
+		p_img.flip_h = bool(dinfo.get("flip_h", false))
 	else:
 		p_img.texture = _tex(str(def_tex_map[_skin_char]))
+		p_img.flip_h = false
 	p_img.modulate = Color(1, 1, 1, 1) if is_owned else Color(0.18, 0.16, 0.24, 0.92)
 	pv.add_child(p_img)
 

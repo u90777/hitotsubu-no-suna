@@ -486,8 +486,13 @@ static func equip_skin(char_id: String, skin_id: String) -> bool:
 
 const LEFT_FACING_SKINS: Dictionary = {
 	"skin_beni_emperor": true,
+	"skin_koorogi_barista": true,
+	"skin_koorogi_king": true,
+	"skin_koorogi_oracle": true,
 	"skin_koorogi_emperor": true,
 	"skin_koorogi_dragon": true,
+	"skin_rou_phantom": true,
+	"skin_rou_sovereign": true,
 }
 
 

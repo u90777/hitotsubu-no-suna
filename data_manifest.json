@@ -1,10 +1,10 @@
 {
-  "version": "20261228-200050",
-  "updated_at": "2026-12-28T20:00:50Z",
+  "version": "20261229-023019",
+  "updated_at": "2026-12-29T02:30:19Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "dd64f61cfe2d9b9c542c52bc0fd1b7e8194f7311e0b5e72bede86d78be942c5f",
-      "size": 1242368
+      "sha256": "04c06c05a8cc287e1df7813e2513caeb2309d5db7864a9d7883a4f790a051d1a",
+      "size": 1242576
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -2306,9 +2306,25 @@
       "sha256": "2e83f4411a448619b540a9ff30c79edc99bb81fe90078f0672159b64d07175c5",
       "size": 53322
     },
+    "art/skins/skin_koorogi_dragon_back.png": {
+      "sha256": "c350bd7bea9c3f3e43b3a440721e0791c2528384e771f540b56a9aa35b645ab8",
+      "size": 49333
+    },
+    "art/skins/skin_koorogi_dragon_front.png": {
+      "sha256": "8e1622cd60ea8adf20cbd4dfd823554ec5eed225309f73eb888c2ad296a670dc",
+      "size": 49082
+    },
     "art/skins/skin_koorogi_emperor.png": {
       "sha256": "97db728c71dceed01c8dff8704862c6490a4a3ea37391fb1e53e21b275298e0d",
       "size": 41887
+    },
+    "art/skins/skin_koorogi_emperor_back.png": {
+      "sha256": "e6c46ce2c7cfc4bffaa069d754f0fddf0adea119f1643f986e32e25f1cd8aeed",
+      "size": 33950
+    },
+    "art/skins/skin_koorogi_emperor_front.png": {
+      "sha256": "e504dc8e10884e1c24341eef4806911a7d00d3c5d2cfd87900e0ffde80498529",
+      "size": 40195
     },
     "art/skins/skin_koorogi_king.png": {
       "sha256": "f15f8dada2ec7868fb62859b9af5446f0ddeb5846907027b4c7d8c8d1239b4f1",
@@ -2386,6 +2402,14 @@
       "sha256": "fbf84943de93f2c250f8bb163499b83d2cab69f97b6f683491cb15ae12e1e6ec",
       "size": 48295
     },
+    "art/skins/skin_rou_babel_back.png": {
+      "sha256": "1c5a19a368514e90ef637eeaa605c1b5ff72a34ad93b42613d3beac9c9e26de2",
+      "size": 42013
+    },
+    "art/skins/skin_rou_babel_front.png": {
+      "sha256": "6a9e2d671699f1aa13a10930390f5b81cb4351aaba5cabb61c438ac97bcbf844",
+      "size": 44375
+    },
     "art/skins/skin_rou_blacksmith.png": {
       "sha256": "f58cd805b832315d1e4e02fb1ac1a7f918fe103eef98728b199d9accf9b2bed6",
       "size": 37791
@@ -2437,6 +2461,14 @@
     "art/skins/skin_rou_phantom.png": {
       "sha256": "026f9790a1ae91bfc3dd23ef4a4d1db5bda6b7df009d0992163ff90e9d80ff78",
       "size": 37770
+    },
+    "art/skins/skin_rou_phantom_back.png": {
+      "sha256": "691f30c3611732830a65f9f952ecc8e41c133cea241025d39aafb1a992baf8b1",
+      "size": 29544
+    },
+    "art/skins/skin_rou_phantom_front.png": {
+      "sha256": "eb6abe7e4725497b33c269420e311b28266228c95fbff94cd47addc36d5c59d5",
+      "size": 35596
     },
     "art/skins/skin_rou_sailor.png": {
       "sha256": "06ef95b26b1eadf4cf0d807f3055c3129d5f9fcc77547902953846d44fb32da1",
