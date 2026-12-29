@@ -491,7 +491,28 @@ const LEFT_FACING_SKINS: Dictionary = {
 	"skin_koorogi_oracle": true,
 	"skin_koorogi_emperor": true,
 	"skin_koorogi_dragon": true,
+}
+
+# Dedicated right-facing side-profile sprites (art/skins/<id>_side.png)
+# for skins whose base portrait is front-facing (all Kami & Prole skins).
+const DEDICATED_SIDE_SKINS: Dictionary = {
+	"skin_kami_aurora": true,
+	"skin_kami_bride": true,
+	"skin_kami_celestial": true,
+	"skin_kami_eclipse": true,
+	"skin_kami_jester": true,
+	"skin_kami_kimono": true,
+	"skin_kami_librarian": true,
+	"skin_kami_priestess": true,
+	"skin_kami_winter": true,
+	"skin_rou_alchemist": true,
+	"skin_rou_babel": true,
+	"skin_rou_blacksmith": true,
+	"skin_rou_gardener": true,
+	"skin_rou_gentleman": true,
+	"skin_rou_painter": true,
 	"skin_rou_phantom": true,
+	"skin_rou_sailor": true,
 	"skin_rou_sovereign": true,
 }
 
@@ -524,6 +545,8 @@ static func skin_dir_info_for_id(skin_id: String, dir: int) -> Dictionary:
 		return {"tex": stem + "_front.png", "fallback": base_tex, "flip_h": false}
 	if dir == 3:
 		return {"tex": stem + "_back.png", "fallback": base_tex, "flip_h": false}
+	if bool(DEDICATED_SIDE_SKINS.get(skin_id, false)):
+		return {"tex": stem + "_side.png", "fallback": base_tex, "flip_h": dir == 1}
 	var nat_left: bool = bool(LEFT_FACING_SKINS.get(skin_id, false))
 	var want_flip: bool = (dir == 2) if nat_left else (dir == 1)
 	return {"tex": base_tex, "fallback": base_tex, "flip_h": want_flip}
