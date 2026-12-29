@@ -778,6 +778,104 @@ func _draw_speedlines(origin: Vector2, intensity: float, col: Color, t: float) -
 		_fx_canvas.draw_line(p0, p1, Color(col.r, col.g, col.b, col.a * intensity * (0.55 if i % 2 == 0 else 0.30)), w)
 
 
+func _egg_pose_at(et: float, cc: Vector2) -> Dictionary:
+	# 卵そのもののダイナミックな軌道・回転・3D擬似自転・伸縮（本体＆残像トレイルで共通使用）
+	var pos: Vector2 = cc
+	var rot: float = 0.0
+	var sx: float = 1.0
+	var sy: float = 1.0
+	var is_gold: bool = (_fx_max_star >= 4 and et >= 1.12)
+	var is_prism: bool = (_fx_max_star == 5 and et >= 2.04)
+
+	if et < 0.40:
+		# Stage 1: 宇宙からの螺旋軌道＆高速3回転スピン急降下！
+		var df: float = clampf(et / 0.40, 0.0, 1.0)
+		var ease_in: float = df * df * df
+		var spiral_a: float = lerpf(-PI * 1.45, 0.0, df)
+		var spiral_r: float = lerpf(185.0, 0.0, pow(df, 1.6))
+		pos = cc + Vector2(sin(spiral_a) * spiral_r, lerpf(-225.0, 0.0, ease_in) - cos(spiral_a) * spiral_r * 0.28)
+		rot = lerpf(-TAU * 2.5, 0.0, df)
+		sx = lerpf(0.24, 0.82, df)
+		sy = lerpf(0.32, 1.32, df)
+	elif et < 0.50:
+		# Stage 2a: 着地スラム潰れ（極端なスクワッシュ＆傾き）
+		var sf: float = (et - 0.40) / 0.10
+		var sq: float = sin(sf * PI)
+		pos = cc + Vector2(0.0, 14.0 * sq)
+		rot = -0.18 * sq
+		sx = 1.0 + 0.52 * sq
+		sy = 1.0 - 0.42 * sq
+	elif et < 0.74:
+		# Stage 2b: 反動ハイジャンプ＆空中360°宙返りフリップ！
+		var jf: float = (et - 0.50) / 0.24
+		var arc_y: float = -sin(jf * PI) * 68.0
+		pos = cc + Vector2(sin(jf * PI) * 14.0, arc_y)
+		rot = jf * TAU
+		var stretch: float = sin(jf * PI)
+		sx = 1.0 - 0.14 * stretch
+		sy = 1.0 + 0.20 * stretch
+	elif et < 0.85:
+		# Stage 3a: 生きているように内側から蹴り揺れる大振子ロック！
+		var rf: float = et - 0.74
+		var rock: float = sin(rf * 44.0)
+		pos = cc + Vector2(rock * 18.0, -absf(rock) * 12.0)
+		rot = rock * 0.46
+		var swell: float = absf(sin(rf * 28.0))
+		sx = 1.0 + 0.18 * swell
+		sy = 1.0 - 0.12 * swell
+	elif et < 1.12:
+		# Stage 3b: 亀裂リコイル弾け飛び→斜め傾き激震！
+		var cf: float = (et - 0.85) / 0.27
+		var kick: float = exp(-cf * 5.2)
+		var vib: float = sin(et * 92.0) * (1.0 - kick * 0.4)
+		pos = cc + Vector2(-26.0 * kick + vib * 10.0, -22.0 * kick + cos(et * 76.0) * 6.0)
+		rot = -0.42 * kick + sin(et * 52.0) * 0.24
+		sx = 1.08 + 0.14 * sin(et * 34.0)
+		sy = 1.04 - 0.10 * sin(et * 34.0)
+	elif is_gold and not (_fx_max_star == 5 and et >= 1.72):
+		# Stage 4 (★4以上): 黄金昇格・3D風超高速コマ自転＆浮上ズーム！
+		var gf: float = et - 1.12
+		var spin_prog: float = clampf(gf / 0.55, 0.0, 1.0)
+		var spin_ang: float = pow(spin_prog, 0.75) * TAU * 4.5
+		var pseudo_3d: float = cos(spin_ang)
+		var base_sc: float = lerpf(1.05, 1.28, spin_prog)
+		pos = cc + Vector2(sin(gf * 22.0) * 12.0, -18.0 * sin(minf(1.0, gf / 0.35) * PI * 0.5) + sin(gf * 18.0) * 6.0)
+		rot = sin(gf * 28.0) * 0.22
+		sx = (0.18 if absf(pseudo_3d) < 0.18 else absf(pseudo_3d)) * (1.0 if pseudo_3d >= 0.0 else -1.0) * base_sc
+		sy = (base_sc + (1.0 - absf(pseudo_3d)) * 0.16)
+	elif _fx_max_star == 5 and et >= 1.72 and et < 2.04:
+		# Stage 5a (★5限定): 世界凍結・無重力浮上＆臨界激震！
+		var ff: float = (et - 1.72) / 0.32
+		var ease_f: float = 1.0 - pow(1.0 - ff, 2.5)
+		pos = cc + Vector2(sin(et * 115.0) * 9.0, lerpf(-12.0, -42.0, ease_f) + cos(et * 98.0) * 6.0)
+		rot = lerpf(0.0, -0.26, ease_f) + sin(et * 88.0) * 0.14
+		var sc5: float = lerpf(1.22, 1.38, ease_f)
+		sx = sc5
+		sy = sc5
+	elif is_prism:
+		# Stage 5b (★5限定): 極光覚醒・8の字大躍動＆3D高速自転＆極大膨張！
+		var pf: float = et - 2.04
+		var fig_x: float = sin(pf * 13.5) * 38.0
+		var fig_y: float = sin(pf * 27.0) * 16.0 - 16.0
+		var spin3d: float = cos(pf * 19.0)
+		var grow: float = clampf(1.22 + pf * 0.16, 1.22, 1.48)
+		pos = cc + Vector2(fig_x, fig_y)
+		rot = sin(pf * 13.5) * 0.36
+		sx = (0.24 if absf(spin3d) < 0.24 else absf(spin3d)) * (1.0 if spin3d >= 0.0 else -1.0) * grow
+		sy = grow + absf(sin(pf * 26.0)) * 0.14
+	else:
+		# ★3 終盤：破裂直前の激しい揺れ＆膨張
+		var tf: float = et - 1.12
+		var rock3: float = sin(et * 46.0)
+		pos = cc + Vector2(rock3 * 20.0, sin(et * 34.0) * 10.0)
+		rot = rock3 * 0.38
+		var swell3: float = 1.08 + tf * 0.18 + sin(et * 28.0) * 0.12
+		sx = swell3
+		sy = swell3 * 0.96
+
+	return {"pos": pos, "rot": rot, "scale": Vector2(sx, sy)}
+
+
 func _draw_hatch_fx() -> void:
 	if _fx_canvas == null:
 		return
@@ -983,44 +1081,22 @@ func _draw_hatch_fx() -> void:
 		else:
 			_fx_canvas.draw_circle(pos, float(p["sz"]) * 0.82, Color(pc.r, pc.g, pc.b, pa_alpha))
 
-	# 6) Accelerating Drop-Slam, Squash-and-Stretch & Violent Pulsing 「かのうせい」 Egg!
-	var drop_y: float = 0.0
-	var sx: float = 1.0
-	var sy: float = 1.0
-	if t < 0.40:
-		var df: float = t / 0.40
-		drop_y = lerpf(-230.0, 0.0, df * df * df)
-		sx = lerpf(0.32, 0.84, df)
-		sy = lerpf(0.45, 1.26, df)
-	elif t < 0.64:
-		var bf: float = (t - 0.40) / 0.24
-		var bounce: float = sin(bf * PI * 2.0) * (1.0 - bf)
-		sx = 1.0 + 0.42 * (1.0 - bf) * cos(bf * PI * 2.0)
-		sy = 1.0 - 0.34 * (1.0 - bf) * cos(bf * PI * 2.0)
-		drop_y = -absf(bounce) * 26.0
-	else:
-		# Violent heartbeat surge & frantic swinging!
-		var beat_f: float = sin(t * (26.0 if is_prism_phase else (20.0 if is_gold_phase else 15.0)))
-		var surge: float = (0.20 if is_prism_phase else (0.14 if is_gold_phase else 0.09)) * beat_f
-		sx = 1.0 + surge
-		sy = 1.0 - surge * 0.72
-		drop_y = sin(t * 14.0) * 9.0
-
-	var egg_swing: Vector2 = Vector2.ZERO
-	if t > 0.62:
-		var amp: float = clampf((t - 0.62) * (16.0 if _fx_max_star == 5 else 11.0), 0.0, 22.0)
-		egg_swing = Vector2(sin(t * 82.0) * amp, cos(t * 67.0) * amp * 0.65)
-	var orb_c: Vector2 = cc + Vector2(0.0, drop_y) + egg_swing
-	var orb_w: float = 110.0 * sx
-	var orb_h: float = 110.0 * sy
+	# 6) Hyper-Expressive 「かのうせい」 Egg Choreography (Spiral Drop, 360° Flip, 3D Spin, Afterimages & Tumbling Split!)
+	var split_start: float = dur - 0.62
+	var pose_t: float = minf(t, split_start)
+	var pose: Dictionary = _egg_pose_at(pose_t, cc)
+	var orb_c: Vector2 = pose["pos"]
+	var orb_rot: float = float(pose["rot"])
+	var orb_sc: Vector2 = pose["scale"]
+	var orb_base: float = 112.0
 
 	# Radial aura behind egg
 	_fx_canvas.draw_circle(orb_c, 98.0 + t * 28.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.16))
-	_fx_canvas.draw_circle(orb_c, 66.0 + absf(sin(t * 20.0)) * 14.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.30))
+	_fx_canvas.draw_circle(orb_c, 66.0 + absf(sin(t * 20.0)) * 16.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.30))
 	_fx_canvas.draw_circle(orb_c, 44.0, Color(1.0, 0.98, 0.90, 0.28))
 
-	# High-voltage jagged lightning arcs snapping into egg
-	if t > 0.72:
+	# High-voltage jagged lightning arcs snapping directly onto the moving egg!
+	if t > 0.70 and t < split_start:
 		var bolt_n: int = 10 if is_prism_phase else (6 if is_gold_phase else 4)
 		for bi2 in range(bolt_n):
 			var ba2: float = rot2 + float(bi2) * TAU / float(bolt_n) + floor(t * 20.0) * 0.41
@@ -1028,21 +1104,25 @@ func _draw_hatch_fx() -> void:
 			var b_col: Color = Color(1.0, 0.96, 0.72, 0.94) if is_gold_phase else Color(0.74, 0.94, 1.0, 0.86)
 			_draw_jagged_bolt(p_edge, orb_c, b_col, 2.5, t * 12.0 + float(bi2) * 3.1)
 
-	# Draw 「かのうせい」 egg — violently splits + launches 26 physical spinning shards!
 	var orb_t: Texture2D = _tex("res://art/npcs/obj_kanousei_orb.png")
-	var split_start: float = dur - 0.58
 	if orb_t != null:
 		if t >= split_start:
 			var st_dt: float = t - split_start
-			var sp_f: float = clampf(st_dt / 0.52, 0.0, 1.0)
-			var sep: float = pow(sp_f, 0.72) * 165.0
+			var sp_f: float = clampf(st_dt / 0.56, 0.0, 1.0)
 			var tex_sz: Vector2 = orb_t.get_size()
 			var half_src_l: Rect2 = Rect2(0, 0, tex_sz.x * 0.5, tex_sz.y)
 			var half_src_r: Rect2 = Rect2(tex_sz.x * 0.5, 0, tex_sz.x * 0.5, tex_sz.y)
-			var dst_l: Rect2 = Rect2(orb_c.x - orb_w * 0.5 - sep, orb_c.y - orb_h * 0.5 - sep * 0.32, orb_w * 0.5, orb_h)
-			var dst_r: Rect2 = Rect2(orb_c.x + sep, orb_c.y - orb_h * 0.5 + sep * 0.24, orb_w * 0.5, orb_h)
-			_fx_canvas.draw_texture_rect_region(orb_t, dst_l, half_src_l, Color(1.0, 1.0, 1.0, 1.0 - sp_f * 0.65))
-			_fx_canvas.draw_texture_rect_region(orb_t, dst_r, half_src_r, Color(1.0, 1.0, 1.0, 1.0 - sp_f * 0.65))
+			# Counter-spinning parabolic tumbling left & right eggshell halves!
+			var pos_l: Vector2 = orb_c + Vector2(-210.0 * pow(sp_f, 0.75) - 24.0, -95.0 * sp_f + 220.0 * sp_f * sp_f)
+			var pos_r: Vector2 = orb_c + Vector2(215.0 * pow(sp_f, 0.75) + 24.0, -110.0 * sp_f + 240.0 * sp_f * sp_f)
+			var rot_l: float = orb_rot - sp_f * 2.65
+			var rot_r: float = orb_rot + sp_f * 2.95
+			var fade_h: float = 1.0 - sp_f * 0.65
+			_fx_canvas.draw_set_transform(pos_l, rot_l, Vector2(1.0 + sp_f * 0.15, 1.0 + sp_f * 0.15))
+			_fx_canvas.draw_texture_rect_region(orb_t, Rect2(-orb_base * 0.25, -orb_base * 0.5, orb_base * 0.5, orb_base), half_src_l, Color(1.0, 1.0, 1.0, fade_h))
+			_fx_canvas.draw_set_transform(pos_r, rot_r, Vector2(1.0 + sp_f * 0.15, 1.0 + sp_f * 0.15))
+			_fx_canvas.draw_texture_rect_region(orb_t, Rect2(-orb_base * 0.25, -orb_base * 0.5, orb_base * 0.5, orb_base), half_src_r, Color(1.0, 1.0, 1.0, fade_h))
+			_fx_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			# 26 Physical gravity-driven spinning shards blasting outward!
 			for sh in _fx_shards:
 				var sp_x: float = orb_c.x + float(sh["vx"]) * st_dt
@@ -1057,25 +1137,40 @@ func _draw_hatch_fx() -> void:
 				var sc2: Color = sh["col"]
 				_fx_canvas.draw_colored_polygon(tri_p, Color(sc2.r, sc2.g, sc2.b, 1.0 - sp_f * 0.5))
 			# Blinding expanding core light!
-			_fx_canvas.draw_circle(orb_c, 28.0 + sp_f * 175.0, Color(1.0, 0.99, 0.90, 0.95))
+			_fx_canvas.draw_circle(orb_c, 30.0 + sp_f * 185.0, Color(1.0, 0.99, 0.90, 0.96))
 		else:
-			_fx_canvas.draw_texture_rect(orb_t, Rect2(orb_c.x - orb_w * 0.5, orb_c.y - orb_h * 0.5, orb_w, orb_h), false)
+			# 6 Luminous Motion Afterimages trailing the egg's real spiral/flip/3D-spin trajectory!
+			var ghost_n: int = 6 if is_prism_phase else 5
+			for gi3 in range(ghost_n, 0, -1):
+				var gt: float = t - float(gi3) * 0.022
+				if gt < 0.0:
+					continue
+				var gp: Dictionary = _egg_pose_at(gt, cc)
+				var g_alpha: float = (1.0 - float(gi3) / float(ghost_n + 1)) * (0.48 if is_prism_phase else 0.34)
+				var g_col: Color = Color.from_hsv(fmod(t * 0.8 + float(gi3) * 0.14, 1.0), 0.70, 1.0, g_alpha) if is_prism_phase else Color(ring_col.r, ring_col.g, ring_col.b, g_alpha)
+				_fx_canvas.draw_set_transform(gp["pos"], float(gp["rot"]), gp["scale"])
+				_fx_canvas.draw_texture_rect(orb_t, Rect2(-orb_base * 0.5, -orb_base * 0.5, orb_base, orb_base), false, g_col)
 
-	# Glowing magma fissures across eggshell
-	if t > 0.84 and t < split_start:
-		var cr_a: float = clampf((t - 0.84) * 2.2, 0.0, 1.0)
-		var cr_col: Color = Color(1.0, 0.98, 0.88, cr_a)
-		var cr_glow: Color = Color(ring_col.r, ring_col.g, ring_col.b, cr_a * 0.75)
-		var crack1: PackedVector2Array = PackedVector2Array([
-			orb_c + Vector2(-34, -8), orb_c + Vector2(-12, 9), orb_c + Vector2(6, -12), orb_c + Vector2(32, 7)
-		])
-		var crack2: PackedVector2Array = PackedVector2Array([
-			orb_c + Vector2(-6, -36), orb_c + Vector2(9, -10), orb_c + Vector2(-9, 17), orb_c + Vector2(12, 38)
-		])
-		_fx_canvas.draw_polyline(crack1, cr_glow, 9.0)
-		_fx_canvas.draw_polyline(crack1, cr_col, 3.2)
-		_fx_canvas.draw_polyline(crack2, cr_glow, 7.5)
-		_fx_canvas.draw_polyline(crack2, cr_col, 2.8)
+			# Main Egg Sprite with full rotation & 3D squash/spin transform!
+			_fx_canvas.draw_set_transform(orb_c, orb_rot, orb_sc)
+			_fx_canvas.draw_texture_rect(orb_t, Rect2(-orb_base * 0.5, -orb_base * 0.5, orb_base, orb_base), false)
+
+			# Glowing magma fissures drawn IN EGG LOCAL SPACE so cracks rotate & spin WITH the egg!
+			if t > 0.84:
+				var cr_a: float = clampf((t - 0.84) * 2.4, 0.0, 1.0)
+				var cr_col: Color = Color(1.0, 0.98, 0.88, cr_a)
+				var cr_glow: Color = Color(ring_col.r, ring_col.g, ring_col.b, cr_a * 0.78)
+				var crack1: PackedVector2Array = PackedVector2Array([
+					Vector2(-32, -8), Vector2(-11, 9), Vector2(6, -11), Vector2(30, 7)
+				])
+				var crack2: PackedVector2Array = PackedVector2Array([
+					Vector2(-6, -34), Vector2(8, -9), Vector2(-8, 16), Vector2(11, 36)
+				])
+				_fx_canvas.draw_polyline(crack1, cr_glow, 9.0)
+				_fx_canvas.draw_polyline(crack1, cr_col, 3.2)
+				_fx_canvas.draw_polyline(crack2, cr_glow, 7.5)
+				_fx_canvas.draw_polyline(crack2, cr_col, 2.8)
+			_fx_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 7) Diagonal High-Speed Destiny Flash Slashes across the entire screen!
 	for sl in _fx_slashes:
@@ -2112,6 +2207,8 @@ func _build_login_view() -> void:
 func _process(delta: float) -> void:
 	if _closed:
 		return
+	if not _fx_active and _sfx != null and is_instance_valid(_sfx) and _sfx.has_method("prewarm_step"):
+		_sfx.prewarm_step()
 	if mode == "gacha" and _cur_tab == "pull" and not _fx_active and _sc_img != null:
 		_showcase_t += delta
 		if _showcase_t >= 3.2:
@@ -2127,25 +2224,25 @@ func _process(delta: float) -> void:
 			var dur: float = _fx_duration()
 			if _fx_t >= 0.40 and not _fx_se_flags.has("slam"):
 				_fx_se_flags["slam"] = true
-				_play_sfx("slam_impact", 1.5)
+				_play_sfx("slam_impact", 2.0)
 			if _fx_t >= 0.62 and not _fx_se_flags.has("riser"):
 				_fx_se_flags["riser"] = true
-				_play_sfx("charge_riser", 0.5)
+				_play_sfx("charge_riser", 1.0)
 			if _fx_t >= 0.85 and not _fx_se_flags.has("crack"):
 				_fx_se_flags["crack"] = true
-				_play_sfx("crack_snap", 1.5)
+				_play_sfx("crack_snap", 1.8)
 			if _fx_max_star >= 4 and _fx_t >= 1.12 and not _fx_se_flags.has("gold"):
 				_fx_se_flags["gold"] = true
-				_play_sfx("gold_upgrade", 2.0)
+				_play_sfx("gold_upgrade", 2.2)
 			if _fx_max_star == 5 and _fx_t >= 1.72 and not _fx_se_flags.has("shatter"):
 				_fx_se_flags["shatter"] = true
-				_play_sfx("prism_shatter", 2.5)
+				_play_sfx("prism_shatter", 2.8)
 			if _fx_max_star == 5 and _fx_t >= 2.04 and not _fx_se_flags.has("s5"):
 				_fx_se_flags["s5"] = true
-				_play_sfx("gold_upgrade", 1.5, 1.25)
-			if _fx_t >= dur - 0.58 and not _fx_se_flags.has("split"):
+				_play_sfx("destiny_awake", 2.2)
+			if _fx_t >= dur - 0.62 and not _fx_se_flags.has("split"):
 				_fx_se_flags["split"] = true
-				_play_sfx("crack_snap", 2.0, 0.82)
+				_play_sfx("split_burst", 2.2)
 			if _fx_t >= dur:
 				_reveal_hatch_results()
 		else:
