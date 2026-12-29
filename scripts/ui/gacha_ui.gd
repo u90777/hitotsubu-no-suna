@@ -1,16 +1,18 @@
 extends CanvasLayer
 
-## ガチャ専用画面（『かのうせい孵化機』）・スキン変更画面（『すがた見の鏡』）・ログインボーナス・くじ引き堂交換所
+## 『うんめい』（かのうせい → げんじつせい 孵化）・『どらまつるぎー』（衣装＆凸）・『れきし』（ログボ＆任務）・くじ引き堂交換所
 ## mode: "gacha" / "skins" / "login" / "missions" / "kujibiki_shop"
 
 signal done
 
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
+const GachaSfx = preload("res://scripts/ui/gacha_sfx.gd")
 
 var mode: String = "gacha"
 
 var _closed: bool = false
+var _sfx: Node = null
 var _tex_cache: Dictionary = {}
 var _root_panel: PanelContainer
 var _orb_lbl: Label
@@ -44,11 +46,14 @@ var _fx_t: float = 0.0
 var _fx_reveal_t: float = 0.0
 var _fx_phase: int = 0  # 0=animating, 1=revealed
 var _fx_max_star: int = 3
+var _fx_has_lb: bool = false
 var _fx_results: Array = []
 var _fx_particles: Array = []
 var _fx_stars: Array = []
 var _fx_comets: Array = []
 var _fx_shatter_rays: Array = []
+var _fx_shards: Array = []
+var _fx_slashes: Array = []
 var _fx_celebrate: Array = []
 var _fx_card_nodes: Array = []
 var _fx_se_flags: Dictionary = {}
@@ -58,10 +63,17 @@ var _fx_was_10: bool = false
 func _ready() -> void:
 	layer = 64
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_sfx = GachaSfx.new()
+	add_child(_sfx)
 	if mode == "missions":
 		mode = "gacha"
 		_cur_tab = "missions"
 	_build_root()
+
+
+func _play_sfx(id: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
+	if _sfx != null and is_instance_valid(_sfx) and _sfx.has_method("play"):
+		_sfx.play(id, vol_db, pitch)
 
 
 func _close() -> void:
@@ -162,11 +174,18 @@ func _build_root() -> void:
 	rv.add_child(head)
 
 	var icon_tr: TextureRect = TextureRect.new()
-	icon_tr.custom_minimum_size = Vector2(22, 22)
+	icon_tr.custom_minimum_size = Vector2(24, 24)
 	icon_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon_tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	icon_tr.texture = _tex("res://art/npcs/obj_skin_mirror.png" if mode == "skins" else "res://art/npcs/obj_kanousei_orb.png")
+	if mode == "skins":
+		icon_tr.texture = _tex("res://art/npcs/obj_skin_mirror.png")
+	elif mode == "login" or (mode == "gacha" and _cur_tab == "missions"):
+		icon_tr.texture = _tex("res://art/npcs/obj_history_lectern.png")
+	elif mode == "kujibiki_shop":
+		icon_tr.texture = _tex("res://art/npcs/obj_kanousei_orb.png")
+	else:
+		icon_tr.texture = _tex("res://art/npcs/obj_gacha_machine.png")
 	head.add_child(icon_tr)
 
 	var title_lbl: Label = Label.new()
@@ -174,13 +193,13 @@ func _build_root() -> void:
 	title_lbl.add_theme_font_size_override("font_size", 13)
 	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
 	if mode == "skins":
-		title_lbl.text = "◆ すがた見の鏡 ―― スキン変更所（全%d種）" % GachaSystem.SKINS.size()
+		title_lbl.text = "◆ どらまつるぎー ―― 衣装・凸（全%d種）" % GachaSystem.SKINS.size()
 	elif mode == "login":
-		title_lbl.text = "◆ 日めくりログインボーナス ―― かのうせいの贈り物"
+		title_lbl.text = "◆ れきし ―― 日めくりログインボーナス"
 	elif mode == "kujibiki_shop":
 		title_lbl.text = "◆ くじびき堂 ―― ちいさな産婆の「かのうせい」交換所"
 	else:
-		title_lbl.text = "◆ かのうせい孵化機 ―― げんじつせい召喚"
+		title_lbl.text = "◆ うんめい ―― げんじつせい召喚"
 	head.add_child(title_lbl)
 
 	_orb_lbl = Label.new()
@@ -207,10 +226,10 @@ func _build_root() -> void:
 		th.add_theme_constant_override("separation", 5)
 		rv.add_child(th)
 		var tabs: Array = [
-			["pull", "★ 孵化（ガチャ）"],
-			["exchange", "◆ 殻の交換所"],
-			["missions", "✦ 任務＆ログボ"],
-			["info", "？ 割合・履歴"],
+			["pull", "★ うんめい"],
+			["exchange", "◆ 殻の交換・凸"],
+			["missions", "✦ れきし（任務）"],
+			["info", "？ 割合・凸・履歴"],
 		]
 		for td in tabs:
 			var tb: Button = Button.new()
@@ -248,7 +267,7 @@ func _refresh_header() -> void:
 		var tk: String = str(pair[0])
 		var tb: Button = pair[1]
 		if tk == "missions":
-			tb.text = ("✦ 任務＆ログボ (%d!)" % mcnt) if mcnt > 0 else "✦ 任務＆ログボ"
+			tb.text = ("✦ れきし (%d!)" % mcnt) if mcnt > 0 else "✦ れきし（任務）"
 		var active: bool = (tk == _cur_tab)
 		var bg: Color = Color(0.28, 0.16, 0.42) if active else Color(0.11, 0.08, 0.18)
 		var bd: Color = Color(1.0, 0.86, 0.42) if active else Color(0.46, 0.38, 0.62)
@@ -380,7 +399,7 @@ func _build_gacha_pull_tab() -> void:
 	lore.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lore.add_theme_font_size_override("font_size", 10)
 	lore.add_theme_color_override("font_color", Color(0.94, 0.90, 0.82))
-	lore.text = "「かのうせい」を孵化させ、新たな「げんじつせい」を現す。\n★3：旅のアイテム ／ ★4(1/25)・★5(1/200)：全%d種スキン" % GachaSystem.SKINS.size()
+	lore.text = "『うんめい』を紡ぎ、「かのうせい」から「げんじつせい」を孵す。\n★3：旅のアイテム ／ ★4・★5：全%d種衣装（重複で凸＋強化！）" % GachaSystem.SKINS.size()
 	pv.add_child(lore)
 
 	var p4_rem: int = GachaSystem.pity4_remaining()
@@ -416,11 +435,11 @@ func _build_gacha_pull_tab() -> void:
 	var free_btn: Button = Button.new()
 	free_btn.custom_minimum_size = Vector2(0, 34)
 	if free_ok:
-		free_btn.text = "✦ 1日1回 無料孵化！（かのうせい消費 0） ✦"
+		free_btn.text = "✦ 1日1回 無料『うんめい』！（かのうせい消費 0） ✦"
 		_style_btn(free_btn, Color(0.10, 0.40, 0.28), Color(0.46, 0.98, 0.72), Color(1.0, 1.0, 0.92), 11)
 		free_btn.pressed.connect(func(): _do_pull(1, true))
 	else:
-		free_btn.text = "✦ 本日の無料孵化は 受け取り済み（明日また復活！）"
+		free_btn.text = "✦ 本日の無料『うんめい』は 受け取り済み（明日復活！）"
 		free_btn.disabled = true
 		_style_btn(free_btn, Color(0.14, 0.14, 0.18), Color(0.36, 0.38, 0.44), Color(0.65, 0.65, 0.72), 10)
 	rv.add_child(free_btn)
@@ -433,7 +452,7 @@ func _build_gacha_pull_tab() -> void:
 	var p1_btn: Button = Button.new()
 	p1_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p1_btn.custom_minimum_size = Vector2(0, 48)
-	p1_btn.text = "1連孵化\n（かのうせい ×1）"
+	p1_btn.text = "1連『うんめい』\n（かのうせい ×1）"
 	_style_btn(p1_btn, Color(0.16, 0.24, 0.46), Color(0.62, 0.86, 1.0), Color(0.96, 0.98, 1.0), 11)
 	p1_btn.pressed.connect(func(): _do_pull(1, false))
 	pull_h.add_child(p1_btn)
@@ -441,12 +460,12 @@ func _build_gacha_pull_tab() -> void:
 	var p10_btn: Button = Button.new()
 	p10_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p10_btn.custom_minimum_size = Vector2(0, 48)
-	p10_btn.text = "★ 10連孵化 ★\n（かのうせい ×10・★4以上確定！）"
+	p10_btn.text = "★ 10連『うんめい』 ★\n（かのうせい ×10・★4以上確定！）"
 	_style_btn(p10_btn, Color(0.56, 0.14, 0.22), Color(1.0, 0.86, 0.36), Color(1.0, 0.98, 0.86), 11)
 	p10_btn.pressed.connect(func(): _do_pull(10, false))
 	pull_h.add_child(p10_btn)
 
-	# Bottom Row: Skin collection count + Jump to Skin Mirror
+	# Bottom Row: Skin collection + Total 凸 + Jump to Dramaturgy
 	var foot_h: HBoxContainer = HBoxContainer.new()
 	foot_h.add_theme_constant_override("separation", 6)
 	rv.add_child(foot_h)
@@ -455,12 +474,12 @@ func _build_gacha_pull_tab() -> void:
 	col_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col_lbl.add_theme_font_size_override("font_size", 10)
 	col_lbl.add_theme_color_override("font_color", Color(0.88, 0.84, 0.96))
-	col_lbl.text = "スキン収集：%d / %d種　｜　総孵化：%d回" % [GachaSystem.owned_skin_count(), GachaSystem.SKINS.size(), int(GachaSystem._state().get("total_pulls", 0))]
+	col_lbl.text = "衣装：%d/%d種 │ 累計凸：%d（完凸:%d）" % [GachaSystem.owned_skin_count(), GachaSystem.SKINS.size(), GachaSystem.total_lb_count(), GachaSystem.max_lb_skin_count()]
 	foot_h.add_child(col_lbl)
 
 	var skin_jump: Button = Button.new()
-	skin_jump.text = "◆ スキン変更へ"
-	skin_jump.custom_minimum_size = Vector2(114, 26)
+	skin_jump.text = "◆ どらまつるぎーへ"
+	skin_jump.custom_minimum_size = Vector2(126, 26)
 	_style_btn(skin_jump, Color(0.24, 0.16, 0.38), Color(0.86, 0.72, 0.42), Color(1.0, 0.94, 0.78), 10)
 	skin_jump.pressed.connect(func():
 		AudioManager.play_se("se_ok")
@@ -472,6 +491,8 @@ func _build_gacha_pull_tab() -> void:
 
 func _rebuild_all_for_mode() -> void:
 	for c in get_children():
+		if c == _sfx:
+			continue
 		c.queue_free()
 	_fx_overlay = null
 	_fx_canvas = null
@@ -497,7 +518,7 @@ func _update_showcase() -> void:
 	var idx: int = _showcase_idx % star5s.size()
 	var sd: Dictionary = star5s[idx]
 	if _sc_badge != null:
-		_sc_badge.text = "★★★★★ 極光スキン (%d/%d) ★★★★★" % [idx + 1, star5s.size()]
+		_sc_badge.text = "★★★★★ 極光衣装 (%d/%d) ★★★★★" % [idx + 1, star5s.size()]
 	_sc_img.texture = _tex(str(sd["tex"]))
 	_sc_name.text = str(sd["name"])
 	_sc_quote.text = str(sd["quote"])
@@ -512,6 +533,11 @@ func _do_pull(count: int, use_free: bool) -> void:
 	_refresh_header()
 	_fx_results = res["results"]
 	_fx_max_star = int(res["max_star"])
+	_fx_has_lb = false
+	for r in _fx_results:
+		if bool(r.get("lb_up", false)):
+			_fx_has_lb = true
+			break
 	_fx_was_10 = (count == 10)
 	_start_hatch_cinematic()
 
@@ -537,14 +563,14 @@ func _show_quick_banner(msg: String, col: Color) -> void:
 
 
 # ==============================================================================
-# ULTRA-SPECTACULAR THEATRICAL HATCHING CINEMATIC（「かのうせい」→「げんじつせい」孵化演出）
+# HYPER-KINETIC THEATRICAL DESTINY CINEMATIC（『うんめい』：激しい動き＆合成SE演出）
 # ==============================================================================
 func _fx_duration() -> float:
 	if _fx_max_star == 5:
-		return 4.10
+		return 4.35
 	if _fx_max_star == 4:
-		return 2.85
-	return 2.05
+		return 3.05
+	return 2.25
 
 
 func _start_hatch_cinematic() -> void:
@@ -558,65 +584,89 @@ func _start_hatch_cinematic() -> void:
 	_fx_stars.clear()
 	_fx_comets.clear()
 	_fx_shatter_rays.clear()
+	_fx_shards.clear()
+	_fx_slashes.clear()
 	_fx_celebrate.clear()
 	_fx_card_nodes.clear()
 
-	# 1) 90 twinkling cosmic background stars
-	for _si in range(90):
+	# 1) 110 twinkling cosmic background stars
+	for _si in range(110):
 		_fx_stars.append({
 			"x": randf_range(0.0, 640.0),
 			"y": randf_range(0.0, 360.0),
 			"sz": randf_range(0.9, 2.8),
 			"ph": randf() * TAU,
-			"sp": randf_range(2.2, 6.5),
+			"sp": randf_range(2.6, 8.5),
 			"tint": Color.from_hsv(randf_range(0.50, 0.95), randf_range(0.10, 0.45), 1.0),
 		})
 
-	# 2) 7 diagonal shooting comets
-	for _ci in range(7):
+	# 2) 12 high-speed diagonal shooting comets
+	for _ci in range(12):
 		_fx_comets.append({
-			"x0": randf_range(-60.0, 520.0),
+			"x0": randf_range(-80.0, 560.0),
 			"y0": randf_range(-40.0, 140.0),
-			"vx": randf_range(260.0, 440.0),
-			"vy": randf_range(120.0, 220.0),
-			"t0": randf_range(0.05, 2.2),
-			"len": randf_range(42.0, 88.0),
+			"vx": randf_range(340.0, 560.0),
+			"vy": randf_range(150.0, 260.0),
+			"t0": randf_range(0.02, 2.5),
+			"len": randf_range(52.0, 108.0),
 		})
 
-	# 3) Up to 130 converging orbs, starbursts & swirling feathers
-	var pcount: int = 130 if _fx_max_star == 5 else (76 if _fx_max_star == 4 else 44)
+	# 3) Up to 160 high-velocity converging vortex motes, starbursts & streaks
+	var pcount: int = 160 if _fx_max_star == 5 else (105 if _fx_max_star == 4 else 65)
 	var pal5: Array = [
 		Color(1.0, 0.88, 0.34), Color(1.0, 0.42, 0.72), Color(0.42, 0.94, 1.0),
 		Color(0.94, 0.62, 1.0), Color(1.0, 0.98, 0.82), Color(0.56, 1.0, 0.78),
 	]
 	for i in range(pcount):
 		var ang: float = randf() * TAU
-		var spd: float = randf_range(65.0, 260.0)
+		var spd: float = randf_range(115.0, 360.0)
 		var col: Color = Color(0.58, 0.88, 1.0) if (i % 3 != 0) else Color(0.86, 0.96, 1.0)
 		if _fx_max_star == 4:
 			col = Color(1.0, 0.86, 0.32) if (i % 2 == 0) else Color(1.0, 0.96, 0.70)
 		elif _fx_max_star == 5:
 			col = pal5[i % pal5.size()]
 		_fx_particles.append({
-			"a": ang, "r0": randf_range(140.0, 340.0), "spd": spd,
-			"sz": randf_range(2.0, 6.2), "col": col, "ph": randf() * TAU,
-			"kind": i % 3,  # 0=orb, 1=4-point star flare, 2=feather streak
+			"a": ang, "r0": randf_range(130.0, 360.0), "spd": spd,
+			"sz": randf_range(2.2, 6.8), "col": col, "ph": randf() * TAU,
+			"kind": i % 3,
 		})
 
-	# 4) 20 full-screen crystal shatter crack rays (for ★5 time-freeze break!)
-	for si2 in range(20):
-		var ba: float = float(si2) * TAU / 20.0 + randf_range(-0.11, 0.11)
+	# 4) 24 full-screen crystal shatter crack rays (★5 time-freeze destiny break!)
+	for si2 in range(24):
+		var ba: float = float(si2) * TAU / 24.0 + randf_range(-0.10, 0.10)
 		var segs: Array = []
-		var r_cur: float = 18.0
+		var r_cur: float = 16.0
 		var a_cur: float = ba
 		for _k in range(6):
-			r_cur += randf_range(44.0, 72.0)
-			a_cur += randf_range(-0.12, 0.12)
+			r_cur += randf_range(46.0, 74.0)
+			a_cur += randf_range(-0.14, 0.14)
 			segs.append(Vector2(cos(a_cur), sin(a_cur)) * r_cur)
 		_fx_shatter_rays.append(segs)
 
-	# 5) 85 celebratory floating feathers & star-confetti for the reveal screen
-	for ci2 in range(85):
+	# 5) 26 explosive flying physical eggshell shards (gravity + spin on split!)
+	for shi in range(26):
+		var sa: float = randf() * TAU
+		var sp: float = randf_range(220.0, 520.0)
+		_fx_shards.append({
+			"vx": cos(sa) * sp,
+			"vy": sin(sa) * sp - randf_range(70.0, 170.0),
+			"rot0": randf() * TAU,
+			"vrot": randf_range(-16.0, 16.0),
+			"sz": randf_range(7.0, 18.0),
+			"col": pal5[shi % pal5.size()] if _fx_max_star == 5 else (Color(1.0, 0.92, 0.56) if _fx_max_star == 4 else Color(0.92, 0.96, 1.0)),
+		})
+
+	# 6) Dramatic diagonal flash slashes across screen on crack / upgrade moments!
+	_fx_slashes = [
+		{"t0": 0.85, "dur": 0.24, "a": -0.42, "col": Color(0.84, 0.96, 1.0)},
+		{"t0": 1.12, "dur": 0.30, "a": 0.48,  "col": Color(1.0, 0.92, 0.42), "min_star": 4},
+		{"t0": 1.24, "dur": 0.28, "a": -0.58, "col": Color(1.0, 0.84, 0.28), "min_star": 4},
+		{"t0": 1.72, "dur": 0.34, "a": -0.35, "col": Color(1.0, 0.62, 0.92), "min_star": 5},
+		{"t0": 1.84, "dur": 0.34, "a": 0.38,  "col": Color(0.54, 0.96, 1.0), "min_star": 5},
+	]
+
+	# 7) 105 celebratory floating feathers & star-confetti for the reveal screen
+	for ci2 in range(105):
 		var ccol: Color = Color(0.62, 0.88, 1.0)
 		if _fx_max_star == 4:
 			ccol = Color(1.0, 0.88, 0.34) if (ci2 % 2 == 0) else Color(1.0, 0.96, 0.78)
@@ -625,9 +675,9 @@ func _start_hatch_cinematic() -> void:
 		_fx_celebrate.append({
 			"x": randf_range(12.0, 628.0),
 			"y": randf_range(0.0, 360.0),
-			"vy": randf_range(-42.0, -14.0),
-			"vx": randf_range(-18.0, 18.0),
-			"sz": randf_range(2.2, 5.5),
+			"vy": randf_range(-58.0, -18.0),
+			"vx": randf_range(-24.0, 24.0),
+			"sz": randf_range(2.2, 5.8),
 			"ph": randf() * TAU,
 			"col": ccol,
 			"kind": ci2 % 3,
@@ -650,7 +700,7 @@ func _start_hatch_cinematic() -> void:
 	_fx_skip_btn.pressed.connect(_skip_cinematic)
 	_fx_overlay.add_child(_fx_skip_btn)
 
-	AudioManager.play_se("se_portal")
+	_play_sfx("summon_whoosh", 1.5)
 
 
 func _skip_cinematic() -> void:
@@ -714,6 +764,20 @@ func _draw_seraph_wings(origin: Vector2, open_f: float, t: float) -> void:
 			_fx_canvas.draw_polyline(PackedVector2Array([origin, mid + perp, tip, mid - perp * 0.55, origin]), rim, 1.8)
 
 
+func _draw_speedlines(origin: Vector2, intensity: float, col: Color, t: float) -> void:
+	if intensity <= 0.02:
+		return
+	var line_n: int = 44
+	for i in range(line_n):
+		var ang: float = float(i) * TAU / float(line_n) + floor(t * 28.0) * 0.13
+		var inner_r: float = lerpf(185.0, 95.0, intensity) + sin(float(i) * 3.7 + t * 24.0) * 28.0
+		var outer_r: float = 430.0
+		var p0: Vector2 = origin + Vector2(cos(ang), sin(ang)) * inner_r
+		var p1: Vector2 = origin + Vector2(cos(ang), sin(ang)) * outer_r
+		var w: float = (2.6 if i % 3 == 0 else 1.2) * intensity
+		_fx_canvas.draw_line(p0, p1, Color(col.r, col.g, col.b, col.a * intensity * (0.55 if i % 2 == 0 else 0.30)), w)
+
+
 func _draw_hatch_fx() -> void:
 	if _fx_canvas == null:
 		return
@@ -725,15 +789,15 @@ func _draw_hatch_fx() -> void:
 
 	# --- Deep Cosmos Backdrop ---
 	var bg_col: Color = Color(0.018, 0.014, 0.055, 0.97)
-	if _fx_phase == 0 and _fx_max_star == 5 and t >= 1.65 and t < 1.98:
-		bg_col = Color(0.005, 0.002, 0.012, 0.995)
-	elif _fx_phase == 0 and _fx_max_star == 5 and t >= 1.98:
-		bg_col = Color(0.032, 0.012, 0.075, 0.98)
-	elif _fx_phase == 0 and _fx_max_star == 4 and t >= 1.05:
-		bg_col = Color(0.045, 0.028, 0.015, 0.97)
+	if _fx_phase == 0 and _fx_max_star == 5 and t >= 1.72 and t < 2.04:
+		bg_col = Color(0.004, 0.002, 0.010, 0.996)
+	elif _fx_phase == 0 and _fx_max_star == 5 and t >= 2.04:
+		bg_col = Color(0.036, 0.010, 0.082, 0.98)
+	elif _fx_phase == 0 and _fx_max_star == 4 and t >= 1.12:
+		bg_col = Color(0.052, 0.030, 0.012, 0.97)
 	_fx_canvas.draw_rect(Rect2(Vector2.ZERO, sz), bg_col)
 
-	# Twinkling multi-depth starfield (both phases!)
+	# Twinkling multi-depth starfield
 	for st in _fx_stars:
 		var tw: float = 0.35 + 0.65 * (0.5 + 0.5 * sin(t * float(st["sp"]) + float(st["ph"])))
 		var sc_c: Color = st["tint"]
@@ -742,269 +806,335 @@ func _draw_hatch_fx() -> void:
 	# ================= PHASE 1: CELEBRATORY REVEAL BACKDROP =================
 	if _fx_phase == 1:
 		var rt: float = _fx_reveal_t
-		# Rotating god-rays behind result cards
-		var ray_n: int = 24 if _fx_max_star == 5 else (16 if _fx_max_star == 4 else 10)
+		var ray_n: int = 28 if _fx_max_star == 5 else (18 if _fx_max_star == 4 else 12)
 		for ri in range(ray_n):
-			var ra: float = rt * (0.55 if _fx_max_star == 5 else 0.32) + float(ri) * TAU / float(ray_n)
-			var rcol: Color = Color(0.46, 0.72, 1.0, 0.08)
+			var ra: float = rt * (0.78 if _fx_max_star == 5 else 0.44) + float(ri) * TAU / float(ray_n)
+			var rcol: Color = Color(0.46, 0.72, 1.0, 0.09)
 			if _fx_max_star == 4:
-				rcol = Color(1.0, 0.86, 0.34, 0.13)
+				rcol = Color(1.0, 0.86, 0.34, 0.14)
 			elif _fx_max_star == 5:
-				rcol = Color.from_hsv(fmod(float(ri) / float(ray_n) + rt * 0.25, 1.0), 0.58, 1.0, 0.17)
-			_fx_canvas.draw_line(c, c + Vector2(cos(ra), sin(ra)) * 420.0, rcol, 18.0 if _fx_max_star == 5 else 13.0)
+				rcol = Color.from_hsv(fmod(float(ri) / float(ray_n) + rt * 0.30, 1.0), 0.60, 1.0, 0.19)
+			_fx_canvas.draw_line(c, c + Vector2(cos(ra), sin(ra)) * 430.0, rcol, 19.0 if _fx_max_star == 5 else 13.0)
 
-		# Radiant center nebula halo
-		var aura_c: Color = Color(0.32, 0.58, 0.92, 0.16) if _fx_max_star == 3 else (Color(1.0, 0.82, 0.30, 0.22) if _fx_max_star == 4 else Color(1.0, 0.66, 0.88, 0.26))
-		_fx_canvas.draw_circle(c, 240.0 + sin(rt * 3.0) * 16.0, aura_c)
-		_fx_canvas.draw_arc(c, 165.0 + sin(rt * 2.2) * 8.0, 0.0, TAU, 56, Color(aura_c.r, aura_c.g, aura_c.b, 0.45), 2.0)
+		var aura_c: Color = Color(0.32, 0.58, 0.92, 0.16) if _fx_max_star == 3 else (Color(1.0, 0.82, 0.30, 0.22) if _fx_max_star == 4 else Color(1.0, 0.66, 0.88, 0.28))
+		_fx_canvas.draw_circle(c, 240.0 + sin(rt * 4.0) * 18.0, aura_c)
+		_fx_canvas.draw_arc(c, 165.0 + sin(rt * 3.0) * 10.0, 0.0, TAU, 56, Color(aura_c.r, aura_c.g, aura_c.b, 0.48), 2.2)
 
-		# Rising celebratory sparkles, feathers & confetti
 		for cf in _fx_celebrate:
-			var cx_p: float = fposmod(float(cf["x"]) + rt * float(cf["vx"]) + sin(rt * 2.4 + float(cf["ph"])) * 14.0, 640.0)
+			var cx_p: float = fposmod(float(cf["x"]) + rt * float(cf["vx"]) + sin(rt * 3.2 + float(cf["ph"])) * 18.0, 640.0)
 			var cy_p: float = fposmod(float(cf["y"]) + rt * float(cf["vy"]), 360.0)
 			var ccol: Color = cf["col"]
-			var ca: float = 0.45 + 0.45 * sin(rt * 4.5 + float(cf["ph"]))
-			var knd: int = int(cf["kind"])
-			if knd == 1:
-				_draw_star_flare(Vector2(cx_p, cy_p), float(cf["sz"]) * 0.9, Color(ccol.r, ccol.g, ccol.b, ca))
+			var ca: float = 0.45 + 0.45 * sin(rt * 5.5 + float(cf["ph"]))
+			if int(cf["kind"]) == 1:
+				_draw_star_flare(Vector2(cx_p, cy_p), float(cf["sz"]) * 0.95, Color(ccol.r, ccol.g, ccol.b, ca))
 			else:
-				_fx_canvas.draw_circle(Vector2(cx_p, cy_p), float(cf["sz"]) * 0.72, Color(ccol.r, ccol.g, ccol.b, ca))
+				_fx_canvas.draw_circle(Vector2(cx_p, cy_p), float(cf["sz"]) * 0.74, Color(ccol.r, ccol.g, ccol.b, ca))
 
-		# Initial reveal supernova shockwave & flying eggshell sparks (first 0.75s!)
-		if rt < 0.75:
-			var prog: float = rt / 0.75
-			var ring_r: float = lerpf(24.0, 390.0, 1.0 - pow(1.0 - prog, 2.5))
-			var ring_a: float = (1.0 - prog) * 0.88
+		# Supernova impact shockwaves & flash right on reveal!
+		if rt < 0.85:
+			var prog: float = rt / 0.85
+			var ring_r: float = lerpf(24.0, 440.0, 1.0 - pow(1.0 - prog, 2.8))
+			var ring_a: float = (1.0 - prog) * 0.92
 			var rc2: Color = Color(1.0, 0.96, 0.74, ring_a) if _fx_max_star >= 4 else Color(0.80, 0.94, 1.0, ring_a)
-			_fx_canvas.draw_arc(c, ring_r, 0.0, TAU, 64, rc2, 6.0 * (1.0 - prog) + 1.0)
-			_fx_canvas.draw_arc(c, ring_r * 0.72, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, ring_a * 0.7), 3.0 * (1.0 - prog) + 0.6)
-			if rt < 0.35:
-				var fa2: float = (1.0 - rt / 0.35) * 0.85
+			_fx_canvas.draw_arc(c, ring_r, 0.0, TAU, 64, rc2, 8.0 * (1.0 - prog) + 1.0)
+			_fx_canvas.draw_arc(c, ring_r * 0.68, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, ring_a * 0.75), 4.0 * (1.0 - prog) + 0.6)
+			_draw_speedlines(c, (1.0 - prog) * 0.9, rc2, rt)
+			if rt < 0.32:
+				var fa2: float = (1.0 - rt / 0.32) * 0.90
 				_fx_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(1.0, 0.98, 0.92, fa2))
 		return
 
-	# ================= PHASE 0: MULTI-STAGE HATCHING SPECTACLE =================
-	# Global camera screen shake!
+	# ================= PHASE 0: HYPER-KINETIC DESTINY SPECTACLE =================
+	# Violent camera screen shake synchronized to impact slam, cracks, fake-outs & ★5 break!
 	var cam_shake: Vector2 = Vector2.ZERO
-	if t > 0.75:
-		var sk_amp: float = 0.0
-		if _fx_max_star == 5 and t >= 1.65 and t < 2.05:
-			sk_amp = 10.5
-		elif _fx_max_star == 5 and t >= 2.05:
-			sk_amp = 4.5 + (t - 2.05) * 2.5
-		elif _fx_max_star == 4 and t >= 1.05 and t < 1.38:
-			sk_amp = 7.5
-		else:
-			sk_amp = clampf((t - 0.75) * 3.6, 0.0, 4.5)
-		cam_shake = Vector2(sin(t * 73.0) * sk_amp, cos(t * 61.0) * sk_amp * 0.75)
+	var shake_amp: float = 0.0
+	if t >= 0.40 and t < 0.64:
+		shake_amp = lerpf(16.0, 0.0, (t - 0.40) / 0.24)
+	elif t >= 0.84 and t < 1.04:
+		shake_amp = lerpf(12.0, 2.5, (t - 0.84) / 0.20)
+	elif _fx_max_star >= 4 and t >= 1.12 and t < 1.50:
+		shake_amp = lerpf(18.0, 4.0, (t - 1.12) / 0.38)
+	elif _fx_max_star == 5 and t >= 1.72 and t < 2.25:
+		shake_amp = 21.0 if t < 2.04 else lerpf(16.0, 6.0, (t - 2.04) / 0.21)
+	elif t > 0.64:
+		shake_amp = clampf((t - 0.64) * 4.5, 1.5, 11.0)
+	if t >= dur - 0.58:
+		shake_amp = maxf(shake_amp, 17.0)
+	if shake_amp > 0.1:
+		cam_shake = Vector2(sin(t * 97.0) * shake_amp, cos(t * 83.0) * shake_amp * 0.82)
 	var cc: Vector2 = c + cam_shake
 
-	# Shooting comets streaking across the cosmos
+	# Shooting comets streaking across cosmos
 	for cm in _fx_comets:
 		var ct: float = t - float(cm["t0"])
-		if ct > 0.0 and ct < 1.3:
+		if ct > 0.0 and ct < 1.15:
 			var head: Vector2 = Vector2(float(cm["x0"]) + float(cm["vx"]) * ct, float(cm["y0"]) + float(cm["vy"]) * ct)
 			var tail_dir: Vector2 = Vector2(float(cm["vx"]), float(cm["vy"])).normalized()
 			var tail: Vector2 = head - tail_dir * float(cm["len"])
-			var ca2: float = sin(clampf(ct / 1.3, 0.0, 1.0) * PI) * 0.85
-			_fx_canvas.draw_line(tail, head, Color(0.84, 0.94, 1.0, ca2 * 0.45), 3.4)
-			_fx_canvas.draw_line(tail.lerp(head, 0.4), head, Color(1.0, 0.98, 0.86, ca2), 1.8)
-			_draw_star_flare(head, 2.8, Color(1.0, 0.98, 0.90, ca2))
+			var ca2: float = sin(clampf(ct / 1.15, 0.0, 1.0) * PI) * 0.90
+			_fx_canvas.draw_line(tail, head, Color(0.84, 0.94, 1.0, ca2 * 0.50), 4.0)
+			_fx_canvas.draw_line(tail.lerp(head, 0.4), head, Color(1.0, 0.98, 0.86, ca2), 2.0)
+			_draw_star_flare(head, 3.2, Color(1.0, 0.98, 0.90, ca2))
 
-	# Determine active tier color (with thrilling FAKE-OUT upgrade at t=1.05 for ★4/★5, and rainbow aurora at t=1.95 for ★5!)
-	var ring_col: Color = Color(0.46, 0.82, 1.0, 0.72)
-	var is_gold_phase: bool = (_fx_max_star >= 4 and t >= 1.05)
-	var is_prism_phase: bool = (_fx_max_star == 5 and t >= 1.95)
+	# Tier palette (with thrilling fake-out at t=1.12 for ★4+, rainbow break at t=2.04 for ★5!)
+	var ring_col: Color = Color(0.46, 0.82, 1.0, 0.78)
+	var is_gold_phase: bool = (_fx_max_star >= 4 and t >= 1.12)
+	var is_prism_phase: bool = (_fx_max_star == 5 and t >= 2.04)
 	if is_prism_phase:
-		ring_col = Color.from_hsv(fmod(t * 0.55, 1.0), 0.62, 1.0, 0.94)
+		ring_col = Color.from_hsv(fmod(t * 0.75, 1.0), 0.65, 1.0, 0.96)
 	elif is_gold_phase:
-		ring_col = Color(1.0, 0.86, 0.30, 0.88)
+		ring_col = Color(1.0, 0.86, 0.30, 0.92)
 
-	# 1) Vertical Celestial Summoning Beam (from sky to center)
-	var beam_w: float = lerpf(10.0, 96.0 if is_prism_phase else (68.0 if is_gold_phase else 44.0), clampf(t / 0.85, 0.0, 1.0))
-	var beam_a: float = 0.16 if not is_gold_phase else (0.30 if is_prism_phase else 0.22)
+	# Dynamic anime focus speedlines (stronger during slams, upgrades, and pre-split!)
+	var speed_int: float = 0.25
+	if t >= 0.40 and t < 0.66:
+		speed_int = 0.85
+	elif is_prism_phase or t >= dur - 0.58:
+		speed_int = 1.0
+	elif is_gold_phase:
+		speed_int = 0.72
+	elif t > 0.84:
+		speed_int = 0.52
+	_draw_speedlines(cc, speed_int, ring_col, t)
+
+	# 1) Vertical Celestial Summoning Beam (pulses violently with beat!)
+	var beat_w: float = 1.0 + 0.28 * absf(sin(t * 11.0))
+	var beam_w: float = lerpf(14.0, (118.0 if is_prism_phase else (84.0 if is_gold_phase else 54.0)), clampf(t / 0.65, 0.0, 1.0)) * beat_w
+	var beam_a: float = 0.18 if not is_gold_phase else (0.34 if is_prism_phase else 0.25)
 	_fx_canvas.draw_rect(Rect2(cc.x - beam_w * 0.5, 0.0, beam_w, sz.y), Color(ring_col.r, ring_col.g, ring_col.b, beam_a))
-	_fx_canvas.draw_rect(Rect2(cc.x - beam_w * 0.20, 0.0, beam_w * 0.40, sz.y), Color(1.0, 0.98, 0.92, beam_a * 1.15))
+	_fx_canvas.draw_rect(Rect2(cc.x - beam_w * 0.22, 0.0, beam_w * 0.44, sz.y), Color(1.0, 0.98, 0.92, beam_a * 1.2))
 
-	# 2) Rotating Background God-Rays (Gold at ★4+, 36-ray Prismatic Aurora at ★5!)
+	# 2) High-speed Rotating God-Rays & Flapping Seraphic Wings
 	if is_prism_phase:
-		var dt5: float = t - 1.95
+		var dt5: float = t - 2.04
 		for bi in range(36):
-			var ba: float = float(bi) * TAU / 36.0 + dt5 * 0.82
-			var bc: Color = Color.from_hsv(fmod(float(bi) / 36.0 + dt5 * 0.45, 1.0), 0.66, 1.0, clampf(dt5 * 0.85, 0.0, 0.46))
-			var wid: float = 18.0 if (bi % 2 == 0) else 8.0
-			_fx_canvas.draw_line(cc, cc + Vector2(cos(ba), sin(ba)) * 430.0, bc, wid)
-		# Unfurling Six-Plume Seraphic Aurora Wings!
-		var wing_open: float = clampf(dt5 / 0.55, 0.0, 1.0)
-		_draw_seraph_wings(cc, 1.0 - pow(1.0 - wing_open, 3.0), t)
+			var ba: float = float(bi) * TAU / 36.0 + dt5 * 1.65
+			var bc: Color = Color.from_hsv(fmod(float(bi) / 36.0 + dt5 * 0.65, 1.0), 0.68, 1.0, clampf(dt5 * 1.1, 0.0, 0.52))
+			_fx_canvas.draw_line(cc, cc + Vector2(cos(ba), sin(ba)) * 440.0, bc, 20.0 if (bi % 2 == 0) else 9.0)
+		var wing_open: float = clampf(dt5 / 0.36, 0.0, 1.0)
+		_draw_seraph_wings(cc, 1.0 - pow(1.0 - wing_open, 3.0) + sin(dt5 * 14.0) * 0.07, t * 1.8)
 	elif is_gold_phase:
-		var dt4: float = t - 1.05
+		var dt4: float = t - 1.12
 		for gi in range(28):
-			var ga: float = float(gi) * TAU / 28.0 + dt4 * 0.55
-			var gc: Color = Color(1.0, 0.86, 0.34, clampf(dt4 * 0.7, 0.0, 0.26)) if (gi % 2 == 0) else Color(1.0, 0.96, 0.72, clampf(dt4 * 0.55, 0.0, 0.16))
-			_fx_canvas.draw_line(cc, cc + Vector2(cos(ga), sin(ga)) * 410.0, gc, 12.0 if (gi % 2 == 0) else 5.0)
+			var ga: float = float(gi) * TAU / 28.0 + dt4 * 1.15
+			var gc: Color = Color(1.0, 0.86, 0.34, clampf(dt4 * 0.9, 0.0, 0.32)) if (gi % 2 == 0) else Color(1.0, 0.96, 0.72, clampf(dt4 * 0.7, 0.0, 0.20))
+			_fx_canvas.draw_line(cc, cc + Vector2(cos(ga), sin(ga)) * 420.0, gc, 14.0 if (gi % 2 == 0) else 6.0)
 
-	# 3) Triple Counter-Rotating Greek Astrolabe Magic Circles
-	var scale_in: float = clampf(t / 0.50, 0.05, 1.0)
-	var r_outer: float = (132.0 + sin(t * 6.0) * 6.0) * scale_in
-	var rot1: float = t * 1.45
-	var rot2: float = -t * 2.25
-	var rot3: float = t * 3.10
-	_fx_canvas.draw_arc(cc, r_outer, 0.0, TAU, 64, ring_col, 2.8)
-	_fx_canvas.draw_arc(cc, r_outer * 0.88, 0.0, TAU, 56, Color(ring_col.r, ring_col.g, ring_col.b, 0.52), 1.5)
-	_fx_canvas.draw_arc(cc, r_outer * 0.62, 0.0, TAU, 44, Color(1.0, 0.96, 0.82, 0.55), 1.6)
-	# 24 Astrolabe Zodiac Degree Ticks on outer ring
+	# 3) Triple Accelerating Wheel-of-Destiny Astrolabe Rings (angular velocity ramps quadratically!)
+	var scale_in: float = clampf(t / 0.42, 0.08, 1.0)
+	var zoom_surge: float = 1.0 + clampf((t - 0.65) * 0.14, 0.0, 0.36) + sin(t * 16.0) * 0.05
+	var r_outer: float = 136.0 * scale_in * zoom_surge
+	var rot1: float = t * 2.1 + t * t * 1.35
+	var rot2: float = -(t * 3.1 + t * t * 1.85)
+	var rot3: float = t * 4.2 + t * t * 2.10
+	_fx_canvas.draw_arc(cc, r_outer, 0.0, TAU, 64, ring_col, 3.2)
+	_fx_canvas.draw_arc(cc, r_outer * 0.86, 0.0, TAU, 56, Color(ring_col.r, ring_col.g, ring_col.b, 0.56), 1.6)
+	_fx_canvas.draw_arc(cc, r_outer * 0.60, 0.0, TAU, 44, Color(1.0, 0.96, 0.82, 0.62), 1.8)
 	for ti in range(24):
-		var ta: float = rot1 * 0.6 + float(ti) * TAU / 24.0
-		var r_a: float = r_outer * (0.88 if ti % 2 == 0 else 0.93)
-		_fx_canvas.draw_line(cc + Vector2(cos(ta), sin(ta)) * r_a, cc + Vector2(cos(ta), sin(ta)) * r_outer, Color(ring_col.r, ring_col.g, ring_col.b, 0.75), 1.6)
-	# Rotating Dodecagram (4 interlaced triangles!)
+		var ta: float = rot1 * 0.65 + float(ti) * TAU / 24.0
+		var r_a: float = r_outer * (0.86 if ti % 2 == 0 else 0.92)
+		_fx_canvas.draw_line(cc + Vector2(cos(ta), sin(ta)) * r_a, cc + Vector2(cos(ta), sin(ta)) * r_outer, Color(ring_col.r, ring_col.g, ring_col.b, 0.82), 1.8)
 	for tri in range(4):
 		var pts: PackedVector2Array = PackedVector2Array()
 		var base_a: float = (rot1 if tri % 2 == 0 else rot2) + float(tri) * PI / 6.0
-		var rad_t: float = r_outer * (0.88 if tri < 2 else 0.62)
+		var rad_t: float = r_outer * (0.86 if tri < 2 else 0.60)
 		for k in range(4):
 			var ka: float = base_a + float(k) * TAU / 3.0
 			pts.append(cc + Vector2(cos(ka), sin(ka)) * rad_t)
-		_fx_canvas.draw_polyline(pts, Color(ring_col.r, ring_col.g, ring_col.b, 0.48), 1.6)
-	# 6 Orbiting Miniature Astrolabe Nodes
+		_fx_canvas.draw_polyline(pts, Color(ring_col.r, ring_col.g, ring_col.b, 0.54), 1.8)
 	for ni in range(6):
-		var na: float = rot3 * 0.75 + float(ni) * TAU / 6.0
+		var na: float = rot3 * 0.72 + float(ni) * TAU / 6.0
 		var np: Vector2 = cc + Vector2(cos(na), sin(na)) * r_outer
-		_fx_canvas.draw_circle(np, 4.2, Color(1.0, 0.98, 0.86, 0.90))
-		_fx_canvas.draw_arc(np, 7.5, 0.0, TAU, 16, ring_col, 1.4)
+		_fx_canvas.draw_circle(np, 4.6, Color(1.0, 0.98, 0.86, 0.94))
+		_fx_canvas.draw_arc(np, 8.2, 0.0, TAU, 16, ring_col, 1.5)
 
-	# 4) Fake-Out Ascension Shockwave Rings (t=1.05 gold burst & t=1.95 prism burst!)
-	if is_gold_phase and t < 1.65:
-		var g_p: float = (t - 1.05) / 0.60
-		_fx_canvas.draw_arc(cc, lerpf(22.0, 340.0, g_p), 0.0, TAU, 56, Color(1.0, 0.92, 0.42, (1.0 - g_p) * 0.95), 7.0 * (1.0 - g_p) + 1.0)
-	if is_prism_phase and t < 2.60:
-		var p_p: float = (t - 1.95) / 0.65
-		_fx_canvas.draw_arc(cc, lerpf(28.0, 420.0, p_p), 0.0, TAU, 64, Color(1.0, 0.88, 0.98, (1.0 - p_p) * 0.98), 10.0 * (1.0 - p_p) + 1.5)
-		_fx_canvas.draw_arc(cc, lerpf(14.0, 310.0, p_p), 0.0, TAU, 56, Color(1.0, 0.92, 0.42, (1.0 - p_p) * 0.90), 5.0 * (1.0 - p_p) + 1.0)
+	# 4) Impact Slam & Fake-Out Shockwave Rings!
+	if t >= 0.40 and t < 0.85:
+		var sp0: float = (t - 0.40) / 0.45
+		var rr0: float = lerpf(16.0, 290.0, 1.0 - pow(1.0 - sp0, 2.5))
+		_fx_canvas.draw_arc(cc + Vector2(0, 26), rr0, 0.0, TAU, 56, Color(0.84, 0.96, 1.0, (1.0 - sp0) * 0.90), 6.5 * (1.0 - sp0) + 1.0)
+	if is_gold_phase and t < 1.72:
+		var g_p: float = (t - 1.12) / 0.60
+		_fx_canvas.draw_arc(cc, lerpf(20.0, 390.0, g_p), 0.0, TAU, 56, Color(1.0, 0.92, 0.42, (1.0 - g_p) * 0.98), 9.0 * (1.0 - g_p) + 1.0)
+		_fx_canvas.draw_arc(cc, lerpf(8.0, 260.0, g_p), 0.0, TAU, 48, Color(1.0, 1.0, 0.88, (1.0 - g_p) * 0.85), 4.5 * (1.0 - g_p) + 0.8)
+	if is_prism_phase and t < 2.75:
+		var p_p: float = (t - 2.04) / 0.71
+		_fx_canvas.draw_arc(cc, lerpf(24.0, 460.0, p_p), 0.0, TAU, 64, Color(1.0, 0.86, 0.98, (1.0 - p_p) * 0.98), 12.0 * (1.0 - p_p) + 1.5)
+		_fx_canvas.draw_arc(cc, lerpf(14.0, 340.0, p_p), 0.0, TAU, 56, Color(1.0, 0.92, 0.42, (1.0 - p_p) * 0.92), 6.0 * (1.0 - p_p) + 1.0)
 
-	# 5) 130 Converging Energy Motes, Star-Flares & Swirling Feathers
+	# 5) 160 High-Velocity Converging Vortex Motes & Streaks
 	for p in _fx_particles:
-		var swirl: float = 2.4 if is_prism_phase else (1.5 if is_gold_phase else 1.0)
+		var swirl: float = 4.2 if is_prism_phase else (2.8 if is_gold_phase else 1.85)
 		var pa: float = float(p["a"]) + t * swirl
-		var dist: float = fposmod(float(p["r0"]) - t * float(p["spd"]), 300.0) + 18.0
+		var dist: float = fposmod(float(p["r0"]) - t * float(p["spd"]) * (1.55 if is_prism_phase else 1.25), 320.0) + 14.0
 		var pos: Vector2 = cc + Vector2(cos(pa), sin(pa)) * dist
 		var pc: Color = p["col"]
 		if not is_gold_phase and _fx_max_star >= 4:
-			# Hide gold/rainbow tint before the fake-out moment for genuine surprise!
 			pc = Color(0.58, 0.88, 1.0)
 		elif is_gold_phase and not is_prism_phase and _fx_max_star == 5:
 			pc = Color(1.0, 0.88, 0.36)
-		var pa_alpha: float = clampf(t * 1.4, 0.15, 0.95) * clampf(dist / 80.0, 0.25, 1.0)
+		var pa_alpha: float = clampf(t * 1.8, 0.18, 0.96) * clampf(dist / 70.0, 0.25, 1.0)
 		var kind: int = int(p["kind"])
 		if kind == 1:
-			_draw_star_flare(pos, float(p["sz"]) * 0.85, Color(pc.r, pc.g, pc.b, pa_alpha))
+			_draw_star_flare(pos, float(p["sz"]) * 0.92, Color(pc.r, pc.g, pc.b, pa_alpha))
 		elif kind == 2:
-			var prev_p: Vector2 = cc + Vector2(cos(pa - 0.14), sin(pa - 0.14)) * (dist + 14.0)
-			_fx_canvas.draw_line(prev_p, pos, Color(pc.r, pc.g, pc.b, pa_alpha * 0.85), maxf(1.5, float(p["sz"]) * 0.55))
+			var prev_p: Vector2 = cc + Vector2(cos(pa - 0.22), sin(pa - 0.22)) * (dist + 22.0)
+			_fx_canvas.draw_line(prev_p, pos, Color(pc.r, pc.g, pc.b, pa_alpha * 0.90), maxf(1.8, float(p["sz"]) * 0.60))
 		else:
-			_fx_canvas.draw_circle(pos, float(p["sz"]) * 0.8, Color(pc.r, pc.g, pc.b, pa_alpha))
+			_fx_canvas.draw_circle(pos, float(p["sz"]) * 0.82, Color(pc.r, pc.g, pc.b, pa_alpha))
 
-	# 6) Descending, Trembling & Splitting 「かのうせい」 Egg-Capsule
-	var drop_y: float = lerpf(-110.0, 0.0, 1.0 - pow(1.0 - clampf(t / 0.58, 0.0, 1.0), 3.0))
-	var egg_shake: Vector2 = Vector2.ZERO
-	if t > 0.68:
-		var amp: float = clampf((t - 0.68) * (9.0 if _fx_max_star == 5 else 6.0), 0.0, 11.0)
-		egg_shake = Vector2(sin(t * 68.0) * amp, cos(t * 54.0) * amp * 0.65)
-	var orb_c: Vector2 = cc + Vector2(0.0, drop_y) + egg_shake
-	var pulse: float = sin(t * 20.0) * (6.0 if is_prism_phase else 3.5) if t > 0.68 else 0.0
-	var orb_sz: float = 104.0 + pulse
-	# Multi-layered radial aura behind the egg
-	_fx_canvas.draw_circle(orb_c, 92.0 + t * 22.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.14))
-	_fx_canvas.draw_circle(orb_c, 62.0 + pulse * 1.4, Color(ring_col.r, ring_col.g, ring_col.b, 0.28))
-	_fx_canvas.draw_circle(orb_c, 42.0, Color(1.0, 0.98, 0.90, 0.24))
+	# 6) Accelerating Drop-Slam, Squash-and-Stretch & Violent Pulsing 「かのうせい」 Egg!
+	var drop_y: float = 0.0
+	var sx: float = 1.0
+	var sy: float = 1.0
+	if t < 0.40:
+		var df: float = t / 0.40
+		drop_y = lerpf(-230.0, 0.0, df * df * df)
+		sx = lerpf(0.32, 0.84, df)
+		sy = lerpf(0.45, 1.26, df)
+	elif t < 0.64:
+		var bf: float = (t - 0.40) / 0.24
+		var bounce: float = sin(bf * PI * 2.0) * (1.0 - bf)
+		sx = 1.0 + 0.42 * (1.0 - bf) * cos(bf * PI * 2.0)
+		sy = 1.0 - 0.34 * (1.0 - bf) * cos(bf * PI * 2.0)
+		drop_y = -absf(bounce) * 26.0
+	else:
+		# Violent heartbeat surge & frantic swinging!
+		var beat_f: float = sin(t * (26.0 if is_prism_phase else (20.0 if is_gold_phase else 15.0)))
+		var surge: float = (0.20 if is_prism_phase else (0.14 if is_gold_phase else 0.09)) * beat_f
+		sx = 1.0 + surge
+		sy = 1.0 - surge * 0.72
+		drop_y = sin(t * 14.0) * 9.0
 
-	# Multi-branch jagged lightning snapping from outer astrolabe into the egg!
-	if t > 0.82:
-		var bolt_n: int = 8 if is_prism_phase else (5 if is_gold_phase else 3)
+	var egg_swing: Vector2 = Vector2.ZERO
+	if t > 0.62:
+		var amp: float = clampf((t - 0.62) * (16.0 if _fx_max_star == 5 else 11.0), 0.0, 22.0)
+		egg_swing = Vector2(sin(t * 82.0) * amp, cos(t * 67.0) * amp * 0.65)
+	var orb_c: Vector2 = cc + Vector2(0.0, drop_y) + egg_swing
+	var orb_w: float = 110.0 * sx
+	var orb_h: float = 110.0 * sy
+
+	# Radial aura behind egg
+	_fx_canvas.draw_circle(orb_c, 98.0 + t * 28.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.16))
+	_fx_canvas.draw_circle(orb_c, 66.0 + absf(sin(t * 20.0)) * 14.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.30))
+	_fx_canvas.draw_circle(orb_c, 44.0, Color(1.0, 0.98, 0.90, 0.28))
+
+	# High-voltage jagged lightning arcs snapping into egg
+	if t > 0.72:
+		var bolt_n: int = 10 if is_prism_phase else (6 if is_gold_phase else 4)
 		for bi2 in range(bolt_n):
-			var ba2: float = rot2 + float(bi2) * TAU / float(bolt_n) + floor(t * 14.0) * 0.37
+			var ba2: float = rot2 + float(bi2) * TAU / float(bolt_n) + floor(t * 20.0) * 0.41
 			var p_edge: Vector2 = cc + Vector2(cos(ba2), sin(ba2)) * r_outer
-			var b_col: Color = Color(1.0, 0.96, 0.72, 0.90) if is_gold_phase else Color(0.74, 0.94, 1.0, 0.82)
-			_draw_jagged_bolt(p_edge, orb_c, b_col, 2.2, t * 8.0 + float(bi2) * 3.1)
+			var b_col: Color = Color(1.0, 0.96, 0.72, 0.94) if is_gold_phase else Color(0.74, 0.94, 1.0, 0.86)
+			_draw_jagged_bolt(p_edge, orb_c, b_col, 2.5, t * 12.0 + float(bi2) * 3.1)
 
-	# Draw 「かのうせい」 egg — splits cleanly into two flying cracked halves right before supernova!
+	# Draw 「かのうせい」 egg — violently splits + launches 26 physical spinning shards!
 	var orb_t: Texture2D = _tex("res://art/npcs/obj_kanousei_orb.png")
-	var split_start: float = dur - 0.55
+	var split_start: float = dur - 0.58
 	if orb_t != null:
 		if t >= split_start:
-			var sp_f: float = clampf((t - split_start) / 0.50, 0.0, 1.0)
-			var sep: float = sp_f * 84.0
+			var st_dt: float = t - split_start
+			var sp_f: float = clampf(st_dt / 0.52, 0.0, 1.0)
+			var sep: float = pow(sp_f, 0.72) * 165.0
 			var tex_sz: Vector2 = orb_t.get_size()
 			var half_src_l: Rect2 = Rect2(0, 0, tex_sz.x * 0.5, tex_sz.y)
 			var half_src_r: Rect2 = Rect2(tex_sz.x * 0.5, 0, tex_sz.x * 0.5, tex_sz.y)
-			var dst_l: Rect2 = Rect2(orb_c.x - orb_sz * 0.5 - sep, orb_c.y - orb_sz * 0.5 - sep * 0.22, orb_sz * 0.5, orb_sz)
-			var dst_r: Rect2 = Rect2(orb_c.x + sep, orb_c.y - orb_sz * 0.5 + sep * 0.18, orb_sz * 0.5, orb_sz)
-			_fx_canvas.draw_texture_rect_region(orb_t, dst_l, half_src_l, Color(1.0, 1.0, 1.0, 1.0 - sp_f * 0.4))
-			_fx_canvas.draw_texture_rect_region(orb_t, dst_r, half_src_r, Color(1.0, 1.0, 1.0, 1.0 - sp_f * 0.4))
-			# Blinding core light erupting from inside the split shell!
-			_fx_canvas.draw_circle(orb_c, 22.0 + sp_f * 130.0, Color(1.0, 0.98, 0.88, 0.92))
+			var dst_l: Rect2 = Rect2(orb_c.x - orb_w * 0.5 - sep, orb_c.y - orb_h * 0.5 - sep * 0.32, orb_w * 0.5, orb_h)
+			var dst_r: Rect2 = Rect2(orb_c.x + sep, orb_c.y - orb_h * 0.5 + sep * 0.24, orb_w * 0.5, orb_h)
+			_fx_canvas.draw_texture_rect_region(orb_t, dst_l, half_src_l, Color(1.0, 1.0, 1.0, 1.0 - sp_f * 0.65))
+			_fx_canvas.draw_texture_rect_region(orb_t, dst_r, half_src_r, Color(1.0, 1.0, 1.0, 1.0 - sp_f * 0.65))
+			# 26 Physical gravity-driven spinning shards blasting outward!
+			for sh in _fx_shards:
+				var sp_x: float = orb_c.x + float(sh["vx"]) * st_dt
+				var sp_y: float = orb_c.y + float(sh["vy"]) * st_dt + 0.5 * 680.0 * st_dt * st_dt
+				var ang_s: float = float(sh["rot0"]) + float(sh["vrot"]) * st_dt
+				var s_r: float = float(sh["sz"])
+				var tri_p: PackedVector2Array = PackedVector2Array([
+					Vector2(sp_x + cos(ang_s) * s_r, sp_y + sin(ang_s) * s_r),
+					Vector2(sp_x + cos(ang_s + 2.2) * s_r * 0.75, sp_y + sin(ang_s + 2.2) * s_r * 0.75),
+					Vector2(sp_x + cos(ang_s + 4.3) * s_r * 0.85, sp_y + sin(ang_s + 4.3) * s_r * 0.85),
+				])
+				var sc2: Color = sh["col"]
+				_fx_canvas.draw_colored_polygon(tri_p, Color(sc2.r, sc2.g, sc2.b, 1.0 - sp_f * 0.5))
+			# Blinding expanding core light!
+			_fx_canvas.draw_circle(orb_c, 28.0 + sp_f * 175.0, Color(1.0, 0.99, 0.90, 0.95))
 		else:
-			_fx_canvas.draw_texture_rect(orb_t, Rect2(orb_c.x - orb_sz * 0.5, orb_c.y - orb_sz * 0.5, orb_sz, orb_sz), false)
+			_fx_canvas.draw_texture_rect(orb_t, Rect2(orb_c.x - orb_w * 0.5, orb_c.y - orb_h * 0.5, orb_w, orb_h), false)
 
-	# Glowing magma-light fissure cracks across the eggshell (t > 0.85)
-	if t > 0.85 and t < split_start:
-		var cr_a: float = clampf((t - 0.85) * 1.8, 0.0, 1.0)
-		var cr_col: Color = Color(1.0, 0.98, 0.86, cr_a)
-		var cr_glow: Color = Color(ring_col.r, ring_col.g, ring_col.b, cr_a * 0.65)
+	# Glowing magma fissures across eggshell
+	if t > 0.84 and t < split_start:
+		var cr_a: float = clampf((t - 0.84) * 2.2, 0.0, 1.0)
+		var cr_col: Color = Color(1.0, 0.98, 0.88, cr_a)
+		var cr_glow: Color = Color(ring_col.r, ring_col.g, ring_col.b, cr_a * 0.75)
 		var crack1: PackedVector2Array = PackedVector2Array([
-			orb_c + Vector2(-28, -6), orb_c + Vector2(-10, 7), orb_c + Vector2(5, -9), orb_c + Vector2(26, 5)
+			orb_c + Vector2(-34, -8), orb_c + Vector2(-12, 9), orb_c + Vector2(6, -12), orb_c + Vector2(32, 7)
 		])
 		var crack2: PackedVector2Array = PackedVector2Array([
-			orb_c + Vector2(-5, -30), orb_c + Vector2(7, -8), orb_c + Vector2(-7, 15), orb_c + Vector2(10, 32)
+			orb_c + Vector2(-6, -36), orb_c + Vector2(9, -10), orb_c + Vector2(-9, 17), orb_c + Vector2(12, 38)
 		])
-		_fx_canvas.draw_polyline(crack1, cr_glow, 7.5)
-		_fx_canvas.draw_polyline(crack1, cr_col, 2.8)
-		_fx_canvas.draw_polyline(crack2, cr_glow, 6.5)
-		_fx_canvas.draw_polyline(crack2, cr_col, 2.4)
+		_fx_canvas.draw_polyline(crack1, cr_glow, 9.0)
+		_fx_canvas.draw_polyline(crack1, cr_col, 3.2)
+		_fx_canvas.draw_polyline(crack2, cr_glow, 7.5)
+		_fx_canvas.draw_polyline(crack2, cr_col, 2.8)
 
-	# 7) EXCLUSIVE ★5 FULL-SCREEN CRYSTAL SHATTER (t = 1.65..2.35)!
-	if _fx_max_star == 5 and t >= 1.65 and t < 2.55:
-		var sh_prog: float = clampf((t - 1.65) / 0.25, 0.0, 1.0)
-		var sh_fade: float = 1.0 if t < 2.05 else clampf(1.0 - (t - 2.05) / 0.50, 0.0, 1.0)
+	# 7) Diagonal High-Speed Destiny Flash Slashes across the entire screen!
+	for sl in _fx_slashes:
+		if _fx_max_star < int(sl.get("min_star", 3)):
+			continue
+		var st0: float = float(sl["t0"])
+		var sdur: float = float(sl["dur"])
+		if t >= st0 and t < st0 + sdur:
+			var sf: float = (t - st0) / sdur
+			var sa: float = float(sl["a"])
+			var dir_v: Vector2 = Vector2(cos(sa), sin(sa)) * 480.0
+			var scol: Color = sl["col"]
+			var wid: float = (1.0 - sf) * 28.0
+			_fx_canvas.draw_line(cc - dir_v, cc + dir_v, Color(scol.r, scol.g, scol.b, (1.0 - sf) * 0.85), wid)
+			_fx_canvas.draw_line(cc - dir_v, cc + dir_v, Color(1.0, 1.0, 1.0, (1.0 - sf)), wid * 0.35)
+
+	# 8) EXCLUSIVE ★5 FULL-SCREEN CRYSTAL SHATTER (t = 1.72..2.65)!
+	if _fx_max_star == 5 and t >= 1.72 and t < 2.65:
+		var sh_prog: float = clampf((t - 1.72) / 0.22, 0.0, 1.0)
+		var sh_fade: float = 1.0 if t < 2.15 else clampf(1.0 - (t - 2.15) / 0.50, 0.0, 1.0)
 		for segs in _fx_shatter_rays:
 			var pts_s: PackedVector2Array = PackedVector2Array([orb_c])
 			var cnt_s: int = maxi(1, int(ceil(float(segs.size()) * sh_prog)))
 			for k2 in range(cnt_s):
 				pts_s.append(orb_c + segs[k2])
-			_fx_canvas.draw_polyline(pts_s, Color(1.0, 0.86, 0.36, 0.48 * sh_fade), 5.5)
-			_fx_canvas.draw_polyline(pts_s, Color(1.0, 0.99, 0.92, 0.96 * sh_fade), 2.0)
+			_fx_canvas.draw_polyline(pts_s, Color(1.0, 0.86, 0.36, 0.55 * sh_fade), 6.2)
+			_fx_canvas.draw_polyline(pts_s, Color(1.0, 0.99, 0.92, 0.98 * sh_fade), 2.2)
 
-	# 8) Cinematic Gilded Greek Ribbons & Captions
+	# 9) Kinetic Slide-In Captions & ★5 Aurora Cut-In Ribbon
 	if is_prism_phase:
-		var slide_f: float = clampf((t - 1.95) / 0.28, 0.0, 1.0)
-		var bar_h: float = 44.0 * slide_f
-		var by: float = c.y - 134.0
-		_fx_canvas.draw_rect(Rect2(0, by, sz.x, bar_h), Color(0.03, 0.01, 0.07, 0.88))
-		_fx_canvas.draw_line(Vector2(0, by), Vector2(sz.x, by), Color(1.0, 0.88, 0.36, 0.98), 2.6)
-		_fx_canvas.draw_line(Vector2(0, by + 4.0), Vector2(sz.x, by + 4.0), Color(1.0, 0.98, 0.82, 0.65), 1.0)
-		_fx_canvas.draw_line(Vector2(0, by + bar_h), Vector2(sz.x, by + bar_h), Color(1.0, 0.88, 0.36, 0.98), 2.6)
-		if slide_f > 0.6:
-			_fx_canvas.draw_string(fnt, Vector2(c.x - 166, by + 29), "―― ひつぜんせい、極光ノ孵化 ――", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.22, 0.08, 0.02, 0.9))
-			_fx_canvas.draw_string(fnt, Vector2(c.x - 168, by + 27), "―― ひつぜんせい、極光ノ孵化 ――", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.94, 0.56))
-		_fx_canvas.draw_rect(Rect2(0, c.y + 102, sz.x, 30), Color(0.03, 0.01, 0.07, 0.82))
-		_fx_canvas.draw_line(Vector2(0, c.y + 102), Vector2(sz.x, c.y + 102), Color(1.0, 0.72, 0.92, 0.90), 1.6)
-		_fx_canvas.draw_string(fnt, Vector2(c.x - 142, c.y + 122), "✦ ★★★★★  極光 げんじつせい 降臨  ★★★★★ ✦", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.84, 0.96))
-	elif _fx_max_star == 5 and t >= 1.65:
-		_fx_canvas.draw_string(fnt, Vector2(c.x - 134, c.y + 124), "―― 世界の殻が、砕け散る……！！ ――", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.94, 0.64))
+		var slide_f: float = clampf((t - 2.04) / 0.22, 0.0, 1.0)
+		var ease_s: float = 1.0 - pow(1.0 - slide_f, 3.0)
+		var bar_x: float = lerpf(-640.0, 0.0, ease_s)
+		var by: float = c.y - 138.0
+		_fx_canvas.draw_rect(Rect2(bar_x, by, sz.x, 46.0), Color(0.03, 0.01, 0.07, 0.90))
+		_fx_canvas.draw_line(Vector2(bar_x, by), Vector2(bar_x + sz.x, by), Color(1.0, 0.88, 0.36, 0.98), 2.8)
+		_fx_canvas.draw_line(Vector2(bar_x, by + 46.0), Vector2(bar_x + sz.x, by + 46.0), Color(1.0, 0.88, 0.36, 0.98), 2.8)
+		_fx_canvas.draw_string(fnt, Vector2(bar_x + c.x - 196, by + 30), "―― 『うんめい』反転・ひつぜんせい極光覚醒 ――", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.94, 0.56))
+		var bar2_x: float = lerpf(640.0, 0.0, ease_s)
+		_fx_canvas.draw_rect(Rect2(bar2_x, c.y + 102, sz.x, 32), Color(0.03, 0.01, 0.07, 0.86))
+		_fx_canvas.draw_line(Vector2(bar2_x, c.y + 102), Vector2(bar2_x + sz.x, c.y + 102), Color(1.0, 0.72, 0.92, 0.92), 1.8)
+		_fx_canvas.draw_string(fnt, Vector2(bar2_x + c.x - 146, c.y + 123), "✦ ★★★★★  極光 げんじつせい 降臨  ★★★★★ ✦", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.86, 0.96))
+	elif _fx_max_star == 5 and t >= 1.72:
+		_fx_canvas.draw_string(fnt, Vector2(c.x - 138, c.y + 124), "―― うんめいの殻が、砕け散る……！！ ――", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.94, 0.64))
 	elif is_gold_phase:
-		_fx_canvas.draw_rect(Rect2(0, c.y + 104, sz.x, 30), Color(0.06, 0.03, 0.01, 0.80))
-		_fx_canvas.draw_line(Vector2(0, c.y + 104), Vector2(sz.x, c.y + 104), Color(1.0, 0.86, 0.34, 0.92), 1.8)
-		_fx_canvas.draw_string(fnt, Vector2(c.x - 156, c.y + 124), "★★★★ 黄金のひび割れ――！ 輝きが溢れ出す！ ★★★★", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.92, 0.48))
+		var gf: float = clampf((t - 1.12) / 0.18, 0.0, 1.0)
+		var gx: float = lerpf(-640.0, 0.0, 1.0 - pow(1.0 - gf, 3.0))
+		_fx_canvas.draw_rect(Rect2(gx, c.y + 104, sz.x, 30), Color(0.06, 0.03, 0.01, 0.84))
+		_fx_canvas.draw_line(Vector2(gx, c.y + 104), Vector2(gx + sz.x, c.y + 104), Color(1.0, 0.86, 0.34, 0.94), 2.0)
+		_fx_canvas.draw_string(fnt, Vector2(gx + c.x - 160, c.y + 124), "★★★★ 黄金の『うんめい』昇格――！ ★★★★", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.92, 0.48))
 	else:
-		var cap: String = "星々の彼方より、「かのうせい」が舞い降りる……"
-		if t > 0.85:
-			cap = "殻にひびが入り、「げんじつせい」が孵化する……！"
-		_fx_canvas.draw_string(fnt, Vector2(c.x - 148, c.y + 122), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.86, 0.94, 1.0))
+		var cap: String = "星々の彼方より、「かのうせい」が舞い降りる……！"
+		if t > 0.84:
+			cap = "『うんめい』が動き、殻が裂け始めた……！"
+		_fx_canvas.draw_string(fnt, Vector2(c.x - 150, c.y + 122), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.86, 0.94, 1.0))
 
-	# 9) Blinding Supernova Flash right before Reveal!
-	if t > dur - 0.38:
-		var fa: float = clampf((t - (dur - 0.38)) / 0.38, 0.0, 1.0)
+	# 10) Blinding Supernova Flash right before Reveal!
+	if t > dur - 0.36:
+		var fa: float = clampf((t - (dur - 0.36)) / 0.36, 0.0, 1.0)
 		var fc: Color = Color(1.0, 0.98, 0.90, fa) if _fx_max_star >= 4 else Color(0.92, 0.97, 1.0, fa)
 		_fx_canvas.draw_rect(Rect2(Vector2.ZERO, sz), fc)
 
@@ -1016,11 +1146,11 @@ func _reveal_hatch_results() -> void:
 	if _fx_skip_btn != null:
 		_fx_skip_btn.visible = false
 	if _fx_max_star == 5:
-		AudioManager.play_se("se_levelup")
+		_play_sfx("burst_5", 2.0)
 	elif _fx_max_star == 4:
-		AudioManager.play_se("se_sand_get")
+		_play_sfx("burst_4", 1.5)
 	else:
-		AudioManager.play_se("se_coin")
+		_play_sfx("burst_3", 1.0)
 
 	_fx_result_box = Control.new()
 	_fx_result_box.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1037,17 +1167,16 @@ func _reveal_hatch_results() -> void:
 	top_l.add_theme_font_size_override("font_size", 14)
 	if _fx_max_star == 5:
 		top_l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.46))
-		top_l.text = "✦ ★★★★★ 「げんじつせい」極光孵化 ★★★★★ ✦"
+		top_l.text = "✦ ★★★★★ 『うんめい』極光孵化 ★★★★★ ✦"
 	elif _fx_max_star == 4:
 		top_l.add_theme_color_override("font_color", Color(1.0, 0.88, 0.42))
-		top_l.text = "★★★★ 「げんじつせい」黄金孵化！ ★★★★"
+		top_l.text = "★★★★ 『うんめい』黄金孵化！ ★★★★"
 	else:
 		top_l.add_theme_color_override("font_color", Color(0.80, 0.94, 1.0))
 		top_l.text = "✦ 「げんじつせい」が 孵化した！ ✦"
 	rv.add_child(top_l)
 
 	if _fx_results.size() == 1:
-		# Single spotlight card with dramatic pop-in!
 		var r: Dictionary = _fx_results[0]
 		var st_n: int = int(r["star"])
 		var bd_col: Color = Color(1.0, 0.72, 0.92) if st_n == 5 else (Color(1.0, 0.86, 0.36) if st_n == 4 else Color(0.56, 0.78, 0.96))
@@ -1058,24 +1187,34 @@ func _reveal_hatch_results() -> void:
 		var card_sb: StyleBoxFlat = _make_style(bg_col, bd_col, 3, 8)
 		card.add_theme_stylebox_override("panel", card_sb)
 		rv.add_child(card)
-		_fx_card_nodes.append({"node": card, "sb": card_sb, "star": st_n, "idx": 0})
+		_fx_card_nodes.append({"node": card, "sb": card_sb, "star": st_n, "idx": 0, "popped": true})
 
 		var cv: VBoxContainer = VBoxContainer.new()
 		cv.alignment = BoxContainer.ALIGNMENT_CENTER
-		cv.add_theme_constant_override("separation", 5)
+		cv.add_theme_constant_override("separation", 4)
 		card.add_child(cv)
 
 		var stars_l: Label = Label.new()
 		stars_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stars_l.add_theme_font_size_override("font_size", 14)
+		stars_l.add_theme_font_size_override("font_size", 13)
 		stars_l.add_theme_color_override("font_color", bd_col)
 		var tag_pity: String = " 【ひつぜんせい発動！】" if bool(r.get("pity", false)) else ""
-		var tag_new: String = " [重複→殻+%d]" % int(r.get("medals", 0)) if bool(r.get("dupe", false)) else (" [NEWスキン！]" if str(r["type"]) == "skin" else "")
+		var tag_new: String = ""
+		if bool(r.get("lb_up", false)):
+			var lv_now: int = int(r.get("lb_lv", 1))
+			if bool(r.get("is_max_lb", false)):
+				tag_new = " 【✦✦ 完凸達成(5凸 MAX)！オーラ解放 ✦✦】殻+%d" % int(r.get("medals", 0))
+			else:
+				tag_new = " 【✦ 運命の重なり！ 凸+%d (%s) ✦】殻+%d" % [lv_now, GachaSystem.lb_pips(lv_now), int(r.get("medals", 0))]
+		elif int(r.get("orb_refund", 0)) > 0:
+			tag_new = " 【完凸超過→かのうせい+%d＆殻+%d！】" % [int(r["orb_refund"]), int(r.get("medals", 0))]
+		elif str(r["type"]) == "skin":
+			tag_new = " [NEW衣装！]"
 		stars_l.text = "%s%s%s" % ["★".repeat(st_n), tag_pity, tag_new]
 		cv.add_child(stars_l)
 
 		var tr: TextureRect = TextureRect.new()
-		tr.custom_minimum_size = Vector2(132, 132)
+		tr.custom_minimum_size = Vector2(128, 128)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -1099,7 +1238,7 @@ func _reveal_hatch_results() -> void:
 
 		if str(r["type"]) == "skin":
 			var eq_btn: Button = Button.new()
-			eq_btn.text = "★ いま すぐ このすがたに 着替える！"
+			eq_btn.text = "★ いま すぐ この衣装に着替える！"
 			eq_btn.custom_minimum_size = Vector2(246, 28)
 			eq_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			_style_btn(eq_btn, Color(0.22, 0.44, 0.22), Color(0.98, 0.88, 0.44), Color(1.0, 0.98, 0.90), 11)
@@ -1107,13 +1246,13 @@ func _reveal_hatch_results() -> void:
 			var sid_e: String = str(r["id"])
 			eq_btn.pressed.connect(func():
 				GachaSystem.equip_skin(cid_e, sid_e)
-				AudioManager.play_se("se_levelup")
+				_play_sfx("lb_up", -1.0)
 				eq_btn.text = "✓ 着替えました！"
 				eq_btn.disabled = true
 			)
 			cv.add_child(eq_btn)
 	else:
-		# 10-Pull 5x2 Grid with staggered sequential spring-pop reveal!
+		# 10-Pull 5x2 Grid with rhythmic slam-in reveal + per-card SFX!
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = 5
 		grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1133,7 +1272,7 @@ func _reveal_hatch_results() -> void:
 			var cell_sb: StyleBoxFlat = _make_style(bg, bd, 3 if st_n >= 4 else 1, 5)
 			cell.add_theme_stylebox_override("panel", cell_sb)
 			grid.add_child(cell)
-			_fx_card_nodes.append({"node": cell, "sb": cell_sb, "star": st_n, "idx": ci})
+			_fx_card_nodes.append({"node": cell, "sb": cell_sb, "star": st_n, "idx": ci, "popped": false})
 
 			var cv: VBoxContainer = VBoxContainer.new()
 			cv.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1144,7 +1283,15 @@ func _reveal_hatch_results() -> void:
 			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			sl.add_theme_font_size_override("font_size", 9)
 			sl.add_theme_color_override("font_color", bd)
-			var extra: String = " 天井!" if bool(r.get("pity", false)) else (" 殻+%d" % int(r.get("medals", 0)) if bool(r.get("dupe", false)) else (" NEW!" if str(r["type"]) == "skin" else ""))
+			var extra: String = ""
+			if bool(r.get("lb_up", false)):
+				extra = " 完凸!" if bool(r.get("is_max_lb", false)) else " 凸+%d!" % int(r.get("lb_lv", 1))
+			elif int(r.get("orb_refund", 0)) > 0:
+				extra = " 石+%d!" % int(r["orb_refund"])
+			elif bool(r.get("pity", false)):
+				extra = " 天井!"
+			elif str(r["type"]) == "skin":
+				extra = " NEW!"
 			sl.text = "%s%s" % ["★".repeat(st_n), extra]
 			cv.add_child(sl)
 
@@ -1172,8 +1319,8 @@ func _reveal_hatch_results() -> void:
 
 	var again_n: int = 10 if _fx_was_10 else 1
 	var again_b: Button = Button.new()
-	again_b.text = "もういちど %d連孵化（残：%d個）" % [again_n, GachaSystem.orbs()]
-	again_b.custom_minimum_size = Vector2(226, 30)
+	again_b.text = "もういちど %d連『うんめい』（残：%d個）" % [again_n, GachaSystem.orbs()]
+	again_b.custom_minimum_size = Vector2(246, 30)
 	_style_btn(again_b, Color(0.48, 0.14, 0.22), Color(1.0, 0.86, 0.36), Color(1.0, 0.98, 0.88), 11)
 	again_b.pressed.connect(func():
 		_do_pull(again_n, false)
@@ -1200,7 +1347,7 @@ func _build_exchange_tab() -> void:
 	var info: Label = Label.new()
 	info.add_theme_font_size_override("font_size", 10)
 	info.add_theme_color_override("font_color", Color(0.96, 0.88, 0.68))
-	info.text = "所持スキンが重複すると「きおくの殻」（★4:+10 / ★5:+50）に変換されます。好きなスキンや石と交換可能！"
+	info.text = "重複で自動凸（最大5凸）＋きおくの殻を獲得！交換所では未所持衣装の解放だけでなく、所持衣装の『凸+1』強化も可能です！"
 	vb.add_child(info)
 
 	var sc: ScrollContainer = ScrollContainer.new()
@@ -1217,7 +1364,7 @@ func _build_exchange_tab() -> void:
 	# Orb exchange row
 	var orb_row: HBoxContainer = _make_exchange_row(
 		"res://art/npcs/obj_kanousei_orb.png",
-		"かのうせい ×1", "ガチャ石を1個補充（何度でも交換可）",
+		"かのうせい ×1", "『うんめい』用の石を1個補充（何度でも交換可）",
 		"殻 %d個で交換" % GachaSystem.MEDAL_COST_ORB, false,
 		func():
 			var r: Dictionary = GachaSystem.exchange_orb()
@@ -1230,17 +1377,24 @@ func _build_exchange_tab() -> void:
 	for s in GachaSystem.SKINS:
 		var sid: String = str(s["id"])
 		var owned: bool = GachaSystem.has_skin(sid)
+		var lb_lv: int = GachaSystem.skin_lb(sid)
+		var is_max: bool = owned and lb_lv >= GachaSystem.MAX_LIMIT_BREAK
 		var st_n: int = int(s["star"])
 		var cost: int = GachaSystem.MEDAL_COST_STAR5 if st_n == 5 else GachaSystem.MEDAL_COST_STAR4
+		var btn_label: String = "✦ 完凸済" if is_max else (("凸+1 (%d個)" % cost) if owned else ("解放 (%d個)" % cost))
+		var sub_txt: String = ("%s  │  %s" % [GachaSystem.lb_pips(lb_lv), str(s["title"])]) if owned else str(s["title"])
 		var row: HBoxContainer = _make_exchange_row(
 			str(s["tex"]),
 			"%s %s" % ["★".repeat(st_n), str(s["name"])],
-			str(s["title"]),
-			"所持済み" if owned else ("殻 %d個" % cost),
-			owned,
+			sub_txt,
+			btn_label,
+			is_max,
 			func():
 				var r: Dictionary = GachaSystem.exchange_skin(sid)
-				AudioManager.play_se("se_levelup" if bool(r["ok"]) else "se_cancel")
+				if bool(r["ok"]):
+					_play_sfx("lb_up", 0.5)
+				else:
+					AudioManager.play_se("se_cancel")
 				_show_quick_banner(str(r["msg"]), Color(1.0, 0.90, 0.44) if bool(r["ok"]) else Color(1.0, 0.5, 0.5))
 				_rebuild_body()
 		)
@@ -1392,9 +1546,9 @@ func _build_info_tab() -> void:
 
 	var rl: Label = Label.new()
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rl.add_theme_font_size_override("font_size", 10)
+	rl.add_theme_font_size_override("font_size", 9)
 	rl.add_theme_color_override("font_color", Color(0.94, 0.90, 0.84))
-	rl.text = "【提供割合 ＆ 天井「ひつぜんせい」】\n\n★★★★★ 極光スキン（全12種）：0.5%（1/200）\n　→ 90回ごとに確定天井（ひつぜんせい）\n\n★★★★ 衣装スキン（全24種）：4.0%（1/25）\n　→ 10回ごとに確定天井（ひつぜんせい）\n\n★★★ アイテム：95.5%\n\n【重複救済】\n所持済みスキンは「きおくの殻」に変換：\n★4重複＝10個 ／ ★5重複＝50個\n交換所で未所持スキンと直接交換できます！\n\n【かのうせいの入手先】\n・ログインボーナス（連続で増量！）\n・デイリー＆実績任務／道中の光る石\n・戦闘ドロップ＆ボス撃破報酬\n・くじ引き堂ボス撃破後、びろびろ購入"
+	rl.text = "【『うんめい』提供割合 ＆ 天井「ひつぜんせい」】\n★★★★★ 極光衣装（12種）：0.5%（90回天井）\n★★★★ 衣装（24種）：4.0%（10回天井）\n★★★ アイテム：95.5%\n\n【凸（運命の重なり：最大5凸「完凸」）】\n所持衣装が重複すると自動凸+1＋殻獲得！\n・★4凸：与ダメ+7%/被ダメ-4%/会心+3%（毎凸）\n・★5凸：与ダメ+10%/被ダメ-5%/会心+4%（毎凸）\n・3凸〜毎ターンHP回復 ／ 5凸(完凸)で極光オーラ！\n・全衣装の累計凸数で全員に『運命共鳴』バフ発動！\n・完凸超過は かのうせい直接還元（★4:+2 / ★5:+5）"
 	left.add_child(rl)
 
 	var right: PanelContainer = PanelContainer.new()
@@ -1408,7 +1562,7 @@ func _build_info_tab() -> void:
 	var hl: Label = Label.new()
 	hl.add_theme_font_size_override("font_size", 10)
 	hl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
-	hl.text = "【直近の孵化履歴（最大50件）】"
+	hl.text = "【直近の『うんめい』履歴（最大50件）】"
 	rv.add_child(hl)
 
 	var sc: ScrollContainer = ScrollContainer.new()
@@ -1426,7 +1580,7 @@ func _build_info_tab() -> void:
 		var el: Label = Label.new()
 		el.add_theme_font_size_override("font_size", 10)
 		el.add_theme_color_override("font_color", Color(0.70, 0.68, 0.78))
-		el.text = "まだ孵化履歴がありません。"
+		el.text = "まだ履歴がありません。"
 		hv.add_child(el)
 	else:
 		for h in hist:
@@ -1435,7 +1589,8 @@ func _build_info_tab() -> void:
 			ln.add_theme_font_size_override("font_size", 9)
 			ln.add_theme_color_override("font_color", Color(1.0, 0.74, 0.92) if r_n == 5 else (Color(1.0, 0.86, 0.42) if r_n == 4 else Color(0.84, 0.86, 0.92)))
 			var pt: String = "[天井]" if bool(h.get("pity", false)) else ""
-			ln.text = "%s  ★%d%s  %s" % [str(h.get("t", "")), r_n, pt, str(h.get("name", ""))]
+			var lt: String = "[%d凸]" % int(h.get("lb_lv", 1)) if bool(h.get("lb_up", false)) else ""
+			ln.text = "%s  ★%d%s%s  %s" % [str(h.get("t", "")), r_n, pt, lt, str(h.get("name", ""))]
 			hv.add_child(ln)
 
 
@@ -1553,31 +1708,52 @@ func _build_skins_view() -> void:
 	p_nm.text = ("%s %s" % ["★".repeat(int(cur_sd["star"])), str(cur_sd["name"])]) if not cur_sd.is_empty() else ("%s（本来のすがた）" % str(GachaSystem.CHAR_NAMES[_skin_char]))
 	pv.add_child(p_nm)
 
+	# 凸（運命の重なり）ステータス表示！
+	var lb_lbl: Label = Label.new()
+	lb_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lb_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lb_lbl.add_theme_font_size_override("font_size", 9)
+	if not cur_sd.is_empty() and is_owned:
+		var lb_b: Dictionary = GachaSystem.skin_lb_bonus(str(cur_sd["id"]))
+		var lv_i: int = int(lb_b["lv"])
+		lb_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.94) if lv_i >= 5 else (Color(1.0, 0.88, 0.42) if lv_i > 0 else Color(0.74, 0.76, 0.88)))
+		if lv_i > 0:
+			var reg_s: String = (" / 毎T回復+%d%%" % int(lb_b["regen_pct"])) if int(lb_b["regen_pct"]) > 0 else ""
+			var au_s: String = " ★オーラ" if int(lb_b["aura"]) > 0 else ""
+			lb_lbl.text = "%s\n与ダメ+%d%% / 被ダメ-%d%% / 会心+%d%%%s%s" % [GachaSystem.lb_pips(lv_i), int(lb_b["atk_pct"]), int(lb_b["def_pct"]), int(lb_b["crit_add"]), reg_s, au_s]
+		else:
+			lb_lbl.text = "%s\n（『うんめい』重複・殻交換で凸強化！）" % GachaSystem.lb_pips(0)
+	else:
+		var tot_lb: int = GachaSystem.total_lb_count()
+		lb_lbl.add_theme_color_override("font_color", Color(0.74, 0.86, 0.98))
+		lb_lbl.text = "運命共鳴（累計%d凸）：全員 与ダメ+%d%% / 被ダメ-%d%%" % [tot_lb, mini(30, tot_lb), int(round(minf(15.0, float(tot_lb) * 0.5)))]
+	pv.add_child(lb_lbl)
+
 	var p_q: Label = Label.new()
 	p_q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p_q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p_q.add_theme_font_size_override("font_size", 9)
 	p_q.add_theme_color_override("font_color", Color(0.84, 0.82, 0.94))
-	p_q.text = str(cur_sd["quote"]) if (not cur_sd.is_empty() and is_owned) else ("未所持（かのうせい孵化機・殻の交換所で入手）" if not is_owned else "旅立ちのときの、見慣れたすがた。")
+	p_q.text = str(cur_sd["quote"]) if (not cur_sd.is_empty() and is_owned) else ("未所持（『うんめい』・殻の交換所で入手）" if not is_owned else "旅立ちのときの、見慣れたすがた。")
 	pv.add_child(p_q)
 
 	var eq_btn: Button = Button.new()
-	eq_btn.custom_minimum_size = Vector2(190, 28)
+	eq_btn.custom_minimum_size = Vector2(196, 26)
 	eq_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if is_equipped:
-		eq_btn.text = "✓ 現在このすがたです"
+		eq_btn.text = "✓ 現在この衣装です"
 		eq_btn.disabled = true
 		_style_btn(eq_btn, Color(0.16, 0.16, 0.22), Color(0.46, 0.46, 0.54), Color(0.76, 0.78, 0.84), 10)
 	elif not is_owned:
-		eq_btn.text = "未所持（ガチャで孵化しよう）"
+		eq_btn.text = "未所持（『うんめい』で解放）"
 		eq_btn.disabled = true
 		_style_btn(eq_btn, Color(0.16, 0.12, 0.18), Color(0.46, 0.34, 0.48), Color(0.74, 0.66, 0.78), 10)
 	else:
-		eq_btn.text = "★ このすがたに着替える！"
+		eq_btn.text = "★ この衣装に着替える！"
 		_style_btn(eq_btn, Color(0.18, 0.42, 0.24), Color(1.0, 0.86, 0.42), Color(1.0, 0.98, 0.90), 11)
 		eq_btn.pressed.connect(func():
 			GachaSystem.equip_skin(_skin_char, _skin_sel_id)
-			AudioManager.play_se("se_levelup")
+			_play_sfx("lb_up", -1.5)
 			_rebuild_body()
 		)
 	pv.add_child(eq_btn)
@@ -1611,6 +1787,7 @@ func _build_skins_view() -> void:
 		var eid: String = str(ent["id"])
 		var own_e: bool = (eid == "" or GachaSystem.has_skin(eid))
 		var sel_e: bool = (eid == _skin_sel_id)
+		var lb_e: int = GachaSystem.skin_lb(eid) if eid != "" else 0
 		var row_h: HBoxContainer = HBoxContainer.new()
 		row_h.add_theme_constant_override("separation", 5)
 		list_v.add_child(row_h)
@@ -1630,10 +1807,11 @@ func _build_skins_view() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		var st_tag: String = "【★%d】" % int(ent["star"]) if int(ent["star"]) > 0 else "【標準】"
+		var lb_tag: String = (" [✦完凸]" if lb_e >= 5 else (" [%d凸]" % lb_e if lb_e > 0 else "")) if (eid != "" and own_e) else ""
 		var state_tag: String = " [装備中]" if eid == eq_now else ("" if own_e else " [未所持]")
-		b.text = " %s %s%s" % [st_tag, str(ent["name"]), state_tag]
+		b.text = " %s %s%s%s" % [st_tag, str(ent["name"]), lb_tag, state_tag]
 		var bg_c: Color = Color(0.28, 0.16, 0.42) if sel_e else (Color(0.12, 0.10, 0.22) if own_e else Color(0.08, 0.07, 0.12))
-		var bd_c: Color = Color(1.0, 0.86, 0.38) if sel_e else (Color(0.96, 0.72, 0.38) if int(ent["star"]) == 5 else Color(0.48, 0.44, 0.64))
+		var bd_c: Color = Color(1.0, 0.86, 0.38) if sel_e else (Color(1.0, 0.72, 0.92) if lb_e >= 5 else (Color(0.96, 0.72, 0.38) if int(ent["star"]) == 5 else Color(0.48, 0.44, 0.64)))
 		var tx_c: Color = Color(1.0, 0.96, 0.80) if own_e else Color(0.56, 0.54, 0.64)
 		_style_btn(b, bg_c, bd_c, tx_c, 10)
 		var cap_id: String = eid
@@ -1654,12 +1832,12 @@ func _build_skins_view() -> void:
 	cnt_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cnt_l.add_theme_font_size_override("font_size", 10)
 	cnt_l.add_theme_color_override("font_color", Color(0.86, 0.84, 0.94))
-	cnt_l.text = "全スキン収集率：%d / %d種" % [GachaSystem.owned_skin_count(), GachaSystem.SKINS.size()]
+	cnt_l.text = "衣装：%d/%d種 │ 累計凸：%d（完凸:%d）" % [GachaSystem.owned_skin_count(), GachaSystem.SKINS.size(), GachaSystem.total_lb_count(), GachaSystem.max_lb_skin_count()]
 	foot.add_child(cnt_l)
 
 	var to_gacha: Button = Button.new()
-	to_gacha.text = "★ 孵化機（ガチャ）へ"
-	to_gacha.custom_minimum_size = Vector2(138, 26)
+	to_gacha.text = "★ 『うんめい』へ"
+	to_gacha.custom_minimum_size = Vector2(126, 26)
 	_style_btn(to_gacha, Color(0.48, 0.14, 0.22), Color(1.0, 0.86, 0.38), Color(1.0, 0.98, 0.88), 10)
 	to_gacha.pressed.connect(func():
 		AudioManager.play_se("se_ok")
@@ -1723,7 +1901,7 @@ func _build_kujibiki_shop_view() -> void:
 	lv.add_child(wallet_l)
 
 	var go_gacha: Button = Button.new()
-	go_gacha.text = "★ この場で孵化機をひらく"
+	go_gacha.text = "★ この場で『うんめい』をひらく"
 	go_gacha.custom_minimum_size = Vector2(188, 30)
 	go_gacha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_style_btn(go_gacha, Color(0.48, 0.14, 0.24), Color(1.0, 0.86, 0.36), Color(1.0, 0.98, 0.88), 10)
@@ -1947,47 +2125,61 @@ func _process(delta: float) -> void:
 		_fx_canvas.queue_redraw()
 		if _fx_phase == 0:
 			var dur: float = _fx_duration()
+			if _fx_t >= 0.40 and not _fx_se_flags.has("slam"):
+				_fx_se_flags["slam"] = true
+				_play_sfx("slam_impact", 1.5)
+			if _fx_t >= 0.62 and not _fx_se_flags.has("riser"):
+				_fx_se_flags["riser"] = true
+				_play_sfx("charge_riser", 0.5)
 			if _fx_t >= 0.85 and not _fx_se_flags.has("crack"):
 				_fx_se_flags["crack"] = true
-				AudioManager.play_se("se_pot_open")
-			if _fx_max_star >= 4 and _fx_t >= 1.05 and not _fx_se_flags.has("gold"):
+				_play_sfx("crack_snap", 1.5)
+			if _fx_max_star >= 4 and _fx_t >= 1.12 and not _fx_se_flags.has("gold"):
 				_fx_se_flags["gold"] = true
-				AudioManager.play_se("se_sand_get")
-			if _fx_max_star == 5 and _fx_t >= 1.65 and not _fx_se_flags.has("shatter"):
+				_play_sfx("gold_upgrade", 2.0)
+			if _fx_max_star == 5 and _fx_t >= 1.72 and not _fx_se_flags.has("shatter"):
 				_fx_se_flags["shatter"] = true
-				AudioManager.play_se("se_pot_open")
-			if _fx_max_star == 5 and _fx_t >= 1.95 and not _fx_se_flags.has("s5"):
+				_play_sfx("prism_shatter", 2.5)
+			if _fx_max_star == 5 and _fx_t >= 2.04 and not _fx_se_flags.has("s5"):
 				_fx_se_flags["s5"] = true
-				AudioManager.play_se("se_levelup")
-			if _fx_t >= dur - 0.55 and not _fx_se_flags.has("split"):
+				_play_sfx("gold_upgrade", 1.5, 1.25)
+			if _fx_t >= dur - 0.58 and not _fx_se_flags.has("split"):
 				_fx_se_flags["split"] = true
-				AudioManager.play_se("se_sand_get")
+				_play_sfx("crack_snap", 2.0, 0.82)
 			if _fx_t >= dur:
 				_reveal_hatch_results()
 		else:
 			_fx_reveal_t += delta
-			# Staggered pop-in + animated golden/rainbow border shimmer on ★4/★5 cards!
+			if _fx_has_lb and _fx_reveal_t >= 0.52 and not _fx_se_flags.has("lb_chime"):
+				_fx_se_flags["lb_chime"] = true
+				_play_sfx("lb_up", 1.5)
+			# Kinetic slam-in card reveal + rhythmic per-card SFX + rainbow/gold border shimmer!
 			for item in _fx_card_nodes:
 				var nd: Control = item["node"]
 				if not is_instance_valid(nd):
 					continue
 				var idx: int = int(item["idx"])
 				var st_n: int = int(item["star"])
-				var delay: float = float(idx) * 0.065
+				var delay: float = float(idx) * 0.070
 				var lt: float = _fx_reveal_t - delay
 				if lt <= 0.0:
 					nd.modulate.a = 0.0
 				else:
-					var p: float = clampf(lt / 0.22, 0.0, 1.0)
+					if not bool(item.get("popped", false)):
+						item["popped"] = true
+						if st_n >= 4:
+							_play_sfx("card_pop_rare", 0.5, 1.0 + float(idx) * 0.025)
+						else:
+							_play_sfx("card_pop", -2.5, 0.96 + float(idx) * 0.03)
+					var p: float = clampf(lt / 0.20, 0.0, 1.0)
 					nd.modulate.a = p
 					nd.pivot_offset = nd.size * 0.5
-					var sc_v: float = lerpf(0.68, 1.0, 1.0 - pow(1.0 - p, 3.0))
-					if p < 1.0 and p > 0.55:
-						sc_v += sin((p - 0.55) / 0.45 * PI) * 0.08
+					# Slam down from 1.55 -> 0.92 -> 1.0!
+					var sc_v: float = lerpf(1.55, 0.92, 1.0 - pow(1.0 - p, 3.0)) if p < 0.72 else lerpf(0.92, 1.0, (p - 0.72) / 0.28)
 					nd.scale = Vector2(sc_v, sc_v)
 					var sb: StyleBoxFlat = item["sb"]
 					if st_n == 5:
-						sb.border_color = Color.from_hsv(fmod(_fx_reveal_t * 0.55 + float(idx) * 0.12, 1.0), 0.58, 1.0)
+						sb.border_color = Color.from_hsv(fmod(_fx_reveal_t * 0.65 + float(idx) * 0.12, 1.0), 0.62, 1.0)
 					elif st_n == 4:
-						var glow: float = 0.80 + 0.20 * sin(_fx_reveal_t * 5.0 + float(idx))
-						sb.border_color = Color(1.0, glow, 0.32)
+						var glow: float = 0.78 + 0.22 * sin(_fx_reveal_t * 6.0 + float(idx))
+						sb.border_color = Color(1.0, glow, 0.30)

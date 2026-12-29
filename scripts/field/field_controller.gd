@@ -169,6 +169,11 @@ func _build_scene_tree() -> void:
 	objects_layer.name = "ObjectsLayer"
 	add_child(objects_layer)
 
+	var _aura_nd: Node2D = Node2D.new()
+	_aura_nd.name = "MaxLBAuraFX"
+	_aura_nd.draw.connect(_draw_max_lb_auras.bind(_aura_nd))
+	add_child(_aura_nd)
+
 	actors_layer = Node2D.new()
 	actors_layer.name = "ActorsLayer"
 	actors_layer.y_sort_enabled = true
@@ -584,8 +589,8 @@ func _rebuild_map_objects() -> void:
 				target_px = 44.0
 			elif nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー"):
 				target_px = 34.0
-			elif nm.contains("かのうせい孵化機") or nm.contains("すがた見の鏡"):
-				target_px = 32.0
+			elif nm == "うんめい" or nm.contains("どらまつるぎー") or nm == "れきし" or nm.contains("かのうせい孵化機") or nm.contains("すがた見の鏡") or nm.contains("日々の記帳台"):
+				target_px = 34.0
 			elif nm.contains("スロット") or nm.contains("クルピエ"):
 				target_px = 30.0
 			elif nm.contains("かまど") or nm.contains("竈") or nm.contains("上下のない") or nm.contains("舟") or nm.contains("霊柩車") or nm.contains("恋人たちの像"):
@@ -719,7 +724,7 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				if bpt != "": return _load_tex(bpt)
 			if ch == "D" and nm.contains("バベルの塔"):
 				return _load_tex("res://art/npcs/obj_babel_gate.png")
-			if ch == "E" and nm.contains("白亜の小聖堂"):
+			if ch == "E" and (nm.contains("運命の選択") or nm.contains("白亜の小聖堂")):
 				return _load_tex("res://art/npcs/obj_gate.png")
 			return _load_tex("res://art/npcs/obj_portal.png")
 		"i":
@@ -762,12 +767,12 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if nm.contains("聖歌隊の長"): return _load_tex("res://art/enemies/ene_b_sunken_choir.png")
 			return _load_tex("res://art/npcs/npc_generic.png")
 		"@":
-			if nm.contains("かのうせい孵化機"):
+			if nm == "うんめい" or nm.contains("かのうせい孵化機"):
 				return _load_tex("res://art/npcs/obj_gacha_machine.png")
-			if nm.contains("すがた見の鏡"):
+			if nm.contains("どらまつるぎー") or nm.contains("すがた見の鏡"):
 				return _load_tex("res://art/npcs/obj_skin_mirror.png")
-			if nm.contains("日々の記帳台"):
-				return _load_tex("res://art/npcs/obj_book.png")
+			if nm == "れきし" or nm.contains("日々の記帳台"):
+				return _load_tex("res://art/npcs/obj_history_lectern.png")
 			if nm.contains("殻守りの星詠み"):
 				return _load_tex("res://art/npcs/npc_hourglass_keeper.png")
 			if nm == "れんが焼きの 窯":
@@ -1300,8 +1305,34 @@ func _record_current_bgm_if_new() -> void:
 			SaveManager.save_settings()
 
 
+func _draw_max_lb_auras(nd: Node2D) -> void:
+	var t_now: float = float(Time.get_ticks_msec()) * 0.001
+	var spots: Array = [["beni", player_pos]]
+	for i in range(follower_sprites.size()):
+		var p_idx: int = i + 1
+		if p_idx < Game.party.size() and is_instance_valid(follower_sprites[i]):
+			spots.append([str(Game.party[p_idx]["id"]), follower_sprites[i].position + Vector2(0, 4.0)])
+	for sp_item in spots:
+		var cid: String = str(sp_item[0])
+		var pos: Vector2 = sp_item[1]
+		var lb_b: Dictionary = GachaSystem.char_lb_bonus(cid)
+		var au: int = int(lb_b.get("aura", 0))
+		if au <= 0:
+			continue
+		var col: Color = Color.from_hsv(fmod(t_now * 0.45, 1.0), 0.58, 1.0, 0.55) if au >= 2 else Color(1.0, 0.88, 0.34, 0.48)
+		nd.draw_arc(pos + Vector2(0, 4.0), 11.5 + sin(t_now * 4.0) * 1.4, 0.0, TAU, 24, col, 1.4)
+		for k in range(4 if au >= 2 else 3):
+			var a: float = t_now * (3.2 if au >= 2 else 2.2) + float(k) * TAU / float(4 if au >= 2 else 3)
+			var p: Vector2 = pos + Vector2(cos(a) * 12.0, sin(a) * 6.0 - 2.0)
+			var sc: Color = Color.from_hsv(fmod(t_now * 0.55 + float(k) * 0.25, 1.0), 0.55, 1.0, 0.90) if au >= 2 else Color(1.0, 0.96, 0.62, 0.85)
+			nd.draw_circle(p, 1.8, sc)
+
+
 func _process(delta: float) -> void:
 	_record_current_bgm_if_new()
+	var _an: Node2D = get_node_or_null("MaxLBAuraFX") as Node2D
+	if _an != null:
+		_an.queue_redraw()
 	if _horror_shadow != null:
 		_horror_process(delta)
 	if _world_crown_msg_pending:
@@ -2025,7 +2056,7 @@ func _update_hud() -> void:
 				rnum2.text = "%d" % Game.rou_rage
 				rrow2.add_child(rnum2)
 
-	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else ("かのうせいの小聖堂" if Game.map_id == "m15_sanctuary" else SaveManager.get_map_display_name(Game.map_id)))
+	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else ("運命の選択" if Game.map_id == "m15_sanctuary" else SaveManager.get_map_display_name(Game.map_id)))
 	if Game.is_night and (Game.map_id == "m00_hakoniwa" or Game.map_id == "m10_meadow"):
 		nm += "（よる）"
 	map_name_label.text = "%s  |  %dびろびろ" % [nm, Game.birobiro]
@@ -2053,7 +2084,7 @@ func _show_area_banner(mid: String) -> void:
 	var old_b = hud_layer.get_node_or_null("AreaEntryBanner")
 	if old_b != null:
 		old_b.queue_free()
-	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else ("かのうせいの小聖堂" if mid == "m15_sanctuary" else SaveManager.get_map_display_name(mid)))
+	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else ("運命の選択" if mid == "m15_sanctuary" else SaveManager.get_map_display_name(mid)))
 	if nm == "":
 		return
 	var panel = PanelContainer.new()
@@ -2185,12 +2216,12 @@ func _label_for_interact_obj(obj: Dictionary) -> String:
 		"@":
 			if Game.map_id == "m62_roulettenburg" and (nm.contains("スロット") or nm.contains("ルーレット") or nm.contains("ブラックジャック") or nm.contains("ポーカー")):
 				return pfx + "あそぶ：%s" % nm
-			if nm.contains("かのうせい孵化機"):
-				return pfx + "孵化する：%s" % nm
-			if nm.contains("すがた見の鏡"):
-				return pfx + "鏡をのぞく：%s" % nm
-			if nm.contains("日々の記帳台"):
-				return pfx + "記帳をひらく：%s" % nm
+			if nm == "うんめい" or nm.contains("かのうせい孵化機"):
+				return pfx + "紡ぐ：うんめい"
+			if nm.contains("どらまつるぎー") or nm.contains("すがた見の鏡"):
+				return pfx + "着替える：どらまつるぎー"
+			if nm == "れきし" or nm.contains("日々の記帳台"):
+				return pfx + "ひらく：れきし"
 			return pfx + "はなす：%s" % nm
 		"B": return pfx + "いどむ：%s" % nm
 		"S": return pfx + "やすむ／移動／試練：とりのす"

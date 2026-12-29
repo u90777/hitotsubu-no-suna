@@ -1,10 +1,10 @@
 {
-  "version": "20261229-040517",
-  "updated_at": "2026-12-29T04:05:17Z",
+  "version": "20261229-060333",
+  "updated_at": "2026-12-29T06:03:33Z",
   "files": {
     "code_patch.pck": {
-      "sha256": "9634865aceb1a9a4207fc8572ca3eb74e13291af9422f28f3c7c57c9e537ca3c",
-      "size": 1243344
+      "sha256": "1b5113571df32f2aac188900e61a9aba18407c672330df7fe855740aa1409577",
+      "size": 1272640
     },
     "data/battle_constants.json": {
       "sha256": "d380908f1b67348f9ea48bb216c17668f28964ed9c5a956b75524607fffc4f68",
@@ -55,8 +55,8 @@
       "size": 22551
     },
     "data/maps.json": {
-      "sha256": "72d1c238626598b8cba8b6e69cec345e786a4aaa66382446f06ae16d25cb1042",
-      "size": 227674
+      "sha256": "367a76ecfda6c12e35f14b2a4cbfe937395db2e86bcc79c8655cd3b648388b53",
+      "size": 227571
     },
     "data/nonsense_signs.json": {
       "sha256": "e47872a1d59948af2d0d36c18284ce5cf3c63709efee3e66450b053a57ed1307",
@@ -1751,8 +1751,8 @@
       "size": 209
     },
     "art/npcs/obj_gacha_machine.png": {
-      "sha256": "223375eb99a75d804b6e017712d69c4b9af199c0a5ba4cc6eb63caf6fd8aca2f",
-      "size": 17097
+      "sha256": "373dd55d3be74ec561a229fbe2c59d933136754d6832209659814d80a9076164",
+      "size": 86398
     },
     "art/npcs/obj_gate.png": {
       "sha256": "2da2d667f249be61c6355e794a38360943920be5c96d290df0924a6e4db00578",
@@ -1765,6 +1765,10 @@
     "art/npcs/obj_gold_brick.png": {
       "sha256": "4008bc896ca94a228788201d28945ae5f102a25e99a515e452d0ae70b3debbb5",
       "size": 18685
+    },
+    "art/npcs/obj_history_lectern.png": {
+      "sha256": "3fe0515865b6092499a5271a62865e5ec0c668193e78276e7e45dcd7e5259918",
+      "size": 60848
     },
     "art/npcs/obj_kamado.png": {
       "sha256": "f6840d38a9f995baa88334c08fdc179393224d4089d781031e0a49f3a047184b",
@@ -1823,8 +1827,8 @@
       "size": 154
     },
     "art/npcs/obj_skin_mirror.png": {
-      "sha256": "7d82e751e2a9602e3519ee1732f70381ff2eb50ca5a18533f0daceb272bf1f19",
-      "size": 17594
+      "sha256": "b665d77418cfe17856fe278a48ab92bdc110d71164ec8e53df70541dad17b27e",
+      "size": 73153
     },
     "art/npcs/obj_sword_hilt.png": {
       "sha256": "eeca08eaf3dca87432e0426a2176b02640bd0d5c8aa5d7bd2a713f1568203a9e",

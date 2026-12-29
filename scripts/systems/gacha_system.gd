@@ -1,11 +1,12 @@
 extends RefCounted
 
-## ガチャ（かのうせい → げんじつせい 孵化）・ログインボーナス・デイリー／実績任務・スキン管理
+## 『うんめい』（かのうせい → げんじつせい 孵化）・『どらまつるぎー』（衣装・凸）・『れきし』（ログボ・任務）
 ## すべて Game.settings["gacha"] に永続保存し、SaveManager.save_settings() で即時保存。
 ## Android v.1.0.2 OTA 環境でも Autoload 変更なしで 100% 動作する。
 
 const PITY_4_LIMIT: int = 10
 const PITY_5_LIMIT: int = 90
+const MAX_LIMIT_BREAK: int = 5
 const MEDAL_COST_STAR4: int = 30
 const MEDAL_COST_STAR5: int = 120
 const MEDAL_COST_ORB: int = 5
@@ -319,18 +320,21 @@ const DAILY_MISSIONS: Array = [
 	{"id": "d_battle3", "key": "battles", "goal": 3, "orbs": 2, "title": "本日の戦闘に 3回 勝利する"},
 	{"id": "d_uta3", "key": "uta_used", "goal": 3, "orbs": 2, "title": "戦闘で「うた」を 3回 奏でる"},
 	{"id": "d_rest1", "key": "torinosu_rest", "goal": 1, "orbs": 1, "title": "とりのすで 1回 休む"},
-	{"id": "d_gacha1", "key": "gacha_pulls", "goal": 1, "orbs": 1, "title": "かのうせいを 1回 孵化する"},
+	{"id": "d_gacha1", "key": "gacha_pulls", "goal": 1, "orbs": 1, "title": "『うんめい』で 1回 孵化する"},
 ]
 
 const ACH_MISSIONS: Array = [
-	{"id": "a_pull1", "stat": "total_pulls", "goal": 1, "orbs": 3, "title": "はじめて「げんじつせい」を孵化する"},
-	{"id": "a_pull10", "stat": "total_pulls", "goal": 10, "orbs": 5, "title": "累計 10回 孵化する"},
-	{"id": "a_pull50", "stat": "total_pulls", "goal": 50, "orbs": 10, "title": "累計 50回 孵化する"},
-	{"id": "a_pull90", "stat": "total_pulls", "goal": 90, "orbs": 15, "title": "累計 90回 孵化する（ひつぜんせいの極み）"},
-	{"id": "a_skin3", "stat": "owned_skins_count", "goal": 3, "orbs": 5, "title": "スキンを 3種 集める"},
-	{"id": "a_skin10", "stat": "owned_skins_count", "goal": 10, "orbs": 10, "title": "スキンを 10種 集める"},
-	{"id": "a_skin20", "stat": "owned_skins_count", "goal": 20, "orbs": 15, "title": "スキンを 20種 集める"},
-	{"id": "a_skin36", "stat": "owned_skins_count", "goal": 36, "orbs": 30, "title": "全36種のスキンをコンプリート！"},
+	{"id": "a_pull1", "stat": "total_pulls", "goal": 1, "orbs": 3, "title": "はじめて『うんめい』を紡ぐ"},
+	{"id": "a_pull10", "stat": "total_pulls", "goal": 10, "orbs": 5, "title": "累計 10回『うんめい』を紡ぐ"},
+	{"id": "a_pull50", "stat": "total_pulls", "goal": 50, "orbs": 10, "title": "累計 50回『うんめい』を紡ぐ"},
+	{"id": "a_pull90", "stat": "total_pulls", "goal": 90, "orbs": 15, "title": "累計 90回『うんめい』を紡ぐ（ひつぜんせいの極み）"},
+	{"id": "a_skin3", "stat": "owned_skins_count", "goal": 3, "orbs": 5, "title": "衣装を 3種 集める"},
+	{"id": "a_skin10", "stat": "owned_skins_count", "goal": 10, "orbs": 10, "title": "衣装を 10種 集める"},
+	{"id": "a_skin20", "stat": "owned_skins_count", "goal": 20, "orbs": 15, "title": "衣装を 20種 集める"},
+	{"id": "a_skin36", "stat": "owned_skins_count", "goal": 36, "orbs": 30, "title": "全36種の衣装をコンプリート！"},
+	{"id": "a_lb1", "stat": "total_lb_count", "goal": 1, "orbs": 3, "title": "運命の重なり（凸）を 1回 達成する"},
+	{"id": "a_lb5", "stat": "total_lb_count", "goal": 5, "orbs": 6, "title": "累計 5回 衣装の凸を達成する"},
+	{"id": "a_lbmax1", "stat": "max_lb_count", "goal": 1, "orbs": 10, "title": "いずれかの衣装を 完凸（5凸）にする！"},
 	{"id": "a_streak3", "stat": "best_streak", "goal": 3, "orbs": 5, "title": "3日連続ログインを達成する"},
 	{"id": "a_streak7", "stat": "best_streak", "goal": 7, "orbs": 10, "title": "7日連続ログインを達成する"},
 	{"id": "a_battle20", "stat": "total_battles", "goal": 20, "orbs": 5, "title": "通算 20回 戦闘に勝利する"},
@@ -347,6 +351,7 @@ static func _state() -> Dictionary:
 	if not st.has("total_pulls"): st["total_pulls"] = 0
 	if not st.has("total_battles"): st["total_battles"] = 0
 	if not st.has("owned_skins") or not (st["owned_skins"] is Dictionary): st["owned_skins"] = {}
+	if not st.has("skin_lb") or not (st["skin_lb"] is Dictionary): st["skin_lb"] = {}
 	if not st.has("equipped_skins") or not (st["equipped_skins"] is Dictionary):
 		st["equipped_skins"] = {"beni": "", "rou": "", "koorogi": "", "kami": ""}
 	if not st.has("history") or not (st["history"] is Array): st["history"] = []
@@ -560,6 +565,89 @@ static func equipped_skin_star(char_id: String) -> int:
 	return int(sd.get("star", 0))
 
 
+# --- 凸（かさね / 運命の重なり：0凸〜5凸「完凸」） ---
+static func skin_lb(skin_id: String) -> int:
+	if skin_id == "" or not has_skin(skin_id):
+		return 0
+	var lbs: Dictionary = _state().get("skin_lb", {})
+	return clampi(int(lbs.get(skin_id, 0)), 0, MAX_LIMIT_BREAK)
+
+
+static func is_skin_max_lb(skin_id: String) -> bool:
+	return skin_lb(skin_id) >= MAX_LIMIT_BREAK
+
+
+static func total_lb_count() -> int:
+	var lbs: Dictionary = _state().get("skin_lb", {})
+	var sum: int = 0
+	for s in SKINS:
+		var sid: String = str(s["id"])
+		if has_skin(sid):
+			sum += clampi(int(lbs.get(sid, 0)), 0, MAX_LIMIT_BREAK)
+	return sum
+
+
+static func max_lb_skin_count() -> int:
+	var lbs: Dictionary = _state().get("skin_lb", {})
+	var n: int = 0
+	for s in SKINS:
+		var sid: String = str(s["id"])
+		if has_skin(sid) and int(lbs.get(sid, 0)) >= MAX_LIMIT_BREAK:
+			n += 1
+	return n
+
+
+static func lb_pips(lv: int) -> String:
+	var c: int = clampi(lv, 0, MAX_LIMIT_BREAK)
+	if c >= MAX_LIMIT_BREAK:
+		return "◆◆◆◆◆ 完凸"
+	return "◆".repeat(c) + "◇".repeat(MAX_LIMIT_BREAK - c) + (" (+%d)" % c if c > 0 else "")
+
+
+static func skin_lb_bonus(skin_id: String) -> Dictionary:
+	var sd: Dictionary = get_skin_def(skin_id)
+	if sd.is_empty() or not has_skin(skin_id):
+		return {"lv": 0, "star": 0, "atk_pct": 0, "def_pct": 0, "crit_add": 0, "regen_pct": 0, "aura": 0}
+	var lv: int = skin_lb(skin_id)
+	var st_n: int = int(sd.get("star", 4))
+	var atk_pct: int = lv * (10 if st_n >= 5 else 7)
+	var def_pct: int = lv * (5 if st_n >= 5 else 4)
+	var crit_add: int = lv * (4 if st_n >= 5 else 3)
+	var regen_pct: int = 0
+	if lv >= MAX_LIMIT_BREAK:
+		regen_pct = 12 if st_n >= 5 else 8
+	elif lv >= 3:
+		regen_pct = 6 if st_n >= 5 else 4
+	var aura: int = 2 if (lv >= MAX_LIMIT_BREAK and st_n >= 5) else (1 if lv >= MAX_LIMIT_BREAK else 0)
+	return {
+		"lv": lv, "star": st_n,
+		"atk_pct": atk_pct, "def_pct": def_pct,
+		"crit_add": crit_add, "regen_pct": regen_pct, "aura": aura,
+	}
+
+
+static func char_lb_bonus(char_id: String) -> Dictionary:
+	var sid: String = equipped_skin_id(char_id)
+	var ind: Dictionary = skin_lb_bonus(sid) if sid != "" else {"lv": 0, "star": 0, "atk_pct": 0, "def_pct": 0, "crit_add": 0, "regen_pct": 0, "aura": 0}
+	var res_lv: int = total_lb_count()
+	var res_atk: int = mini(30, res_lv)          # 合計凸数1ごとに全員与ダメ+1%（最大+30%）
+	var res_def: float = minf(15.0, float(res_lv) * 0.5)  # 全員被ダメ-0.5%（最大-15%）
+	var tot_atk_pct: int = int(ind["atk_pct"]) + res_atk
+	var tot_def_pct: float = float(ind["def_pct"]) + res_def
+	return {
+		"lv": int(ind["lv"]),
+		"star": int(ind["star"]),
+		"atk_mult": 1.0 + float(tot_atk_pct) / 100.0,
+		"taken_mult": maxf(0.45, 1.0 - tot_def_pct / 100.0),
+		"crit_add": int(ind["crit_add"]),
+		"regen_pct": int(ind["regen_pct"]),
+		"aura": int(ind["aura"]),
+		"resonance_lv": res_lv,
+		"atk_pct": tot_atk_pct,
+		"def_pct": int(round(tot_def_pct)),
+	}
+
+
 # --- Login Bonus ---
 static func can_claim_login() -> bool:
 	return str(_state().get("login_last_date", "")) != today_str()
@@ -640,7 +728,7 @@ static func claim_login_bonus() -> Dictionary:
 	}
 
 
-# --- Gacha Pull (「かのうせい」 → 「げんじつせい」 孵化) ---
+# --- Gacha Pull (『うんめい』：「かのうせい」 → 「げんじつせい」 孵化) ---
 static func _pick_from_star(star: int) -> Dictionary:
 	var pool: Array = []
 	for s in SKINS:
@@ -655,7 +743,7 @@ static func pull(count: int, use_free: bool = false) -> Dictionary:
 	var st: Dictionary = _state()
 	if use_free:
 		if count != 1 or not has_free_pull_today():
-			return {"ok": false, "err": "本日の無料孵化は 使用済みです。"}
+			return {"ok": false, "err": "本日の無料『うんめい』は 使用済みです。"}
 		st["free_pull_date"] = today_str()
 	else:
 		if int(st.get("orbs", 0)) < count:
@@ -663,6 +751,7 @@ static func pull(count: int, use_free: bool = false) -> Dictionary:
 		st["orbs"] = int(st.get("orbs", 0)) - count
 
 	var owned: Dictionary = st.get("owned_skins", {})
+	var lbs: Dictionary = st.get("skin_lb", {})
 	var hist: Array = st.get("history", [])
 	var results: Array = []
 	var max_star: int = 3
@@ -700,18 +789,36 @@ static func pull(count: int, use_free: bool = false) -> Dictionary:
 			var sid: String = str(sk["id"])
 			var is_dupe: bool = bool(owned.get(sid, false))
 			var medal_gain: int = 0
+			var orb_refund: int = 0
+			var lb_up: bool = false
+			var lb_lv: int = int(lbs.get(sid, 0))
+			var is_max_lb: bool = false
 			if is_dupe:
-				medal_gain = 50 if star == 5 else 10
-				st["medals"] = int(st.get("medals", 0)) + medal_gain
+				if lb_lv < MAX_LIMIT_BREAK:
+					lb_lv += 1
+					lbs[sid] = lb_lv
+					lb_up = true
+					is_max_lb = (lb_lv >= MAX_LIMIT_BREAK)
+					medal_gain = 20 if star == 5 else 5
+					st["medals"] = int(st.get("medals", 0)) + medal_gain
+				else:
+					# 完凸超過還元：大量のきおくの殻＋かのうせい直接返還！
+					medal_gain = 100 if star == 5 else 25
+					orb_refund = 5 if star == 5 else 2
+					st["medals"] = int(st.get("medals", 0)) + medal_gain
+					st["orbs"] = int(st.get("orbs", 0)) + orb_refund
 			else:
 				owned[sid] = true
+				lbs[sid] = 0
+				lb_lv = 0
 			var entry: Dictionary = {
 				"star": star, "type": "skin", "id": sid, "char": str(sk["char"]),
 				"name": str(sk["name"]), "title": str(sk["title"]), "tex": str(sk["tex"]),
 				"quote": str(sk["quote"]), "dupe": is_dupe, "medals": medal_gain, "pity": by_pity,
+				"lb_up": lb_up, "lb_lv": lb_lv, "is_max_lb": is_max_lb, "orb_refund": orb_refund,
 			}
 			results.append(entry)
-			hist.push_front({"r": star, "name": str(sk["name"]), "dupe": is_dupe, "pity": by_pity, "t": ts})
+			hist.push_front({"r": star, "name": str(sk["name"]), "dupe": is_dupe, "lb_up": lb_up, "lb_lv": lb_lv, "pity": by_pity, "t": ts})
 		else:
 			var it: Dictionary = STAR3_POOL[randi() % STAR3_POOL.size()]
 			var it_id: String = str(it["item_id"])
@@ -721,11 +828,13 @@ static func pull(count: int, use_free: bool = false) -> Dictionary:
 				"star": 3, "type": "item", "id": it_id,
 				"name": str(it["label"]), "title": "げんじつせいの恵み", "tex": item_tex,
 				"quote": str(it.get("quote", "「旅の 糧と なる 確かな 現実。」")), "dupe": false, "medals": 0, "pity": false,
+				"lb_up": false, "lb_lv": 0, "is_max_lb": false, "orb_refund": 0,
 			}
 			results.append(entry3)
 			hist.push_front({"r": 3, "name": str(it["label"]), "dupe": false, "pity": false, "t": ts})
 
 	st["owned_skins"] = owned
+	st["skin_lb"] = lbs
 	while hist.size() > 50:
 		hist.pop_back()
 	st["history"] = hist
@@ -737,21 +846,33 @@ static func pull(count: int, use_free: bool = false) -> Dictionary:
 	return {"ok": true, "results": results, "max_star": max_star}
 
 
-# --- Exchange Shop (きおくの殻) ---
+# --- Exchange Shop (きおくの殻：未所持解放＆凸強化にも対応！) ---
 static func exchange_skin(skin_id: String) -> Dictionary:
 	var st: Dictionary = _state()
 	var sk: Dictionary = get_skin_def(skin_id)
 	if sk.is_empty():
-		return {"ok": false, "msg": "該当スキンが見つかりません。"}
+		return {"ok": false, "msg": "該当衣装が見つかりません。"}
 	var owned: Dictionary = st.get("owned_skins", {})
-	if bool(owned.get(skin_id, false)):
-		return {"ok": false, "msg": "すでに所持しています。"}
+	var lbs: Dictionary = st.get("skin_lb", {})
+	var already: bool = bool(owned.get(skin_id, false))
+	var cur_lb: int = int(lbs.get(skin_id, 0))
+	if already and cur_lb >= MAX_LIMIT_BREAK:
+		return {"ok": false, "msg": "すでに 完凸（5凸 MAX）に達しています。"}
 	var cost: int = MEDAL_COST_STAR5 if int(sk["star"]) == 5 else MEDAL_COST_STAR4
 	if int(st.get("medals", 0)) < cost:
 		return {"ok": false, "msg": "きおくの殻が %d個 必要です。" % cost}
 	st["medals"] = int(st.get("medals", 0)) - cost
+	if already:
+		cur_lb += 1
+		lbs[skin_id] = cur_lb
+		st["skin_lb"] = lbs
+		save()
+		var max_note: String = "【✦完凸達成！✦】" if cur_lb >= MAX_LIMIT_BREAK else "（%d凸）" % cur_lb
+		return {"ok": true, "msg": "★%d「%s」の 運命が重なった！ %s" % [int(sk["star"]), str(sk["name"]), max_note]}
 	owned[skin_id] = true
+	lbs[skin_id] = 0
 	st["owned_skins"] = owned
+	st["skin_lb"] = lbs
 	save()
 	return {"ok": true, "msg": "★%d「%s」を 交換しました！" % [int(sk["star"]), str(sk["name"])]}
 
@@ -796,7 +917,15 @@ static func get_mission_entries() -> Array:
 	for a in ACH_MISSIONS:
 		var aid: String = str(a["id"])
 		var stat_k: String = str(a["stat"])
-		var cur2: int = owned_skin_count() if stat_k == "owned_skins_count" else int(st.get(stat_k, 0))
+		var cur2: int = 0
+		if stat_k == "owned_skins_count":
+			cur2 = owned_skin_count()
+		elif stat_k == "total_lb_count":
+			cur2 = total_lb_count()
+		elif stat_k == "max_lb_count":
+			cur2 = max_lb_skin_count()
+		else:
+			cur2 = int(st.get(stat_k, 0))
 		var goal2: int = int(a["goal"])
 		var claimed2: bool = bool(aclaim.get(aid, false))
 		out.append({

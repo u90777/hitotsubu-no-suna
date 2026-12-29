@@ -603,28 +603,28 @@ func interact_object(obj: Dictionary) -> void:
 	if Game.map_id == "m00_hakoniwa" and str(obj.get("name", "")) == "れんが焼きの 窯":
 		await babel.kiln_npc()
 		return
-	if ch != "k" and nm.contains("かのうせい孵化機"):
+	if ch != "k" and (nm == "うんめい" or nm.contains("かのうせい孵化機")):
 		await open_gacha_ui("gacha")
 		return
-	if ch != "k" and nm.contains("すがた見の鏡"):
+	if ch != "k" and (nm.contains("どらまつるぎー") or nm.contains("すがた見の鏡")):
 		await open_gacha_ui("skins")
 		return
-	if ch != "k" and (nm.contains("ログイン＆任務") or nm.contains("日々の記帳台")):
+	if ch != "k" and (nm == "れきし" or nm.contains("ログイン＆任務") or nm.contains("日々の記帳台")):
 		await open_gacha_ui("missions")
 		return
 	if Game.map_id == "m15_sanctuary" and nm.contains("殻守りの星詠み"):
 		await dlg.play_lines([
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "ようこそ、野の花の 陰に 佇む『かのうせいの小聖堂』へ。"},
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "北の 祭壇に 据えられた 孵化機は、旅路で 拾った『かのうせい』から、まだ見ぬ『げんじつせい』を 孵す 器です。"},
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "十回ごとに 確かな 輝き、九十回ごとに 極光の 奇跡――それを この聖堂では『ひつぜんせい』と 呼びます。"},
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "東の 回廊には もうひとつの 姿を 映す『すがた見の鏡』が、西の 回廊には 日々の 恵みを 記す『記帳台』が ありますよ。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "ようこそ、野の花の 陰に 佇む聖域『運命の選択』へ。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "北の 祭壇『うんめい』は、旅路で 拾った「かのうせい」から、まだ見ぬ「げんじつせい」を 紡ぎ孵す 天球儀です。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "同じ 衣装が 重なれば『凸（運命の重なり）』が 進み、戦いの 力が 大きく 目覚めます。五度 重ねた『完凸』では 極光の オーラが 宿りますよ。"},
+			{"type": "say", "speaker": "殻守りの星詠み", "text": "東の 回廊には もうひとつの 役を演じる舞台鏡『どらまつるぎー』が、西の 回廊には 日々の 軌跡を 刻む書見台『れきし』が あります。"},
 		])
 		return
-	if Game.map_id == "m15_sanctuary" and nm.contains("石碑「日々の記帳」"):
-		await dlg.show_message("石碑", "『日をめくるごとに、まだ見ぬ かのうせいが 頁に 宿る。\n　連続して 訪れる 旅人には、星々が より 多くの 欠片を 授けるだろう。』")
+	if Game.map_id == "m15_sanctuary" and (nm.contains("石碑「れきし」") or nm.contains("石碑「日々の記帳」")):
+		await dlg.show_message("石碑「れきし」", "『頁をめくるたびに、旅の 軌跡は「かのうせい」として 結晶する。\n　途切れず 訪れし 旅人の『れきし』には、星々が より 多くの 欠片を 授けるだろう。』")
 		return
-	if Game.map_id == "m15_sanctuary" and nm.contains("石碑「すがた見の鏡」"):
-		await dlg.show_message("石碑", "『鏡に 映るのは、あり得たかもしれない もうひとりの あなた。\n　孵化した げんじつせいは、いつでも この 鏡の前で 纏うことが できる。』")
+	if Game.map_id == "m15_sanctuary" and (nm.contains("石碑「どらまつるぎー」") or nm.contains("石碑「すがた見の鏡」")):
+		await dlg.show_message("石碑「どらまつるぎー」", "『舞台の 鏡に 映るのは、あり得たかもしれない もうひとりの あなた。\n　同じ 衣装を 重ねる（凸）ほど、演じる 役は 強く 輝き、五度目で 完凸の 光を 纏う。』")
 		return
 
 	match ch:
@@ -1513,7 +1513,7 @@ func _interact_pickup_item(obj: Dictionary) -> void:
 			GachaSystem.add_orbs(qty)
 			AudioManager.play_se("se_sand_get")
 			field.refresh_object_visibility()
-			await dlg.show_message("かのうせい獲得", "卵殻のガチャ石「かのうせい」を %d個 ひろった！（所持：%d個）\n（野の花の草原の『かのうせい孵化機』で 孵化できます）" % [qty, GachaSystem.orbs()])
+			await dlg.show_message("かのうせい獲得", "卵殻の石「かのうせい」を %d個 ひろった！（所持：%d個）\n（野の花の草原の『運命の選択』にある『うんめい』で 孵化できます）" % [qty, GachaSystem.orbs()])
 		return
 	if Game.map_id == "m20_dovecote_1f" and nm.contains("手紙"):
 		await dlg.show_message("床の手紙", "「ここは せまい。だが そとは もっと せまい。」")

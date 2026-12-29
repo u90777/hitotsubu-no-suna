@@ -2547,6 +2547,8 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 				cr += float(Data.battle_constants.get("rage", {}).get("tendo_crit_add", 25))
 		elif a["id"] == "rou":
 			cr += float(int(floor(float(Game.rou_rage) / 10.0)))
+		var _lb_c: Dictionary = GachaSystem.char_lb_bonus(str(a["id"]))
+		cr += float(_lb_c.get("crit_add", 0))
 		cr = clampf(cr, 0.0, float(crit_cap))
 		crit = (randf() * 100.0) < cr
 
@@ -2592,6 +2594,10 @@ func _calc_and_apply_damage(a: Dictionary, e: Dictionary, sk: Dictionary, is_uta
 		b_mult *= (1.0 + float(Game.rou_rage) * float(Data.battle_constants.get("rou_rage", {}).get("atk_bonus_per_point", 0.006)))
 		if a["hp"] * 2 <= a["max_hp"]:
 			b_mult *= 1.25
+
+	# 『どらまつるぎー』衣装の凸＆運命共鳴 与ダメ補正
+	var _lb_a: Dictionary = GachaSystem.char_lb_bonus(str(a["id"]))
+	b_mult *= float(_lb_a.get("atk_mult", 1.0))
 
 	# Conditional skill extras
 	if extra.has("solo_mult"):
@@ -2967,6 +2973,9 @@ func _apply_enemy_damage(e: Dictionary, targets: Array, power: float, sk_str: St
 			raw_d *= float(Data.battle_constants.get("guard_damage_mult", 0.5))
 		if Game.map_id == "m90_babel":
 			raw_d *= load("res://scripts/events/babel_events.gd").mod("taken")
+		# 『どらまつるぎー』衣装の凸＆運命共鳴 被ダメ軽減
+		var _lb_d: Dictionary = GachaSystem.char_lb_bonus(str(al["id"]))
+		raw_d *= float(_lb_d.get("taken_mult", 1.0))
 		# 刻印れんがの 銘：砂時計・嘘の鏡
 		if round_num <= int(al["eff"].get("mei_hourglass", 0)):
 			raw_d *= 0.5
@@ -3057,6 +3066,17 @@ func _process_round_end() -> void:
 			if al["hp"] > 0:
 				al["hp"] = mini(al["max_hp"], al["hp"] + maxi(1, int(round(float(al["max_hp"]) * 0.05))))
 		notes.append("ひばりの うたごえが むれの いのちを いやす。")
+
+	# 『どらまつるぎー』3凸以上・完凸の 毎ターン自動回復
+	for al in allies:
+		if al["hp"] <= 0 or al["hp"] >= al["max_hp"]:
+			continue
+		var _lb_r: Dictionary = GachaSystem.char_lb_bonus(str(al["id"]))
+		var rpct: int = int(_lb_r.get("regen_pct", 0))
+		if rpct > 0:
+			var hgain: int = maxi(1, int(round(float(al["max_hp"]) * float(rpct) / 100.0)))
+			al["hp"] = mini(al["max_hp"], al["hp"] + hgain)
+			notes.append("✦ %s の 衣装の加護（%d凸）が いのちを %d いやした！" % [al["name"], int(_lb_r.get("lv", 0)), hgain])
 
 	var team_reg: float = 0.0
 	for al0 in allies:

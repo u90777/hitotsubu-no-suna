@@ -179,7 +179,7 @@ func get_map_display_name(mid: String) -> String:
 		"m12_windfarm": return "風車の丘"
 		"m13_greenhouse": return "ガラスの温室"
 		"m14_church": return "崩れた教会"
-		"m15_sanctuary": return "かのうせいの小聖堂"
+		"m15_sanctuary": return "運命の選択"
 		"m20_dovecote_1f": return "ふるえる鳩舎 1階"
 		"m20_dovecote_2f": return "ふるえる鳩舎 2階"
 		"m21_hell": return "地獄の底"
