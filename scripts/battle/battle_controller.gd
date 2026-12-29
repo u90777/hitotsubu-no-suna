@@ -376,7 +376,7 @@ func start_battle(enemy_ids: Array, boss: bool = false, mode: String = "") -> vo
 	var bg_ch = clampi(Game.chapter if Game.chapter >= 1 else 1, 1, 4)
 	if Game.map_id == "m70_kouhaku" or enemy_ids.has("e_kyousan_yuurei"):
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_kouhaku.png")
-	elif Game.map_id == "m60_sunanosoko" or enemy_ids.has("b_archetype") or enemy_ids.has("b_tenbin"):
+	elif special_mode.begins_with("ult_") or Game.map_id == "m60_sunanosoko" or enemy_ids.has("b_archetype") or enemy_ids.has("b_tenbin"):
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_ch5.png")
 	elif Game.map_id == "m90_babel" and Data.has_tex("res://art/backgrounds/bg_battle_babel.png"):
 		bg_rect.texture = _load_tex("res://art/backgrounds/bg_battle_babel.png")
@@ -557,12 +557,52 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 	if ed.is_empty():
 		return
 	var is_trial = (special_mode == "trial_boss")
+	var is_ult = special_mode.begins_with("ult_")
 	var is_hard = bool(Game.settings.get("hard_mode", false))
 	var hp_mult = 1.65 if is_trial else (1.45 if is_hard else 1.0)
 	var stat_mult = 1.25 if is_trial else (1.20 if is_hard else 1.0)
+	var ult_spd_add: int = 0
+	var ult_lv: int = -1
+	var ult_custom_name: String = ""
+	if is_ult:
+		if special_mode == "ult_1":
+			if eid == "b_yaldabaoth":
+				hp_mult = 3.5
+				stat_mult = 1.85
+				ult_spd_add = 14
+			elif eid == "b_tenbin":
+				hp_mult = 2.6
+				stat_mult = 1.65
+				ult_spd_add = 12
+			else:
+				hp_mult = 2.8
+				stat_mult = 1.65
+				ult_spd_add = 12
+			ult_lv = 56
+		elif special_mode == "ult_2":
+			if eid == "b_dionysus":
+				hp_mult = 2.2
+				stat_mult = 1.65
+				ult_spd_add = 10
+			elif eid == "b_babel_koe":
+				hp_mult = 8.5
+				stat_mult = 2.60
+				ult_spd_add = 20
+			else:
+				hp_mult = 2.6
+				stat_mult = 1.75
+				ult_spd_add = 16
+			ult_lv = 60
+		elif special_mode == "ult_3":
+			hp_mult = 3.8
+			stat_mult = 1.95
+			ult_spd_add = 22
+			ult_lv = 65
+			if eid == "b_archetype":
+				ult_custom_name = "【終極】名もなき絶対者"
 	var reward_mult: float = 1.0
 	var babel_lv: int = -1
-	if Game.map_id == "m90_babel":
+	if Game.map_id == "m90_babel" and not is_ult:
 		# バベルの塔：階に あわせて 強さと ほうびを かえる
 		var bsc: Array = load("res://scripts/events/babel_events.gd").scale_for(ed)
 		hp_mult *= float(bsc[0])
@@ -570,7 +610,7 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 		reward_mult = float(bsc[2])
 		babel_lv = int(bsc[3])
 	var babel_prefix: String = ""
-	if Game.map_id == "m90_babel" and not (ed.get("tags", []) as Array).has("boss"):
+	if Game.map_id == "m90_babel" and not is_ult and not (ed.get("tags", []) as Array).has("boss"):
 		# 上の 階ほど、敵が 変異して 出てくる
 		var af: Array = load("res://scripts/events/babel_events.gd").affix_for("%s/%d/%d/%s/%d" % [str(Game.get_flag("babel_seed", 1)), int(Game.get_flag("babel_floor", 1)), Game.step_count, eid, enemies.size()])
 		babel_prefix = str(af[0])
@@ -579,7 +619,7 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 		reward_mult *= float(af[3])
 	var max_hp = maxi(1, int(round(float(ed.get("hp", 30)) * hp_mult)))
 	var hp = maxi(1, int(floor(float(max_hp) / 2.0))) if weakened else max_hp
-	var ename = ("真・" if is_trial else "") + babel_prefix + str(ed.get("name", eid))
+	var ename = ult_custom_name if ult_custom_name != "" else (("【終極】" if is_ult else ("真・" if is_trial else "")) + babel_prefix + str(ed.get("name", eid)))
 	enemies.append({
 		"id": eid,
 		"name": ename,
@@ -589,10 +629,10 @@ func _spawn_enemy(eid: String, weakened: bool) -> void:
 		"atk": maxi(1, int(round(float(ed.get("atk", 10)) * stat_mult))),
 		"def": maxi(1, int(round(float(ed.get("def", 6)) * stat_mult))),
 		"spr": maxi(1, int(round(float(ed.get("spr", 6)) * stat_mult))),
-		"spd": int(ed.get("spd", 8)) + (3 if is_trial else 0),
+		"spd": int(ed.get("spd", 8)) + (ult_spd_add if is_ult else (3 if is_trial else 0)),
 		"luk": int(ed.get("luk", 5)),
 		"element": str(ed.get("element", "none")),
-		"lv": babel_lv if babel_lv > 0 else int(ed.get("lv", 1)) + (4 if is_trial else 0),
+		"lv": ult_lv if ult_lv > 0 else (babel_lv if babel_lv > 0 else int(ed.get("lv", 1)) + (4 if is_trial else 0)),
 		"reward_mult": reward_mult,
 		"tags": ed.get("tags", []).duplicate(),
 		"statuses": [],
@@ -2118,9 +2158,15 @@ func _execute_round() -> void:
 			if _has_status(e, "fear") and randf() < 0.25:
 				await _show_log("%s は おびえて いる！" % e["name"])
 				continue
-			var coughed = await _perform_enemy_action(e)
-			if coughed:
-				utagau_coughed_this_round = true
+			var e_acts: int = 2 if special_mode == "ult_3" else 1
+			for _ea in range(e_acts):
+				if _check_battle_ended() or e["hp"] <= 0:
+					break
+				if _ea == 1:
+					await _show_log("【終極の威圧】%s の 連続行動！" % e["name"])
+				var coughed = await _perform_enemy_action(e)
+				if coughed:
+					utagau_coughed_this_round = true
 
 		# Chapter 2 scripted Tendo event ends after 1 round with Namekuji calming Beni!
 		if special_mode == "tendo_event" and round_num >= 1:
@@ -2969,6 +3015,12 @@ func _apply_enemy_damage(e: Dictionary, targets: Array, power: float, sk_str: St
 		if al["id"] == "rou":
 			def_v *= (1.0 + float(Game.rou_rage) * float(Data.battle_constants.get("rou_rage", {}).get("def_bonus_per_point", 0.002)))
 		var raw_d = (float(_eff_stat(e, "atk")) * (power / 100.0) * 2.0 - def_v) * randf_range(0.9, 1.1) * dmg_mult
+		if special_mode == "ult_1":
+			raw_d *= (1.0 + float(maxi(0, round_num - 1)) * 0.02)
+		elif special_mode == "ult_2":
+			raw_d *= (1.0 + float(maxi(0, round_num - 1)) * 0.03)
+		elif special_mode == "ult_3":
+			raw_d *= (1.0 + float(maxi(0, round_num - 1)) * 0.04)
 		if al["guarding"]:
 			raw_d *= float(Data.battle_constants.get("guard_damage_mult", 0.5))
 		if Game.map_id == "m90_babel":
@@ -3285,8 +3337,8 @@ func _check_battle_ended() -> bool:
 func _handle_victory() -> void:
 	phase = Phase.END
 	GachaSystem.record_progress("battles", 1)
-	# Final boss (ヤルダバオト): NO victory screen, straight to ending! (Except during Torinosu trial)
-	if special_mode != "trial_boss" and enemies.any(func(e): return e["tags"].has("final")):
+	# Final boss (ヤルダバオト): NO victory screen, straight to ending! (Except during Torinosu / Ultimate trial)
+	if special_mode != "trial_boss" and not special_mode.begins_with("ult_") and enemies.any(func(e): return e["tags"].has("final")):
 		for fe in enemies:
 			var fed: Dictionary = fe["data"]
 			var fz_id: String = str(fed.get("zukan_id", fe["id"]))

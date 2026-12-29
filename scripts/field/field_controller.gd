@@ -1233,6 +1233,12 @@ func _run_post_load_events() -> void:
 		await event_manager.run_auto_event("4-1")
 	elif Game.map_id == "m60_sunanosoko" and not Game.get_flag("ch5_intro_seen"):
 		await event_manager.run_auto_event("5-1")
+	elif Game.map_id == "m15_sanctuary" and not Game.get_flag("intro_m15_sanctuary_done"):
+		await event_manager.run_auto_event("intro_sanctuary")
+	elif Game.map_id == "m62_roulettenburg" and not Game.get_flag("intro_m62_roulettenburg_done"):
+		await event_manager.run_auto_event("intro_roulettenburg")
+	elif Game.map_id == "m90_babel" and not Game.get_flag("intro_m90_babel_done"):
+		await event_manager.run_auto_event("intro_babel")
 	elif Game.map_id == "m50_hakoniwa_end":
 		await event_manager.run_ending_sequence()
 	elif UbusunaEvents.is_ubusuna_map(Game.map_id):
@@ -1833,12 +1839,12 @@ func start_battle(enemy_ids: Array, is_boss: bool = false, special_mode: String 
 		# バベルの塔では ゲームオーバーに しない（はこにわへ 落ちて もどる）
 		event_manager.babel.on_defeat()
 		return outcome
-	if outcome.get("result", "") == "defeat" and special_mode != "trial_boss" and special_mode != "lose_ok":
+	if outcome.get("result", "") == "defeat" and special_mode != "trial_boss" and not special_mode.begins_with("ult_") and special_mode != "lose_ok":
 		get_tree().call_deferred("change_scene_to_file", "res://scenes/ui/gameover.tscn")
 		return outcome
 	if outcome.get("result", "") == "victory" and BabelEvents.is_babel(Game.map_id):
 		event_manager.babel.after_victory()
-	elif outcome.get("result", "") == "victory" and BabelEvents.is_open() and special_mode != "trial_boss":
+	elif outcome.get("result", "") == "victory" and BabelEvents.is_open() and special_mode != "trial_boss" and not special_mode.begins_with("ult_"):
 		# 塔が ひらいたあとは、塔の 外の 戦いでも ときどき 刻印れんがを ひろう
 		var mx_lv := 1
 		for m in Game.party:

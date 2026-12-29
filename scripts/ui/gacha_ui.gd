@@ -1822,6 +1822,8 @@ func _build_skins_view() -> void:
 		var tot_lb: int = GachaSystem.total_lb_count()
 		lb_lbl.add_theme_color_override("font_color", Color(0.74, 0.86, 0.98))
 		lb_lbl.text = "運命共鳴（累計%d凸）：全員 与ダメ+%d%% / 被ダメ-%d%%" % [tot_lb, mini(30, tot_lb), int(round(minf(15.0, float(tot_lb) * 0.5)))]
+	if not GachaSystem.is_lb_buff_enabled():
+		lb_lbl.text += "\n※ことわりで凸バフOFF中（見た目＆オーラのみ）"
 	pv.add_child(lb_lbl)
 
 	var p_q: Label = Label.new()

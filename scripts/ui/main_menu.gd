@@ -1802,6 +1802,7 @@ func _render_settings_tab() -> void:
 	var bm_lbl = "戦闘BGM" if bm_val == "battle" else ("ボスのみ戦闘BGM" if bm_val == "boss_only" else "フィールドBGMのまま")
 	var bs_lbl = "2倍速（テンポUP）" if int(Game.settings.get("battle_speed", 1)) >= 2 else "ふつう（1x）"
 	var ad_lbl = "ON（常時かけあし）" if bool(Game.settings.get("auto_dash", false)) else "OFF"
+	var lb_lbl = "ON（戦闘強化あり）" if GachaSystem.is_lb_buff_enabled() else "OFF（見た目＆オーラのみ）"
 	var kb: Dictionary = Game.settings["keybinds"]
 	var rows = [
 		"おんがくの おおきさ：%d%%" % int(round(float(Game.settings["bgm_volume"]) * 100.0)),
@@ -1814,6 +1815,7 @@ func _render_settings_tab() -> void:
 		"戦闘時のBGM：%s" % bm_lbl,
 		"戦闘スピード：%s" % bs_lbl,
 		"じどうダッシュ：%s" % ad_lbl,
+		"衣装の凸バフ：%s" % lb_lbl,
 	]
 	if not _is_touch_menu():
 		rows.append("キー：しらべる（%s）" % OS.get_keycode_string(int(kb["ok"])))
@@ -1872,20 +1874,25 @@ func _render_settings_tab() -> void:
 				SaveManager.save_settings()
 				AudioManager.play_se("se_ok")
 				_refresh()
-			elif ci >= 10 and ci <= 14 and not _is_touch_menu():
+			elif ci == 10:
+				Game.settings["lb_buff_enabled"] = not GachaSystem.is_lb_buff_enabled()
+				SaveManager.save_settings()
+				AudioManager.play_se("se_ok")
+				_refresh()
+			elif ci >= 11 and ci <= 15 and not _is_touch_menu():
 				_start_rebind(ci)
 		)
 	if sub_mode == "rebind":
 		right_label.text = "あたらしい キーを おして ください……\n（Enter と Esc は いつでも つかえます）"
 	elif _is_touch_menu():
-		right_label.text = "項目をタップして あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘、「てごわい せかい」ONで敵強化＆報酬1.5倍。\n所持かのうせい：%d個（野の花の草原『運命の選択』の『うんめい』で孵化できます）" % GachaSystem.orbs()
+		right_label.text = "項目をタップして あたいを かえる。\n「衣装の凸バフ」を OFF にすると、衣装や完凸オーラの見た目は残したまま戦闘強化だけ無効にできます（本編の緊張感を保ちたい方向け）。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」ONで常にかけあし、「てごわい せかい」ONで敵強化＆報酬1.5倍。\n所持かのうせい：%d個（野の花の草原『運命の選択』の『うんめい』で孵化できます）" % GachaSystem.orbs()
 	else:
-		right_label.text = "←→ で あたいを かえる。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」を ON にすると、Shiftを押さなくても常にかけあし移動になります。\n「戦闘時のBGM」で、戦闘BGM／ボスのみ／フィールドBGMのまま を選べます。\n「おまかせ あらがい」ONで自動戦闘（ひらきかたは ひみつ）、「てごわい せかい」ONで敵強化＆報酬1.5倍。\n所持かのうせい：%d個（野の花の草原『運命の選択』の『うんめい』で孵化できます）" % GachaSystem.orbs()
+		right_label.text = "←→ で あたいを かえる。\n「衣装の凸バフ」を OFF にすると、衣装や完凸オーラの見た目は残したまま戦闘強化だけ無効にできます（本編の緊張感を保ちたい方向け）。\n「戦闘スピード」を 2倍速 にすると、戦闘の演出・メッセージが軽快になります（戦闘中の右上ボタンでも切替可）。\n「じどうダッシュ」ONで常時かけあし、「おまかせ あらがい」ONで自動戦闘、「てごわい せかい」ONで敵強化＆報酬1.5倍。\n所持かのうせい：%d個（野の花の草原『運命の選択』の『うんめい』で孵化できます）" % GachaSystem.orbs()
 
 
 func _start_rebind(row_i: int) -> void:
 	var acts = ["ok", "cancel", "jump", "gaze", "dash"]
-	pending_rebind_action = acts[row_i - 10]
+	pending_rebind_action = acts[row_i - 11]
 	sub_mode = "rebind"
 	_refresh()
 
@@ -2064,6 +2071,8 @@ func _handle_left_right(d: int) -> void:
 				Game.settings["battle_speed"] = 2 if int(Game.settings.get("battle_speed", 1)) < 2 else 1
 			9:
 				Game.settings["auto_dash"] = not bool(Game.settings.get("auto_dash", false))
+			10:
+				Game.settings["lb_buff_enabled"] = not GachaSystem.is_lb_buff_enabled()
 		Game.apply_settings()
 	_refresh()
 

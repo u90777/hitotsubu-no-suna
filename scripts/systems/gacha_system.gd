@@ -338,6 +338,9 @@ const ACH_MISSIONS: Array = [
 	{"id": "a_streak3", "stat": "best_streak", "goal": 3, "orbs": 5, "title": "3日連続ログインを達成する"},
 	{"id": "a_streak7", "stat": "best_streak", "goal": 7, "orbs": 10, "title": "7日連続ログインを達成する"},
 	{"id": "a_battle20", "stat": "total_battles", "goal": 20, "orbs": 5, "title": "通算 20回 戦闘に勝利する"},
+	{"id": "a_ult1", "stat": "flag:trial_ult_1_done", "goal": 1, "orbs": 5, "title": "終極の試練Ⅰ『極光の創造主と天秤』を制覇する"},
+	{"id": "a_ult2", "stat": "flag:trial_ult_2_done", "goal": 1, "orbs": 8, "title": "終極の試練Ⅱ『狂宴とくだる声』を制覇する"},
+	{"id": "a_ult3", "stat": "flag:trial_ult_3_done", "goal": 1, "orbs": 15, "title": "終極の試練Ⅲ『終極の檻・名もなき絶対者』を制覇する"},
 ]
 
 
@@ -626,10 +629,28 @@ static func skin_lb_bonus(skin_id: String) -> Dictionary:
 	}
 
 
+static func is_lb_buff_enabled() -> bool:
+	return bool(Game.settings.get("lb_buff_enabled", true))
+
+
 static func char_lb_bonus(char_id: String) -> Dictionary:
 	var sid: String = equipped_skin_id(char_id)
 	var ind: Dictionary = skin_lb_bonus(sid) if sid != "" else {"lv": 0, "star": 0, "atk_pct": 0, "def_pct": 0, "crit_add": 0, "regen_pct": 0, "aura": 0}
 	var res_lv: int = total_lb_count()
+	if not is_lb_buff_enabled():
+		return {
+			"lv": int(ind["lv"]),
+			"star": int(ind["star"]),
+			"atk_mult": 1.0,
+			"taken_mult": 1.0,
+			"crit_add": 0,
+			"regen_pct": 0,
+			"aura": int(ind["aura"]),
+			"resonance_lv": res_lv,
+			"atk_pct": 0,
+			"def_pct": 0,
+			"buff_disabled": true,
+		}
 	var res_atk: int = mini(30, res_lv)          # 合計凸数1ごとに全員与ダメ+1%（最大+30%）
 	var res_def: float = minf(15.0, float(res_lv) * 0.5)  # 全員被ダメ-0.5%（最大-15%）
 	var tot_atk_pct: int = int(ind["atk_pct"]) + res_atk
@@ -645,6 +666,7 @@ static func char_lb_bonus(char_id: String) -> Dictionary:
 		"resonance_lv": res_lv,
 		"atk_pct": tot_atk_pct,
 		"def_pct": int(round(tot_def_pct)),
+		"buff_disabled": false,
 	}
 
 
@@ -924,6 +946,8 @@ static func get_mission_entries() -> Array:
 			cur2 = total_lb_count()
 		elif stat_k == "max_lb_count":
 			cur2 = max_lb_skin_count()
+		elif stat_k.begins_with("flag:"):
+			cur2 = 1 if bool(Game.get_flag(stat_k.substr(5))) else 0
 		else:
 			cur2 = int(st.get(stat_k, 0))
 		var goal2: int = int(a["goal"])

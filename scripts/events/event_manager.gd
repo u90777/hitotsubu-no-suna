@@ -107,6 +107,61 @@ func run_auto_event(ev_id: String) -> void:
 				{"type": "narration", "text": "【外伝：砂粒のなかの世界】レベル上限が Lv60 に 解放された。\n中央広場の「記憶を量る天秤」を 打ち倒し、北の「最初の設計室」の扉を 開こう。"},
 			]
 			await dlg.play_lines(lines_51)
+		"intro_sanctuary":
+			if Game.get_flag("intro_m15_sanctuary_done"):
+				return
+			Game.set_flag("intro_m15_sanctuary_done", true)
+			var lines_s: Array = [
+				{"type": "narration", "text": "野の花の 陰を 抜けると、白亜の 柱廊と 回転する 天球儀の 聖域『運命の選択』が ひらけた。"},
+				{"type": "dialogue", "speaker": Game.hero_name, "text": "（……草原の すぐ 隣に、こんな 静かな 場所が 隠れていたのか。空の ガラスとも 違う、星みたいな 匂いが する。）"},
+			]
+			if Game.has_party_member("rou"):
+				lines_s.append({"type": "dialogue", "speaker": "プロレ", "text": "おいおい、なんだ この でかい 天球儀は。……『うんめい』？ そっちの 鏡には『どらまつるぎー』なんて 彫ってあるぜ。"})
+				lines_s.append({"type": "dialogue", "speaker": "プロレ", "text": "決まった 役目を 押しつけられるのは まっぴらだが――自分の 手で 別の 衣装を 選んで 演じ直せるなら、話は 別だな。"})
+			if Game.has_party_member("koorogi"):
+				lines_s.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。殻を 持たない 俺に 向かって『かのうせい』を 孵せ、とは ずいぶん 皮肉な 聖域じゃないか。"})
+				lines_s.append({"type": "dialogue", "speaker": "なめくじ", "text": "だが 悪くない。もし 何度 生まれ変わっても 同じ 檻に 落ちるなら、せめて 飛び方を 変える 自由くらいは 盗んでおきたいからな。"})
+			if Game.has_party_member("kami"):
+				lines_s.append({"type": "dialogue", "speaker": "神", "text": "ここは 創り主が 描き損ねた『あり得たかもしれない もうひとつの 私たち』が、卵の まま 眠る 場所です。"})
+				lines_s.append({"type": "dialogue", "speaker": "神", "text": "役を 着替えても、魂の 怒りだけは 偽れません。……旅の 息抜きに、どんな 未来が 孵るか 覗いてみましょうか。"})
+			lines_s.append({"type": "narration", "text": "【運命の選択】北の『うんめい』で「かのうせい」から衣装を孵し、東の『どらまつるぎー』で着替え、西の『れきし』で軌跡を記せる。\nまた、中央の『殻守りの星詠み』からは 完凸・れんが向けの超高難度『終極の試練』にも 挑める。"})
+			await dlg.play_lines(lines_s)
+		"intro_roulettenburg":
+			if Game.get_flag("intro_m62_roulettenburg_done"):
+				return
+			Game.set_flag("intro_m62_roulettenburg_done", true)
+			var lines_r: Array = [
+				{"type": "narration", "text": "天の 岸辺の 彼方――ヤルダバオトが 座していた 虚空の 先に、紅い 絨毯と 黄金の 円盤が 廻る 賭博館『ルーレッテンブルク』が そびえていた。"},
+				{"type": "dialogue", "speaker": Game.hero_name, "text": "（……世界の 果ての すぐ そばに、こんな 賑やかな 賭場が あるなんて。回る 円盤の 音が、砂時計の 落ちる 音に 似ている。）"},
+			]
+			if Game.has_party_member("rou"):
+				lines_r.append({"type": "dialogue", "speaker": "プロレ", "text": "へっ、立派な シャンデリアじゃねえか。工場で 汗水流して 稼いだ びろびろを、一晩で 溶かす 連中が 集まる 場所だな。"})
+				lines_r.append({"type": "dialogue", "speaker": "プロレ", "text": "……だが、ヤルダバオトの 決めた 運命って やつも、どうせ 胴元が 細工した ルーレットみたいな もんだ。なら 一発、ぶち抜いてやろうぜ！"})
+			if Game.has_party_member("koorogi"):
+				lines_r.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。見ろよ、あの 回転盤を。赤か 黒か、必然か 偶然か――人間ってのは、檻を 壊した あとも 自分で 檻の ルールを 作りたがる。"})
+				lines_r.append({"type": "dialogue", "speaker": "なめくじ", "text": "『零（ゼロ）』に 賭ける 狂気だけが、予定調和を 裏切る 唯一の 鍵……なんて、どこかの 借金まみれの 作家が 書きそうな 台詞だな。"})
+			if Game.has_party_member("kami"):
+				lines_r.append({"type": "dialogue", "speaker": "神", "text": "ここは すべてが 計算し尽くされた 世界から こぼれ落ちた『偶然の 吹きだまり』です。"})
+				lines_r.append({"type": "dialogue", "speaker": "神", "text": "……もっとも、羽目を 外しすぎて 旅費を すっからかんに しないよう、わたしが 隣で しっかり 見ていますからね。"})
+			await dlg.play_lines(lines_r)
+		"intro_babel":
+			if Game.get_flag("intro_m90_babel_done"):
+				return
+			Game.set_flag("intro_m90_babel_done", true)
+			var lines_b: Array = [
+				{"type": "narration", "text": "湿った 煉瓦の 匂いと、幾千もの 途切れた 声が 螺旋の 奥から 吹き上げてくる――ここは 終わりなき『バベルの塔』。"},
+				{"type": "dialogue", "speaker": Game.hero_name, "text": "（……上へ 昇るたび、壁の 形も 言葉の 響きも 変わっていく。誰かが 空へ 届こうとして 積んだ 煉瓦の 山なんだな。）"},
+			]
+			if Game.has_party_member("rou"):
+				lines_b.append({"type": "dialogue", "speaker": "プロレ", "text": "これ全部、誰かが 一枚ずつ 焼いて 積んだ 煉瓦かよ……！ 銘の 刻まれた やつは、ただの 石塊じゃねえ。作り手の 意地が こもってる。"})
+				lines_b.append({"type": "dialogue", "speaker": "プロレ", "text": "崩されても 崩されても、また 積み上げる。……気に入ったぜ、てっぺんが どこまで あるのか 確かめてやろう！"})
+			if Game.has_party_member("koorogi"):
+				lines_b.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。天に 届く 塔を 建てようとして、言葉を ばらばらに された 連中の 末路、か。"})
+				lines_b.append({"type": "dialogue", "speaker": "なめくじ", "text": "だが 面白いじゃないか。意味が 通じなくなった 煉瓦の 破片だからこそ、俺たちの 手で 好き勝手な 詩に 組み替えられるんだ。"})
+			if Game.has_party_member("kami"):
+				lines_b.append({"type": "dialogue", "speaker": "神", "text": "かつて 空の 蓋を 突き破ろうとした 者たちの 祈りが、この 塔を 永遠に 伸ばし続けています。"})
+				lines_b.append({"type": "dialogue", "speaker": "神", "text": "無理は 禁物ですが……もし 力が 尽きても、箱庭へ 優しく 戻されます。焦らず、一枚ずつ 煉瓦を 拾って 進みましょう。"})
+			await dlg.play_lines(lines_b)
 		"ending":
 			await run_ending_sequence()
 		_:
@@ -613,12 +668,21 @@ func interact_object(obj: Dictionary) -> void:
 		await open_gacha_ui("missions")
 		return
 	if Game.map_id == "m15_sanctuary" and nm.contains("殻守りの星詠み"):
-		await dlg.play_lines([
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "ようこそ、野の花の 陰に 佇む聖域『運命の選択』へ。"},
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "北の 祭壇『うんめい』は、旅路で 拾った「かのうせい」から、まだ見ぬ「げんじつせい」を 紡ぎ孵す 天球儀です。"},
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "同じ 衣装が 重なれば『凸（運命の重なり）』が 進み、戦いの 力が 大きく 目覚めます。五度 重ねた『完凸』では 極光の オーラが 宿りますよ。"},
-			{"type": "say", "speaker": "殻守りの星詠み", "text": "東の 回廊には もうひとつの 役を演じる舞台鏡『どらまつるぎー』が、西の 回廊には 日々の 軌跡を 刻む書見台『れきし』が あります。"},
+		var s_pick: int = await dlg.ask_choice("殻守りの星詠み", "星々の 紡ぐ聖域『運命の選択』へ ようこそ。どの 扉を ひらきましょうか？", [
+			"聖域の 話を 聞く",
+			"✦ 終極の試練に 挑む（完凸・れんが向け超難度）",
+			"やめる",
 		])
+		if s_pick == 0:
+			await dlg.play_lines([
+				{"type": "say", "speaker": "殻守りの星詠み", "text": "ようこそ、野の花の 陰に 佇む聖域『運命の選択』へ。"},
+				{"type": "say", "speaker": "殻守りの星詠み", "text": "北の 祭壇『うんめい』は、旅路で 拾った「かのうせい」から、まだ見ぬ「げんじつせい」を 紡ぎ孵す 天球儀です。"},
+				{"type": "say", "speaker": "殻守りの星詠み", "text": "同じ 衣装が 重なれば『凸（運命の重なり）』が 進み、戦いの 力が 大きく 目覚めます。五度 重ねた『完凸』では 極光の オーラが 宿りますよ。"},
+				{"type": "say", "speaker": "殻守りの星詠み", "text": "東の 回廊には もうひとつの 役を演じる舞台鏡『どらまつるぎー』が、西の 回廊には 日々の 軌跡を 刻む書見台『れきし』が あります。"},
+				{"type": "say", "speaker": "殻守りの星詠み", "text": "もし 本編の 緊張感を そのまま 味わいたいときは、メニューの『ことわり』から「衣装の凸バフ」を OFF にも できます。見た目と オーラだけは しっかり 残りますよ。"},
+			])
+		elif s_pick == 1:
+			await _run_ultimate_trials()
 		return
 	if Game.map_id == "m15_sanctuary" and (nm.contains("石碑「れきし」") or nm.contains("石碑「日々の記帳」")):
 		await dlg.show_message("石碑「れきし」", "『頁をめくるたびに、旅の 軌跡は「かのうせい」として 結晶する。\n　途切れず 訪れし 旅人の『れきし』には、星々が より 多くの 欠片を 授けるだろう。』")
@@ -699,6 +763,7 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 	# Torinosu hub menu: Rest / Fast Travel (return to earlier maps anytime!) / Boss Trials
 	var dests: Array = Game.get_fast_travel_destinations()
 	var can_trial = _build_torinosu_trials().size() > 0
+	var can_ult = can_trial or Game.chapter >= 4 or GachaSystem.total_lb_count() > 0
 	var opts: Array = ["やすむ・きおくする"]
 	if Game.map_id == "m80_ubusuna":
 		opts.append("うまれの鐘を ならす（朝と夜）")
@@ -706,6 +771,8 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 		opts.append("べつの ばしょへ とぶ（章移動）")
 	if can_trial:
 		opts.append("とりのすの 試練（真ボス・再戦）")
+	if can_ult:
+		opts.append("✦ 終極の試練（完凸・れんが向け超難度）")
 	opts.append("やめる")
 
 	var pick = await dlg.ask_choice("とりのす", "とりのす で なにを しますか？", opts)
@@ -722,6 +789,9 @@ func _interact_torinosu(_x: int, _y: int) -> void:
 		return
 	if chosen.begins_with("とりのすの 試練"):
 		await _run_torinosu_trials()
+		return
+	if chosen.begins_with("✦ 終極の試練"):
+		await _run_ultimate_trials()
 		return
 
 	# m10 day/night toggle for S3 Wild Deer! (m14: S21 flea ghost appears at night)
@@ -907,6 +977,113 @@ func _run_torinosu_trials() -> void:
 	else:
 		StatsCompat.heal_party_full(false)
 		await dlg.show_message("とりのすの 試練", "試練に やぶれたが、とりのすの あたたかさで いのちが もどった。")
+
+
+func _run_ultimate_trials() -> void:
+	var stages: Array = [
+		{
+			"id": "trial_ult_1_done",
+			"mode": "ult_1",
+			"title": "Ⅰ：『極光の創造主と天秤』",
+			"sub": "推奨Lv56〜・刻印れんが＆凸強化 / 毎R敵与ダメ+2%",
+			"enemies": ["b_yaldabaoth", "b_tenbin"],
+			"first_orbs": 15, "first_medals": 30, "first_biro": 1500,
+			"rep_orbs": 3, "rep_medals": 10, "rep_biro": 400,
+		},
+		{
+			"id": "trial_ult_2_done",
+			"mode": "ult_2",
+			"title": "Ⅱ：『狂宴のディオニュソス＆くだる声』",
+			"sub": "推奨Lv60・厳選れんが＆高凸 / 毎R敵与ダメ+3%",
+			"enemies": ["b_dionysus", "b_babel_koe"],
+			"first_orbs": 25, "first_medals": 60, "first_biro": 3000,
+			"rep_orbs": 4, "rep_medals": 12, "rep_biro": 600,
+		},
+		{
+			"id": "trial_ult_3_done",
+			"mode": "ult_3",
+			"title": "Ⅲ：『終極の檻・名もなき絶対者』",
+			"sub": "推奨Lv60＋完凸＆刻印れんが / 毎R2回行動＆与ダメ+4%",
+			"enemies": ["b_archetype"],
+			"first_orbs": 50, "first_medals": 120, "first_biro": 5000,
+			"rep_orbs": 5, "rep_medals": 15, "rep_biro": 1000,
+		},
+	]
+	var labels: Array = []
+	for st in stages:
+		var cleared_mark: String = " ★制覇" if bool(Game.get_flag(str(st["id"]))) else ""
+		labels.append("%s%s" % [str(st["title"]), cleared_mark])
+	labels.append("やめる")
+
+	var lb_note: String = "衣装の凸バフ：ON" if GachaSystem.is_lb_buff_enabled() else "※現在『ことわり』で衣装の凸バフOFF中（縛り挑戦可）"
+	var prompt: String = "刻印れんが・衣装の凸強化を極めた旅人向けの 超高難度試練です。（負けても全回復で帰還 / %s）" % lb_note
+	var pick: int = await dlg.ask_choice("✦ 終極の試練 ✦", prompt, labels)
+	if pick < 0 or pick >= stages.size():
+		return
+
+	var s: Dictionary = stages[pick]
+	var cleared_before: bool = bool(Game.get_flag(str(s["id"])))
+	var reward_desc: String = ("再挑戦ほうしゅう：かのうせい×%d・きおくの殻×%d・びろびろ%d" % [int(s["rep_orbs"]), int(s["rep_medals"]), int(s["rep_biro"])]) if cleared_before else ("初回制覇ほうしゅう：かのうせい×%d・きおくの殻×%d・びろびろ%d" % [int(s["first_orbs"]), int(s["first_medals"]), int(s["first_biro"])])
+	var go: int = await dlg.ask_choice(str(s["title"]), "%s\n%s\n\nこの 終極の試練に 挑みますか？" % [str(s["sub"]), reward_desc], ["挑む（全回復して開始）", "やめる"])
+	if go != 0:
+		return
+
+	StatsCompat.heal_party_full(false)
+	if str(s["mode"]) == "ult_1":
+		await dlg.play_lines([
+			{"type": "narration", "text": "星図の 彼方から、偽りの 創造主と 記憶を量る 天秤が 同時に 降り立つ。"},
+			{"type": "dialogue", "speaker": "殻守りの星詠み", "text": "創られた 檻と、それを 計量する 審判――ふたつの 秩序を 同時に 砕いてごらんなさい。"},
+		])
+	elif str(s["mode"]) == "ult_2":
+		await dlg.play_lines([
+			{"type": "narration", "text": "狂宴の 竪琴と、バベルの 頂から 降り注ぐ 絶対の 声が 溶け合い、空間が 歪みだす。"},
+			{"type": "dialogue", "speaker": "殻守りの星詠み", "text": "酔いしれる 詭弁と、言葉を 散らす 天の声――あなたの 歌は、この 二重奏を 越えられるでしょうか。"},
+		])
+	elif str(s["mode"]) == "ult_3":
+		var intro3: Array = [
+			{"type": "narration", "text": "すべての 砂時計が 止まり、白紙の 机の 影から『名もなき絶対者』が 顕現した。"},
+			{"type": "dialogue", "speaker": "【終極】名もなき絶対者", "text": "……物語の 枠を 越え、衣装を 重ね、煉瓦を 積み上げた 小さき 鳥よ。"},
+			{"type": "dialogue", "speaker": "【終極】名もなき絶対者", "text": "ならば その 翼で、作者の 筆さえ 折り切ってみせるがよい。"},
+		]
+		if Game.has_party_member("rou"):
+			intro3.append({"type": "dialogue", "speaker": "プロレ", "text": "上等だ！ こっちの 積み上げた 煉瓦と 汗を、まとめて ぶつけてやるぜ！"})
+		if Game.has_party_member("koorogi"):
+			intro3.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。毎ターン 2回 動くだと？ ……面白い、こっちも 出し惜しみなしだ。"})
+		if Game.has_party_member("kami"):
+			intro3.append({"type": "dialogue", "speaker": "神", "text": "恐れる ことは ありません。あなたの 選んだ『げんじつせい』は、すでに どんな 設計図よりも 強いのですから。"})
+		await dlg.play_lines(intro3)
+
+	var res: Dictionary = await field.start_battle(s["enemies"], true, str(s["mode"]))
+	if res.get("result") == "victory":
+		var is_first: bool = not bool(Game.get_flag(str(s["id"])))
+		Game.set_flag(str(s["id"]), true)
+		var g_orbs: int = int(s["first_orbs"]) if is_first else int(s["rep_orbs"])
+		var g_medals: int = int(s["first_medals"]) if is_first else int(s["rep_medals"])
+		var g_biro: int = int(s["first_biro"]) if is_first else int(s["rep_biro"])
+		GachaSystem.add_orbs(g_orbs)
+		GachaSystem.add_medals(g_medals)
+		Game.birobiro += g_biro
+		Game.state_changed.emit()
+
+		if str(s["mode"]) == "ult_3":
+			var win3: Array = [
+				{"type": "narration", "text": "――白紙の 影が まばゆい 砂金へと ほどけ、見えない 最後の 檻が 音もなく 砕け散った。"},
+				{"type": "dialogue", "speaker": "【終極】名もなき絶対者", "text": "……見事だ。もはや いかなる 筋書きも、お前たちの 翼を 縛ることは できぬ。"},
+			]
+			if Game.has_party_member("kami"):
+				win3.append({"type": "dialogue", "speaker": "神", "text": "やりましたね……！ すべての 運命を 越えて、あなただけの 空を 掴み取ったのです。"})
+			if Game.has_party_member("rou"):
+				win3.append({"type": "dialogue", "speaker": "プロレ", "text": "ははっ、手が しびれちまったぜ……だが、最高の 気分だ！"})
+			if Game.has_party_member("koorogi"):
+				win3.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。これで ようやく、どの 詩集にも 載っていない 俺たちだけの 章が 始まるな。"})
+			await dlg.play_lines(win3)
+
+		var head: String = "✦ 初回制覇！ ✦" if is_first else "✦ 終極の試練 勝利！ ✦"
+		var ach_note: String = "\n（※『れきし』の実績からも 追加のかのうせいを 受け取れます！）" if is_first else ""
+		await dlg.show_message(head, "%s を 制覇した！\nかのうせい ×%d・きおくの殻 ×%d・びろびろ %dまい を てにいれた！%s" % [str(s["title"]), g_orbs, g_medals, g_biro, ach_note])
+	else:
+		StatsCompat.heal_party_full(false)
+		await dlg.show_message("✦ 終極の試練 ✦", "圧倒的な 力に 押され、意識が 遠のいた……が、星々の 庇護で いのちが 全回復した。\n（刻印れんがの 厳選や、衣装の凸強化を 進めて また 挑もう！）")
 
 
 func _ask_save_prompt() -> void:
