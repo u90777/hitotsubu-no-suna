@@ -359,7 +359,7 @@ func _get_bgm_for_map_safe(mid: String) -> String:
 	match mid:
 		"m90_babel": return "bgm_m90_babel"
 		"m14_church": return "bgm_m14_church"
-		"m15_sanctuary": return "bgm_m33_observatory"
+		"m15_sanctuary": return "bgm_boss_sanba"
 		"m23_thames": return "bgm_m23_thames"
 		"m24_genzai": return "bgm_m24_genzai"
 		"m25_kasou": return "bgm_m25_kasou"
