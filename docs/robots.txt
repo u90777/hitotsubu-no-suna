@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://u90777.github.io/hitotsubu-no-suna/sitemap.xml

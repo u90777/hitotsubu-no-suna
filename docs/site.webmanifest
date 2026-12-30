@@ -1,0 +1,18 @@
+{
+  "name": "ひとつぶのすな ～こまどりのいかり～ 公式サイト",
+  "short_name": "ひとつぶのすな",
+  "description": "見えない檻に閉ざされた箱庭から赤い空の『スナノヨ』へ。ダーク・ネオクラシック 2D コマンド RPG 公式サイト。",
+  "lang": "ja",
+  "start_url": "/hitotsubu-no-suna/",
+  "scope": "/hitotsubu-no-suna/",
+  "display": "browser",
+  "background_color": "#0b0a0d",
+  "theme_color": "#0b0a0d",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
