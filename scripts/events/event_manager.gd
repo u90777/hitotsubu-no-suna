@@ -493,7 +493,7 @@ func trigger_portal(obj: Dictionary) -> void:
 		"m26_kitachousen":
 			if ch == "E":
 				AudioManager.play_se("se_portal")
-				Game.change_to_field("m23_thames", Vector2i(64, 31))
+				Game.change_to_field("m23_thames", Vector2i(65, 30))
 
 
 func _confirm_chapter_boundary() -> bool:
@@ -642,6 +642,15 @@ func interact_object(obj: Dictionary) -> void:
 	if UbusunaEvents.is_ubusuna_map(Game.map_id) or (Game.map_id == "m40_shore" and nm.contains("ゆりかごの舟")):
 		if await ubu.interact(obj):
 			return
+	if Game.map_id == "m23_thames" and nm.contains("気球艇"):
+		var ans_nk: int = await dlg.ask_choice("北行きの赤い気球艇", "紅星の 描かれた 赤い 気球艇が 霧の 岸辺に 係留されている。\nテムズ川から『北朝鮮（革命法学広場）』へ 飛びますか？", [
+			"北朝鮮へ 飛ぶ",
+			"やめる",
+		])
+		if ans_nk == 0:
+			AudioManager.play_se("se_portal")
+			Game.change_to_field("m26_kitachousen", Vector2i(15, 22))
+		return
 	if ThamesEvents.is_thames(Game.map_id):
 		if await thames.interact(obj):
 			return

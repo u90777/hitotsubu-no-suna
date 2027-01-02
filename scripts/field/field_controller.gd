@@ -792,6 +792,8 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 				return _load_tex("res://art/npcs/npc_hourglass_keeper.png")
 			if nm == "れんが焼きの 窯":
 				return _load_tex("res://art/npcs/obj_brick_kiln.png")
+			if nm.contains("気球艇"):
+				return _load_tex("res://art/npcs/obj_north_airship.png")
 			if BabelEvents.is_babel(Game.map_id):
 				var bat: String = BabelEvents.texture_for(ch, nm)
 				if bat != "": return _load_tex(bat)

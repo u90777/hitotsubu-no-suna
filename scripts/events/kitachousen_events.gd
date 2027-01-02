@@ -154,7 +154,7 @@ func interact(obj: Dictionary) -> bool:
 		var ans: int = await dlg.ask_choice("テムズ川行きの赤い気球艇", "赤い 気球艇で 霧の『テムズ川』へ 戻りますか？", ["テムズ川へ 戻る", "まだ 残る"])
 		if ans == 0:
 			AudioManager.play_se("se_portal")
-			Game.change_to_field("m23_thames", Vector2i(64, 31))
+			Game.change_to_field("m23_thames", Vector2i(65, 30))
 		return true
 
 	if ch == "k" and nm.contains("革命法学の石碑"):
