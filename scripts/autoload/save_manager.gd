@@ -199,6 +199,7 @@ func get_map_display_name(mid: String) -> String:
 		"m23_thames": return "テムズ川"
 		"m24_genzai": return "原罪の落ちる川"
 		"m25_kasou": return "火葬場"
+		"m26_kitachousen": return "北朝鮮（革命法学広場）"
 		"m90_babel": return load("res://scripts/events/babel_events.gd").display_name()
 		"m34_neither": return "天国でも地獄でもない場所"
 		"m35_kara": return "ひびわれた殻の台所"

@@ -122,6 +122,8 @@ func update_state(mid: String, ptile: Vector2i) -> void:
 		disp_nm = BabelEvents.display_name()
 	elif mid == "m62_roulettenburg":
 		disp_nm = "ルーレッテンブルク"
+	elif mid == "m26_kitachousen":
+		disp_nm = "北朝鮮（革命法学広場）"
 	var obj_s: String = Game.get_short_objective()
 	var rem = _count_uncollected(mid)
 	var parts: Array = []

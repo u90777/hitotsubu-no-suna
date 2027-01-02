@@ -15,6 +15,7 @@ var kasou = null  # 第2章よりみち「火葬場」（scripts/events/kasou_ev
 var babel = null  # クリア後「バベルの塔」（scripts/events/babel_events.gd）
 var genzai = null  # 第2章よりみち「原罪の落ちる川」（scripts/events/genzai_events.gd）
 var casino = null  # カジノ会場「ルーレッテンブルク」（scripts/events/casino_events.gd）
+var kitachousen = null  # 北朝鮮「革命法学広場」（scripts/events/kitachousen_events.gd）
 
 const UbusunaEvents = preload("res://scripts/events/ubusuna_events.gd")
 const ThamesEvents = preload("res://scripts/events/thames_events.gd")
@@ -24,6 +25,7 @@ const KaraEvents = preload("res://scripts/events/kara_events.gd")
 const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
 const CasinoEvents = preload("res://scripts/events/casino_events.gd")
+const KitachousenEvents = preload("res://scripts/events/kitachousen_events.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
 const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
 
@@ -47,6 +49,8 @@ func setup(p_field: FieldController, p_dlg: DialogueBox) -> void:
 	babel.setup(field, dlg, self)
 	casino = CasinoEvents.new()
 	casino.setup(field, dlg, self)
+	kitachousen = KitachousenEvents.new()
+	kitachousen.setup(field, dlg, self)
 
 
 # =========================================================
@@ -486,6 +490,10 @@ func trigger_portal(obj: Dictionary) -> void:
 			if ch == "E":
 				AudioManager.play_se("se_portal")
 				Game.change_to_field("m40_shore", Vector2i(44, 3))
+		"m26_kitachousen":
+			if ch == "E":
+				AudioManager.play_se("se_portal")
+				Game.change_to_field("m23_thames", Vector2i(64, 31))
 
 
 func _confirm_chapter_boundary() -> bool:
@@ -654,6 +662,9 @@ func interact_object(obj: Dictionary) -> void:
 			return
 	if CasinoEvents.is_casino(Game.map_id):
 		if await casino.interact(obj):
+			return
+	if KitachousenEvents.is_kitachousen(Game.map_id):
+		if await kitachousen.interact(obj):
 			return
 	if Game.map_id == "m00_hakoniwa" and str(obj.get("name", "")) == "れんが焼きの 窯":
 		await babel.kiln_npc()

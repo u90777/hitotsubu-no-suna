@@ -52,6 +52,7 @@ func _tileset_prefix(mid: String) -> String:
 	if mid.begins_with("m10") or mid.begins_with("m12") or mid.begins_with("m14"): return "m10"
 	if mid.begins_with("m11") or mid.begins_with("m13"): return "m11"
 	if mid.begins_with("m90"): return "m90" if TexLoader.has_tex("res://art/tiles/tile_m90.png") else "m21"
+	if mid.begins_with("m26"): return "m70"
 	if mid.begins_with("m25"): return "m25" if TexLoader.has_tex("res://art/tiles/tile_m25.png") else "m21"
 	if mid.begins_with("m35"): return "m35" if TexLoader.has_tex("res://art/tiles/tile_m35.png") else "m31"
 	if mid.begins_with("m34"): return "m34" if TexLoader.has_tex("res://art/tiles/tile_m34.png") else "m31"
@@ -99,6 +100,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.04, 0.04, 0.11))
 	elif map_id == "m62_roulettenburg":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.14, 0.03, 0.05))
+	elif map_id == "m26_kitachousen":
+		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.11, 0.03, 0.045))
 	elif map_id == "m90_babel":
 		draw_rect(Rect2(-64, -64, map_w * TILE + 128, map_h * TILE + 128), Color(0.20, 0.14, 0.10))
 	elif map_id == "m25_kasou":

@@ -53,6 +53,8 @@ static func texture_for(ch: String, nm: String) -> String:
 		return "res://art/npcs/npc_hearse.png"
 	if ch == "@" and nm == "慈愛":
 		return "res://art/npcs/npc_jiai.png"
+	if ch == "@" and nm.contains("気球艇"):
+		return "res://art/npcs/obj_north_airship.png"
 	if ch == "B" and nm == "制度":
 		return "res://art/enemies/ene_b_seido.png"
 	return ""
@@ -242,6 +244,15 @@ func interact(obj: Dictionary) -> bool:
 		return true
 	if ch == "@" and nm == "慈愛":
 		await _jiai()
+		return true
+	if ch == "@" and nm.contains("気球艇"):
+		var ans: int = await dlg.ask_choice("北行きの赤い気球艇", "紅星の 描かれた 赤い 気球艇が 霧の 岸辺に 係留されている。\nテムズ川から『北朝鮮（革命法学広場）』へ 飛びますか？", [
+			"北朝鮮へ 飛ぶ",
+			"やめる",
+		])
+		if ans == 0:
+			AudioManager.play_se("se_portal")
+			Game.change_to_field("m26_kitachousen", Vector2i(15, 22))
 		return true
 	if ch == "B" and nm == "制度":
 		await _seido()

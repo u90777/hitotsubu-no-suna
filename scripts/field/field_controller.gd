@@ -14,6 +14,7 @@ const KaraEvents = preload("res://scripts/events/kara_events.gd")
 const KasouEvents = preload("res://scripts/events/kasou_events.gd")
 const BabelEvents = preload("res://scripts/events/babel_events.gd")
 const CasinoEvents = preload("res://scripts/events/casino_events.gd")
+const KitachousenEvents = preload("res://scripts/events/kitachousen_events.gd")
 const TexLoader = preload("res://scripts/systems/tex_loader.gd")
 const BRICKS = preload("res://scripts/systems/bricks.gd")
 const StatsCompat = preload("res://scripts/systems/stats_compat.gd")
@@ -364,6 +365,7 @@ func _get_bgm_for_map_safe(mid: String) -> String:
 		"m23_thames": return "bgm_m23_thames"
 		"m24_genzai": return "bgm_m24_genzai"
 		"m25_kasou": return "bgm_boss_tenkyu_nabe"
+		"m26_kitachousen": return "bgm_kouhaku_wittgenstein"
 		"m34_neither": return "bgm_m34_neither"
 		"m35_kara": return "bgm_m35_kara"
 		"m61_cheese": return "bgm_m61_cheese"
@@ -594,8 +596,12 @@ func _rebuild_map_objects() -> void:
 				target_px = 34.0
 			elif nm.contains("スロット") or nm.contains("クルピエ"):
 				target_px = 30.0
-			elif nm.contains("かまど") or nm.contains("竈") or nm.contains("上下のない") or nm.contains("舟") or nm.contains("霊柩車") or nm.contains("恋人たちの像"):
-				target_px = 30.0
+			elif nm.contains("かまど") or nm.contains("竈") or nm.contains("上下のない") or nm.contains("舟") or nm.contains("霊柩車") or nm.contains("恋人たちの像") or nm.contains("気球艇"):
+				target_px = 32.0
+			elif nm.contains("革命法学の記念塔"):
+				target_px = 38.0
+			elif nm.contains("パクチュソン") or nm.contains("ブルジョワ的反革命分子"):
+				target_px = 24.0
 			elif nm.contains("バベルの塔") or nm.contains("窯") or nm.contains("祭壇") or nm.contains("塔の 窓") or nm.contains("踊り場") or nm.contains("石板") or nm.contains("れんがの 山") or nm.contains("のぞき") or nm.contains("水しぶき"):
 				target_px = 23.0
 			elif ch in ["^", "v", "i"]:
@@ -660,6 +666,11 @@ func _rebuild_map_objects() -> void:
 			event_manager.casino.on_map_built()
 		else:
 			event_manager.casino.clear()
+	if event_manager != null and event_manager.kitachousen != null:
+		if KitachousenEvents.is_kitachousen(Game.map_id):
+			event_manager.kitachousen.on_map_built()
+		else:
+			event_manager.kitachousen.clear()
 
 
 func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
@@ -670,6 +681,9 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 		"c": return _load_tex("res://art/npcs/obj_pot.png")
 		"k":
 			if BabelEvents.is_babel(Game.map_id): return _load_tex("res://art/npcs/obj_babel_tablet.png")
+			if KitachousenEvents.is_kitachousen(Game.map_id):
+				var kt: String = KitachousenEvents.texture_for(ch, nm)
+				if kt != "": return _load_tex(kt)
 			return _load_tex("res://art/npcs/obj_sign.png")
 		"n":
 			var o = Data.get_oddity_at(Game.map_id, x, y)
@@ -784,6 +798,9 @@ func _pick_object_texture(ch: String, nm: String, x: int, y: int) -> Texture2D:
 			if CasinoEvents.is_casino(Game.map_id):
 				var cat: String = CasinoEvents.texture_for(ch, nm)
 				if cat != "": return _load_tex(cat)
+			if KitachousenEvents.is_kitachousen(Game.map_id):
+				var nkt: String = KitachousenEvents.texture_for(ch, nm)
+				if nkt != "": return _load_tex(nkt)
 			if KasouEvents.is_kasou(Game.map_id):
 				var ksn: String = KasouEvents.texture_for(ch, nm)
 				if ksn != "": return _load_tex(ksn)
@@ -1062,6 +1079,13 @@ func refresh_object_visibility() -> void:
 			if thv.size() == 2:
 				vis = bool(thv[0])
 				solid = bool(thv[1])
+
+		# 北朝鮮（m26）
+		if KitachousenEvents.is_kitachousen(Game.map_id):
+			var nkv: Array = KitachousenEvents.visibility_for(ch, nm)
+			if nkv.size() == 2:
+				vis = bool(nkv[0])
+				solid = bool(nkv[1])
 
 		# 幕間うぶすな（m40 の舟・m80〜m82）
 		if Game.map_id == "m40_shore" or UbusunaEvents.is_ubusuna_map(Game.map_id):
@@ -1354,6 +1378,8 @@ func _process(delta: float) -> void:
 		event_manager.genzai.process(delta)
 	if event_manager != null and event_manager.casino != null and CasinoEvents.is_casino(Game.map_id):
 		event_manager.casino.process(delta)
+	if event_manager != null and event_manager.kitachousen != null and KitachousenEvents.is_kitachousen(Game.map_id):
+		event_manager.kitachousen.process(delta)
 	if _portal_cooldown > 0.0:
 		_portal_cooldown -= delta
 	if _warp_input_lock > 0.0:
@@ -2063,7 +2089,7 @@ func _update_hud() -> void:
 				rnum2.text = "%d" % Game.rou_rage
 				rrow2.add_child(rnum2)
 
-	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else ("運命の選択" if Game.map_id == "m15_sanctuary" else SaveManager.get_map_display_name(Game.map_id)))
+	var nm: String = BabelEvents.display_name() if Game.map_id == "m90_babel" else ("ルーレッテンブルク" if Game.map_id == "m62_roulettenburg" else ("運命の選択" if Game.map_id == "m15_sanctuary" else ("北朝鮮（革命法学広場）" if Game.map_id == "m26_kitachousen" else SaveManager.get_map_display_name(Game.map_id))))
 	if Game.is_night and (Game.map_id == "m00_hakoniwa" or Game.map_id == "m10_meadow"):
 		nm += "（よる）"
 	map_name_label.text = "%s  |  %dびろびろ" % [nm, Game.birobiro]
@@ -2091,7 +2117,7 @@ func _show_area_banner(mid: String) -> void:
 	var old_b = hud_layer.get_node_or_null("AreaEntryBanner")
 	if old_b != null:
 		old_b.queue_free()
-	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else ("運命の選択" if mid == "m15_sanctuary" else SaveManager.get_map_display_name(mid)))
+	var nm: String = BabelEvents.display_name() if mid == "m90_babel" else ("ルーレッテンブルク" if mid == "m62_roulettenburg" else ("運命の選択" if mid == "m15_sanctuary" else ("北朝鮮（革命法学広場）" if mid == "m26_kitachousen" else SaveManager.get_map_display_name(mid))))
 	if nm == "":
 		return
 	var panel = PanelContainer.new()
@@ -2160,6 +2186,11 @@ func _update_gimmick_label() -> void:
 		g_parts.append("ひきしお（のこり%dびょう）" % rem if tide_is_low else "みちしお（のこり%dびょう）" % rem)
 	if Game.map_id == "m62_roulettenburg":
 		g_parts.append("ルーレッテン・コイン：%d枚" % CasinoEvents.coins())
+	if Game.map_id == "m26_kitachousen":
+		if KitachousenEvents.is_cleared():
+			g_parts.append("★ 革命法学・裁定完了（正義獲得済）")
+		else:
+			g_parts.append("革命法学捜査・証拠：%d／3" % KitachousenEvents.evidence_count())
 	var obj_short: String = Game.get_short_objective()
 	if obj_short != "":
 		g_parts.append("もくてき：" + obj_short)
