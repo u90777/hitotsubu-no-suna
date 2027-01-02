@@ -2189,10 +2189,12 @@ func _update_gimmick_label() -> void:
 	if Game.map_id == "m62_roulettenburg":
 		g_parts.append("ルーレッテン・コイン：%d枚" % CasinoEvents.coins())
 	if Game.map_id == "m26_kitachousen":
-		if KitachousenEvents.is_cleared():
-			g_parts.append("★ 革命法学・裁定完了（正義獲得済）")
+		if KitachousenEvents.is_all_cleared():
+			g_parts.append("★ 革命法学・全8章制覇（最高規範・回想編解放）")
+		elif KitachousenEvents.is_chapter_done(1):
+			g_parts.append("革命法学裁判：%d／8章 制覇（次は第%d章）" % [KitachousenEvents.cleared_chapter_count(), KitachousenEvents.next_chapter()])
 		else:
-			g_parts.append("革命法学捜査・証拠：%d／3" % KitachousenEvents.evidence_count())
+			g_parts.append("革命法学・第1章 証拠：%d／3" % KitachousenEvents.evidence_count())
 	var obj_short: String = Game.get_short_objective()
 	if obj_short != "":
 		g_parts.append("もくてき：" + obj_short)

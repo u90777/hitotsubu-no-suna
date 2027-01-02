@@ -2,15 +2,15 @@ extends RefCounted
 
 ## 北朝鮮（革命法学広場：m26_kitachousen）
 ## テムズ川（m23_thames）南岸の「北行きの赤い気球艇」から渡航。
-## 北の名探偵・パクチュソンと共に、現実の社会主義法学・革命法学の法理
-## （①労働階級的原則・階級路線［刑法2条・32条／刑事訴訟法2条］、
-##  ②社会的危険性と類推適用［罪刑法定主義批判・旧刑法10条／旧ソ連刑法16条］、
-##  ③反革命の敵対的目的と革命的法意識・一般犯罪［社会的教養／33条自白］との峻別）
-## を駆使して、近代ブルジョワ法学で言い逃れするブルジョワ的反革命分子を論破し、
-## 概念「正義」（eq_seigi）を獲得する。
+## 北の名探偵・パクチュソンと共に、現実の社会主義法学・革命法学の法理で戦う
+## 全8章『革命法学・逆転裁判』シリーズ！
+## - 第1章クリア：概念「正義」（eq_seigi）
+## - 第2〜7章：各実在法理をテーマにした逆転裁判（全6事件）
+## - 第8章（最終章）：プロレ vs パクチュソンの逆転裁判 → 概念「最高規範」（eq_saikou_kihan）＆「回想編」解放！
 
 const MAP_ID: String = "m26_kitachousen"
 const GachaSystem = preload("res://scripts/systems/gacha_system.gd")
+const Cases = preload("res://scripts/events/kitachousen_cases.gd")
 
 var field
 var dlg
@@ -40,8 +40,37 @@ static func evidence_count() -> int:
 	return n
 
 
+static func is_chapter_done(ch_num: int) -> bool:
+	if ch_num == 1:
+		return bool(Game.get_flag("nk_ch1_done")) or bool(Game.get_flag("kitachousen_trial_done"))
+	return bool(Game.get_flag("nk_ch%d_done" % ch_num))
+
+
+static func is_chapter_perfect(ch_num: int) -> bool:
+	return bool(Game.get_flag("nk_ch%d_perfect" % ch_num))
+
+
+static func cleared_chapter_count() -> int:
+	var n: int = 0
+	for i in range(1, 9):
+		if is_chapter_done(i):
+			n += 1
+	return n
+
+
+static func next_chapter() -> int:
+	for i in range(1, 9):
+		if not is_chapter_done(i):
+			return i
+	return 9
+
+
 static func is_cleared() -> bool:
-	return bool(Game.get_flag("kitachousen_trial_done"))
+	return is_chapter_done(1)
+
+
+static func is_all_cleared() -> bool:
+	return cleared_chapter_count() >= 8
 
 
 static func texture_for(ch: String, nm: String) -> String:
@@ -106,19 +135,23 @@ func _draw_deco() -> void:
 		return
 	var pulse: float = 0.5 + 0.5 * sin(_t * 3.2)
 
-	# 1. 中央法廷壇・記念塔の荘厳な紅金スポットライト
+	# 1. 中央法廷壇・記念塔の荘厳な紅金スポットライト（全8章制覇後は極光の黄金オーラ！）
 	var mon_p: Vector2 = Vector2(15 * 16 + 8, 6 * 16 + 8)
-	_deco.draw_circle(mon_p, 38.0 + pulse * 4.0, Color(0.95, 0.22, 0.28, 0.11))
-	_deco.draw_circle(mon_p, 20.0, Color(1.0, 0.84, 0.42, 0.13))
+	if is_all_cleared():
+		_deco.draw_circle(mon_p, 44.0 + pulse * 5.0, Color(1.0, 0.86, 0.36, 0.14))
+		_deco.draw_arc(mon_p, 26.0 + pulse * 3.0, 0.0, TAU, 32, Color(1.0, 0.92, 0.52, 0.45), 1.5)
+	else:
+		_deco.draw_circle(mon_p, 38.0 + pulse * 4.0, Color(0.95, 0.22, 0.28, 0.11))
+		_deco.draw_circle(mon_p, 20.0, Color(1.0, 0.84, 0.42, 0.13))
 
 	# 2. パクチュソン＆被告席のスポットライト
 	var park_p: Vector2 = Vector2(12 * 16 + 8, 9 * 16 + 8)
-	_deco.draw_circle(park_p, 18.0 + pulse * 2.0, Color(1.0, 0.86, 0.48, 0.12))
+	_deco.draw_circle(park_p, 18.0 + pulse * 2.0, Color(1.0, 0.86, 0.48, 0.14))
 	if not is_cleared():
 		var sus_p: Vector2 = Vector2(18 * 16 + 8, 9 * 16 + 8)
 		_deco.draw_circle(sus_p, 18.0 + pulse * 2.0, Color(0.82, 0.34, 0.92, 0.12))
 
-	# 3. 未収集の予審資料スポットに黄金のビーコンを表示
+	# 3. 第1章の未収集予審資料スポットに黄金のビーコンを表示
 	if not is_cleared():
 		var clues: Array = [
 			["nk_ev_1", Vector2(5 * 16 + 8, 13 * 16 + 8)],
@@ -146,7 +179,7 @@ func _play_intro() -> void:
 		lines.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。英国の『契約と制度』の 次は、北の『革命法学』か。この 世界の 地理は、距離じゃなく 法哲学の 対立軸で つながっているらしいな。"})
 	if Game.has_party_member("kami"):
 		lines.append({"type": "dialogue", "speaker": "神", "text": "法が 誰の ために あるのかを 問い詰める、厳格な 気配が 満ちています。……まずは 中央の 壇上の 探偵さんに 話を 聞いてみましょう。"})
-	lines.append({"type": "narration", "text": "【北朝鮮・革命法学広場】中央壇上の『北の名探偵・パクチュソン』に 話しかけよう。"})
+	lines.append({"type": "narration", "text": "【北朝鮮・革命法学広場】中央壇上の『北の名探偵・パクチュソン』に 話しかけよう。（全8章の『革命法学・逆転裁判』に挑戦できる！）"})
 	await dlg.play_lines(lines)
 
 
@@ -166,7 +199,9 @@ func interact(obj: Dictionary) -> bool:
 		return true
 
 	if ch == "@" and nm.contains("革命法学の記念塔"):
-		await dlg.show_message("革命法学の記念塔", "紅星と 黄金の 天秤が 刻まれた 記念塔。\n台座には『法とは 支配階級の 意思の 体系であり、プロレタリア独裁の 鋭利なる 武器である』と 彫られている。")
+		var cl_cnt: int = cleared_chapter_count()
+		var extra: String = "\n\n【全8章制覇の碑文】『法を超えし 魂の声――概念「最高規範」ここに 刻まる』" if is_all_cleared() else ("\n\n現在の 革命法学・逆転裁判 進行：%d／8章 制覇" % cl_cnt)
+		await dlg.show_message("革命法学の記念塔", "紅星と 黄金の 天秤が 刻まれた 記念塔。\n台座には『法とは 支配階級の 意思の 体系であり、プロレタリア独裁の 鋭利なる 武器である』と 彫られている。" + extra)
 		return true
 
 	if ch == "@" and nm.contains("パクチュソン"):
@@ -215,23 +250,40 @@ func interact(obj: Dictionary) -> bool:
 
 func _talk_park_jusong() -> void:
 	var sp := "北の名探偵・パクチュソン"
-	if is_cleared():
-		var pick: int = await dlg.ask_choice(sp, "よく 来てくれた、同志 %s！ 近代ブルジョワ法学の 詭弁を 革命法学で 粉砕した 我々の 論証は、法学史に 残るぞ。今日は どうした？" % Game.hero_name, [
+
+	# === 全8章 制覇後：回想編（任意の章を再プレイ）解放！ ===
+	if is_all_cleared():
+		var pick_all: int = await dlg.ask_choice(sp, "ようこそ、同志 %s！ そして わが 生涯最高の 論敵・プロレよ！\n全8章を 論破し抜いた 今、どの 裁判でも『回想編』として やり直せるぞ。" % Game.hero_name, [
+			"✦ 回想編：任意の章（第1〜8章）の論証をやり直す",
 			"革命法学の 講義を 聞く",
-			"公開論証裁判を もう一度 再現する",
 			"また 来る",
 		])
-		if pick == 0:
-			await dlg.play_lines([
-				{"type": "dialogue", "speaker": sp, "text": "よいか、同志。西側の ブルジョワ法学は『法は 誰に対しても 中立で、条文に 書いてないことは 裁けない』と 教える。"},
-				{"type": "dialogue", "speaker": sp, "text": "だが 現実の 革命法学（社会主義法学）は、その 形式主義こそ 搾取階級を 守る 隠れ蓑だと 見抜いたのだ。"},
-				{"type": "dialogue", "speaker": sp, "text": "『労働階級的原則（階級路線）』『社会的危険性と 類推適用』『一般犯罪の 社会的教養と 反革命の 独裁制裁の 峻別』――そして 成文法を 越える『革命的法意識（最高規範）』。"},
-				{"type": "dialogue", "speaker": sp, "text": "……もっとも、その 論理が 完璧に 閉じた 瞬間、法は 誰を 守り 誰を 呑み込むのか。君に 授けた 概念『正義』を 携え、君自身の 眼で 考え続けたまえ。"},
-			])
-		elif pick == 1:
-			await _run_tribunal(true)
+		if pick_all == 0:
+			await _open_replay_menu()
+		elif pick_all == 1:
+			await _park_lecture()
 		return
 
+	# === 第1章クリア済み・第2〜8章 進行中！ ===
+	if is_chapter_done(1):
+		var nxt: int = next_chapter()
+		var nxt_title: String = str(Cases.CHAPTER_TITLES[nxt - 1])
+		var nxt_btn: String = ("▶【最終決戦】%s に挑む！" % nxt_title) if nxt == 8 else ("▶ %s に挑む！" % nxt_title)
+		var prompt: String = "革命法学・逆転裁判（進行：%d／8章 制覇）\n次は『%s』だ！ 準備は よいか、同志 %s？" % [cleared_chapter_count(), nxt_title, Game.hero_name]
+		if nxt == 8:
+			prompt = "革命法学・逆転裁判（進行：7／8章 制覇）\nついに 最終章――『プロレ vs パクチュソン』の 逆転裁判だ！ 全8章制覇で 概念「最高規範」＆「回想編」が 解放されるぞ！"
+		var pick_mid: int = await dlg.ask_choice(sp, prompt, [
+			nxt_btn,
+			"革命法学の 講義を 聞く",
+			"また 来る",
+		])
+		if pick_mid == 0:
+			await _run_case_chapter(nxt, false)
+		elif pick_mid == 1:
+			await _park_lecture()
+		return
+
+	# === 第1章（広場での証拠収集 → 公開論証裁判） ===
 	var ev_n: int = evidence_count()
 	if not bool(Game.get_flag("nk_case_started")):
 		Game.set_flag("nk_case_started", true)
@@ -240,7 +292,7 @@ func _talk_park_jusong() -> void:
 			{"type": "dialogue", "speaker": sp, "text": "私が 北の名探偵、パクチュソンだ。……いま まさに、厄介な 知能犯と 対峙している ところだ。"},
 			{"type": "dialogue", "speaker": sp, "text": "右の 被告席の 男――あれは 人民の 配給網を 食い物にし、体制を 内側から 腐らせようとした『ブルジョワ的反革命分子』だ。"},
 			{"type": "dialogue", "speaker": sp, "text": "ところが ヤツは 西側の 近代法学――『法の下の平等』『罪刑法定主義』『契約の自由』を 盾にして、合法的な 言い逃れを 企てておる！"},
-			{"type": "dialogue", "speaker": sp, "text": "ブルジョワ法学の 詭弁を 砕くには、我々の『革命法学』の 法理と 予審資料が 不可欠だ！ 広場の 3箇所から 予審・人民班の 記録を 集めてきてくれ！"},
+			{"type": "dialogue", "speaker": sp, "text": "まずは 第1章の 現場検証だ！ 広場の 3箇所から 予審・人民班の 記録を 集めてきてくれ！（※全8章の 革命法学裁判を 制覇すれば、究極の 概念『最高規範』も 授けよう！）"},
 		]
 		if Game.has_party_member("rou"):
 			lines.append({"type": "dialogue", "speaker": "プロレ", "text": "なるほどな！ 法律の 条文の すき間を ついて 労働者を 騙す 手口か――テムズ川の『制度』と 同じ 臭いが するぜ。やってやろうじゃねえか！"})
@@ -260,17 +312,62 @@ func _talk_park_jusong() -> void:
 		if not bool(Game.get_flag("nk_ev_3")):
 			missing.append("北の予審室（予審員の傍受暗号書簡）")
 		await dlg.play_lines([
-			{"type": "dialogue", "speaker": sp, "text": "現在 揃った 予審・大衆資料は %d／3 件だ。" % ev_n},
+			{"type": "dialogue", "speaker": sp, "text": "第1章の 予審・大衆資料は 現在 %d／3 件だ。" % ev_n},
 			{"type": "dialogue", "speaker": sp, "text": "残りの 現場――%s を 検証してきてくれ！ 光の 輪が 目印だ。" % "・".join(missing)},
 		])
 		return
 
-	var go: int = await dlg.ask_choice(sp, "見事だ！ 予審調書と 人民班の 記録、3つの 決定的資料が すべて 揃ったぞ。\nいよいよ 革命法学に 則り、ブルジョワ的反革命分子の 近代法学的詭弁を 公開論証で 粉砕する！ 開廷するぞ！", [
-		"公開論証裁判を 開廷する！",
+	var go: int = await dlg.ask_choice(sp, "見事だ！ 予審調書と 人民班の 記録、3つの 決定的資料が すべて 揃ったぞ。\nいよいよ 第1章の 公開論証裁判を 開廷する！ 準備は よいか？", [
+		"第1章：公開論証裁判を 開廷する！",
 		"もう少し 準備する",
 	])
 	if go == 0:
-		await _run_tribunal(false)
+		await _run_tribunal_ch1(false)
+
+
+func _park_lecture() -> void:
+	var sp := "北の名探偵・パクチュソン"
+	await dlg.play_lines([
+		{"type": "dialogue", "speaker": sp, "text": "よいか、同志。西側の ブルジョワ法学は『法は 誰に対しても 中立で、条文に 書いてないことは 裁けない』と 教える。"},
+		{"type": "dialogue", "speaker": sp, "text": "だが 現実の 革命法学（社会主義法学）は、その 形式主義こそ 搾取階級を 守る 隠れ蓑だと 見抜いたのだ。"},
+		{"type": "dialogue", "speaker": sp, "text": "『労働階級的原則（階級路線）』『社会的危険性と 類推適用』『大衆路線と 生活総和』『客観的証拠主義』『社会政治的生命体論』――そして 成文法を 越える『最高規範』。"},
+		{"type": "dialogue", "speaker": sp, "text": "……だが 法の 論理が 完璧に 閉じた 瞬間、法は『もうひとつの檻』にも なる。それを 見極め続けることこそ、真の 正義なのだ。"},
+	])
+
+
+func _open_replay_menu() -> void:
+	var page: int = 0
+	while true:
+		var start_i: int = page * 4
+		var end_i: int = mini(start_i + 4, 8)
+		var labels: Array = []
+		var nums: Array = []
+		for idx in range(start_i, end_i):
+			var cnum: int = idx + 1
+			var badge: String = " ★完全論破" if is_chapter_perfect(cnum) else " ★済"
+			labels.append(str(Cases.CHAPTER_TITLES[idx]) + badge)
+			nums.append(cnum)
+		if page == 0:
+			labels.append("第5〜8章へ ▶")
+		else:
+			labels.append("◀ 第1〜4章へ")
+		labels.append("やめる")
+		var pick: int = await dlg.ask_choice("✦ 回想編：革命法学・逆転裁判（%d／2ページ）" % (page + 1), "やり直したい 章を えらんでください（第1〜8章・すべて再演可能）", labels)
+		var chosen: String = str(labels[pick]) if pick >= 0 and pick < labels.size() else "やめる"
+		if chosen == "やめる":
+			return
+		if chosen.begins_with("第5"):
+			page = 1
+			continue
+		if chosen.begins_with("◀"):
+			page = 0
+			continue
+		var target_ch: int = int(nums[pick])
+		if target_ch == 1:
+			await _run_tribunal_ch1(true)
+		else:
+			await _run_case_chapter(target_ch, true)
+		return
 
 
 func _talk_bourgeois_suspect() -> void:
@@ -283,11 +380,11 @@ func _talk_bourgeois_suspect() -> void:
 		])
 		return
 	var go: int = await dlg.ask_choice(sp, "ほう、予審調書と 人民班の 記録を 集めてきたかね？ 面白い、近代ブルジョワ法学の 正当性を 教えてやろう！", [
-		"パクチュソンと共に 公開論証裁判を始める！",
+		"第1章：パクチュソンと共に 公開論証裁判を始める！",
 		"まだ 待つ",
 	])
 	if go == 0:
-		await _run_tribunal(false)
+		await _run_tribunal_ch1(false)
 
 
 func _inspect_evidence_1() -> void:
@@ -305,7 +402,7 @@ func _inspect_evidence_1() -> void:
 	if field.has_method("_update_hud"):
 		field._update_hud()
 	if evidence_count() >= 3:
-		await dlg.show_message(sp, "3つの 予審・大衆資料が すべて 揃った！ 中央壇上へ 戻り、公開論証裁判を 開廷しよう！")
+		await dlg.show_message(sp, "3つの 予審・大衆資料が すべて 揃った！ 中央壇上へ 戻り、第1章の 公開論証裁判を 開廷しよう！")
 
 
 func _inspect_evidence_2() -> void:
@@ -323,7 +420,7 @@ func _inspect_evidence_2() -> void:
 	if field.has_method("_update_hud"):
 		field._update_hud()
 	if evidence_count() >= 3:
-		await dlg.show_message(sp, "3つの 予審・大衆資料が すべて 揃った！ 中央壇上へ 戻り、公開論証裁判を 開廷しよう！")
+		await dlg.show_message(sp, "3つの 予審・大衆資料が すべて 揃った！ 中央壇上へ 戻り、第1章の 公開論証裁判を 開廷しよう！")
 
 
 func _inspect_evidence_3() -> void:
@@ -341,20 +438,129 @@ func _inspect_evidence_3() -> void:
 	if field.has_method("_update_hud"):
 		field._update_hud()
 	if evidence_count() >= 3:
-		await dlg.show_message(sp, "3つの 予審・大衆資料が すべて 揃った！ 中央壇上へ 戻り、公開論証裁判を 開廷しよう！")
+		await dlg.show_message(sp, "3つの 予審・大衆資料が すべて 揃った！ 中央壇上へ 戻り、第1章の 公開論証裁判を 開廷しよう！")
 
 
 # =========================================================
-# 革命法学・公開論証裁判（現実の社会主義法学 vs 近代ブルジョワ法学）
+# 共通ヘルパー：台詞フォーマット（%HERO% 置換＆パーティ条件フィルタ）
 # =========================================================
-func _run_tribunal(is_replay: bool) -> void:
+func _format_lines(raw_lines: Array) -> Array:
+	var out: Array = []
+	for item in raw_lines:
+		if not (item is Dictionary):
+			continue
+		var p_req: String = str(item.get("party", ""))
+		if p_req != "" and not Game.has_party_member(p_req):
+			continue
+		var cp: Dictionary = item.duplicate()
+		cp.erase("party")
+		if cp.has("speaker"):
+			cp["speaker"] = str(cp["speaker"]).replace("%HERO%", Game.hero_name)
+		if cp.has("text"):
+			cp["text"] = str(cp["text"]).replace("%HERO%", Game.hero_name)
+		out.append(cp)
+	return out
+
+
+# =========================================================
+# 第2章〜第8章 共通・逆転裁判エンジン
+# =========================================================
+func _run_case_chapter(ch_num: int, is_replay: bool) -> void:
+	var cdata: Dictionary = Cases.get_case(ch_num)
+	if cdata.is_empty():
+		return
+	var pk := "北の名探偵・パクチュソン"
+	var mistakes: int = 0
+	var is_finale: bool = bool(cdata.get("is_finale", false))
+
+	AudioManager.play_se("se_oddity")
+	await dlg.play_lines(_format_lines(cdata.get("intro", [])))
+
+	var rounds: Array = cdata.get("rounds", [])
+	for r_idx in range(rounds.size()):
+		var rd: Dictionary = rounds[r_idx]
+		var setup_lines: Array = [{"type": "narration", "text": str(rd.get("banner", ""))}]
+		setup_lines.append_array(_format_lines(rd.get("setup", [])))
+		await dlg.play_lines(setup_lines)
+
+		var p_title: String = str(rd.get("prompt_title", "【異議あり！】")).replace("%HERO%", Game.hero_name)
+		var p_body: String = str(rd.get("prompt_body", "")).replace("%HERO%", Game.hero_name)
+		var choices: Array = rd.get("choices", [])
+		var correct_i: int = int(rd.get("correct", 0))
+		var wrong_msgs: Array = rd.get("wrong_msgs", [])
+
+		while true:
+			var picked: int = await dlg.ask_choice(p_title, p_body, choices)
+			if picked == correct_i:
+				if r_idx == rounds.size() - 1:
+					AudioManager.play_se("se_levelup")
+				else:
+					AudioManager.play_se("se_hit")
+				await dlg.play_lines(_format_lines(rd.get("success", [])))
+				break
+			mistakes += 1
+			AudioManager.play_se("se_cancel")
+			# Map picked index (skipping correct_i) into wrong_msgs
+			var w_idx: int = picked if picked < correct_i else (picked - 1)
+			var wm: Dictionary = wrong_msgs[clampi(w_idx, 0, maxi(0, wrong_msgs.size() - 1))] if wrong_msgs.size() > 0 else {"speaker": pk, "text": "論点が ずれているぞ！ もう一度 考え直せ！"}
+			var wsp: String = str(wm.get("speaker", pk)).replace("%HERO%", Game.hero_name)
+			var wtx: String = str(wm.get("text", "")).replace("%HERO%", Game.hero_name)
+			await dlg.show_message(wsp, wtx)
+
+	await dlg.play_lines(_format_lines(cdata.get("outro", [])))
+
+	var perfect: bool = (mistakes == 0)
+	if perfect:
+		Game.set_flag("nk_ch%d_perfect" % ch_num, true)
+
+	if is_replay:
+		var perf_s: String = " ★完全論破！" if perfect else "（ミス回数：%d回）" % mistakes
+		await dlg.show_message("✦ 回想編 完了 ✦", "%s を 再現完了した！%s" % [str(cdata.get("title", "")), perf_s])
+		return
+
+	Game.set_flag("nk_ch%d_done" % ch_num, true)
+	var g_orbs: int = int(cdata.get("orbs", 2))
+	var g_biro: int = int(cdata.get("biro", 300))
+	if perfect:
+		g_orbs += (3 if is_finale else 1)
+	GachaSystem.add_orbs(g_orbs)
+	Game.birobiro += g_biro
+
+	if is_finale:
+		Game.grant_equip("eq_saikou_kihan")
+		AudioManager.play_se("se_levelup")
+		var fin_msg: String = "『革命法学・逆転裁判』全8章を すべて 論破し抜いた！！\n\n究極の概念「最高規範」を てにいれた！\n（いのち+15%・くちばし+18%・はね+16%・こころ+18%・はやさ+10%・会心+15%・4種状態異常耐性・開始時よろこび＆かなしみの糸+1）\n\nさらに かのうせい ×%d ＋ びろびろ %dまい を 獲得！\n★『回想編』が 解放された！（パクチュソンから第1〜8章の 任意の 論証を いつでも やり直せます）" % [g_orbs, g_biro]
+		if perfect:
+			fin_msg += "\n\n★ 最終決戦・完全論破ボーナス込み！"
+		await dlg.show_message("✦ 全8章完遂・概念『最高規範』獲得！ ✦", fin_msg)
+	else:
+		var msg: String = "%s を 解決した！\nかのうせい ×%d ＋ びろびろ %dまい を てにいれた！%s\n（進行：%d／8章 制覇。パクチュソンに 話しかけると 第%d章へ 進めます）" % [
+			str(cdata.get("title", "")),
+			g_orbs, g_biro,
+			"\n★ 完全論破（ノーミス）ボーナス：かのうせい +1 込み！" if perfect else "",
+			cleared_chapter_count(),
+			ch_num + 1,
+		]
+		await dlg.show_message("✦ 逆転判決・解決！ ✦", msg)
+
+	if field.has_method("_update_hud"):
+		field._update_hud()
+	Game.state_changed.emit()
+	if SaveManager != null:
+		SaveManager.save_autosave()
+
+
+# =========================================================
+# 第1章：革命法学・公開論証裁判（現実の社会主義法学 vs 近代ブルジョワ法学）
+# =========================================================
+func _run_tribunal_ch1(is_replay: bool) -> void:
 	var pk := "北の名探偵・パクチュソン"
 	var sus := "ブルジョワ的反革命分子"
 	var mistakes: int = 0
 
 	AudioManager.play_se("se_oddity")
 	await dlg.play_lines([
-		{"type": "narration", "text": "――紅星の 記念塔の もと、人民参審員と 人民班の 大衆が 見守る なか、公開論証裁判が 開廷した！"},
+		{"type": "narration", "text": "――第1章『配給倉庫とブルジョワ的反革命分子』！ 紅星の 記念塔の もと、人民参審員と 人民班の 大衆が 見守る なか、公開論証裁判が 開廷した！"},
 		{"type": "dialogue", "speaker": pk, "text": "開廷を 宣言する！ これより 近代ブルジョワ法学の 偽善を 盾にする 被告を、革命法学の 厳正なる 法理によって 論破・断罪する！"},
 		{"type": "dialogue", "speaker": sus, "text": "ふふん、面白い！ 法律の 専門家たる わたくしが、近代法治主義の 鉄壁の 論理で 黙らせてやろう！"},
 	])
@@ -375,7 +581,7 @@ func _run_tribunal(is_replay: bool) -> void:
 		if c1 == 1:
 			AudioManager.play_se("se_hit")
 			await dlg.play_lines([
-				{"type": "dialogue", "speaker": Game.hero_name, "text": "（法は 中立な 飾りじゃない！ 労働者の うっかりミスと、地位を 使って 計画的に パンを 抜く 主動分子を『同じ』と 呼ぶのが 嘘なんだ！）"},
+				{"type": "dialogue", "speaker": Game.hero_name, "text": "（異議あり！！ 法は 中立な 飾りじゃない！ 労働者の うっかりミスと、地位を 使って 計画的に パンを 抜く 主動分子を『同じ』と 呼ぶのが 嘘なんだ！）"},
 				{"type": "dialogue", "speaker": pk, "text": "まさに 革命法学の 精髄だ！！ 朝鮮刑法第2条『労働階級的原則』および 第32条『主動分子・職務利用の加重』――抽象的な 平等を 隠れ蓑にする ブルジョワ形式主義は 完全に 粉砕された！"},
 				{"type": "dialogue", "speaker": sus, "text": "ぐぬぬっ……！ 階級的本質だと！？ だが、まだ わたくしには 最強の 盾が あるぞ！"},
 			])
@@ -403,7 +609,7 @@ func _run_tribunal(is_replay: bool) -> void:
 		if c2 == 2:
 			AudioManager.play_se("se_hit")
 			var l2: Array = [
-				{"type": "dialogue", "speaker": Game.hero_name, "text": "（条文の すき間を すり抜けて みんなを 飢えさせておいて『書いてないから無罪』なんて 通らない！ 社会を 壊す 危険そのものが 罪なんだ！）"},
+				{"type": "dialogue", "speaker": Game.hero_name, "text": "（くらえ！！ 条文の すき間を すり抜けて みんなを 飢えさせておいて『書いてないから無罪』なんて 通らない！ 社会を 壊す 危険そのものが 罪なんだ！）"},
 				{"type": "dialogue", "speaker": pk, "text": "完璧だ！！ 革命法学に おける 犯罪の 本質は 条文の 字面ではなく『社会主義制度に 対する 実質的・社会的危険性』だ！"},
 				{"type": "dialogue", "speaker": pk, "text": "旧ソ連刑法16条・革命期朝鮮刑法10条の『類推適用の原則』――直接の 明文が なくとも、大衆の 生活総和が 証明した 社会的危険性に 照らし、最も 類似した 条項を 類推適用して 断罪する！！"},
 			]
@@ -457,15 +663,19 @@ func _run_tribunal(is_replay: bool) -> void:
 		else:
 			await dlg.show_message(pk, "それは 敵対分子に 倉庫の 鍵を 返すような ものだ！ 革命法学は『人民内部の過失（教養）』と『敵対的反革命分子（独裁制裁）』を 厳格に 峻別するのだ！")
 
-	# --- 決着＆報酬授与 ---
+	var perfect: bool = (mistakes == 0)
+	if perfect:
+		Game.set_flag("nk_ch1_perfect", true)
+
 	if is_replay:
-		await dlg.show_message(pk, "何度 再現しても 見事な 革命法学の 論証だ！（ミス回数：%d回）\n法が 誰の ための 武器であるか、これからも 忘れるなよ。" % mistakes)
+		var perf_s: String = " ★完全論破！" if perfect else "（ミス回数：%d回）" % mistakes
+		await dlg.show_message("✦ 回想編 完了 ✦", "%s を 再現完了した！%s" % [str(Cases.CHAPTER_TITLES[0]), perf_s])
 		return
 
 	Game.set_flag("kitachousen_trial_done", true)
+	Game.set_flag("nk_ch1_done", true)
 	Game.grant_equip("eq_seigi")
 	GachaSystem.add_orbs(3)
-	var perfect: bool = (mistakes == 0)
 	if perfect:
 		GachaSystem.add_orbs(2)
 		Game.birobiro += 400
@@ -477,15 +687,15 @@ func _run_tribunal(is_replay: bool) -> void:
 	AudioManager.play_se("se_levelup")
 	var epilogue: Array = [
 		{"type": "dialogue", "speaker": pk, "text": "見事だったぞ、同志 %s！ 労働階級的原則・社会的危険性と類推適用・反革命の敵対的目的の峻別――現実の 革命法学の すべてを 使いこなして ヤツを 裁ききったな。" % Game.hero_name},
-		{"type": "dialogue", "speaker": pk, "text": "その 証として、我々の 法廷が 掲げる もっとも 重く 鋭い 概念――『正義』を 君に 授けよう！"},
+		{"type": "dialogue", "speaker": pk, "text": "その 証として、わが 法廷に 伝わる 概念――『正義』を 君に 授けよう！ さらに まだ 7つの 大事件（全8章）が 控えているぞ。もう一度 話しかければ 第2章へ 進める！"},
 	]
 	if Game.has_party_member("koorogi"):
 		epilogue.append({"type": "dialogue", "speaker": "なめくじ", "text": "ちり、ちり。……誰が 裁き、誰が 裁かれるかで『正義』の かたちは まるで 変わる。……だからこそ、重い 概念だな。"})
 	await dlg.play_lines(epilogue)
 
-	var reward_msg: String = "革命法学の 論証で ブルジョワ的反革命分子を 完全に 裁ききった！\n概念「正義」を てにいれた！\n（くちばし+14%・はね+12%・こころ+14%・会心+12%・必中・戦闘開始時よろこびの糸+1）\nさらに かのうせい ×3 を てにいれた！"
+	var reward_msg: String = "第1章クリア！ 革命法学の 論証で ブルジョワ的反革命分子を 裁ききった！\n概念「正義」を てにいれた！\n（くちばし+14%・はね+12%・こころ+14%・会心+12%・必中・戦闘開始時よろこびの糸+1）\nさらに かのうせい ×3 を てにいれた！\n（※パクチュソンに 話しかけると 第2章〜第8章へ 挑戦できます！）"
 	if perfect:
 		reward_msg += "\n\n★ 完全論破ボーナス（ノーミス裁定）！\n追加で かのうせい ×2 ＋ びろびろ 400まい を 授与された！"
-	await dlg.show_message("✦ 革命法学・裁定完了 ✦", reward_msg)
+	await dlg.show_message("✦ 第1章・裁定完了（1／8） ✦", reward_msg)
 	if SaveManager != null:
 		SaveManager.save_autosave()
