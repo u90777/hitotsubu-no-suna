@@ -600,7 +600,9 @@ func _rebuild_map_objects() -> void:
 				target_px = 32.0
 			elif nm.contains("革命法学の記念塔"):
 				target_px = 38.0
-			elif nm.contains("パクチュソン") or nm.contains("ブルジョワ的反革命分子"):
+			elif nm.contains("官僚機械"):
+				target_px = 28.0
+			elif nm.contains("パクチュソン") or nm.contains("ブルジョワ的反革命分子") or nm.contains("偽装模範労働者") or nm.contains("形式法学の亡霊") or nm.contains("功名心の予審官") or nm.contains("退廃文化の密売人") or nm.contains("特権の腐敗幹部") or nm.contains("最終法廷の弁護台"):
 				target_px = 24.0
 			elif nm.contains("バベルの塔") or nm.contains("窯") or nm.contains("祭壇") or nm.contains("塔の 窓") or nm.contains("踊り場") or nm.contains("石板") or nm.contains("れんがの 山") or nm.contains("のぞき") or nm.contains("水しぶき"):
 				target_px = 23.0

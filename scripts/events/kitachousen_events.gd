@@ -79,6 +79,20 @@ static func texture_for(ch: String, nm: String) -> String:
 			return "res://art/npcs/npc_park_jusong.png"
 		if nm.contains("ブルジョワ的反革命分子"):
 			return "res://art/npcs/npc_bourgeois_suspect.png"
+		if nm.contains("偽装模範労働者"):
+			return "res://art/npcs/npc_nk_ch2_cho.png"
+		if nm.contains("形式法学の亡霊"):
+			return "res://art/npcs/npc_nk_ch3_pashuka.png"
+		if nm.contains("功名心の予審官"):
+			return "res://art/npcs/npc_nk_ch4_li.png"
+		if nm.contains("退廃文化の密売人"):
+			return "res://art/npcs/npc_nk_ch5_verlaine.png"
+		if nm.contains("特権の腐敗幹部"):
+			return "res://art/npcs/npc_nk_ch6_kim.png"
+		if nm.contains("官僚機械"):
+			return "res://art/npcs/npc_nk_ch7_machine.png"
+		if nm.contains("最終法廷の弁護台"):
+			return "res://art/npcs/obj_nk_ch8_stand.png"
 		if nm.contains("気球艇"):
 			return "res://art/npcs/obj_north_airship.png"
 		if nm.contains("革命法学の記念塔"):
@@ -100,11 +114,24 @@ static func texture_for(ch: String, nm: String) -> String:
 	return ""
 
 
+static func _dock_chapter_for_name(nm: String) -> int:
+	if nm.contains("ブルジョワ的反革命分子"): return 1
+	if nm.contains("偽装模範労働者"): return 2
+	if nm.contains("形式法学の亡霊"): return 3
+	if nm.contains("功名心の予審官"): return 4
+	if nm.contains("退廃文化の密売人"): return 5
+	if nm.contains("特権の腐敗幹部"): return 6
+	if nm.contains("官僚機械"): return 7
+	if nm.contains("最終法廷の弁護台"): return 8
+	return 0
+
+
 static func visibility_for(ch: String, nm: String) -> Array:
-	if ch == "@" and nm.contains("ブルジョワ的反革命分子"):
-		if is_cleared():
-			return [false, false]
-		return [true, true]
+	if ch == "@":
+		var dch: int = _dock_chapter_for_name(nm)
+		if dch > 0:
+			var show_now: bool = (next_chapter() == dch)
+			return [show_now, show_now]
 	return []
 
 
@@ -144,12 +171,13 @@ func _draw_deco() -> void:
 		_deco.draw_circle(mon_p, 38.0 + pulse * 4.0, Color(0.95, 0.22, 0.28, 0.11))
 		_deco.draw_circle(mon_p, 20.0, Color(1.0, 0.84, 0.42, 0.13))
 
-	# 2. パクチュソン＆被告席のスポットライト
+	# 2. パクチュソン＆被告席のスポットライト（全8章クリアまで常に点灯！）
 	var park_p: Vector2 = Vector2(12 * 16 + 8, 9 * 16 + 8)
 	_deco.draw_circle(park_p, 18.0 + pulse * 2.0, Color(1.0, 0.86, 0.48, 0.14))
-	if not is_cleared():
+	if not is_all_cleared():
 		var sus_p: Vector2 = Vector2(18 * 16 + 8, 9 * 16 + 8)
-		_deco.draw_circle(sus_p, 18.0 + pulse * 2.0, Color(0.82, 0.34, 0.92, 0.12))
+		var dock_col: Color = Color(1.0, 0.78, 0.34, 0.16) if next_chapter() == 8 else Color(0.82, 0.34, 0.92, 0.13)
+		_deco.draw_circle(sus_p, 18.0 + pulse * 2.5, dock_col)
 
 	# 3. 第1章の未収集予審資料スポットに黄金のビーコンを表示
 	if not is_cleared():
@@ -211,6 +239,12 @@ func interact(obj: Dictionary) -> bool:
 	if ch == "@" and nm.contains("ブルジョワ的反革命分子"):
 		await _talk_bourgeois_suspect()
 		return true
+
+	if ch == "@":
+		var dch_i: int = _dock_chapter_for_name(nm)
+		if dch_i >= 2 and dch_i <= 8:
+			await _talk_dock_defendant(dch_i)
+			return true
 
 	if ch == "@" and (nm.contains("成分調査書") or nm.contains("二重帳簿")):
 		await _inspect_evidence_1()
@@ -387,6 +421,25 @@ func _talk_bourgeois_suspect() -> void:
 		await _run_tribunal_ch1(false)
 
 
+func _talk_dock_defendant(ch_num: int) -> void:
+	var taunts: Dictionary = {
+		2: ["偽装模範労働者・チョ", "ふふん、私は 生産目標120%の 模範労働者だ！ 憲法63条の もと、私に 楯突くつもりかね？"],
+		3: ["形式法学の亡霊・パシュカ", "くくく……社会主義では 法そのものが 死滅するのだよ。存在しない 法で 私を 裁いてみたまえ！"],
+		4: ["功名心の予審官・リ", "ふん、パン屋の 自白書は すでに 取ってある。『自白は 証拠の 女王』――文句が あるなら 法廷で 聞こう！"],
+		5: ["退廃文化の密売人・ヴェルレーヌ", "やあ、小鳥さん。甘い ラヴェンダーの 詩集を 裁くなんて 野暮だよ。表現の自由と 戦う 気かい？"],
+		6: ["特権の腐敗幹部・キム局長", "無礼者め！ 核心階層の 局長たる 私を 被告席に 立たせるとは いい 度胸だ！ 返り討ちにしてやる！"],
+		7: ["官僚機械・法規執行委員会", "ガチャン、ガチャン。規定違反ゼロ。押印不備ノ 書類ニヨル 異議申立テハ 受理不可デアル。"],
+		8: ["最終法廷の弁護台", "紅星と 黄金の 天秤が 静かに 輝いている――いよいよ 最終決戦『プロレ vs 北の名探偵・パクチュソン』の 幕が 上がる！"],
+	}
+	var pair: Array = taunts.get(ch_num, ["被告", "さあ、革命法廷で 決着を つけよう！"])
+	var sp: String = str(pair[0])
+	var line: String = str(pair[1])
+	var btn: String = "▶【最終決戦】第8章：プロレ vs パクチュソン を開廷する！" if ch_num == 8 else ("▶ %s を開廷する！" % str(Cases.CHAPTER_TITLES[ch_num - 1]))
+	var pick: int = await dlg.ask_choice(sp, line, [btn, "まだ 待つ"])
+	if pick == 0:
+		await _run_case_chapter(ch_num, false)
+
+
 func _inspect_evidence_1() -> void:
 	var sp := "北の名探偵・パクチュソン"
 	if bool(Game.get_flag("nk_ev_1")):
@@ -519,6 +572,7 @@ func _run_case_chapter(ch_num: int, is_replay: bool) -> void:
 		return
 
 	Game.set_flag("nk_ch%d_done" % ch_num, true)
+	field.refresh_object_visibility()
 	var g_orbs: int = int(cdata.get("orbs", 2))
 	var g_biro: int = int(cdata.get("biro", 300))
 	if perfect:
